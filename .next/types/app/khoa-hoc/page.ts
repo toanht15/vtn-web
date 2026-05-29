@@ -1,4 +1,4 @@
-// File: /Users/admin/dev/codex-learn/vtn-v2/app/khoa-hoc/page.tsx
+// File: /Users/admin/dev/codex-learn/vtn-demo/app/khoa-hoc/page.tsx
 import * as entry from '../../../../app/khoa-hoc/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

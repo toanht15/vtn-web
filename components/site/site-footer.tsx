@@ -9,7 +9,6 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-top">
-        <div className="deco-bar deco-left top-8" />
         <Container>
           <div className="footer-grid">
             <div className="footer-col">

@@ -7,13 +7,15 @@ import { navItems } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 import { LogoMark } from "@/components/site/icons"
 
+export type SiteHeaderProps = {
+  logoVariant?: "mark" | "grid"
+  lightLogo?: boolean
+}
+
 export function SiteHeader({
   logoVariant = "mark",
   lightLogo = false,
-}: {
-  logoVariant?: "mark" | "grid"
-  lightLogo?: boolean
-}) {
+}: SiteHeaderProps) {
   const pathname = usePathname()
 
   return (

@@ -1,14 +1,13 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { BookOpen, Bot, Building2, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
-import { SiteFooter } from "@/components/site/site-footer"
-import { SiteHeader } from "@/components/site/site-header"
+import { SitePageShell } from "@/components/site/site-page-shell"
 import { newsPosts, offers } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
@@ -16,30 +15,9 @@ const categories = ["Ưu đãi", "Sự kiện", "Tin tức", "school", "docs", "
 
 export default function BlogPage() {
   const [active, setActive] = useState(2)
-  const [decoTop, setDecoTop] = useState(0)
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const update = () => {
-      const wrap = wrapRef.current
-      const grid = gridRef.current
-      const card = grid?.querySelector<HTMLElement>("[data-card='2']")
-      const img = card?.querySelector<HTMLElement>("[data-img]")
-      if (!wrap || !card || !img) return
-      setDecoTop(card.getBoundingClientRect().top - wrap.getBoundingClientRect().top + img.offsetHeight / 2)
-    }
-    update()
-    window.addEventListener("resize", update)
-    return () => window.removeEventListener("resize", update)
-  }, [])
 
   return (
-    <main>
-      <div className="bg-vtn-lavender">
-        <SiteHeader logoVariant="grid" />
-      </div>
-
+    <SitePageShell headerClassName="bg-vtn-lavender" headerProps={{ logoVariant: "grid" }}>
       <section className="px-4 py-5">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center overflow-hidden rounded-full bg-vtn-purple p-2 text-white">
           {categories.map((category, index) => (
@@ -57,8 +35,7 @@ export default function BlogPage() {
         </div>
       </section>
 
-      <section ref={wrapRef} className="relative py-10">
-        <div className="deco-bar deco-left" style={{ top: decoTop }} />
+      <section className="relative py-10">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <div>
@@ -69,7 +46,7 @@ export default function BlogPage() {
                 Bộ trưởng Bộ GD&ĐT Hoàng Minh Sơn: Rà soát các hội thi để giáo viên tập trung vào chuyên môn.
               </h2>
 
-              <div ref={gridRef} className="mt-8 grid gap-5 sm:grid-cols-2">
+              <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {newsPosts.slice(0, 6).map((post, index) => (
                   <Card key={`${post.title}-${index}`} data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
                     <div data-img className="placeholder-block h-32" />
@@ -118,7 +95,6 @@ export default function BlogPage() {
       </section>
 
       <div className="dark-divider" />
-      <SiteFooter />
-    </main>
+    </SitePageShell>
   )
 }

@@ -1,4 +1,4 @@
-// File: /Users/admin/dev/codex-learn/vtn-v2/app/page.tsx
+// File: /Users/admin/dev/codex-learn/vtn-demo/app/page.tsx
 import * as entry from '../../../app/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
