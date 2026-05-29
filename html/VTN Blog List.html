@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog – Việt Tinh Nguyên</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', Arial, system-ui, sans-serif;
+      background: #f2f0ff;
+      color: #2f2f2f;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    /* ════════════════════════
+       1. HEADER
+    ════════════════════════ */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 48px;
+    }
+
+    .logo-link { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+
+    /* 2×2 colored grid icon */
+    .logo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5px;
+      width: 22px; height: 22px;
+      flex-shrink: 0;
+    }
+    .ls { border-radius: 2px; }
+
+    .logo-name { font-size: 14px; font-weight: 700; color: #5142f3; }
+
+    .nav { display: flex; align-items: center; gap: 32px; }
+    .nav a {
+      font-size: 13.5px; font-weight: 600; color: #222;
+      text-decoration: none; transition: color .15s;
+    }
+    .nav a:hover { color: #5142f3; }
+    .nav a.active { color: #5142f3; font-weight: 800; }
+
+    /* ════════════════════════
+       2. CATEGORY NAV
+    ════════════════════════ */
+    .cat-wrap {
+      display: flex; justify-content: center;
+      padding: 8px 0 36px;
+    }
+
+    .cat-bar {
+      display: flex; align-items: center;
+      background: #5142f3;
+      border-radius: 12px;
+      padding: 5px 8px;
+      gap: 2px;
+      box-shadow: 0 6px 20px rgba(81,66,243,.28);
+    }
+
+    .cat-item {
+      display: flex; align-items: center; gap: 5px;
+      padding: 8px 18px;
+      font-size: 13px; font-weight: 700;
+      color: rgba(255,255,255,.7);
+      cursor: pointer; white-space: nowrap;
+      border-radius: 8px;
+      transition: color .15s, background .15s;
+      position: relative;
+    }
+    .cat-item:hover { color: #fff; background: rgba(255,255,255,.1); }
+    .cat-item.active {
+      color: #fff;
+    }
+    .cat-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 2px; left: 18px; right: 18px;
+      height: 2px; background: #fff;
+      border-radius: 1px;
+    }
+
+    .cat-divider {
+      width: 1px; height: 16px;
+      background: rgba(255,255,255,.2);
+      flex-shrink: 0;
+    }
+
+    /* ════════════════════════
+       3. MAIN CONTENT
+    ════════════════════════ */
+    .main-wrap {
+      position: relative;
+      padding-bottom: 64px;
+    }
+
+    /* Gray deco bar */
+    .deco-bar {
+      position: absolute;
+      height: 10px;
+      background: #b4c2c9;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 236px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* ── Column headers ── */
+    .col-heading {
+      font-size: 26px; font-weight: 800;
+      color: #5142f3;
+      text-shadow: 0 2px 6px rgba(75,61,240,.22);
+      margin-bottom: 24px;
+    }
+
+    /* ── Featured article ── */
+    .feat-img {
+      width: 100%; height: 240px;
+      background: #2f2f2f;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .feat-meta {
+      font-size: 12px; color: #666;
+      margin-bottom: 8px;
+    }
+
+    .feat-title {
+      font-size: 18px; font-weight: 800;
+      color: #2f2f2f; line-height: 1.3;
+    }
+
+    /* ── Small blog grid ── */
+    .blog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 14px;
+      margin-top: 36px;
+    }
+
+    .b-card { cursor: pointer; }
+    .b-card:hover .b-img { opacity: .85; transition: opacity .15s; }
+
+    .b-img {
+      width: 100%; height: 128px;
+      background: #2f2f2f;
+      border-radius: 6px;
+      margin-bottom: 9px;
+      display: block;
+    }
+
+    .b-footer {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .b-text { flex: 1; min-width: 0; }
+
+    .b-meta {
+      font-size: 11px; color: #666;
+      margin-bottom: 4px;
+    }
+
+    .b-title {
+      font-size: 13px; font-weight: 800;
+      color: #222; line-height: 1.3;
+    }
+
+    .b-arrow {
+      width: 22px; height: 22px;
+      background: #ef493d;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px; color: #fff; font-weight: 900;
+      margin-top: 2px;
+    }
+
+    /* Xem thêm */
+    .btn-more-wrap { display: flex; justify-content: center; margin-top: 40px; }
+    .btn-more {
+      background: #ef493d; color: #fff;
+      font-size: 14px; font-weight: 700;
+      padding: 11px 40px; border-radius: 999px;
+      border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(239,73,61,.35);
+      transition: background .15s, transform .1s;
+    }
+    .btn-more:hover { background: #e03c31; }
+    .btn-more:active { transform: translateY(1px); }
+
+    /* ── Right sidebar ── */
+    .offer-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .offer-card {
+      border-radius: 8px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(40,35,90,.22);
+      cursor: pointer; transition: transform .2s;
+    }
+    .offer-card:hover { transform: translateY(-2px); }
+
+    .offer-img { background: #2f2f2f; height: 112px; display: block; }
+
+    .offer-body {
+      background: #5142f3;
+      padding: 10px 10px 10px 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 58px;
+    }
+
+    .offer-title {
+      font-size: 12px; font-weight: 800;
+      color: #fff; line-height: 1.25; flex: 1;
+    }
+
+    .offer-arrow {
+      width: 22px; height: 22px;
+      background: #d4f500;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px; color: #5142f3; font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Search mini */
+    .search-mini {
+      display: flex; align-items: center;
+      gap: 8px; margin-top: 16px;
+    }
+
+    .mascot {
+      width: 38px; height: 38px;
+      background: #d4f500;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-mini-pill {
+      display: flex; align-items: center;
+      background: #5142f3;
+      border-radius: 999px;
+      padding: 7px 10px;
+      gap: 6px; flex: 1;
+      box-shadow: 0 3px 10px rgba(81,66,243,.25);
+    }
+
+    .search-mini-input {
+      flex: 1; background: none; border: none; outline: none;
+      font-family: inherit; font-size: 11px;
+      color: rgba(255,255,255,.8);
+    }
+    .search-mini-input::placeholder { color: rgba(255,255,255,.5); }
+
+    /* Gray deco bar position */
+    .deco-mid {
+      left: 0;
+      width: 52%;
+      border-radius: 0 5px 5px 0;
+    }
+
+    /* ════════════════════════
+       4. DARK DIVIDER
+    ════════════════════════ */
+    .dark-bar { background: #2f2f2f; height: 110px; }
+
+    /* ════════════════════════
+       5. FOOTER
+    ════════════════════════ */
+    .footer-top {
+      background: #5142f3;
+      padding: 44px 0 42px;
+      position: relative;
+    }
+
+    .footer-deco {
+      position: absolute;
+      left: 0; width: 17%; height: 10px;
+      background: #b4c2c9;
+      top: 50%;
+      border-radius: 0 5px 5px 0;
+      z-index: 10;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 2fr 2fr;
+      gap: 36px;
+    }
+
+    .fc h4 { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 14px; }
+    .fc p, .fc address {
+      font-size: 12.5px; color: rgba(255,255,255,.88);
+      line-height: 1.75; font-style: normal;
+    }
+    .fc a {
+      display: block; font-size: 12.5px;
+      color: rgba(255,255,255,.88); text-decoration: none;
+      margin-bottom: 7px; transition: color .15s;
+    }
+    .fc a:hover { color: #d4f500; }
+
+    .footer-social { display: flex; gap: 10px; margin-top: 16px; }
+    .social-btn {
+      width: 30px; height: 30px;
+      border: 1.5px solid rgba(255,255,255,.65);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .social-btn:hover { border-color: #fff; background: rgba(255,255,255,.12); }
+
+    .btn-consult {
+      background: #ef493d; color: #fff;
+      font-size: 12px; font-weight: 800;
+      padding: 9px 22px; border-radius: 999px;
+      border: none; cursor: pointer; margin-top: 16px;
+      box-shadow: 0 4px 14px rgba(239,73,61,.4);
+      transition: background .15s;
+    }
+    .btn-consult:hover { background: #e03c31; }
+
+    .footer-bottom { background: #2f2f2f; padding: 22px 0; }
+
+    .fb-inner { display: flex; gap: 40px; align-items: flex-start; }
+    .fb-left  { display: flex; gap: 14px; align-items: flex-start; flex-shrink: 0; }
+
+    .fb-logo {
+      width: 42px; height: 42px; background: #5142f3;
+      border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .fb-info  { font-size: 11px; color: #d9d9d9; line-height: 1.65; }
+    .fb-right { font-size: 11px; color: #d9d9d9; line-height: 1.65; flex: 1; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     1. HEADER
+══════════════════════════════ -->
+<header class="header">
+  <a class="logo-link" href="VTN Landing Page.html">
+    <div class="logo-grid">
+      <div class="ls" style="background:#5142f3;"></div>
+      <div class="ls" style="background:#0d47a1;"></div>
+      <div class="ls" style="background:#ef493d;"></div>
+      <div class="ls" style="background:#d4f500;"></div>
+    </div>
+    <span class="logo-name">Việt Tinh Nguyên</span>
+  </a>
+  <nav class="nav">
+    <a href="VTN Landing Page.html">Trang chủ</a>
+    <a href="#">Khoá học</a>
+    <a href="#" class="active">Blog</a>
+    <a href="#">Liên hệ</a>
+    <a href="#">Giới thiệu</a>
+  </nav>
+</header>
+
+
+<!-- ══════════════════════════════
+     2. CATEGORY NAV BAR
+══════════════════════════════ -->
+<div class="cat-wrap">
+  <div class="cat-bar">
+    <div class="cat-item" onclick="selectCat(this)">Ưu đãi</div>
+    <div class="cat-divider"></div>
+    <div class="cat-item" onclick="selectCat(this)">Sự kiện</div>
+    <div class="cat-divider"></div>
+    <div class="cat-item active" onclick="selectCat(this)">Tin tức</div>
+    <div class="cat-divider"></div>
+    <div class="cat-item" onclick="selectCat(this)">
+      <!-- Building/School icon -->
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div class="cat-item" onclick="selectCat(this)">
+      <!-- Document/Library icon -->
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    </div>
+    <div class="cat-divider"></div>
+    <div class="cat-item" onclick="selectCat(this)">Cộng đồng</div>
+    <div class="cat-divider"></div>
+    <div class="cat-item" onclick="selectCat(this)">Thư viện</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     3. MAIN CONTENT
+══════════════════════════════ -->
+<div class="main-wrap">
+  <!-- Gray deco bar — crosses 2nd row of small articles -->
+  <div class="deco-bar deco-mid" id="decoMid" style="top:0;"></div>
+
+  <div class="container">
+    <div class="content-grid">
+
+      <!-- ── LEFT: Tin tức ── -->
+      <div class="left-col">
+        <h2 class="col-heading">Tin tức</h2>
+
+        <!-- Featured article -->
+        <div class="feat-img"></div>
+        <div class="feat-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+        <div class="feat-title">Bộ trưởng Bộ GD&amp;ĐT Hoàng Minh Sơn: Rà soát các hội thi để giáo viên tập trung vào chuyên môn.</div>
+
+        <!-- Small blog grid (6 cards, 2×3) -->
+        <div class="blog-grid">
+
+          <div class="b-card">
+            <div class="b-img"></div>
+            <div class="b-footer">
+              <div class="b-text">
+                <div class="b-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+                <div class="b-title">Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              </div>
+              <div class="b-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="b-card">
+            <div class="b-img"></div>
+            <div class="b-footer">
+              <div class="b-text">
+                <div class="b-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+                <div class="b-title">Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              </div>
+              <div class="b-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="b-card">
+            <div class="b-img"></div>
+            <div class="b-footer">
+              <div class="b-text">
+                <div class="b-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+                <div class="b-title">Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              </div>
+              <div class="b-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="b-card">
+            <div class="b-img"></div>
+            <div class="b-footer">
+              <div class="b-text">
+                <div class="b-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+                <div class="b-title">Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              </div>
+              <div class="b-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="b-card">
+            <div class="b-img"></div>
+            <div class="b-footer">
+              <div class="b-text">
+                <div class="b-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+                <div class="b-title">Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              </div>
+              <div class="b-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="b-card">
+            <div class="b-img"></div>
+            <div class="b-footer">
+              <div class="b-text">
+                <div class="b-meta">24/5/2026 &nbsp;·&nbsp; 2.8K lượt xem</div>
+                <div class="b-title">Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              </div>
+              <div class="b-arrow">›</div>
+            </div>
+          </div>
+
+        </div><!-- /blog-grid -->
+
+        <div class="btn-more-wrap">
+          <button class="btn-more">Xem thêm</button>
+        </div>
+      </div><!-- /left-col -->
+
+
+      <!-- ── RIGHT: Ưu đãi hot sidebar ── -->
+      <div class="right-col">
+        <h2 class="col-heading">Ưu đãi hot</h2>
+
+        <div class="offer-stack">
+          <div class="offer-card">
+            <div class="offer-img"></div>
+            <div class="offer-body">
+              <div class="offer-title">Hết tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              <div class="offer-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="offer-card">
+            <div class="offer-img"></div>
+            <div class="offer-body">
+              <div class="offer-title">Hết tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              <div class="offer-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="offer-card">
+            <div class="offer-img"></div>
+            <div class="offer-body">
+              <div class="offer-title">Hết tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!</div>
+              <div class="offer-arrow">›</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search mini widget -->
+        <div class="search-mini">
+          <div class="mascot">
+            <!-- Robot/bot mascot icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5142f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="8" width="18" height="12" rx="2"/>
+              <path d="M9 12h.01M15 12h.01"/>
+              <path d="M9 16h6"/>
+              <path d="M12 8V4"/>
+              <circle cx="12" cy="3" r="1"/>
+              <path d="M3 14H1M23 14h-2"/>
+            </svg>
+          </div>
+          <div class="search-mini-pill">
+            <input class="search-mini-input" type="text" placeholder="Bạn muốn tìm thông tin gì">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.5" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+        </div>
+
+      </div><!-- /right-col -->
+
+    </div><!-- /content-grid -->
+  </div><!-- /container -->
+</div><!-- /main-wrap -->
+
+
+<!-- ══════════════════════════════
+     4. DARK DIVIDER
+══════════════════════════════ -->
+<div class="dark-bar"></div>
+
+
+<!-- ══════════════════════════════
+     5. FOOTER
+══════════════════════════════ -->
+<footer>
+
+  <!-- Footer top -->
+  <div class="footer-top">
+    <div class="footer-deco"></div>
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="fc">
+          <h4>Về chúng tôi</h4>
+          <p>Việt Tinh Nguyên chuyên các khóa ngắn hạn thiết kế phục vụ cho nhu cầu của các bạn học viên trên toàn quốc. Học Online vẫn tốt như Offline, có Chứng chỉ chuẩn Bộ, hỗ trợ tận tâm suốt khóa học, đảm bảo đầu ra, liên tục mở lớp.</p>
+          <div class="footer-social">
+            <div class="social-btn" title="Facebook">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </div>
+            <div class="social-btn" title="Website">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc">
+          <h4>Thông tin</h4>
+          <a href="#">Giới thiệu</a>
+          <a href="#">Khóa học</a>
+          <a href="#">Blog</a>
+          <a href="#">Liên hệ</a>
+        </div>
+
+        <div class="fc">
+          <h4>Tư vấn hỗ trợ</h4>
+          <address>
+            Phòng Đào tạo: <strong style="color:#fff;">0382.602.840</strong><br>
+            Email: hotro247@vietinhnguyen.com<br>
+            Địa chỉ: 154/30 Phạm Văn Hai, Phường Tân Sơn Hòa, TP. Hồ Chí Minh
+          </address>
+        </div>
+
+        <div class="fc">
+          <h4>Hợp tác tuyển sinh</h4>
+          <p>Liên hệ: <strong style="color:#fff;">0785.427.056</strong><br>
+          Email: doitac.ctv@vietinhnguyen.com</p>
+          <p style="margin-top:12px;">Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.</p>
+          <button class="btn-consult">NHẬN TƯ VẤN NGAY</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer bottom -->
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="fb-inner">
+        <div class="fb-left">
+          <div class="fb-logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <polygon points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9" fill="white"/>
+            </svg>
+          </div>
+          <div class="fb-info">
+            Công ty TNHH Giáo dục Việt Tinh Nguyên<br>
+            Trụ sở chính: 115/41/64 Lê Văn Sỹ,<br>
+            Phường Phú Nhuận, Thành phố Hồ Chí Minh<br>
+            Tên thương hiệu: Việt Tinh Nguyên
+          </div>
+        </div>
+        <div class="fb-right">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</footer>
+
+<script>
+  /* ── Category nav active switch ── */
+  function selectCat(el) {
+    document.querySelectorAll('.cat-item').forEach(function(i){ i.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  /* ── Position gray deco bar ──
+     Aligns with the 2nd row of small blog cards */
+  (function() {
+    function positionDeco() {
+      var mainWrap = document.querySelector('.main-wrap');
+      var grid     = document.querySelector('.blog-grid');
+      var deco     = document.getElementById('decoMid');
+      if (!mainWrap || !grid || !deco) return;
+
+      var cards = grid.querySelectorAll('.b-card');
+      if (cards.length < 3) return;
+
+      /* 2nd row starts at card index 2 (0-based), midpoint of that card */
+      var card3 = cards[2];
+      var gridRect = grid.getBoundingClientRect();
+      var card3Rect = card3.getBoundingClientRect();
+      var wrapRect = mainWrap.getBoundingClientRect();
+
+      /* mid-y of card3 image relative to mainWrap */
+      var imgMid = (card3Rect.top - wrapRect.top) + (card3.querySelector('.b-img').offsetHeight / 2);
+      deco.style.top = imgMid + 'px';
+    }
+
+    /* Run after layout settles */
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', positionDeco);
+    } else {
+      requestAnimationFrame(positionDeco);
+    }
+    window.addEventListener('resize', positionDeco);
+  })();
+</script>
+</body>
+</html>

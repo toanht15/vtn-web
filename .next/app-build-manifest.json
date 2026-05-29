@@ -1,0 +1,68 @@
+{
+  "pages": {
+    "/_not-found/page": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/chunks/app/_not-found/page-fe82fef1012a5c73.js"
+    ],
+    "/layout": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/css/909c7d05acebb1a1.css",
+      "static/chunks/app/layout-842a487e7a4ae59d.js"
+    ],
+    "/blog/page": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/chunks/400-a017da0691df664d.js",
+      "static/chunks/386-40a24475dcf95d88.js",
+      "static/chunks/397-7ae33fd7286036d5.js",
+      "static/chunks/app/blog/page-b2cab88285f8111e.js"
+    ],
+    "/lien-he/page": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/chunks/400-a017da0691df664d.js",
+      "static/chunks/386-40a24475dcf95d88.js",
+      "static/chunks/785-be834d26ed19d660.js",
+      "static/chunks/397-7ae33fd7286036d5.js",
+      "static/chunks/app/lien-he/page-c8f9ab38bbcd96aa.js"
+    ],
+    "/page": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/chunks/400-a017da0691df664d.js",
+      "static/chunks/386-40a24475dcf95d88.js",
+      "static/chunks/397-7ae33fd7286036d5.js",
+      "static/chunks/app/page-c3c4ebc543a5e7bf.js"
+    ],
+    "/khoa-hoc/page": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/chunks/400-a017da0691df664d.js",
+      "static/chunks/386-40a24475dcf95d88.js",
+      "static/chunks/397-7ae33fd7286036d5.js",
+      "static/chunks/app/khoa-hoc/page-f05295632606fcf8.js"
+    ],
+    "/gioi-thieu/page": [
+      "static/chunks/webpack-33af945133a939f2.js",
+      "static/chunks/6fe292aa-e0ec2ab9f0ce6bb7.js",
+      "static/chunks/146-1bafdb6c616a2346.js",
+      "static/chunks/main-app-884f1a50a771ee08.js",
+      "static/chunks/400-a017da0691df664d.js",
+      "static/chunks/app/gioi-thieu/page-d1970ee6e628868e.js"
+    ]
+  }
+}
