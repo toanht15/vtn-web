@@ -87,10 +87,11 @@ export default function HomePage() {
   return (
     <SitePageShell
       headerClassName="relative h-[330px] overflow-hidden bg-vtn-lavender"
+      headerInnerClassName="h-full"
       headerProps={{ logoVariant: "grid" }}
       headerBackground={
         <>
-          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(62%_84%_at_50%_0%)]" />
+          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_118%_at_50%_-18%)]" />
           <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(47%_22%_at_50%_0%)]" />
           <button
             className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
@@ -102,7 +103,7 @@ export default function HomePage() {
         </>
       }
       headerContent={
-        <div className="relative z-20 mt-[54px] flex justify-center px-4">
+        <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
           <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
             <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
               Tìm muốn tìm hiểu thêm về khóa bồi dưỡng
@@ -196,12 +197,12 @@ export default function HomePage() {
                   </button>
                 ))}
               </div>
-              <div className="grid min-w-0 gap-6 p-6 md:grid-cols-[minmax(0,1fr)_260px]">
+              <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
                 <div>
-                  <h3 className="text-lg font-black text-vtn-purple">
+                  <h3 className="text-lg font-black text-white">
                     Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
                   </h3>
-                  <p className="mt-4 text-sm leading-7 text-[#3f3f3f]">
+                  <p className="mt-4 text-sm leading-7 text-white/85">
                     <strong>Giảng viên:</strong> ThS. Hoàng Quang Trường, ThS. Lê Thị Thái,
                     ThS. Nguyễn Trọng Tín, ThS. Nguyễn Hoài An
                     <br />
@@ -214,7 +215,7 @@ export default function HomePage() {
                   </p>
                   <div className="mt-6 flex flex-wrap items-center gap-5">
                     <Button className="btn-lime h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
-                    <div className="text-xs text-[#6b5eb8]">
+                    <div className="text-xs text-white/80">
                       <span>Thời gian đăng ký còn lại</span>
                       <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">
                         {countdown}
@@ -312,10 +313,10 @@ export default function HomePage() {
         <div className="mx-auto mt-8 w-full max-w-4xl overflow-hidden px-4">
           <div
             className="flex gap-5 transition-transform duration-300"
-            style={{ transform: `translateX(-${slide * 320}px)` }}
+            style={{ transform: `translateX(-${slide * 270}px)` }}
           >
             {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="placeholder-block h-[190px] w-[300px] shrink-0 rounded-2xl" />
+              <div key={item} className="placeholder-block h-[360px] w-[250px] shrink-0 rounded-2xl" />
             ))}
           </div>
         </div>
