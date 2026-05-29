@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
-import { SiteFooter } from "@/components/site/site-footer"
-import { SiteHeader } from "@/components/site/site-header"
+import { SitePageShell } from "@/components/site/site-page-shell"
 import { courseCategories, newsPosts, offers, partnerBadges } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
@@ -86,35 +85,39 @@ export default function HomePage() {
   }, [newsTab])
 
   return (
-    <main>
-      <section className="relative h-[330px] overflow-hidden bg-vtn-lavender">
-        <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(62%_84%_at_50%_0%)]" />
-        <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(47%_22%_at_50%_0%)]" />
-        <SiteHeader />
+    <SitePageShell
+      headerClassName="relative h-[330px] overflow-hidden bg-vtn-lavender"
+      headerProps={{ logoVariant: "grid" }}
+      headerBackground={
+        <>
+          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(62%_84%_at_50%_0%)]" />
+          <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(47%_22%_at_50%_0%)]" />
+          <button
+            className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
+            onClick={() => document.getElementById("partners")?.scrollIntoView()}
+            aria-label="Cuộn tới đối tác"
+          >
+            <ChevronDown className="h-4 w-4" />
+          </button>
+        </>
+      }
+      headerContent={
         <div className="relative z-20 mt-[54px] flex justify-center px-4">
           <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
-            <span className="hidden shrink-0 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white sm:inline">
+            <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
               Tìm muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
             <Input
               className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
               placeholder="Nhập thông tin bạn muốn tìm kiếm..."
             />
-            <Button size="icon" className="h-8 w-8 rounded-full bg-white/20 hover:bg-white/30">
-              <Search className="h-3.5 w-3.5" />
+            <Button size="icon" className="h-8 w-8 rounded-full  hover:bg-white/30">
+              <Search className="h-6 w-6" />
             </Button>
           </div>
         </div>
-        <div className="deco-bar deco-left top-[136px]" />
-        <button
-          className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
-          onClick={() => document.getElementById("partners")?.scrollIntoView()}
-          aria-label="Cuộn tới đối tác"
-        >
-          <ChevronDown className="h-4 w-4" />
-        </button>
-      </section>
-
+      }
+    >
       <section id="partners" className="py-12">
         <h2 className="section-title">Đối tác uy tín</h2>
         <div className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-center gap-2 px-3 sm:gap-4 sm:px-5">
@@ -144,7 +147,6 @@ export default function HomePage() {
       </section>
 
       <section className="relative py-12">
-        <div className="deco-bar deco-left top-24" />
         <h2 className="section-title">Khám phá các khoá học</h2>
         <p className="section-sub">
           Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ
@@ -244,8 +246,6 @@ export default function HomePage() {
           ))}
         </div>
         <Container className="relative mt-8">
-          <div className="deco-bar deco-left top-24" />
-          <div className="deco-bar deco-right top-[310px]" />
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
               <Card key={`${post.title}-${index}`} className="overflow-hidden rounded-2xl border-0 shadow-sm">
@@ -270,7 +270,6 @@ export default function HomePage() {
       </section>
 
       <section className="relative py-12">
-        <div className="deco-bar deco-right top-16" />
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
         <Container className="mt-8 grid gap-5 md:grid-cols-3">
           {offers.map((offer, index) => (
@@ -331,8 +330,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
-      <SiteFooter />
-    </main>
+    </SitePageShell>
   )
 }

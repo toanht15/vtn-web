@@ -8,8 +8,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Container } from "@/components/site/container"
-import { SiteFooter } from "@/components/site/site-footer"
-import { SiteHeader } from "@/components/site/site-header"
+import { SitePageShell } from "@/components/site/site-page-shell"
 import { courseCategories, offers } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
@@ -55,9 +54,10 @@ export default function CoursesPage() {
   }
 
   return (
-    <main>
-      <section className="bg-vtn-purple text-white">
-        <SiteHeader logoVariant="grid" lightLogo />
+    <SitePageShell
+      headerClassName="bg-vtn-purple text-white"
+      headerProps={{ logoVariant: "grid", lightLogo: true }}
+      headerContent={
         <div className="flex min-h-[190px] flex-col items-center justify-center gap-5 px-4 pb-12 text-center">
           <h1 className="text-[34px] font-black">Danh mục khoá học</h1>
           <button className="inline-flex items-center gap-3 rounded-full bg-vtn-red px-5 py-2 text-xs font-black shadow-lg">
@@ -67,8 +67,8 @@ export default function CoursesPage() {
             </span>
           </button>
         </div>
-      </section>
-
+      }
+    >
       <section className="bg-vtn-dark py-8">
         <Container className="flex items-center gap-4 overflow-hidden">
           <button className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/10" onClick={() => rotateCategory(-1)}>
@@ -271,8 +271,6 @@ export default function CoursesPage() {
           </div>
         </Container>
       </section>
-
-      <SiteFooter />
-    </main>
+    </SitePageShell>
   )
 }

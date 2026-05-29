@@ -5,23 +5,23 @@ import { Mail, MessageCircle, Search } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
-import { SiteFooter } from "@/components/site/site-footer"
-import { SiteHeader } from "@/components/site/site-header"
+import { SitePageShell } from "@/components/site/site-page-shell"
 import { faqs } from "@/lib/site-data"
 
 export default function ContactPage() {
   return (
-    <main>
-      <section className="relative overflow-hidden bg-vtn-lavender">
+    <SitePageShell
+      headerClassName="relative overflow-hidden bg-vtn-lavender"
+      headerBackground={
         <div className="absolute left-1/2 top-0 h-[260px] w-[620px] -translate-x-1/2 rounded-b-[60%] bg-vtn-red" />
-        <div className="relative z-10">
-          <SiteHeader logoVariant="grid" />
-          <h1 className="pb-16 pt-12 text-center text-[34px] font-black text-white">
-            Câu hỏi thường gặp
-          </h1>
-        </div>
-      </section>
-
+      }
+      headerProps={{ logoVariant: "grid" }}
+      headerContent={
+        <h1 className="pb-16 pt-12 text-center text-[34px] font-black text-white">
+          Câu hỏi thường gặp
+        </h1>
+      }
+    >
       <section className="-mt-7 px-4">
         <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl overflow-hidden rounded-[22px] bg-white shadow-xl">
           {faqs.map((faq, index) => (
@@ -94,10 +94,7 @@ export default function ContactPage() {
           <Input className="h-8 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0" placeholder="Bạn muốn tìm thông tin gì" />
           <Search className="h-3.5 w-3.5" />
         </div>
-        <div className="deco-bar deco-left left-auto right-0 top-1/2 hidden md:block" />
       </section>
-
-      <SiteFooter />
-    </main>
+    </SitePageShell>
   )
 }
