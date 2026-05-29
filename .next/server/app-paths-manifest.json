@@ -1,7 +1,4 @@
 {
   "/page": "app/page.js",
-  "/khoa-hoc/page": "app/khoa-hoc/page.js",
-  "/blog/page": "app/blog/page.js",
-  "/lien-he/page": "app/lien-he/page.js",
-  "/gioi-thieu/page": "app/gioi-thieu/page.js"
+  "/khoa-hoc/page": "app/khoa-hoc/page.js"
 }
