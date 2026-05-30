@@ -18,6 +18,8 @@ export type BlogPost = {
   meta: string
   excerpt?: string
   tag?: string
+  slug?: string
+  body?: string
 }
 
 export type FaqItem = {

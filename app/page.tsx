@@ -12,6 +12,8 @@ import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { useChatModal } from "@/components/site/chat-modal"
+import { BlogPostModal } from "@/components/site/blog-post-modal"
+import type { BlogPost } from "@/lib/types"
 import { courseCategories, newsPosts, offers, partnerBadges } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
@@ -78,6 +80,7 @@ function StatCounter({ value }: { value: number }) {
 export default function HomePage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
+  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
   const countdownTarget = useRef(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
   const countdown = useCountdown(countdownTarget.current)
   const [sidebar, setSidebar] = useState(0)
@@ -274,7 +277,7 @@ export default function HomePage() {
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
-              <Card key={`${post.title}-${index}`} className="overflow-hidden rounded-2xl border-0 shadow-sm">
+              <Card key={`${post.title}-${index}`} className="overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md" onClick={() => setSelectedPost(post)}>
                 <div className="placeholder-block h-44" />
                 <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-black leading-snug">{post.title}</h3>
@@ -350,6 +353,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
     </SitePageShell>
   )
 }
