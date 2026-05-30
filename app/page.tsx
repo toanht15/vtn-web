@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
+import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { courseCategories, newsPosts, offers, partnerBadges } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
@@ -279,13 +280,7 @@ export default function HomePage() {
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
         <Container className="mt-8 grid max-w-5xl gap-5 md:grid-cols-3">
           {offers.map((offer, index) => (
-            <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-              <div className="placeholder-block h-52" />
-              <div className="flex items-center justify-between bg-vtn-purple p-4 text-white">
-                <h3 className="text-sm font-black leading-snug">{offer.title}</h3>
-                <span className="text-3xl leading-none">›</span>
-              </div>
-            </Card>
+            <OfferCard key={index} title={offer.title} />
           ))}
         </Container>
       </section>
