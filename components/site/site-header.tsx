@@ -19,7 +19,7 @@ export function SiteHeader({
   const pathname = usePathname()
 
   return (
-    <header className={cn("site-header", lightLogo && "text-white")}>
+    <header className={cn("site-header", lightLogo && "site-header-light text-white")}>
       <Link className="logo-link" href="/">
         <LogoMark compact={logoVariant === "grid"} />
         <span>
@@ -36,7 +36,7 @@ export function SiteHeader({
           <Link
             key={item.href}
             href={item.href}
-            className={cn(pathname === item.href && "active")}
+            className={cn(pathname === item.href && (lightLogo ? "active-light" : "active"))}
           >
             {item.label}
           </Link>

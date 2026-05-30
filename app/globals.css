@@ -219,6 +219,12 @@
     border-color: #5142f3;
   }
 
+  .site-header-light .site-nav a:hover,
+  .site-nav a.active-light {
+    color: #d4f500;
+    border-color: #d4f500;
+  }
+
   .logo-link {
     display: inline-flex;
     align-items: center;

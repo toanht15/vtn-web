@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, useMemo, useState } from "react"
+import { FormEvent, useState } from "react"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -24,20 +24,6 @@ export default function CoursesPage() {
   const [openSyllabus, setOpenSyllabus] = useState(true)
   const [status, setStatus] = useState("")
 
-  const categoryTransforms = useMemo(() => {
-    const maxAngle = 33
-    const rad = (maxAngle * Math.PI) / 180
-    const edgeDrop = 60
-    const radius = edgeDrop / (1 - Math.cos(rad))
-    return courseCategories.map((_, index) => {
-      const t = (index - (courseCategories.length - 1) / 2) / ((courseCategories.length - 1) / 2)
-      const theta = t * rad
-      const y = radius * (1 - Math.cos(theta))
-      const angle = t * maxAngle
-      return `translateY(${y.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`
-    })
-  }, [])
-
   function rotateCategory(dir: number) {
     setCategory((value) => (value + dir + courseCategories.length) % courseCategories.length)
   }
@@ -58,7 +44,7 @@ export default function CoursesPage() {
       headerClassName="bg-vtn-purple text-white"
       headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
-        <div className="flex min-h-[190px] flex-col items-center justify-center gap-5 px-4 pb-12 text-center">
+        <Container className="flex min-h-[380px] flex-wrap items-end justify-between gap-5 pb-12">
           <h1 className="text-[34px] font-black">Danh mục khoá học</h1>
           <button className="inline-flex items-center gap-3 rounded-full bg-vtn-red px-5 py-2 text-xs font-black shadow-lg">
             Khoá học muốn tìm
@@ -66,71 +52,73 @@ export default function CoursesPage() {
               <Search className="h-3 w-3" />
             </span>
           </button>
-        </div>
+        </Container>
       }
     >
       <section className="bg-vtn-dark py-8">
         <Container className="flex items-center gap-4 overflow-hidden">
-          <button className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/10" onClick={() => rotateCategory(-1)}>
-            <ChevronLeft />
+          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/10" onClick={() => rotateCategory(-1)}>
+            <ChevronLeft className="h-9 w-9" />
           </button>
-          <div className="flex min-h-[120px] flex-1 items-start justify-center gap-3 overflow-hidden">
+          <div className="flex min-h-[96px] flex-1 items-start justify-center overflow-hidden">
             {courseCategories.map((item, index) => (
               <button
                 key={item.label}
                 className={cn(
-                  "h-[58px] w-[116px] shrink-0 rounded-full border border-white/35 px-3 text-[11px] font-black leading-tight text-white transition",
-                  category === index && "bg-vtn-lime text-vtn-dark",
+                  "h-[64px] w-[118px] shrink-0 border-l border-white/20 px-3 text-[11px] font-black leading-tight text-white/55 transition hover:text-white",
+                  category === index && "text-white",
                 )}
-                style={{ transform: categoryTransforms[index] }}
                 onClick={() => setCategory(index)}
               >
                 {item.label}
               </button>
             ))}
           </div>
-          <button className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white hover:bg-white/10" onClick={() => rotateCategory(1)}>
-            <ChevronRight />
+          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/10" onClick={() => rotateCategory(1)}>
+            <ChevronRight className="h-9 w-9" />
           </button>
         </Container>
       </section>
 
       <section className="py-8">
-        <Container className="flex flex-wrap justify-center gap-4">
-          <div className="flex overflow-hidden rounded-full bg-vtn-purple p-1 text-white">
+        <Container className="grid gap-4 md:grid-cols-2">
+          <div className="flex h-14 w-full items-center overflow-hidden rounded-full bg-vtn-purple p-1 text-white">
+            <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
             {universities.map((item, index) => (
               <button
                 key={item}
                 className={cn(
-                  "whitespace-pre-line rounded-full px-5 py-2 text-[11px] font-black leading-tight",
-                  university === index && "bg-white text-vtn-purple",
+                  "h-full flex-1 whitespace-pre-line rounded-full px-4 text-[11px] font-bold leading-tight text-white/75 transition hover:text-white",
+                  university === index && "font-black text-white",
                 )}
                 onClick={() => setUniversity(index)}
               >
                 {item}
               </button>
             ))}
-            <span className="grid w-9 place-items-center">
+            <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10">
               <ChevronRight className="h-4 w-4" />
-            </span>
+            </button>
           </div>
-          <div className="no-scrollbar flex max-w-full items-center gap-2 overflow-x-auto rounded-full bg-vtn-lime p-1">
-            <button className="grid h-8 w-8 place-items-center rounded-full hover:bg-black/10">
+          <div className="no-scrollbar flex h-14 w-full items-center gap-2 overflow-x-auto rounded-full bg-vtn-lime p-1">
+            <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10">
               <ChevronLeft className="h-4 w-4" />
             </button>
             {codes.map((item, index) => (
               <button
                 key={item}
                 className={cn(
-                  "shrink-0 rounded-full px-4 py-2 text-xs font-black",
-                  code === index && "bg-vtn-dark text-vtn-lime",
+                  "h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/55 transition hover:text-vtn-dark",
+                  code === index && "font-black text-vtn-dark",
                 )}
                 onClick={() => setCode(index)}
               >
                 {item}
               </button>
             ))}
-            <button className="grid h-8 w-8 place-items-center rounded-full hover:bg-black/10">
+            <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -244,13 +232,16 @@ export default function CoursesPage() {
         </Container>
       </section>
 
-      <div className="h-20 bg-[#c9c4ec]" />
-      <div className="-mt-10 flex justify-center gap-8 px-4">
-        <Button className="btn-lime h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
-        <a className="inline-flex items-center gap-3 text-sm font-black" href="#related">
-          Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
-        </a>
-      </div>
+      <Container className="-mt-5">
+        <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="flex flex-wrap items-center justify-between gap-8">
+            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
+            <a className="inline-flex items-center gap-3 text-sm font-black" href="#related">
+              Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
+            </a>
+          </div>
+        </div>
+      </Container>
 
       <section id="related" className="py-14">
         <Container>
@@ -258,7 +249,7 @@ export default function CoursesPage() {
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {offers.map((item, index) => (
               <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                <div className="placeholder-block h-40" />
+                <div className="placeholder-block h-52" />
                 <div className="flex items-center justify-between bg-vtn-purple p-4 text-white">
                   <h3 className="text-sm font-black leading-snug">{item.title}</h3>
                   <span className="text-3xl leading-none">›</span>
@@ -267,7 +258,7 @@ export default function CoursesPage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]">Khám phá thêm</Button>
+            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]">Khám phá thêm</Button>
           </div>
         </Container>
       </section>
