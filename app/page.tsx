@@ -86,13 +86,13 @@ export default function HomePage() {
 
   return (
     <SitePageShell
-      headerClassName="relative h-[330px] overflow-hidden bg-vtn-lavender"
+      headerClassName="relative h-[430px] overflow-hidden bg-vtn-lavender"
       headerInnerClassName="h-full"
       headerProps={{ logoVariant: "grid" }}
       headerBackground={
         <>
-          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_118%_at_50%_-18%)]" />
-          <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(47%_22%_at_50%_0%)]" />
+          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_90%_at_50%_0%)]" />
+          <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(46%_20%_at_50%_0%)]" />
           <button
             className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
             onClick={() => document.getElementById("partners")?.scrollIntoView()}
