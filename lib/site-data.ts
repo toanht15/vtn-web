@@ -45,21 +45,25 @@ export const newsPosts: BlogPost[] = [
   {
     title: "Hot tháng 7 – Giảm 200K cho các khóa học nghiệp vụ sư phạm!",
     meta: "24/5/2026 · 2.8K lượt xem",
+    excerpt: "Những thay đổi trong hệ thống giáo dục và nhu cầu bồi dưỡng nghiệp vụ.",
     tag: "Ưu đãi",
   },
   {
     title: "Bộ trưởng Bộ GD&ĐT Hoàng Minh Sơn: Rà soát các hội thi để giáo viên tập trung vào chuyên môn.",
     meta: "24/5/2026 · 2.8K lượt xem",
+    excerpt: "Những thay đổi trong hệ thống giáo dục và nhu cầu bồi dưỡng nghiệp vụ.",
     tag: "Tin tức",
   },
   {
     title: "Lịch khai giảng các lớp bồi dưỡng nghiệp vụ hè 2026.",
     meta: "24/5/2026 · 2.8K lượt xem",
+    excerpt: "Những thay đổi trong hệ thống giáo dục và nhu cầu bồi dưỡng nghiệp vụ.",
     tag: "Sự kiện",
   },
   {
     title: "Học online vẫn tốt như offline khi có lộ trình và hỗ trợ đúng lúc.",
     meta: "24/5/2026 · 2.8K lượt xem",
+    excerpt: "Những thay đổi trong hệ thống giáo dục và nhu cầu bồi dưỡng nghiệp vụ.",
     tag: "Cộng đồng",
   },
 ]
