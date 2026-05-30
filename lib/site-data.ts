@@ -17,6 +17,10 @@ export const courseCategories: CourseCategory[] = [
   { label: "Chuyên viên" },
   { label: "Chuyên viên chính" },
   { label: "Kế toán viên" },
+  { label: "Quản lý giáo dục" },
+  { label: "Nghiệp vụ sư phạm" },
+  { label: "Tiếng Anh chứng chỉ" },
+  { label: "Quản trị nhân sự" },
 ]
 
 export const partnerBadges: PartnerBadge[] = [
