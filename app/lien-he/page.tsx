@@ -13,9 +13,9 @@ export default function ContactPage() {
     <SitePageShell
       headerClassName="relative overflow-hidden bg-vtn-lavender"
       headerBackground={
-        <div className="absolute left-1/2 top-0 h-[260px] w-[620px] -translate-x-1/2 rounded-b-[60%] bg-vtn-red" />
+        <div className="absolute inset-x-0 top-0 h-[260px] bg-vtn-red" />
       }
-      headerProps={{ logoVariant: "grid" }}
+      headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <h1 className="pb-16 pt-12 text-center text-[34px] font-black text-white">
           Câu hỏi thường gặp
@@ -23,9 +23,9 @@ export default function ContactPage() {
       }
     >
       <section className="-mt-7 px-4">
-        <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl overflow-hidden rounded-[22px] bg-white shadow-xl">
+        <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, index) => (
-            <AccordionItem key={faq.question} value={`item-${index}`} className="border-white/10">
+            <AccordionItem key={faq.question} value={`item-${index}`} className="overflow-hidden rounded-[22px] border-0 shadow-xl">
               <AccordionTrigger className="bg-vtn-purple px-5 py-4 text-left text-sm font-black text-white hover:no-underline data-[state=open]:bg-[#4636e8]">
                 {faq.question}
               </AccordionTrigger>
@@ -50,9 +50,9 @@ export default function ContactPage() {
                 className="h-full min-h-[350px] w-full border-0"
               />
             </div>
-            <div className="p-7">
-              <h3 className="text-xl font-black text-vtn-purple">Tại TP. HCM</h3>
-              <div className="mt-5 space-y-5 text-sm leading-7">
+            <div className="bg-vtn-dark p-7">
+              <h3 className="text-xl font-black text-white">Tại TP. HCM</h3>
+              <div className="mt-5 space-y-5 text-sm leading-7 text-white/85">
                 <p>
                   <strong>Văn phòng tuyển sinh:</strong> 154/30/3 Phạm Văn Hai, Phường Tân
                   Sơn Hòa, Thành phố Hồ Chí Minh
@@ -60,7 +60,7 @@ export default function ContactPage() {
                 <p>
                   <strong>Thời gian làm việc: từ thứ 2 đến thứ 6</strong> (trừ thứ 7, Chủ
                   nhật và các ngày lễ) | Từ 9:00 - 12:00 sáng đến 13:30 - 17:30
-                  <span className="mt-2 block text-xs text-[#777]">
+                  <span className="mt-2 block text-xs text-white/50">
                     Lưu ý: Khi đến trực tiếp Văn phòng tuyển sinh vui lòng mặc trang phục
                     lịch sự với gọi trước tư vấn viên hỗ trợ.
                   </span>
@@ -68,12 +68,12 @@ export default function ContactPage() {
                 <p>
                   <strong>Nhận hồ sơ online:</strong> 115/41/64 Lê Văn Sỹ, Phường Phú Nhuận,
                   Thành phố Hồ Chí Minh.
-                  <span className="mt-2 block text-xs text-[#777]">
+                  <span className="mt-2 block text-xs text-white/50">
                     Lưu ý: Nếu hồ sơ trực tiếp vui lòng đến Văn phòng tuyển sinh, không
                     nhận hồ sơ trực tiếp tại địa chỉ này.
                   </span>
                 </p>
-                <div className="rounded-full bg-vtn-dark px-5 py-3 text-center text-sm font-black text-white">
+                <div className="rounded-full bg-white/10 px-5 py-3 text-center text-sm font-black text-white">
                   Hotline: 038.260.2840 (Phòng Đào tạo)
                 </div>
               </div>

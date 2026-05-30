@@ -74,8 +74,11 @@ function StatCounter({ value }: { value: number }) {
 }
 
 export default function HomePage() {
-  const countdown = useCountdown("2026-06-03T23:59:59")
+  const countdownTarget = useRef(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
+  const countdown = useCountdown(countdownTarget.current)
   const [sidebar, setSidebar] = useState(0)
+  const [sidebarOffset, setSidebarOffset] = useState(0)
+  const SIDEBAR_VISIBLE = 6
   const [university, setUniversity] = useState(0)
   const [newsTab, setNewsTab] = useState(0)
   const [slide, setSlide] = useState(0)
@@ -120,31 +123,36 @@ export default function HomePage() {
         </div>
       }
     >
-      <section id="partners" className="py-12">
+      <section id="partners" className="overflow-hidden py-12">
         <h2 className="section-title">Đối tác uy tín</h2>
-        <div className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-center gap-2 px-3 sm:gap-4 sm:px-5">
-          {partnerBadges.map((partner, index) => (
-            <div key={partner.label} className="contents">
-              <span
-                className="rounded-full"
-                style={{
-                  width: index % 2 ? 18 : 14,
-                  height: index % 2 ? 18 : 14,
-                  background: index % 3 === 0 ? "#d4f500" : index % 3 === 1 ? "#ef493d" : "#5142f3",
-                }}
-              />
-              <span
-                className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-black leading-tight text-white shadow-[0_3px_16px_rgba(0,0,0,.18)]"
-                style={{
-                  background: partner.background,
-                  "--partner-size": `${partner.size}px`,
-                  "--partner-font": `${partner.fontSize}px`,
-                } as CSSProperties}
-              >
-                {partner.label}
-              </span>
-            </div>
-          ))}
+        <div className="mt-6 overflow-hidden">
+          <div className="flex w-max items-center gap-3 [animation:marquee_30s_linear_infinite] will-change-transform sm:gap-5">
+            {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
+              const i = index % partnerBadges.length
+              return (
+                <div key={index} className="contents">
+                  <span
+                    className="shrink-0 rounded-full"
+                    style={{
+                      width: i % 2 ? 18 : 14,
+                      height: i % 2 ? 18 : 14,
+                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#ef493d" : "#5142f3",
+                    }}
+                  />
+                  <span
+                    className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-black leading-tight text-white shadow-[0_3px_16px_rgba(0,0,0,.18)]"
+                    style={{
+                      background: partner.background,
+                      "--partner-size": `${partner.size}px`,
+                      "--partner-font": `${partner.fontSize}px`,
+                    } as CSSProperties}
+                  >
+                    {partner.label}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </section>
 
@@ -156,28 +164,35 @@ export default function HomePage() {
         </p>
         <Container className="mt-8 max-w-5xl">
           <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
-            <aside className="overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
+            <aside className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
               <button
-                className="grid w-full place-items-center p-2 text-vtn-purple hover:bg-vtn-purple/5"
-                onClick={() => setSidebar((value) => Math.max(0, value - 1))}
+                className="grid w-full shrink-0 place-items-center p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
+                disabled={sidebarOffset === 0}
               >
                 <ChevronUp className="h-5 w-5" />
               </button>
-              {courseCategories.slice(0, 6).map((category, index) => (
-                <button
-                  key={category.label}
-                  className={cn(
-                    "w-full border-t border-[#8d7be8]/20 px-4 py-3 text-left text-[12.5px] font-bold leading-snug transition",
-                    sidebar === index && "bg-vtn-purple text-white",
-                  )}
-                  onClick={() => setSidebar(index)}
-                >
-                  {category.label}
-                </button>
-              ))}
+              <div className="flex-1">
+                {courseCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
+                  const globalIndex = sidebarOffset + index
+                  return (
+                    <button
+                      key={category.label}
+                      className={cn(
+                        "w-full border-t border-[#8d7be8]/20 px-4 py-3 text-left text-[12.5px] font-bold leading-snug transition",
+                        sidebar === globalIndex ? "text-vtn-purple" : "text-vtn-dark/60 hover:text-vtn-dark",
+                      )}
+                      onClick={() => setSidebar(globalIndex)}
+                    >
+                      {category.label}
+                    </button>
+                  )
+                })}
+              </div>
               <button
-                className="grid w-full place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-purple hover:bg-vtn-purple/5"
-                onClick={() => setSidebar((value) => Math.min(5, value + 1))}
+                className="mt-auto grid w-full shrink-0 place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
+                disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
               >
                 <ChevronDown className="h-5 w-5" />
               </button>
@@ -190,7 +205,7 @@ export default function HomePage() {
                     key={item}
                     className={cn(
                       "max-w-[210px] shrink-0 rounded-full px-4 py-2 text-xs font-black text-white/85 transition",
-                      university === index && "bg-white text-vtn-purple",
+                      university === index && "text-white",
                     )}
                     onClick={() => setUniversity(index)}
                   >
