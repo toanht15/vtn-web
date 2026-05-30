@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Container } from "@/components/site/container"
+import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { courseCategories, offers } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
@@ -248,13 +249,7 @@ export default function CoursesPage() {
           <h2 className="section-title">Khoá học liên quan</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {offers.map((item, index) => (
-              <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                <div className="placeholder-block h-52" />
-                <div className="flex items-center justify-between bg-vtn-purple p-4 text-white">
-                  <h3 className="text-sm font-black leading-snug">{item.title}</h3>
-                  <span className="text-3xl leading-none">›</span>
-                </div>
-              </Card>
+              <OfferCard key={index} title={item.title} />
             ))}
           </div>
           <div className="mt-8 text-center">

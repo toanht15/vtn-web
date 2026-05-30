@@ -1,12 +1,21 @@
 "use client"
 
 import { useState } from "react"
-import { BookOpen, Bot, Building2, Search } from "lucide-react"
+import { Bot, Building2, ChevronRight, Search } from "lucide-react"
+
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  )
+}
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
+import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { newsPosts, offers } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
@@ -19,17 +28,17 @@ export default function BlogPage() {
   return (
     <SitePageShell headerClassName="bg-vtn-lavender" headerProps={{ logoVariant: "grid" }}>
       <section className="px-4 py-5">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center overflow-hidden rounded-full bg-vtn-purple p-2 text-white">
+        <div className="mx-auto flex max-w-4xl items-center overflow-hidden rounded-full bg-vtn-purple p-2 text-white">
           {categories.map((category, index) => (
             <button
               key={`${category}-${index}`}
               className={cn(
-                "flex min-h-10 items-center gap-2 px-5 text-xs font-black transition hover:bg-white/10",
+                "flex flex-1 justify-center min-h-10 items-center gap-2 px-2 text-xs font-black transition hover:bg-white/10",
                 active === index && "rounded-full bg-white/20",
               )}
               onClick={() => setActive(index)}
             >
-              {category === "school" ? <Building2 className="h-4 w-4" /> : category === "docs" ? <BookOpen className="h-4 w-4" /> : category}
+              {category === "school" ? <Building2 className="h-4 w-4" /> : category === "docs" ? <FacebookIcon className="h-4 w-4" /> : category}
             </button>
           ))}
         </div>
@@ -49,20 +58,22 @@ export default function BlogPage() {
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {newsPosts.slice(0, 6).map((post, index) => (
                   <Card key={`${post.title}-${index}`} data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                    <div data-img className="placeholder-block h-32" />
+                    <div data-img className="placeholder-block h-[166px]" />
                     <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
                       <div className="min-w-0 flex-1">
                         <div className="text-[11px] font-bold text-white/75">{post.meta}</div>
                         <h3 className="mt-1 text-sm font-black leading-snug">{post.title}</h3>
                       </div>
-                      <span className="text-3xl leading-none">›</span>
+                      <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] bg-vtn-red">
+                        <ChevronRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+                      </span>
                     </div>
                   </Card>
                 ))}
               </div>
 
               <div className="mt-8 text-center">
-                <Button className="btn-red h-auto hover:bg-[#e03c31]">Xem thêm</Button>
+                <Button className=" bg-vtn-red h-auto hover:bg-[#e03c31]">Xem thêm</Button>
               </div>
             </div>
 
@@ -70,13 +81,7 @@ export default function BlogPage() {
               <h2 className="text-[28px] font-black text-vtn-purple">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-5">
                 {offers.map((offer, index) => (
-                  <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                    <div className="placeholder-block h-28" />
-                    <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
-                      <h3 className="flex-1 text-sm font-black leading-snug">{offer.title}</h3>
-                      <span className="text-3xl leading-none">›</span>
-                    </div>
-                  </Card>
+                  <OfferCard key={index} title={offer.title} />
                 ))}
               </div>
 
