@@ -209,6 +209,11 @@ export default function HomePage() {
                     <strong>Thời gian:</strong> 05/2026 - 07/2026 | Cuối tuần thứ 2, 3 - 4h
                     <br />
                     <strong>Đối tượng:</strong> Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
                     hành chính sự nghiệp
                     <br />
                     <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
