@@ -1,125 +1,184 @@
 import type { Metadata } from "next"
+import type { SVGProps } from "react"
 import Link from "next/link"
-import { ArrowLeft, BookOpen, Calendar, Globe2, GraduationCap, ShieldCheck, Star, Users } from "lucide-react"
+import {
+  ArrowLeft,
+  BadgeCheck,
+  BookOpen,
+  Building2,
+  Calendar,
+  ClipboardList,
+  FileText,
+  Globe2,
+  GraduationCap,
+  Newspaper,
+  School,
+  ShieldCheck,
+  Users,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { LogoMark } from "@/components/site/icons"
+import { FacebookIcon, GlobeIcon, LogoMark } from "@/components/site/icons"
 
 export const metadata: Metadata = {
   title: "Giới thiệu",
   description: "Giới thiệu về Việt Tinh Nguyên và cộng đồng học tập.",
 }
 
-const iconRows = [BookOpen, AwardIcon, Calendar, Users, Calendar, ShieldCheck, BookOpen, Globe2, Star, GraduationCap]
+const iconRows = [
+  BadgeCheck,
+  ClipboardList,
+  GraduationCap,
+  Calendar,
+  School,
+  Newspaper,
+  Globe2,
+  BookOpen,
+  Building2,
+  FileText,
+  Users,
+  ShieldCheck,
+]
 
-function AwardIcon(props: React.ComponentProps<typeof Star>) {
-  return <Star {...props} />
+function RocketStairsIllustration(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 520 360" fill="none" aria-hidden="true" {...props}>
+      <circle cx="214" cy="150" r="122" fill="#d4f500" />
+      <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5">
+        <path d="M132 291h224v-20h-190v-20h190v-20h-154v-20h154v-20h-119v-20h119v-20h-84v-20h84v-20h-50" />
+        <path d="M145 223c-26 14-52 38-58 63 24-9 48-26 63-51" />
+        <path d="M108 235c-22 2-44 15-58 35 19-4 35-2 49 6" />
+        <path d="M96 267c-24 8-43 24-54 48 22-4 42-14 59-30" />
+        <path d="M134 202l89-63c42-30 77-22 103 24-15 8-34 16-58 23l-91 28z" fill="#f2f0ff" />
+        <path d="M236 152c11-9 23-7 32 4 9 12 8 24-3 34-12 10-25 8-34-4-9-11-7-24 5-34z" fill="#d4f500" />
+        <path d="M171 211l-36 34 54-18" />
+        <path d="M188 164l-45-1 33 32" />
+        <path d="M227 123c-2-30 8-48 29-54 16 17 25 38 28 64" />
+        <path d="M250 67c-12 4-19 13-20 27 11-7 22-10 35-9" />
+        <path d="M266 66c7 7 8 15 2 24" />
+        <path d="M252 103l-2 28 25 6" />
+        <path d="M225 111l-35 21 23 16" />
+      </g>
+    </svg>
+  )
+}
+
+function HandshakeIllustration(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 260 170" fill="none" aria-hidden="true" {...props}>
+      <circle cx="150" cy="84" r="68" fill="#d4f500" />
+      <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="9">
+        <path d="M37 49l36 18-31 63-36-18z" fill="#f2f0ff" />
+        <path d="M221 49l-36 18 31 63 36-18z" fill="#f2f0ff" />
+        <path d="M72 72l42-23 37 19" />
+        <path d="M181 76l-33-17-45 43c13 11 32 8 46-7l14 16c9 10 25 8 31-4" />
+        <path d="M76 119l19 21c8 8 20 8 27 0l5-5" />
+        <path d="M99 134l13 14c8 8 21 7 27-2l5-7" />
+      </g>
+    </svg>
+  )
 }
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-vtn-lavender">
-      <div className="relative mx-auto max-w-[560px] px-7 pb-12">
-        <div className="absolute left-0 right-0 top-3 h-px bg-vtn-purple/20" />
-        <header className="flex justify-center gap-2 pt-6">
-          <LogoMark compact />
-          <span className="text-[10px] font-black text-vtn-purple">Việt Tinh Nguyên</span>
+    <main className="min-h-screen overflow-hidden bg-vtn-lavender text-vtn-dark">
+      <div className="mx-auto w-full max-w-[690px] px-6 pb-16 pt-8 sm:px-0">
+        <header className="flex justify-center">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <LogoMark compact />
+            <span className="text-[10px] font-black text-vtn-purple">Việt Tinh Nguyên</span>
+          </Link>
         </header>
 
-        <Link href="/" className="mt-7 inline-flex items-center gap-2 text-[10px] font-black text-vtn-purple">
-          <span className="grid h-4 w-4 place-items-center rounded-full bg-vtn-lime">
-            <ArrowLeft className="h-2.5 w-2.5" />
-          </span>
-          Trở lại trang chủ
-        </Link>
-
-        <section className="relative mt-5 min-h-[310px]">
-          <h1 className="relative z-10 text-[22px] font-black leading-tight">
-            <span className="block text-vtn-purple">Việt Tinh Nguyên</span>
-            <span className="block">đồng hành cùng</span>
-            <span className="block">hành trình học tập</span>
-          </h1>
-          <div className="absolute left-5 top-32 h-32 w-0.5 rounded bg-vtn-lime" />
-          <p className="absolute left-8 top-[275px] max-w-[110px] text-[9px] font-black leading-snug">
-            Tư vấn tận tâm, học tập linh hoạt, chứng chỉ uy tín.
-          </p>
-          <div className="absolute right-[-42px] top-0 h-[270px] w-[340px]">
-            <div className="absolute right-[130px] top-0 h-[175px] w-[175px] rounded-full bg-vtn-lime" />
-            <svg className="absolute inset-0 h-full w-full text-vtn-purple" viewBox="0 0 340 270" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M210 160l42-84 42 84" />
-              <path d="M226 130h52" />
-              <path d="M96 224h146" />
-              <path d="M110 206h106M124 188h70M138 170h38" />
-              <path d="M170 34c36 18 60 48 70 90" />
-              <path d="M160 44l-8 52 40-34z" />
-              <circle cx="164" cy="62" r="7" />
-              <path d="M150 98l-26 34M180 84l34 22" />
-            </svg>
-          </div>
-        </section>
-
-        <section className="mt-3 flex items-center gap-4">
-          <p className="max-w-[92px] text-[9.5px] font-black leading-snug">
-            Các khóa bồi dưỡng nghiệp vụ được tổ chức linh hoạt
-          </p>
-          <div className="grid flex-1 grid-cols-5 gap-2">
-            {iconRows.map((Icon, index) => (
-              <span key={index} className="grid h-8 w-8 place-items-center rounded-full bg-white text-vtn-purple shadow-sm">
-                <Icon className="h-3.5 w-3.5" />
+        <section className="relative mt-20 grid min-h-[560px] gap-8 sm:grid-cols-[330px_1fr]">
+          <div className="relative z-10">
+            <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black text-vtn-purple">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime">
+                <ArrowLeft className="h-4 w-4" />
               </span>
-            ))}
-          </div>
-        </section>
+              Trang trước
+            </Link>
 
-        <section className="mt-14">
-          <h2 className="text-[22px] font-black leading-tight text-vtn-purple">
-            Khát vọng xây dựng
-            <br />
-            cộng đồng học tập
-          </h2>
-          <p className="mt-2 max-w-[260px] text-xs font-semibold leading-6 text-[#6b5eb8]">
-            Một không gian cùng trao đổi và học tập phát triển kỹ năng.
-          </p>
-          <div className="mt-7 grid gap-3 pl-28">
-            {[0, 1, 2, 3, 4].map((item) => (
-              <div key={item} className="placeholder-block h-[74px] rounded-[18px]" />
-            ))}
-          </div>
-        </section>
+            <h1 className="mt-11 text-[32px] font-black leading-[1.08] tracking-normal text-vtn-dark">
+              <span className="block text-vtn-purple">Việt Tinh Nguyên</span>
+              <span className="block">là bạn đồng hành</span>
+              <span className="block">phát triển công việc</span>
+              <span className="block">của bạn</span>
+            </h1>
 
-        <section className="mt-12 rounded-[24px] bg-white p-6 shadow-[0_10px_30px_rgba(81,66,243,.12)]">
-          <div className="grid gap-5 sm:grid-cols-[1fr_140px]">
-            <div>
-              <h2 className="text-lg font-black text-vtn-purple">Đối tác đào tạo uy tín</h2>
-              <p className="mt-3 text-xs leading-6 text-[#655f87]">
-                Việt Tinh Nguyên kết nối học viên với các chương trình bồi dưỡng chứng chỉ
-                phù hợp, chú trọng sự rõ ràng trong hồ sơ, lịch học và quá trình hỗ trợ.
-              </p>
-            </div>
-            <div className="relative h-28">
-              <div className="absolute right-4 top-2 h-20 w-20 rounded-full bg-vtn-lime" />
-              <GraduationCap className="absolute bottom-4 right-8 h-16 w-16 text-vtn-purple" />
+            <div className="mt-10 h-[310px] w-0.5 rounded-full bg-vtn-lime" />
+          </div>
+
+          <RocketStairsIllustration className="absolute right-[-210px] top-24 h-[350px] w-[530px] text-vtn-purple sm:right-[-170px] sm:top-8 sm:h-[430px] sm:w-[650px]" />
+
+          <div className="absolute bottom-5 left-0 right-0 grid items-end gap-8 sm:grid-cols-[140px_1fr]">
+            <p className="max-w-[140px] text-[11px] font-black leading-snug">
+              Nhiều khóa học đến từ các đối tác uy tín phục vụ theo nhu cầu thực tế
+            </p>
+            <div className="grid max-w-[420px] grid-cols-6 gap-3">
+              {iconRows.map((Icon, index) => (
+                <span key={index} className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+                  <Icon className="h-5 w-5" strokeWidth={2.3} />
+                </span>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="mt-10 grid grid-cols-[1fr_120px] items-center gap-5">
+        <section className="mt-20 grid gap-10 sm:grid-cols-[350px_285px] sm:justify-between">
           <div>
-            <h2 className="text-lg font-black text-vtn-purple">Sẵn sàng tư vấn</h2>
-            <p className="mt-2 text-xs leading-6 text-[#655f87]">
-              Đội ngũ tư vấn hỗ trợ học viên chọn khóa, hoàn thiện hồ sơ và theo dõi tiến độ.
+            <h2 className="text-[30px] font-black leading-[1.08] text-vtn-purple">
+              Khát vọng xây dựng
+              <br />
+              cộng đồng học tập
+            </h2>
+            <p className="mt-3 max-w-[300px] text-xs font-semibold leading-6 text-[#6b5eb8]">
+              Một không gian cùng trao đổi và học tập phát triển kỹ năng.
             </p>
           </div>
-          <div className="placeholder-block h-24 rounded-2xl" />
+
+          <div className="grid gap-8">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="placeholder-block h-[430px] rounded-[14px]" />
+            ))}
+          </div>
         </section>
 
-        <div className="mt-10 flex items-center justify-between">
-          <div className="flex gap-2 text-vtn-purple">
-            <span className="grid h-7 w-7 place-items-center rounded-full border border-vtn-purple">
-              <Globe2 className="h-3 w-3" />
+        <section className="mt-20 rounded-[14px] border-2 border-vtn-lime p-9">
+          <div className="grid items-center gap-8 sm:grid-cols-[1fr_260px]">
+            <div>
+              <h2 className="text-[26px] font-black leading-tight text-vtn-purple">Hợp tác tuyển sinh</h2>
+              <p className="mt-5 max-w-[390px] text-[11px] font-semibold leading-5 text-[#5d5a6f]">
+                Việt Tinh Nguyên đồng hành cùng các đơn vị đào tạo, cộng tác viên và
+                đối tác tuyển sinh để đưa thông tin khóa học đến đúng người học. Chúng
+                tôi chú trọng sự rõ ràng, nhất quán và hỗ trợ bền bỉ trong từng bước tư
+                vấn.
+              </p>
+            </div>
+            <HandshakeIllustration className="h-[180px] w-full text-vtn-purple" />
+          </div>
+        </section>
+
+        <section className="mt-20 grid items-center gap-10 sm:grid-cols-[350px_285px] sm:justify-between">
+          <div>
+            <p className="text-[18px] font-bold leading-7 text-[#5b5870]">
+              Vì Việt Tinh Nguyên hiểu rằng có những chuyên gia, những tổ chức có một
+              khoảng cách đến gần hơn với học viên.
+            </p>
+            <p className="mt-8 text-[18px] font-bold leading-7 text-[#5b5870]">
+              Việt Tinh Nguyên muốn người học và người dạy dần không còn rào cản nữa.
+            </p>
+          </div>
+          <div className="placeholder-block h-[430px] rounded-[14px]" />
+        </section>
+
+        <div className="mt-24 flex items-center justify-between">
+          <div className="flex gap-3 text-vtn-purple">
+            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
+              <FacebookIcon className="h-4 w-4" strokeWidth={2} />
             </span>
-            <span className="grid h-7 w-7 place-items-center rounded-full border border-vtn-purple">
-              <Users className="h-3 w-3" />
+            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
+              <GlobeIcon className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
           <Button className="rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
