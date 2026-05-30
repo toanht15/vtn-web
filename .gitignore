@@ -39,3 +39,7 @@ test-results/
 .turbo/
 .vercel/
 .swc/
+
+.agents/
+
+skills-lock.json

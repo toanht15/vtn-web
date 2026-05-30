@@ -73,7 +73,7 @@ function StatCounter({ value }: { value: number }) {
 }
 
 export default function HomePage() {
-  const countdown = useCountdown("2026-07-31T23:59:59")
+  const countdown = useCountdown("2026-06-03T23:59:59")
   const [sidebar, setSidebar] = useState(0)
   const [university, setUniversity] = useState(0)
   const [newsTab, setNewsTab] = useState(0)
@@ -153,7 +153,7 @@ export default function HomePage() {
           Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ
           ngôn ngữ được cung cấp từ nhiều trường Đại học, cao đẳng uy tín
         </p>
-        <Container className="mt-8">
+        <Container className="mt-8 max-w-5xl">
           <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
             <aside className="overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
               <button
@@ -214,7 +214,7 @@ export default function HomePage() {
                     <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
                   </p>
                   <div className="mt-6 flex flex-wrap items-center gap-5">
-                    <Button className="btn-lime h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
+                    <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
                     <div className="text-xs text-white/80">
                       <span>Thời gian đăng ký còn lại</span>
                       <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">
@@ -246,17 +246,17 @@ export default function HomePage() {
             </button>
           ))}
         </div>
-        <Container className="relative mt-8">
+        <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
               <Card key={`${post.title}-${index}`} className="overflow-hidden rounded-2xl border-0 shadow-sm">
-                <div className="placeholder-block h-36" />
-                <div className="min-w-0 p-5">
+                <div className="placeholder-block h-44" />
+                <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-black leading-snug">{post.title}</h3>
-                  <p className="mt-3 text-xs leading-6 text-[#68627e]">{post.excerpt}</p>
+                  <p className="mt-3 text-xs leading-6 text-vtn-dark/75">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-bold text-vtn-purple">{post.meta}</span>
-                    <span className="rounded-full bg-vtn-lime px-3 py-1 text-[11px] font-black">
+                    <span className="text-xs font-bold text-vtn-dark/80">{post.meta}</span>
+                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-black text-white">
                       {post.tag}
                     </span>
                   </div>
@@ -272,10 +272,10 @@ export default function HomePage() {
 
       <section className="relative py-12">
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
-        <Container className="mt-8 grid gap-5 md:grid-cols-3">
+        <Container className="mt-8 grid max-w-5xl gap-5 md:grid-cols-3">
           {offers.map((offer, index) => (
             <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-              <div className="placeholder-block h-44" />
+              <div className="placeholder-block h-52" />
               <div className="flex items-center justify-between bg-vtn-purple p-4 text-white">
                 <h3 className="text-sm font-black leading-snug">{offer.title}</h3>
                 <span className="text-3xl leading-none">›</span>
