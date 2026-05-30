@@ -11,6 +11,8 @@ function FacebookIcon({ className }: { className?: string }) {
   )
 }
 
+import Link from "next/link"
+
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -57,18 +59,20 @@ export default function BlogPage() {
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {newsPosts.slice(0, 6).map((post, index) => (
-                  <Card key={`${post.title}-${index}`} data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                    <div data-img className="placeholder-block h-[166px]" />
-                    <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[11px] font-bold text-white/75">{post.meta}</div>
-                        <h3 className="mt-1 text-sm font-black leading-snug">{post.title}</h3>
+                  <Link key={`${post.title}-${index}`} href={`/blog/${index + 1}`}>
+                    <Card data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md transition hover:shadow-lg">
+                      <div data-img className="placeholder-block h-[166px]" />
+                      <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-bold text-white/75">{post.meta}</div>
+                          <h3 className="mt-1 text-sm font-black leading-snug">{post.title}</h3>
+                        </div>
+                        <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] bg-vtn-red">
+                          <ChevronRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+                        </span>
                       </div>
-                      <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] bg-vtn-red">
-                        <ChevronRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-                      </span>
-                    </div>
-                  </Card>
+                    </Card>
+                  </Link>
                 ))}
               </div>
 
