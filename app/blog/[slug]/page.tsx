@@ -9,11 +9,13 @@ import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { useChatModal } from "@/components/site/chat-modal"
 import { newsPosts, offers } from "@/lib/site-data"
 
 const tags = ["#VietTinhNguyen", "#tintuc", "#giaoducvietnam", "#nhtucgiaoduc"]
 
 export default function BlogPostPage() {
+  const { openChat } = useChatModal()
   return (
     <SitePageShell headerClassName="bg-vtn-lavender" headerProps={{ logoVariant: "grid" }}>
       <section className="relative py-10">
@@ -126,10 +128,11 @@ export default function BlogPostPage() {
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
                   <Bot className="h-5 w-5" />
                 </span>
-                <div className="flex flex-1 items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white">
+                <div className="flex flex-1 items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white" onClick={openChat}>
                   <Input
                     className="h-7 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0"
                     placeholder="Bạn muốn tìm thông tin gì"
+                    readOnly
                   />
                   <Search className="h-3.5 w-3.5" />
                 </div>

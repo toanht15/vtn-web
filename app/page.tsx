@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { useConsultModal } from "@/components/site/consult-modal"
+import { useChatModal } from "@/components/site/chat-modal"
 import { courseCategories, newsPosts, offers, partnerBadges } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
@@ -74,6 +76,8 @@ function StatCounter({ value }: { value: number }) {
 }
 
 export default function HomePage() {
+  const { openModal } = useConsultModal()
+  const { openChat } = useChatModal()
   const countdownTarget = useRef(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
   const countdown = useCountdown(countdownTarget.current)
   const [sidebar, setSidebar] = useState(0)
@@ -116,7 +120,7 @@ export default function HomePage() {
               className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
               placeholder="Nhập thông tin bạn muốn tìm kiếm..."
             />
-            <Button size="icon" className="h-8 w-8 rounded-full  hover:bg-white/30">
+            <Button size="icon" className="h-8 w-8 rounded-full  hover:bg-white/30" onClick={openChat}>
               <Search className="h-6 w-6" />
             </Button>
           </div>
@@ -235,7 +239,7 @@ export default function HomePage() {
                     <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
                   </p>
                   <div className="mt-6 flex flex-wrap items-center gap-5">
-                    <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
+                    <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
                     <div className="text-xs text-white/80">
                       <span>Thời gian đăng ký còn lại</span>
                       <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">

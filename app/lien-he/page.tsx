@@ -6,9 +6,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { useChatModal } from "@/components/site/chat-modal"
 import { faqs } from "@/lib/site-data"
 
 export default function ContactPage() {
+  const { openChat } = useChatModal()
   return (
     <SitePageShell
       headerClassName="relative overflow-hidden bg-vtn-lavender"
@@ -90,8 +92,8 @@ export default function ContactPage() {
         <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
           <MessageCircle className="h-5 w-5" />
         </span>
-        <div className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white">
-          <Input className="h-8 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0" placeholder="Bạn muốn tìm thông tin gì" />
+        <div className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white" onClick={openChat}>
+          <Input className="h-8 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0" placeholder="Bạn muốn tìm thông tin gì" readOnly />
           <Search className="h-3.5 w-3.5" />
         </div>
       </section>

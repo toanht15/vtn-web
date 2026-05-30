@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { SVGProps } from "react"
 import Link from "next/link"
+import { ConsultButton } from "@/components/site/consult-button"
 import {
   ArrowLeft,
   BadgeCheck,
@@ -181,9 +182,9 @@ export default function AboutPage() {
               <GlobeIcon className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
-          <Button className="rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+          <ConsultButton className="rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
             NHẬN TƯ VẤN NGAY
-          </Button>
+          </ConsultButton>
         </div>
       </div>
     </main>

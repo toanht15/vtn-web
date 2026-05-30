@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label"
 import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { useConsultModal } from "@/components/site/consult-modal"
+import { useChatModal } from "@/components/site/chat-modal"
 import { courseCategories, offers } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
@@ -17,6 +19,8 @@ const universities = ["Đại học Nhân văn\nHồ Chí Minh", "Đại học N
 const codes = ["K32", "K33", "K34", "K35", "K36"]
 
 export default function CoursesPage() {
+  const { openModal } = useConsultModal()
+  const { openChat } = useChatModal()
   const [category, setCategory] = useState(4)
   const [university, setUniversity] = useState(0)
   const [code, setCode] = useState(2)
@@ -47,7 +51,7 @@ export default function CoursesPage() {
       headerContent={
         <Container className="flex min-h-[380px] flex-wrap items-end justify-between gap-5 pb-12">
           <h1 className="text-[34px] font-black">Danh mục khoá học</h1>
-          <button className="inline-flex items-center gap-3 rounded-full bg-vtn-red px-5 py-2 text-xs font-black shadow-lg">
+          <button className="inline-flex items-center gap-3 rounded-full bg-vtn-red px-5 py-2 text-xs font-black shadow-lg" onClick={openChat}>
             Khoá học muốn tìm
             <span className="grid h-6 w-6 place-items-center rounded-full bg-white/20">
               <Search className="h-3 w-3" />
@@ -236,7 +240,7 @@ export default function CoursesPage() {
       <Container className="-mt-5">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-wrap items-center justify-between gap-8">
-            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]">NHẬN TƯ VẤN NGAY</Button>
+            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
             <a className="inline-flex items-center gap-3 text-sm font-black" href="#related">
               Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
             </a>

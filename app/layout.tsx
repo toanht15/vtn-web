@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 
 import "./globals.css"
+import { ConsultModalProvider } from "@/components/site/consult-modal"
+import { ChatModalProvider } from "@/components/site/chat-modal"
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -24,7 +26,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <ConsultModalProvider>
+          <ChatModalProvider>{children}</ChatModalProvider>
+        </ConsultModalProvider>
+      </body>
     </html>
   )
 }
