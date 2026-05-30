@@ -61,7 +61,7 @@ export default function BlogPage() {
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {newsPosts.slice(0, 6).map((post, index) => (
-                  <Link key={`${post.title}-${index}`} href={`/blog/${index + 1}`}>
+                  <Link key={`${post.title}-${index}`} href={`/blog/${post.slug ?? index + 1}`}>
                     <Card data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md transition hover:shadow-lg">
                       <div data-img className="placeholder-block h-[166px]" />
                       <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
