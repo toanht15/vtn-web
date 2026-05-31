@@ -61,7 +61,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <div className="relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-vtn-lavender shadow-2xl">
         <button
-          className="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple text-vtn-purple hover:bg-vtn-purple/10"
+          className="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-blue text-vtn-blue hover:bg-vtn-blue/10"
           onClick={onClose}
           aria-label="Đóng"
         >
@@ -87,7 +87,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="p-4 pt-0">
-          <div className="flex items-center gap-2 rounded-full border-2 border-vtn-purple/30 bg-white px-4 py-2">
+          <div className="flex items-center gap-2 rounded-full border-2 border-vtn-blue/30 bg-white px-4 py-2">
             <Input
               className="border-0 bg-transparent px-0 text-sm focus-visible:ring-0 placeholder:text-vtn-dark/40"
               placeholder="Nhập thông tin bạn muốn hỏi"
@@ -95,7 +95,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
             />
-            <button onClick={send} className="shrink-0 text-vtn-purple hover:text-vtn-purple/70">
+            <button onClick={send} className="shrink-0 text-vtn-blue hover:text-vtn-blue/70">
               <Send className="h-4 w-4" />
             </button>
           </div>

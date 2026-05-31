@@ -87,13 +87,13 @@ export default function AboutPage() {
         <header className="flex justify-center">
           <Link href="/" className="inline-flex items-center gap-2">
             <LogoMark compact />
-            <span className="text-[10px] font-black text-vtn-purple">Việt Tinh Nguyên</span>
+            <span className="text-[10px] font-black text-vtn-blue">Việt Tinh Nguyên</span>
           </Link>
         </header>
 
         <section className="relative mt-20 grid min-h-[560px] gap-8 sm:grid-cols-[330px_1fr]">
           <div className="relative z-10">
-            <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black text-vtn-purple">
+            <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black text-vtn-blue">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime">
                 <ArrowLeft className="h-4 w-4" />
               </span>
@@ -101,7 +101,7 @@ export default function AboutPage() {
             </Link>
 
             <h1 className="mt-11 text-[32px] font-black leading-[1.08] tracking-normal text-vtn-dark">
-              <span className="block text-vtn-purple">Việt Tinh Nguyên</span>
+              <span className="block text-vtn-blue">Việt Tinh Nguyên</span>
               <span className="block">là bạn đồng hành</span>
               <span className="block">phát triển công việc</span>
               <span className="block">của bạn</span>
@@ -110,7 +110,7 @@ export default function AboutPage() {
             <div className="mt-10 h-[310px] w-0.5 rounded-full bg-vtn-lime" />
           </div>
 
-          <RocketStairsIllustration className="absolute right-[-210px] top-24 h-[350px] w-[530px] text-vtn-purple sm:right-[-170px] sm:top-8 sm:h-[430px] sm:w-[650px]" />
+          <RocketStairsIllustration className="absolute right-[-210px] top-24 h-[350px] w-[530px] text-vtn-blue sm:right-[-170px] sm:top-8 sm:h-[430px] sm:w-[650px]" />
 
           <div className="absolute bottom-5 left-0 right-0 grid items-end gap-8 sm:grid-cols-[140px_1fr]">
             <p className="max-w-[140px] text-[11px] font-black leading-snug">
@@ -118,7 +118,7 @@ export default function AboutPage() {
             </p>
             <div className="grid max-w-[420px] grid-cols-6 gap-3">
               {iconRows.map((Icon, index) => (
-                <span key={index} className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+                <span key={index} className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-blue">
                   <Icon className="h-5 w-5" strokeWidth={2.3} />
                 </span>
               ))}
@@ -128,7 +128,7 @@ export default function AboutPage() {
 
         <section className="mt-20 grid gap-10 sm:grid-cols-[350px_285px] sm:justify-between">
           <div>
-            <h2 className="text-[30px] font-black leading-[1.08] text-vtn-purple">
+            <h2 className="text-[30px] font-black leading-[1.08] text-vtn-blue">
               Khát vọng xây dựng
               <br />
               cộng đồng học tập
@@ -148,7 +148,7 @@ export default function AboutPage() {
         <section className="mt-20 rounded-[14px] border-2 border-vtn-lime p-9">
           <div className="grid items-center gap-8 sm:grid-cols-[1fr_260px]">
             <div>
-              <h2 className="text-[26px] font-black leading-tight text-vtn-purple">Hợp tác tuyển sinh</h2>
+              <h2 className="text-[26px] font-black leading-tight text-vtn-blue">Hợp tác tuyển sinh</h2>
               <p className="mt-5 max-w-[390px] text-[11px] font-semibold leading-5 text-[#5d5a6f]">
                 Việt Tinh Nguyên đồng hành cùng các đơn vị đào tạo, cộng tác viên và
                 đối tác tuyển sinh để đưa thông tin khóa học đến đúng người học. Chúng
@@ -156,7 +156,7 @@ export default function AboutPage() {
                 vấn.
               </p>
             </div>
-            <HandshakeIllustration className="h-[180px] w-full text-vtn-purple" />
+            <HandshakeIllustration className="h-[180px] w-full text-vtn-blue" />
           </div>
         </section>
 
@@ -174,15 +174,15 @@ export default function AboutPage() {
         </section>
 
         <div className="mt-24 flex items-center justify-between">
-          <div className="flex gap-3 text-vtn-purple">
-            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
+          <div className="flex gap-3 text-vtn-blue">
+            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-blue">
               <FacebookIcon className="h-4 w-4" strokeWidth={2} />
             </span>
-            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
+            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-blue">
               <GlobeIcon className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
-          <ConsultButton className="rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+          <ConsultButton className="rounded-full bg-vtn-blue px-5 text-[11px] font-black text-white hover:bg-[#241f7a]">
             NHẬN TƯ VẤN NGAY
           </ConsultButton>
         </div>

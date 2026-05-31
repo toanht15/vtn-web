@@ -23,10 +23,9 @@
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
 
-  --color-vtn-lavender: #f2f0ff;
-  --color-vtn-purple: #5142f3;
+  --color-vtn-lavender: #eef2ff;
+  --color-vtn-blue: #3028a2;
   --color-vtn-lime: #d4f500;
-  --color-vtn-red: #ef493d;
   --color-vtn-dark: #2f2f2f;
   --color-vtn-graybar: #b4c2c9;
 
@@ -71,19 +70,19 @@
     --card-foreground: 0 0% 18%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 18%;
-    --primary: 245 88% 61%;
+    --primary: 244 60% 40%;
     --primary-foreground: 0 0% 100%;
     --secondary: 70 100% 48%;
     --secondary-foreground: 0 0% 18%;
-    --muted: 244 44% 91%;
-    --muted-foreground: 245 25% 45%;
+    --muted: 240 30% 92%;
+    --muted-foreground: 244 25% 45%;
     --accent: 70 100% 48%;
     --accent-foreground: 0 0% 18%;
-    --destructive: 4 84% 59%;
+    --destructive: 244 60% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 248 42% 82%;
-    --input: 248 42% 82%;
-    --ring: 245 88% 61%;
+    --border: 240 30% 84%;
+    --input: 240 30% 84%;
+    --ring: 244 60% 40%;
     --radius: 0.5rem;
   }
 
@@ -121,18 +120,18 @@
   }
 
   .section-title {
-    color: #5142f3;
+    color: #3028a2;
     font-size: clamp(24px, 3vw, 32px);
     font-weight: 900;
     line-height: 1.15;
     text-align: center;
-    text-shadow: 0 2px 6px rgba(75, 61, 240, 0.18);
+    text-shadow: 0 2px 6px rgba(48, 40, 162, 0.18);
   }
 
   .section-sub {
     max-width: 620px;
     margin: 10px auto 0;
-    color: #6b5eb8;
+    color: #4a4298;
     font-size: 14px;
     line-height: 1.65;
     text-align: center;
@@ -186,14 +185,14 @@
     box-shadow: 0 5px 16px rgba(212, 245, 0, 0.32);
   }
 
-  .btn-red {
-    background: #ef493d;
+  .btn-blue {
+    background: #3028a2;
     color: white;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 800;
     padding: 11px 30px;
-    box-shadow: 0 5px 16px rgba(239, 73, 61, 0.25);
+    box-shadow: 0 5px 16px rgba(48, 40, 162, 0.25);
   }
 
   .site-header {
@@ -224,8 +223,8 @@
 
   .site-nav a:hover,
   .site-nav a.active {
-    color: #5142f3;
-    border-color: #5142f3;
+    color: #3028a2;
+    border-color: #3028a2;
   }
 
   .site-header-light .site-nav a:hover,
@@ -261,7 +260,7 @@
 
   .footer-top {
     position: relative;
-    background: #5142f3;
+    background: #3028a2;
     padding: 52px 0 42px;
   }
 
@@ -325,7 +324,7 @@
   .footer-logo {
     width: 42px;
     height: 42px;
-    background: #5142f3;
+    background: #3028a2;
     border-radius: 8px;
     display: grid;
     place-items: center;
@@ -353,17 +352,6 @@
 }
 
 @media (max-width: 860px) {
-  .site-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .site-nav {
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
   .footer-grid,
   .footer-bottom-inner {
     grid-template-columns: 1fr;

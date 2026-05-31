@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
+import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -46,12 +47,12 @@ export default function CoursesPage() {
 
   return (
     <SitePageShell
-      headerClassName="bg-vtn-purple text-white"
+      headerClassName="bg-vtn-blue text-white"
       headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <Container className="flex min-h-[380px] flex-wrap items-end justify-between gap-5 pb-12">
           <h1 className="text-[34px] font-black">Danh mục khoá học</h1>
-          <button className="inline-flex items-center gap-3 rounded-full bg-vtn-red px-5 py-2 text-xs font-black shadow-lg" onClick={openChat}>
+          <button className="inline-flex items-center gap-3 rounded-full bg-vtn-blue px-5 py-2 text-xs font-black shadow-lg" onClick={openChat}>
             Khoá học muốn tìm
             <span className="grid h-6 w-6 place-items-center rounded-full bg-white/20">
               <Search className="h-3 w-3" />
@@ -87,7 +88,7 @@ export default function CoursesPage() {
 
       <section className="py-8">
         <Container className="grid gap-4 md:grid-cols-2">
-          <div className="flex h-14 w-full items-center overflow-hidden rounded-full bg-vtn-purple p-1 text-white">
+          <div className="flex h-14 w-full items-center overflow-hidden rounded-full bg-vtn-blue p-1 text-white">
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10">
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -134,8 +135,17 @@ export default function CoursesPage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             <article>
-              <div className="placeholder-block h-[300px] rounded-[22px]" />
-              <h2 className="mt-7 text-[22px] font-black leading-tight text-vtn-purple">
+              <div className="relative h-[300px] overflow-hidden rounded-[22px]">
+                <Image
+                  src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=900&q=80"
+                  alt="Khoá học Kỹ năng sống"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 700px"
+                  priority
+                />
+              </div>
+              <h2 className="mt-7 text-[22px] font-black leading-tight text-vtn-blue">
                 Phương pháp giảng dạy Giá trị sống và Kỹ năng sống - Tổ chức hoạt động
                 trải nghiệm và hoạt động giáo dục ngoài giờ (Khóa 34) - Dự kiến khai
                 giảng 29/06/2026
@@ -151,7 +161,7 @@ export default function CoursesPage() {
                 </p>
               </div>
 
-              <button className="mt-6 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple" onClick={() => setOpenInfo((value) => !value)}>
+              <button className="mt-6 rounded-full border border-vtn-blue bg-white px-5 py-2 text-xs font-black text-vtn-blue" onClick={() => setOpenInfo((value) => !value)}>
                 Thông tin khoá học
               </button>
               {openInfo ? (
@@ -164,7 +174,7 @@ export default function CoursesPage() {
                 </div>
               ) : null}
 
-              <button className="mt-5 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple" onClick={() => setOpenSyllabus((value) => !value)}>
+              <button className="mt-5 rounded-full border border-vtn-blue bg-white px-5 py-2 text-xs font-black text-vtn-blue" onClick={() => setOpenSyllabus((value) => !value)}>
                 Chương trình giảng dạy
               </button>
               {openSyllabus ? (
@@ -177,7 +187,7 @@ export default function CoursesPage() {
               ) : null}
             </article>
 
-            <Card className="h-fit rounded-[22px] border-0 bg-vtn-purple p-5 text-white shadow-xl">
+            <Card className="h-fit rounded-[22px] border-0 bg-vtn-blue p-5 text-white shadow-xl">
               <h2 className="text-center text-lg font-black">ĐĂNG KÝ KHOÁ HỌC</h2>
               <form className="mt-5 space-y-4" onSubmit={submitForm}>
                 <div>
@@ -240,7 +250,7 @@ export default function CoursesPage() {
       <Container className="-mt-5">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-wrap items-center justify-between gap-8">
-            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+            <Button className="btn-lime bg-vtn-blue h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
             <a className="inline-flex items-center gap-3 text-sm font-black" href="#related">
               Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
             </a>
@@ -253,11 +263,11 @@ export default function CoursesPage() {
           <h2 className="section-title">Khoá học liên quan</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {offers.map((item, index) => (
-              <OfferCard key={index} title={item.title} />
+              <OfferCard key={index} title={item.title} index={index} />
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]">Khám phá thêm</Button>
+            <Button className="btn-lime bg-vtn-blue h-auto hover:bg-[#c8ee00]">Khám phá thêm</Button>
           </div>
         </Container>
       </section>

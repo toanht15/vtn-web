@@ -15,7 +15,7 @@ export default function ContactPage() {
     <SitePageShell
       headerClassName="relative overflow-hidden bg-vtn-lavender"
       headerBackground={
-        <div className="absolute inset-x-0 top-0 h-[260px] bg-vtn-red" />
+        <div className="absolute inset-x-0 top-0 h-[260px] bg-vtn-blue" />
       }
       headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
@@ -28,7 +28,7 @@ export default function ContactPage() {
         <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, index) => (
             <AccordionItem key={faq.question} value={`item-${index}`} className="overflow-hidden rounded-[22px] border-0 shadow-xl">
-              <AccordionTrigger className="bg-vtn-purple px-5 py-4 text-left text-sm font-black text-white hover:no-underline data-[state=open]:bg-[#4636e8]">
+              <AccordionTrigger className="bg-vtn-blue px-5 py-4 text-left text-sm font-black text-white hover:no-underline data-[state=open]:bg-[#241f7a]">
                 {faq.question}
               </AccordionTrigger>
               <AccordionContent className="bg-white px-5 py-4 text-sm leading-7 text-[#4e4a61]">
@@ -86,13 +86,13 @@ export default function ContactPage() {
 
       <section className="relative mx-auto mb-12 flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
         <span className="text-sm font-black">Bạn cần hỗ trợ thêm</span>
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-blue">
           <Mail className="h-5 w-5" />
         </span>
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-blue">
           <MessageCircle className="h-5 w-5" />
         </span>
-        <div className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white" onClick={openChat}>
+        <div className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-blue px-4 py-2 text-white" onClick={openChat}>
           <Input className="h-8 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0" placeholder="Bạn muốn tìm thông tin gì" readOnly />
           <Search className="h-3.5 w-3.5" />
         </div>

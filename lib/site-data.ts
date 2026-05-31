@@ -1,4 +1,67 @@
-import type { BlogPost, CourseCategory, FaqItem, NavItem, PartnerBadge } from "@/lib/types"
+import type { BlogPost, CourseCategory, CourseDetail, FaqItem, NavItem, PartnerBadge } from "@/lib/types"
+
+export const courses: CourseDetail[] = [
+  {
+    slug: "nghiep-vu-van-thu-luu-tru-k29",
+    title: "Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)",
+    category: "Văn thư lưu trữ",
+    university: "Đại học Khoa học Xã hội & Nhân văn, ĐHQG-HCM",
+    cohort: "K29",
+    instructors: ["ThS. Hoàng Quang Trường", "ThS. Lê Thị Thái", "ThS. Nguyễn Trọng Tín", "ThS. Nguyễn Hoài An"],
+    openDate: "05/07/2026",
+    schedule: "14 buổi · Thứ 2, 4, 6 · 18:30–21:30",
+    tuition: 3000000,
+    groupDiscount: 200000,
+    targetAudience: "Người đang công tác tại các cơ quan, tổ chức hành chính sự nghiệp chưa có văn bằng đúng chuyên ngành văn thư - lưu trữ, cần hoàn thiện hồ sơ chứng chỉ nghiệp vụ.",
+    syllabus: [
+      { title: "Chuyên đề 1", description: "Tổng quan về công tác văn thư - lưu trữ trong cơ quan hành chính nhà nước." },
+      { title: "Chuyên đề 2", description: "Soạn thảo và ban hành văn bản hành chính đúng quy trình, quy định." },
+      { title: "Chuyên đề 3", description: "Quản lý và lưu trữ hồ sơ tài liệu — phân loại, bảo quản và khai thác." },
+      { title: "Chuyên đề 4", description: "Ứng dụng công nghệ thông tin trong công tác văn thư - lưu trữ hiện đại." },
+    ],
+    certificateNote: "Chứng chỉ do Trường ĐH KHXH&NV, ĐHQG-HCM cấp, có giá trị sử dụng lâu dài trên toàn quốc.",
+  },
+  {
+    slug: "ky-nang-song-k34",
+    title: "Phương pháp giảng dạy Kỹ năng sống (Khóa 34)",
+    category: "Kỹ năng sống",
+    university: "Đại học Khoa học Xã hội & Nhân văn, ĐHQG-HCM",
+    cohort: "K34",
+    instructors: ["PGS.TS Nguyễn Văn Tường", "TS. Nguyễn Viên Thông", "TS. Phan Công Khanh", "TS. Hồ Văn Phúc"],
+    openDate: "29/06/2026",
+    schedule: "14 buổi · Thứ 2, 4, 6 · 18:30–21:30",
+    tuition: 3200000,
+    groupDiscount: 200000,
+    targetAudience: "Giáo viên, cán bộ giáo dục muốn bổ sung chứng chỉ phương pháp giảng dạy giá trị sống và kỹ năng sống để hoàn thiện hồ sơ chuyên môn.",
+    syllabus: [
+      { title: "Chuyên đề 1", description: "Tổng quan về giá trị sống và kỹ năng sống trong giáo dục hiện đại." },
+      { title: "Chuyên đề 2", description: "Phương pháp và kỹ thuật giảng dạy giá trị sống và kỹ năng sống cho từng cấp học." },
+      { title: "Chuyên đề 3", description: "Tổ chức hoạt động trải nghiệm và hoạt động giáo dục ngoài giờ lên lớp." },
+      { title: "Chuyên đề 4", description: "Hướng dẫn thiết kế giáo án tích hợp kỹ năng sống và thực hành giảng dạy mẫu." },
+    ],
+    certificateNote: "Chứng chỉ do Trường ĐH KHXH&NV, ĐHQG-HCM cấp, được Bộ Giáo dục và Đào tạo công nhận, có giá trị toàn quốc.",
+  },
+  {
+    slug: "nghiep-vu-su-pham-k30",
+    title: "Nghiệp vụ Sư phạm bậc Đại học (Khóa 30)",
+    category: "Nghiệp vụ sư phạm",
+    university: "Đại học Sư phạm TP. Hồ Chí Minh",
+    cohort: "K30",
+    instructors: ["PGS.TS Trần Thị Minh Ngọc", "TS. Lê Hoàng Việt", "ThS. Nguyễn Phương Thảo"],
+    openDate: "12/07/2026",
+    schedule: "14 buổi · Thứ 7 & Chủ nhật · 8:00–12:00",
+    tuition: 3500000,
+    groupDiscount: 200000,
+    targetAudience: "Người đang giảng dạy hoặc chuẩn bị giảng dạy tại các cơ sở giáo dục đại học, cao đẳng chưa có chứng chỉ nghiệp vụ sư phạm.",
+    syllabus: [
+      { title: "Chuyên đề 1", description: "Tâm lý học dạy học đại học — đặc điểm người học và chiến lược tạo động lực." },
+      { title: "Chuyên đề 2", description: "Lý luận và phương pháp dạy học đại học tích cực, lấy người học làm trung tâm." },
+      { title: "Chuyên đề 3", description: "Thiết kế chương trình và xây dựng đề cương môn học theo chuẩn đầu ra." },
+      { title: "Chuyên đề 4", description: "Kiểm tra đánh giá kết quả học tập — các hình thức và công cụ đánh giá hiệu quả." },
+    ],
+    certificateNote: "Chứng chỉ do Trường Đại học Sư phạm TP.HCM cấp, đáp ứng yêu cầu tiêu chuẩn chức danh nghề nghiệp giảng viên theo Thông tư 40/2020/TT-BGDĐT.",
+  },
+]
 
 export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/" },

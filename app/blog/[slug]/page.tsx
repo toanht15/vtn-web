@@ -1,6 +1,7 @@
 "use client"
 
 import { Bookmark, Bot, ChevronLeft, ChevronRight, Search } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -24,22 +25,31 @@ export default function BlogPostPage() {
             <article>
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 text-xs font-black text-vtn-purple"
+                className="inline-flex items-center gap-2 text-xs font-black text-vtn-blue"
               >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime text-vtn-blue">
                   <ChevronLeft className="h-4 w-4" />
                 </span>
                 Trang trước
               </Link>
 
-              <div className="placeholder-block mt-5 h-[300px] rounded-[20px]" />
+              <div className="relative mt-5 h-[300px] overflow-hidden rounded-[20px]">
+                <Image
+                  src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&q=80"
+                  alt="Bài viết VTN"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 700px"
+                  priority
+                />
+              </div>
 
               <div className="mt-4 flex items-center gap-3">
-                <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-black text-white">
+                <span className="rounded-full bg-vtn-blue px-3 py-1 text-[11px] font-black text-white">
                   Tin tức
                 </span>
-                <span className="text-xs font-bold text-vtn-purple">24/5/2026 · 2.8K lượt xem</span>
-                <span className="ml-auto grid h-7 w-7 place-items-center rounded-full border border-vtn-purple/30 text-vtn-purple">
+                <span className="text-xs font-bold text-vtn-blue">24/5/2026 · 2.8K lượt xem</span>
+                <span className="ml-auto grid h-7 w-7 place-items-center rounded-full border border-vtn-blue/30 text-vtn-blue">
                   <Bookmark className="h-3.5 w-3.5" />
                 </span>
               </div>
@@ -97,7 +107,7 @@ export default function BlogPostPage() {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-vtn-purple/30 px-3 py-1 text-[11px] font-bold text-vtn-purple"
+                      className="rounded-full border border-vtn-blue/30 px-3 py-1 text-[11px] font-bold text-vtn-blue"
                     >
                       {tag}
                     </span>
@@ -117,18 +127,18 @@ export default function BlogPostPage() {
             </article>
 
             <aside>
-              <h2 className="text-[28px] font-black text-vtn-purple">Ưu đãi hot</h2>
+              <h2 className="text-[28px] font-black text-vtn-blue">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-5">
                 {offers.map((offer, index) => (
-                  <OfferCard key={index} title={offer.title} />
+                  <OfferCard key={index} title={offer.title} index={index} />
                 ))}
               </div>
 
               <div className="mt-8 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-blue">
                   <Bot className="h-5 w-5" />
                 </span>
-                <div className="flex flex-1 items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white" onClick={openChat}>
+                <div className="flex flex-1 items-center gap-2 rounded-full bg-vtn-blue px-4 py-2 text-white" onClick={openChat}>
                   <Input
                     className="h-7 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0"
                     placeholder="Bạn muốn tìm thông tin gì"
@@ -148,13 +158,21 @@ export default function BlogPostPage() {
           <div className="grid gap-5 md:grid-cols-3">
             {newsPosts.slice(0, 3).map((post, index) => (
               <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                <div className="placeholder-block h-[166px]" />
-                <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
+                <div className="relative h-[166px]">
+                  <Image
+                    src={`https://images.unsplash.com/photo-${["1456406644174-8ddd4cd52a06","1434030216411-0b793f4b4173","1427504494785-3a9ca7044f45"][index]}?w=500&q=75`}
+                    alt={post.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                </div>
+                <div className="flex items-center gap-3 bg-vtn-blue p-4 text-white">
                   <div className="min-w-0 flex-1">
                     <div className="text-[11px] font-bold text-white/75">{post.meta}</div>
                     <h3 className="mt-1 text-sm font-black leading-snug">{post.title}</h3>
                   </div>
-                  <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] bg-vtn-red">
+                  <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] bg-vtn-lime">
                     <ChevronRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
                   </span>
                 </div>
@@ -162,7 +180,7 @@ export default function BlogPostPage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]">Xem thêm</Button>
+            <Button className="btn-blue h-auto hover:bg-[#241f7a]">Xem thêm</Button>
           </div>
         </Container>
       </section>

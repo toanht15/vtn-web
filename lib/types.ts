@@ -7,6 +7,22 @@ export type CourseCategory = {
   label: string
 }
 
+export type CourseDetail = {
+  slug: string
+  title: string
+  category: string
+  university: string
+  cohort: string
+  instructors: string[]
+  openDate: string
+  schedule: string
+  tuition: number
+  groupDiscount: number
+  targetAudience: string
+  syllabus: { title: string; description: string }[]
+  certificateNote: string
+}
+
 export type CourseSummary = {
   title: string
   meta: string

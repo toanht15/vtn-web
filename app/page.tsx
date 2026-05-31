@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
 import { ChevronDown, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
 
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -105,7 +106,7 @@ export default function HomePage() {
           <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_90%_at_50%_0%)]" />
           <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(46%_20%_at_50%_0%)]" />
           <button
-            className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
+            className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-blue text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
             onClick={() => document.getElementById("partners")?.scrollIntoView()}
             aria-label="Cuộn tới đối tác"
           >
@@ -115,7 +116,7 @@ export default function HomePage() {
       }
       headerContent={
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
+          <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-blue p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
             <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
               Tìm muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
@@ -143,7 +144,7 @@ export default function HomePage() {
                     style={{
                       width: i % 2 ? 18 : 14,
                       height: i % 2 ? 18 : 14,
-                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#ef493d" : "#5142f3",
+                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#4a4298" : "#3028a2",
                     }}
                   />
                   <span
@@ -173,7 +174,7 @@ export default function HomePage() {
           <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
             <aside className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
               <button
-                className="grid w-full shrink-0 place-items-center p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                className="grid w-full shrink-0 place-items-center p-2 text-vtn-blue hover:bg-vtn-blue/5 disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
                 disabled={sidebarOffset === 0}
               >
@@ -187,7 +188,7 @@ export default function HomePage() {
                       key={category.label}
                       className={cn(
                         "w-full border-t border-[#8d7be8]/20 px-4 py-3 text-left text-[12.5px] font-bold leading-snug transition",
-                        sidebar === globalIndex ? "text-vtn-purple" : "text-vtn-dark/60 hover:text-vtn-dark",
+                        sidebar === globalIndex ? "text-vtn-blue" : "text-vtn-dark/60 hover:text-vtn-dark",
                       )}
                       onClick={() => setSidebar(globalIndex)}
                     >
@@ -197,7 +198,7 @@ export default function HomePage() {
                 })}
               </div>
               <button
-                className="mt-auto grid w-full shrink-0 place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                className="mt-auto grid w-full shrink-0 place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-blue hover:bg-vtn-blue/5 disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
                 disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
               >
@@ -206,7 +207,7 @@ export default function HomePage() {
             </aside>
 
             <Card className="min-w-0 overflow-hidden rounded-2xl border-0 shadow-[0_8px_28px_rgba(81,66,243,.12)]">
-              <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-purple p-2">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-blue p-2">
                 {universities.map((item, index) => (
                   <button
                     key={item}
@@ -220,7 +221,7 @@ export default function HomePage() {
                   </button>
                 ))}
               </div>
-              <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
+              <div className="grid min-w-0 gap-6 bg-vtn-blue p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
                 <div>
                   <h3 className="text-lg font-black text-white">
                     Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
@@ -245,13 +246,21 @@ export default function HomePage() {
                     <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
                     <div className="text-xs text-white/80">
                       <span>Thời gian đăng ký còn lại</span>
-                      <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">
+                      <span className="ml-3 rounded-full bg-vtn-blue px-3 py-1 font-black text-white">
                         {countdown}
                       </span>
                     </div>
                   </div>
                 </div>
-                <div className="placeholder-block min-h-[210px] rounded-xl" />
+                <div className="relative min-h-[210px] overflow-hidden rounded-xl">
+                  <Image
+                    src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&q=80"
+                    alt="Lớp học trực tuyến"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 260px"
+                  />
+                </div>
               </div>
             </Card>
           </div>
@@ -265,8 +274,8 @@ export default function HomePage() {
             <button
               key={tab}
               className={cn(
-                "rounded-full border border-vtn-purple px-4 py-2 text-xs font-black text-vtn-purple",
-                newsTab === index && "bg-vtn-purple text-white",
+                "rounded-full border border-vtn-blue px-4 py-2 text-xs font-black text-vtn-blue",
+                newsTab === index && "bg-vtn-blue text-white",
               )}
               onClick={() => setNewsTab(index)}
             >
@@ -278,13 +287,21 @@ export default function HomePage() {
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
               <Card key={`${post.title}-${index}`} className="overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md" onClick={() => setSelectedPost(post)}>
-                <div className="placeholder-block h-44" />
+                <div className="relative h-44">
+                  <Image
+                    src={`https://images.unsplash.com/photo-${["1503676260728-1c00da094a0b","1456406644174-8ddd4cd52a06","1434030216411-0b793f4b4173","1427504494785-3a9ca7044f45","1509062522246-3755977927d7","1524178232363-1fb2b075b655"][index % 6]}?w=500&q=75`}
+                    alt={post.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  />
+                </div>
                 <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-black leading-snug">{post.title}</h3>
                   <p className="mt-3 text-xs leading-6 text-vtn-dark/75">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-xs font-bold text-vtn-dark/80">{post.meta}</span>
-                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-black text-white">
+                    <span className="rounded-full bg-vtn-blue px-3 py-1 text-[11px] font-black text-white">
                       {post.tag}
                     </span>
                   </div>
@@ -293,7 +310,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]">Xem thêm</Button>
+            <Button className="btn-blue h-auto hover:bg-[#241f7a]">Xem thêm</Button>
           </div>
         </Container>
       </section>
@@ -302,7 +319,7 @@ export default function HomePage() {
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
         <Container className="mt-8 grid max-w-5xl gap-5 md:grid-cols-3">
           {offers.map((offer, index) => (
-            <OfferCard key={index} title={offer.title} />
+            <OfferCard key={index} title={offer.title} index={index} />
           ))}
         </Container>
       </section>
@@ -318,9 +335,9 @@ export default function HomePage() {
               <div key={stat.label} className="text-center">
                 <div className="relative mx-auto grid h-20 w-20 place-items-center">
                   <div className="absolute h-16 w-16 rounded-full bg-vtn-lime" />
-                  <Icon className="relative h-12 w-12 text-vtn-purple" strokeWidth={1.6} />
+                  <Icon className="relative h-12 w-12 text-vtn-blue" strokeWidth={1.6} />
                 </div>
-                <div className="mt-2 text-3xl font-black text-vtn-purple">
+                <div className="mt-2 text-3xl font-black text-vtn-blue">
                   <StatCounter value={stat.value} />
                 </div>
                 <div className="text-xs font-bold text-[#6b5eb8]">{stat.label}</div>
@@ -337,8 +354,28 @@ export default function HomePage() {
             className="flex gap-5 transition-transform duration-300"
             style={{ transform: `translateX(-${slide * 270}px)` }}
           >
-            {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="placeholder-block h-[360px] w-[250px] shrink-0 rounded-2xl" />
+            {[
+              { img: "1503676260728-1c00da094a0b", step: "1", label: "Chọn khoá học" },
+              { img: "1434030216411-0b793f4b4173", step: "2", label: "Điền đăng ký" },
+              { img: "1524178232363-1fb2b075b655", step: "3", label: "Học trực tuyến" },
+              { img: "1456406644174-8ddd4cd52a06", step: "4", label: "Nhận chứng chỉ" },
+            ].map((item) => (
+              <div key={item.step} className="relative h-[360px] w-[250px] shrink-0 overflow-hidden rounded-2xl">
+                <Image
+                  src={`https://images.unsplash.com/photo-${item.img}?w=400&q=80`}
+                  alt={item.label}
+                  fill
+                  className="object-cover"
+                  sizes="250px"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <div className="absolute bottom-5 left-4 right-4">
+                  <span className="inline-block rounded-full bg-vtn-lime px-3 py-1 text-[11px] font-black text-vtn-dark">
+                    Bước {item.step}
+                  </span>
+                  <p className="mt-2 text-base font-black text-white">{item.label}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -346,7 +383,7 @@ export default function HomePage() {
           {[0, 1].map((dot) => (
             <button
               key={dot}
-              className={cn("h-2.5 w-2.5 rounded-full bg-[#c9c4ec]", slide === dot && "bg-vtn-purple")}
+              className={cn("h-2.5 w-2.5 rounded-full bg-[#c9c4ec]", slide === dot && "bg-vtn-blue")}
               onClick={() => setSlide(dot)}
               aria-label={`Chuyển slide ${dot + 1}`}
             />
