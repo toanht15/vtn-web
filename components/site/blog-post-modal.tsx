@@ -1,6 +1,7 @@
 "use client"
 
 import { X } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -18,7 +19,12 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <button
+        type="button"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        onClick={onClose}
+        aria-label="Đóng bài viết"
+      />
       <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
         <button
           className="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple text-vtn-purple hover:bg-vtn-purple/10"
@@ -28,7 +34,15 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
           <X className="h-4 w-4" />
         </button>
 
-        <div className="placeholder-block h-[200px] shrink-0 rounded-t-3xl" />
+        <div className="relative h-[200px] shrink-0 overflow-hidden rounded-t-3xl bg-vtn-lavender">
+          <Image
+            src={post.image ?? "/images/generated/blog-news-policy.webp"}
+            alt={post.imageAlt ?? post.title}
+            fill
+            className="object-cover"
+            sizes="(min-width: 768px) 672px, 100vw"
+          />
+        </div>
 
         <div className="overflow-y-auto p-6 pt-4">
           <div className="flex items-center gap-3">

@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Container } from "@/components/site/container"
 import { ConsultButton } from "@/components/site/consult-button"
 import { FacebookIcon, GlobeIcon, StarLogo } from "@/components/site/icons"
-import { navItems } from "@/lib/site-data"
+import { navItems, socialLinks } from "@/lib/site-data"
 
 export function SiteFooter() {
   return (
@@ -20,12 +20,12 @@ export function SiteFooter() {
                 tục mở lớp.
               </p>
               <div className="footer-social">
-                <span className="social-btn" title="Facebook">
+                <a className="social-btn" href={socialLinks[0].href} aria-label={socialLinks[0].label} target="_blank" rel="noreferrer">
                   <FacebookIcon className="h-[13px] w-[13px]" strokeWidth={2} />
-                </span>
-                <span className="social-btn" title="Website">
+                </a>
+                <a className="social-btn" href={socialLinks[1].href} aria-label={socialLinks[1].label} target="_blank" rel="noreferrer">
                   <GlobeIcon className="h-[13px] w-[13px]" strokeWidth={2} />
-                </span>
+                </a>
               </div>
             </div>
 
@@ -60,7 +60,7 @@ export function SiteFooter() {
                 Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
                 của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+              <ConsultButton className="mt-4 rounded-full bg-vtn-lime px-5 text-[11px] font-black text-vtn-dark hover:bg-[#c8ee00]">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useRef, useEffect, useState, type ReactNode, type KeyboardEvent, type FormEvent } from "react"
+import { createContext, useContext, useRef, useEffect, useState, type ReactNode, type KeyboardEvent } from "react"
 import { Send, X } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
@@ -34,10 +34,39 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([WELCOME])
   const [input, setInput] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden"
+    return () => { document.body.style.overflow = "" }
+  }, [])
+
+  useEffect(() => {
+    const el = dialogRef.current
+    if (!el) return
+    const focusables = el.querySelectorAll<HTMLElement>(
+      'button, input, [tabindex]:not([tabindex="-1"])',
+    )
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    first?.focus()
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") { onClose(); return }
+      if (e.key !== "Tab") return
+      if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last?.focus() }
+      } else {
+        if (document.activeElement === last) { e.preventDefault(); first?.focus() }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [onClose])
 
   function send() {
     const text = input.trim()
@@ -58,8 +87,13 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-vtn-lavender shadow-2xl">
+      <button
+        type="button"
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={onClose}
+        aria-label="Đóng trợ lý tư vấn"
+      />
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Trợ lý tư vấn" className="relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-vtn-lavender shadow-2xl">
         <button
           className="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple text-vtn-purple hover:bg-vtn-purple/10"
           onClick={onClose}
@@ -70,13 +104,13 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
 
         <div className="flex-1 space-y-4 overflow-y-auto p-6 pt-14">
           {messages.map((msg, i) => (
-            <div key={i} className={cn("flex", msg.role === "bot" ? "justify-end" : "justify-start")}>
+            <div key={i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
               <p
                 className={cn(
                   "max-w-[72%] rounded-2xl px-4 py-3 text-sm leading-6",
-                  msg.role === "bot"
-                    ? "bg-[#ccc8dc] text-vtn-dark"
-                    : "italic text-vtn-dark/75",
+                  msg.role === "user"
+                    ? "bg-vtn-purple text-white"
+                    : "bg-[#e0daf5] text-vtn-dark",
                 )}
               >
                 {msg.text}

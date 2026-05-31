@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
 import type { SVGProps } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { ConsultButton } from "@/components/site/consult-button"
+import { SitePageShell } from "@/components/site/site-page-shell"
+import { socialLinks } from "@/lib/site-data"
 import {
   ArrowLeft,
   BadgeCheck,
@@ -18,12 +21,23 @@ import {
   Users,
 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { FacebookIcon, GlobeIcon, LogoMark } from "@/components/site/icons"
+import { FacebookIcon, GlobeIcon } from "@/components/site/icons"
 
 export const metadata: Metadata = {
   title: "Giới thiệu",
   description: "Giới thiệu về Việt Tinh Nguyên và cộng đồng học tập.",
+  openGraph: {
+    title: "Giới thiệu | Việt Tinh Nguyên",
+    description: "Việt Tinh Nguyên đồng hành cùng người học, đối tác đào tạo và cộng đồng học tập.",
+    url: "/gioi-thieu",
+    images: ["/images/generated/about-gallery-community.webp"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Giới thiệu | Việt Tinh Nguyên",
+    description: "Cộng đồng học tập và hợp tác tuyển sinh của Việt Tinh Nguyên.",
+    images: ["/images/generated/about-gallery-community.webp"],
+  },
 }
 
 const iconRows = [
@@ -39,6 +53,25 @@ const iconRows = [
   FileText,
   Users,
   ShieldCheck,
+]
+
+const aboutGallery = [
+  {
+    src: "/images/generated/about-gallery-community.webp",
+    alt: "Cộng đồng học viên Việt Tinh Nguyên cùng trao đổi học tập",
+  },
+  {
+    src: "/images/generated/about-gallery-partner.webp",
+    alt: "Đối tác tuyển sinh trao đổi cùng đội ngũ Việt Tinh Nguyên",
+  },
+  {
+    src: "/images/generated/about-gallery-support.webp",
+    alt: "Tư vấn viên hỗ trợ học viên trong quá trình đăng ký",
+  },
+  {
+    src: "/images/generated/about-gallery-workshop.webp",
+    alt: "Giảng viên hướng dẫn học viên trong buổi workshop nghiệp vụ",
+  },
 ]
 
 function RocketStairsIllustration(props: SVGProps<SVGSVGElement>) {
@@ -82,16 +115,13 @@ function HandshakeIllustration(props: SVGProps<SVGSVGElement>) {
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-vtn-lavender text-vtn-dark">
+    <SitePageShell
+      headerClassName="bg-vtn-lavender"
+      headerProps={{ logoVariant: "grid" }}
+      mainClassName="min-h-screen overflow-hidden bg-vtn-lavender text-vtn-dark"
+    >
       <div className="mx-auto w-full max-w-[690px] px-6 pb-16 pt-8 sm:px-0">
-        <header className="flex justify-center">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <LogoMark compact />
-            <span className="text-[10px] font-black text-vtn-purple">Việt Tinh Nguyên</span>
-          </Link>
-        </header>
-
-        <section className="relative mt-20 grid min-h-[560px] gap-8 sm:grid-cols-[330px_1fr]">
+        <section className="relative mt-12 grid min-h-[560px] gap-8 sm:grid-cols-[330px_1fr]">
           <div className="relative z-10">
             <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black text-vtn-purple">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime">
@@ -139,8 +169,16 @@ export default function AboutPage() {
           </div>
 
           <div className="grid gap-8">
-            {[0, 1, 2].map((item) => (
-              <div key={item} className="placeholder-block h-[430px] rounded-[14px]" />
+            {aboutGallery.slice(0, 3).map((item) => (
+              <div key={item.src} className="relative h-[430px] overflow-hidden rounded-[14px] bg-vtn-lavender">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  className="object-cover"
+                  sizes="(min-width: 640px) 285px, 100vw"
+                />
+              </div>
             ))}
           </div>
         </section>
@@ -170,23 +208,43 @@ export default function AboutPage() {
               Việt Tinh Nguyên muốn người học và người dạy dần không còn rào cản nữa.
             </p>
           </div>
-          <div className="placeholder-block h-[430px] rounded-[14px]" />
+          <div className="relative h-[430px] overflow-hidden rounded-[14px] bg-vtn-lavender">
+            <Image
+              src={aboutGallery[3].src}
+              alt={aboutGallery[3].alt}
+              fill
+              className="object-cover"
+              sizes="(min-width: 640px) 285px, 100vw"
+            />
+          </div>
         </section>
 
         <div className="mt-24 flex items-center justify-between">
           <div className="flex gap-3 text-vtn-purple">
-            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
+            <a
+              href={socialLinks[0].href}
+              aria-label={socialLinks[0].label}
+              target="_blank"
+              rel="noreferrer"
+              className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple"
+            >
               <FacebookIcon className="h-4 w-4" strokeWidth={2} />
-            </span>
-            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
+            </a>
+            <a
+              href={socialLinks[1].href}
+              aria-label={socialLinks[1].label}
+              target="_blank"
+              rel="noreferrer"
+              className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple"
+            >
               <GlobeIcon className="h-4 w-4" strokeWidth={2} />
-            </span>
+            </a>
           </div>
-          <ConsultButton className="rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+          <ConsultButton className="rounded-full bg-vtn-lime px-5 text-[11px] font-black text-vtn-dark hover:bg-[#c8ee00]">
             NHẬN TƯ VẤN NGAY
           </ConsultButton>
         </div>
       </div>
-    </main>
+    </SitePageShell>
   )
 }

@@ -2,13 +2,17 @@
 
 import { type ReactNode } from "react"
 
-import { Button } from "@/components/ui/button"
 import { useConsultModal } from "@/components/site/consult-modal"
+import { Button, type ButtonProps } from "@/components/ui/button"
 
-export function ConsultButton({ className, children }: { className?: string; children?: ReactNode }) {
+type ConsultButtonProps = ButtonProps & {
+  children?: ReactNode
+}
+
+export function ConsultButton({ className, children, variant = "primary", ...props }: ConsultButtonProps) {
   const { openModal } = useConsultModal()
   return (
-    <Button className={className} onClick={openModal}>
+    <Button className={className} onClick={openModal} variant={variant} {...props}>
       {children ?? "NHẬN TƯ VẤN NGAY"}
     </Button>
   )

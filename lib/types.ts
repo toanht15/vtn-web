@@ -7,6 +7,22 @@ export type CourseCategory = {
   label: string
 }
 
+export type CourseListing = {
+  slug: string
+  category: string
+  university: string
+  code: string
+  title: string
+  teachers: string
+  schedule: string
+  audience: string
+  certificate: string
+  format: string
+  tuition: string
+  image: string
+  imageAlt: string
+}
+
 export type CourseSummary = {
   title: string
   meta: string
@@ -20,6 +36,8 @@ export type BlogPost = {
   tag?: string
   slug?: string
   body?: string
+  image?: string
+  imageAlt?: string
 }
 
 export type FaqItem = {
@@ -37,4 +55,9 @@ export type PartnerBadge = {
   size: number
   background: string
   fontSize: number
+}
+
+export type SocialLink = {
+  label: string
+  href: string
 }
