@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Việt Tinh Nguyên — Brand Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple:   #5142f3;
+    --lime:     #d4f500;
+    --red:      #ef493d;
+    --lavender: #f2f0ff;
+    --dark:     #2f2f2f;
+    --canvas:   #151515;
+    --gutter:   14px;
+    --radius:   12px;
+  }
+
+  body {
+    background: var(--canvas);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .board {
+    width: 1400px;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: var(--gutter);
+    background: var(--canvas);
+    position: relative;
+  }
+
+  /* Subtle grain overlay */
+  .board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.018;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .panel {
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── Panel 1: Logo Cover ─── */
+  .p1 {
+    background: var(--purple);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  .p1-bg-star {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .p1-bg-star svg {
+    width: 88%;
+    height: 88%;
+  }
+
+  .logo-mark-large {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    width: 56px;
+    height: 56px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-mark-large span {
+    border-radius: 4px;
+  }
+
+  .logo-wordmark {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-wordmark .name {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .logo-wordmark .sub {
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+
+  .panel-label {
+    position: absolute;
+    bottom: 12px;
+    right: 14px;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.35;
+    color: white;
+  }
+
+  .panel-num {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-size: 8px;
+    font-weight: 500;
+    opacity: 0.3;
+    color: white;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── Panel 2: Logo Construction ─── */
+  .p2 {
+    background: #1e1e1e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .construction-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    width: 72px;
+    height: 72px;
+    position: relative;
+  }
+
+  .construction-grid span {
+    border-radius: 5px;
+    opacity: 0.9;
+  }
+
+  .construction-lines {
+    position: absolute;
+    inset: -20px;
+    opacity: 0.15;
+  }
+
+  .construct-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .construct-label {
+    font-size: 8px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    width: 60px;
+    text-align: right;
+  }
+
+  .star-mark {
+    width: 44px;
+    height: 44px;
+    background: var(--purple);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .star-mark svg {
+    width: 26px;
+    height: 26px;
+    color: white;
+    fill: white;
+  }
+
+  .grid-mark {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .grid-mark span {
+    border-radius: 2px;
+  }
+
+  .construct-title {
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.22);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* ─── Panel 3: UI Application ─── */
+  .p3 {
+    background: var(--lavender);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .browser-bar {
+    background: white;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    flex-shrink: 0;
+  }
+
+  .browser-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .browser-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.15);
+  }
+
+  .browser-url {
+    flex: 1;
+    background: #f3f3f3;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 8px;
+    color: #888;
+    font-weight: 500;
+  }
+
+  .site-nav-mock {
+    background: white;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    flex-shrink: 0;
+  }
+
+  .site-logo-mock {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .site-logo-mock .mark {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .site-logo-mock .mark span {
+    border-radius: 2px;
+  }
+
+  .site-logo-mock .text {
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--dark);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 12px;
+  }
+
+  .nav-links span {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: #999;
+  }
+
+  .nav-links span.active {
+    color: var(--purple);
+    border-bottom: 1.5px solid var(--purple);
+    padding-bottom: 1px;
+  }
+
+  .nav-cta {
+    background: var(--lime);
+    color: var(--dark);
+    font-size: 7px;
+    font-weight: 900;
+    padding: 5px 10px;
+    border-radius: 99px;
+  }
+
+  .hero-mock {
+    flex: 1;
+    background: linear-gradient(135deg, var(--lavender) 0%, #e8e4ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-ellipse {
+    position: absolute;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110%;
+    aspect-ratio: 1;
+    background: var(--lime);
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .search-mock {
+    position: relative;
+    z-index: 2;
+    background: var(--purple);
+    border-radius: 99px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 85%;
+  }
+
+  .search-mock span {
+    font-size: 7px;
+    color: rgba(255,255,255,0.7);
+    flex: 1;
+  }
+
+  .search-mock .search-icon {
+    width: 14px;
+    height: 14px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── Panel 4: Brand Essence ─── */
+  .p4 {
+    background: #0d0d0d;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 28px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .p4-star-bg {
+    position: absolute;
+    top: -10%;
+    right: -15%;
+    opacity: 0.04;
+  }
+
+  .tagline {
+    font-size: 21px;
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tagline .accent {
+    color: var(--lime);
+  }
+
+  .tagline-sub {
+    margin-top: 10px;
+    font-size: 9px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.32);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── Panel 5: Color System ─── */
+  .p5 {
+    background: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 20px;
+    gap: 0;
+  }
+
+  .color-title {
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .color-swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .swatch {
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  .swatch-main {
+    width: 38px;
+    height: 38px;
+  }
+
+  .swatch-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .swatch-name {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .swatch-hex {
+    font-size: 8px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.3);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+  }
+
+  .swatch-strip {
+    display: flex;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: auto;
+    gap: 2px;
+  }
+
+  .swatch-strip div {
+    flex: 1;
+    border-radius: 2px;
+  }
+
+  /* ─── Panel 6: Typography ─── */
+  .p6 {
+    background: var(--lavender);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 20px;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .type-family {
+    font-size: 8px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.3);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .type-display {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--purple);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
+
+  .type-weights {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .weight-row {
+    font-size: 10px;
+    color: var(--dark);
+    line-height: 1;
+  }
+
+  .w400 { font-weight: 400; }
+  .w600 { font-weight: 600; }
+  .w700 { font-weight: 700; }
+  .w900 { font-weight: 900; }
+
+  .type-alpha {
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(0,0,0,0.3);
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    margin-top: auto;
+  }
+
+  /* ─── Panel 7: Physical Application ─── */
+  .p7 {
+    background: #f8f6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cert-card {
+    width: 75%;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 8px 40px rgba(81,66,243,0.14), 0 2px 8px rgba(0,0,0,0.06);
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+  }
+
+  .cert-header {
+    background: var(--purple);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cert-logo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .cert-logo span {
+    border-radius: 2px;
+  }
+
+  .cert-title-block {
+    flex: 1;
+  }
+
+  .cert-org {
+    font-size: 7px;
+    font-weight: 900;
+    color: white;
+  }
+
+  .cert-tagline {
+    font-size: 6px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    margin-top: 1px;
+  }
+
+  .cert-body {
+    padding: 10px 14px;
+  }
+
+  .cert-cert-label {
+    font-size: 6px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.3);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .cert-name {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--dark);
+    margin-top: 2px;
+    letter-spacing: -0.01em;
+  }
+
+  .cert-course {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--purple);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .cert-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px 10px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    margin-top: 6px;
+  }
+
+  .cert-date {
+    font-size: 6px;
+    font-weight: 600;
+    color: rgba(0,0,0,0.3);
+  }
+
+  .cert-stamp {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cert-stamp svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--purple);
+  }
+
+  .p7-bg-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: radial-gradient(circle, var(--purple) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  /* ─── Panel 8: Image Direction ─── */
+  .p8 {
+    position: relative;
+    overflow: hidden;
+    background: #0a0d14;
+  }
+
+  .p8-img {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(10,13,20,0.2) 0%, rgba(10,13,20,0.85) 100%),
+      linear-gradient(135deg, #1a1a6e 0%, #0d0d2e 40%, #1a0a2e 70%, #0d1a0a 100%);
+  }
+
+  /* Halftone-style dots overlay */
+  .p8-halftone {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(81,66,243,0.18) 1px, transparent 1px);
+    background-size: 12px 12px;
+    opacity: 0.6;
+  }
+
+  /* Bokeh circles */
+  .bokeh {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  .b1 { width: 120px; height: 120px; background: rgba(81,66,243,0.35); top: 5%; left: 20%; }
+  .b2 { width: 80px; height: 80px; background: rgba(212,245,0,0.2); top: 50%; right: 10%; }
+  .b3 { width: 60px; height: 60px; background: rgba(239,73,61,0.2); bottom: 20%; left: 5%; }
+
+  .p8-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 22px 20px;
+  }
+
+  .p8-eyebrow {
+    font-size: 7px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .p8-headline {
+    font-size: 16px;
+    font-weight: 900;
+    color: white;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .p8-sub {
+    margin-top: 8px;
+    font-size: 8px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.5;
+  }
+
+  /* ─── Panel 9: System Detail ─── */
+  .p9 {
+    background: var(--dark);
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .p9-title {
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.22);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    border-radius: 99px;
+    padding: 4px 10px;
+    font-size: 8px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .chip-lime { background: var(--lime); color: var(--dark); }
+  .chip-red { background: var(--red); color: white; }
+  .chip-purple { background: var(--purple); color: white; }
+  .chip-outline { border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); }
+  .chip-hot { background: rgba(239,73,61,0.15); color: var(--red); border: 1px solid rgba(239,73,61,0.25); }
+
+  .btn-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .btn-mock {
+    border-radius: 99px;
+    padding: 7px 14px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-mock-lime { background: var(--lime); color: var(--dark); box-shadow: 0 3px 10px rgba(212,245,0,0.25); }
+  .btn-mock-red { background: var(--red); color: white; box-shadow: 0 3px 10px rgba(239,73,61,0.22); }
+  .btn-mock-ghost { border: 1.5px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.55); }
+
+  .badge-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 900;
+    color: white;
+  }
+
+  .progress-mock {
+    background: rgba(255,255,255,0.07);
+    border-radius: 6px;
+    overflow: hidden;
+    height: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--purple), var(--lime));
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3px;
+  }
+
+  .progress-label span {
+    font-size: 7px;
+    color: rgba(255,255,255,0.3);
+    font-weight: 500;
+  }
+
+  /* ─── Panel label variant for light bg ─── */
+  .panel-label-dark {
+    position: absolute;
+    bottom: 12px;
+    right: 14px;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.28;
+    color: var(--dark);
+  }
+
+  .panel-num-dark {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-size: 8px;
+    font-weight: 500;
+    opacity: 0.22;
+    color: var(--dark);
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── Board outer label ─── */
+  .board-meta {
+    position: absolute;
+    bottom: -28px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .board-meta span {
+    font-size: 8px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="board" id="board">
+
+  <!-- ─── P1: Logo Cover ─── -->
+  <div class="panel p1">
+    <div class="p1-bg-star">
+      <svg viewBox="0 0 24 24" fill="none">
+        <polygon
+          points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9"
+          fill="white"
+          stroke="white"
+          stroke-linejoin="round"
+          stroke-width="0.3"
+        />
+      </svg>
+    </div>
+    <div class="logo-mark-large">
+      <span style="background:#fff;opacity:0.95"></span>
+      <span style="background:#fff;opacity:0.6"></span>
+      <span style="background:#ef493d"></span>
+      <span style="background:#d4f500"></span>
+    </div>
+    <div class="logo-wordmark">
+      <div class="name">Việt Tinh Nguyên</div>
+      <div class="sub">Giáo dục &amp; Đào tạo</div>
+    </div>
+    <span class="panel-label">01 — Logo</span>
+  </div>
+
+  <!-- ─── P2: Logo Construction ─── -->
+  <div class="panel p2">
+    <span class="panel-num" style="color:rgba(255,255,255,0.25)">02</span>
+
+    <div class="construct-title" style="margin-bottom: 4px;">Hệ thống nhận diện</div>
+
+    <div class="construct-row">
+      <div class="construct-label">Star mark</div>
+      <div class="star-mark">
+        <svg viewBox="0 0 24 24">
+          <polygon
+            points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div class="construct-row" style="margin-top: 12px;">
+      <div class="construct-label">Grid mark</div>
+      <div class="grid-mark">
+        <span style="background:#5142f3"></span>
+        <span style="background:#0d47a1"></span>
+        <span style="background:#ef493d"></span>
+        <span style="background:#d4f500"></span>
+      </div>
+    </div>
+
+    <div class="construct-row" style="margin-top: 12px;">
+      <div class="construct-label">Combined</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="background:#5142f3;border-radius:8px;width:44px;height:44px;display:grid;place-items:center;">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
+            <polygon points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9" />
+          </svg>
+        </div>
+        <div style="font-size:11px;font-weight:900;color:white;letter-spacing:-0.01em;line-height:1.05">
+          VTN<br/><span style="font-size:7px;font-weight:500;color:rgba(255,255,255,0.4);letter-spacing:0.12em;text-transform:uppercase;">education</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="panel-label">Construction</span>
+  </div>
+
+  <!-- ─── P3: UI Application ─── -->
+  <div class="panel p3">
+    <div class="browser-bar">
+      <div class="browser-dots">
+        <span style="background:#ef493d"></span>
+        <span style="background:#d4f500"></span>
+        <span style="background:#5142f3"></span>
+      </div>
+      <div class="browser-url">viettinhnguyen.vn</div>
+    </div>
+    <div class="site-nav-mock">
+      <div class="site-logo-mock">
+        <div class="mark">
+          <span style="background:#5142f3"></span>
+          <span style="background:#0d47a1"></span>
+          <span style="background:#ef493d"></span>
+          <span style="background:#d4f500"></span>
+        </div>
+        <span class="text">Việt Tinh Nguyên</span>
+      </div>
+      <div class="nav-links">
+        <span class="active">Trang chủ</span>
+        <span>Khoá học</span>
+        <span>Blog</span>
+        <span>Liên hệ</span>
+      </div>
+      <div class="nav-cta">Tư vấn</div>
+    </div>
+    <div class="hero-mock">
+      <div class="hero-ellipse"></div>
+      <div class="search-mock">
+        <span>Tìm khóa học phù hợp...</span>
+        <div class="search-icon">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <span class="panel-label-dark">UI — Web</span>
+    <span class="panel-num-dark">03</span>
+  </div>
+
+  <!-- ─── P4: Brand Essence ─── -->
+  <div class="panel p4">
+    <div class="p4-star-bg">
+      <svg width="300" height="300" viewBox="0 0 24 24" fill="none">
+        <polygon
+          points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9"
+          fill="white"
+        />
+      </svg>
+    </div>
+    <div class="tagline">
+      Học đúng nơi.<br/>
+      Tiến <span class="accent">đúng hướng.</span>
+    </div>
+    <div class="tagline-sub">Chứng chỉ chuẩn Bộ · Học trực tuyến · Hỗ trợ tận tâm</div>
+    <span class="panel-label">Brand Essence — 04</span>
+  </div>
+
+  <!-- ─── P5: Color System ─── -->
+  <div class="panel p5">
+    <div class="color-title">Color System</div>
+    <div class="color-swatches">
+      <div class="swatch-row">
+        <div class="swatch swatch-main" style="background:#5142f3"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">VTN Purple</span>
+          <span class="swatch-hex">#5142F3</span>
+        </div>
+      </div>
+      <div class="swatch-row">
+        <div class="swatch swatch-main" style="background:#d4f500"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">VTN Lime</span>
+          <span class="swatch-hex">#D4F500</span>
+        </div>
+      </div>
+      <div class="swatch-row">
+        <div class="swatch swatch-main" style="background:#ef493d"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">VTN Red</span>
+          <span class="swatch-hex">#EF493D</span>
+        </div>
+      </div>
+      <div class="swatch-row">
+        <div class="swatch swatch-main" style="background:#f2f0ff"></div>
+        <div class="swatch-info">
+          <span class="swatch-name">VTN Lavender</span>
+          <span class="swatch-hex">#F2F0FF</span>
+        </div>
+      </div>
+    </div>
+    <div class="swatch-strip" style="margin-top:14px;">
+      <div style="flex:3;background:#5142f3;"></div>
+      <div style="flex:1.5;background:#d4f500;"></div>
+      <div style="flex:1;background:#ef493d;"></div>
+      <div style="flex:0.5;background:#2f2f2f;"></div>
+    </div>
+    <span class="panel-label">05</span>
+  </div>
+
+  <!-- ─── P6: Typography ─── -->
+  <div class="panel p6">
+    <div class="panel-num-dark">06</div>
+    <div class="type-family">Be Vietnam Pro — Primary typeface</div>
+    <div class="type-display">Aa</div>
+    <div class="type-weights">
+      <div class="weight-row w900">900 — Nghiệp vụ Sư phạm (ExtraBold)</div>
+      <div class="weight-row w700">700 — Văn thư Lưu trữ (Bold)</div>
+      <div class="weight-row w600">600 — Kỹ năng Sống (SemiBold)</div>
+      <div class="weight-row w400">400 — Hồ sơ đăng ký hoàn thiện (Regular)</div>
+    </div>
+    <div class="type-alpha">
+      A B C Đ E G H I K L M N O P Q R S T U V X Y Z<br/>
+      0 1 2 3 4 5 6 7 8 9
+    </div>
+    <div class="panel-label-dark">Typography</div>
+  </div>
+
+  <!-- ─── P7: Physical Application ─── -->
+  <div class="panel p7">
+    <div class="p7-bg-pattern"></div>
+    <div class="cert-card">
+      <div class="cert-header">
+        <div class="cert-logo">
+          <span style="background:white;opacity:0.9;border-radius:2px;"></span>
+          <span style="background:white;opacity:0.55;border-radius:2px;"></span>
+          <span style="background:#ef493d;border-radius:2px;"></span>
+          <span style="background:#d4f500;border-radius:2px;"></span>
+        </div>
+        <div class="cert-title-block">
+          <div class="cert-org">Việt Tinh Nguyên</div>
+          <div class="cert-tagline">Giáo dục &amp; Đào tạo</div>
+        </div>
+      </div>
+      <div class="cert-body">
+        <div class="cert-cert-label">Chứng nhận hoàn thành khoá học</div>
+        <div class="cert-name">Nguyễn Thị Lan Anh</div>
+        <div class="cert-course">Nghiệp vụ Văn thư – Lưu trữ (Khóa 29)<br/>ĐH Khoa học Xã hội &amp; Nhân văn – ĐHQG HCM</div>
+      </div>
+      <div class="cert-footer">
+        <div class="cert-date">Ngày cấp: 15/07/2026</div>
+        <div class="cert-stamp">
+          <svg viewBox="0 0 24 24">
+            <polygon points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9" />
+          </svg>
+        </div>
+      </div>
+    </div>
+    <span class="panel-label-dark">Certificate — 07</span>
+  </div>
+
+  <!-- ─── P8: Image Direction ─── -->
+  <div class="panel p8">
+    <div class="p8-img"></div>
+    <div class="p8-halftone"></div>
+    <div class="bokeh b1"></div>
+    <div class="bokeh b2"></div>
+    <div class="bokeh b3"></div>
+    <div class="p8-content">
+      <div class="p8-eyebrow">Hướng hình ảnh</div>
+      <div class="p8-headline">Học viên trên<br/>toàn quốc</div>
+      <div class="p8-sub">
+        Cần Thơ · Đà Nẵng · Hải Phòng · Hà Nội · TP. Hồ Chí Minh<br/>
+        Trực tuyến · Linh hoạt · Được chứng nhận
+      </div>
+    </div>
+    <span class="panel-label" style="opacity:0.22">Image — 08</span>
+  </div>
+
+  <!-- ─── P9: System Detail ─── -->
+  <div class="panel p9">
+    <div class="p9-title">UI Components</div>
+
+    <div class="chip-row">
+      <div class="chip chip-lime">Nhận tư vấn ngay</div>
+      <div class="chip chip-red">Hot</div>
+      <div class="chip chip-hot">Ưu đãi</div>
+      <div class="chip chip-purple">Sự kiện</div>
+      <div class="chip chip-outline">Tin tức</div>
+    </div>
+
+    <div class="btn-row">
+      <div class="btn-mock btn-mock-lime">Đăng ký khoá học</div>
+      <div class="btn-mock btn-mock-red">Xem thêm</div>
+      <div class="btn-mock btn-mock-ghost">Tìm hiểu</div>
+    </div>
+
+    <div class="badge-row">
+      <div class="badge" style="background:#5142f3;font-size:7px;">VTN</div>
+      <div class="badge" style="background:#d4f500;color:#2f2f2f;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="#2f2f2f">
+          <polygon points="12,2 15.5,9 23,10 17.5,15.5 19,23 12,19 5,23 6.5,15.5 1,10 8.5,9" />
+        </svg>
+      </div>
+      <div class="badge" style="background:#ef493d;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="white" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div style="flex:1;">
+        <div class="progress-mock">
+          <div class="progress-fill" style="width:73%"></div>
+        </div>
+        <div class="progress-label">
+          <span>Tiến độ khoá học</span>
+          <span>73%</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:7px;margin-top:2px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;width:22px;height:22px;">
+        <span style="background:#5142f3;border-radius:3px;"></span>
+        <span style="background:#0d47a1;border-radius:3px;"></span>
+        <span style="background:#ef493d;border-radius:3px;"></span>
+        <span style="background:#d4f500;border-radius:3px;"></span>
+      </div>
+      <div style="font-size:9px;font-weight:800;color:white;letter-spacing:-0.01em;">Việt Tinh Nguyên</div>
+      <div style="font-size:7px;font-weight:500;color:rgba(255,255,255,0.3);letter-spacing:0.12em;text-transform:uppercase;margin-left:auto;">viettinhnguyen.vn</div>
+    </div>
+
+    <span class="panel-label">09 — System</span>
+  </div>
+
+  <!-- Board label -->
+  <div class="board-meta">
+    <span>VTN Brand Identity System · 2026</span>
+    <span>Confidential — Internal Use</span>
+  </div>
+</div>
+
+</body>
+</html>
