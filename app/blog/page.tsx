@@ -1,16 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Bot, Building2, ChevronRight, Search } from "lucide-react"
-
-function FacebookIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  )
-}
-
+import { Bot, ChevronRight, Search } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -23,7 +14,7 @@ import { useChatModal } from "@/components/site/chat-modal"
 import { newsPosts, offers } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
-const categories = ["Ưu đãi", "Sự kiện", "Tin tức", "school", "docs", "Cộng đồng", "Thư viện"]
+const categories = ["Ưu đãi", "Sự kiện", "Tin tức", "Trường học", "Tài liệu", "Cộng đồng", "Thư viện"]
 
 export default function BlogPage() {
   const { openChat } = useChatModal()
@@ -37,12 +28,12 @@ export default function BlogPage() {
             <button
               key={`${category}-${index}`}
               className={cn(
-                "flex flex-1 justify-center min-h-10 items-center gap-2 px-2 text-xs font-black transition hover:bg-white/10",
+                "flex flex-1 justify-center min-h-10 items-center gap-2 px-2 text-xs font-bold transition hover:bg-white/10",
                 active === index && "rounded-full bg-white/20",
               )}
               onClick={() => setActive(index)}
             >
-              {category === "school" ? <Building2 className="h-4 w-4" /> : category === "docs" ? <FacebookIcon className="h-4 w-4" /> : category}
+              {category}
             </button>
           ))}
         </div>
@@ -53,17 +44,25 @@ export default function BlogPage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <div>
               <h1 className="text-[28px] font-black text-vtn-purple">Tin tức</h1>
-              <div className="placeholder-block mt-5 h-[260px] rounded-[20px]" />
-              <div className="mt-4 text-xs font-bold text-vtn-purple">24/5/2026 · 2.8K lượt xem</div>
-              <h2 className="mt-2 text-[24px] font-black leading-tight">
+              <img
+                src="https://picsum.photos/seed/blog-feature/900/520"
+                alt="Bộ trưởng Bộ GD&ĐT Hoàng Minh Sơn"
+                className="mt-5 h-[260px] w-full rounded-[20px] object-cover"
+              />
+              <div className="mt-4 text-xs font-semibold text-vtn-purple">13/5/2026 · 1.4K lượt xem</div>
+              <h2 className="mt-2 text-[22px] font-bold leading-tight">
                 Bộ trưởng Bộ GD&ĐT Hoàng Minh Sơn: Rà soát các hội thi để giáo viên tập trung vào chuyên môn.
               </h2>
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {newsPosts.slice(0, 6).map((post, index) => (
                   <Link key={`${post.title}-${index}`} href={`/blog/${post.slug ?? index + 1}`}>
-                    <Card data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md transition hover:shadow-lg">
-                      <div data-img className="placeholder-block h-[166px]" />
+                    <Card data-card={index} className="overflow-hidden rounded-2xl border-0 shadow-md transition hover:shadow-lg hover:-translate-y-0.5">
+                      <img
+                        src={`https://picsum.photos/seed/blog${index + 1}/600/332`}
+                        alt={post.title}
+                        className="h-[166px] w-full object-cover"
+                      />
                       <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
                         <div className="min-w-0 flex-1">
                           <div className="text-[11px] font-bold text-white/75">{post.meta}</div>
@@ -87,7 +86,7 @@ export default function BlogPage() {
               <h2 className="text-[28px] font-black text-vtn-purple">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-5">
                 {offers.map((offer, index) => (
-                  <OfferCard key={index} title={offer.title} />
+                  <OfferCard key={index} title={offer.title} imageUrl={offer.imageUrl} />
                 ))}
               </div>
 

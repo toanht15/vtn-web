@@ -139,8 +139,17 @@ export default function AboutPage() {
           </div>
 
           <div className="grid gap-8">
-            {[0, 1, 2].map((item) => (
-              <div key={item} className="placeholder-block h-[430px] rounded-[14px]" />
+            {[
+              { seed: "about1", alt: "Không gian học tập" },
+              { seed: "about2", alt: "Lớp học trực tuyến" },
+              { seed: "about3", alt: "Cộng đồng học viên" },
+            ].map((item) => (
+              <img
+                key={item.seed}
+                src={`https://picsum.photos/seed/${item.seed}/570/860`}
+                alt={item.alt}
+                className="h-[430px] w-full rounded-[14px] object-cover"
+              />
             ))}
           </div>
         </section>
@@ -170,7 +179,11 @@ export default function AboutPage() {
               Việt Tinh Nguyên muốn người học và người dạy dần không còn rào cản nữa.
             </p>
           </div>
-          <div className="placeholder-block h-[430px] rounded-[14px]" />
+          <img
+            src="https://picsum.photos/seed/about4/570/860"
+            alt="Học viên Việt Tinh Nguyên"
+            className="h-[430px] w-full rounded-[14px] object-cover"
+          />
         </section>
 
         <div className="mt-24 flex items-center justify-between">
