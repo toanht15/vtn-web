@@ -54,6 +54,7 @@ function StatCounter({ value }: { value: number }) {
   useEffect(() => {
     const el = ref.current
     if (!el || !("IntersectionObserver" in window)) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     let done = false
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -89,6 +90,7 @@ export default function HomePage() {
   const [university, setUniversity] = useState(0)
   const [newsTab, setNewsTab] = useState(0)
   const [slide, setSlide] = useState(0)
+  const carouselRef = useRef<HTMLDivElement>(null)
 
   const filteredNews = useMemo(() => {
     const tab = newsTabs[newsTab]
@@ -117,7 +119,7 @@ export default function HomePage() {
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
           <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
             <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
-              Tìm muốn tìm hiểu thêm về khóa bồi dưỡng
+              Bạn muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
             <Input
               className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
@@ -133,7 +135,7 @@ export default function HomePage() {
       <section id="partners" className="overflow-hidden py-12">
         <h2 className="section-title">Đối tác uy tín</h2>
         <div className="mt-6 overflow-hidden">
-          <div className="flex w-max items-center gap-3 [animation:marquee_30s_linear_infinite] will-change-transform sm:gap-5">
+          <div className="marquee-track flex w-max items-center gap-3 [animation:marquee_30s_linear_infinite] will-change-transform sm:gap-5">
             {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
               const i = index % partnerBadges.length
               return (
@@ -211,8 +213,8 @@ export default function HomePage() {
                   <button
                     key={item}
                     className={cn(
-                      "max-w-[210px] shrink-0 rounded-full px-4 py-2 text-xs font-black text-white/85 transition",
-                      university === index && "text-white",
+                      "max-w-[210px] shrink-0 rounded-full px-4 py-2 text-xs font-black text-white/75 transition",
+                      university === index && "bg-white/20 text-white",
                     )}
                     onClick={() => setUniversity(index)}
                   >
@@ -277,7 +279,7 @@ export default function HomePage() {
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
-              <Card key={`${post.title}-${index}`} className="overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md" onClick={() => setSelectedPost(post)}>
+              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md" onClick={() => setSelectedPost(post)}>
                 <div className="placeholder-block h-44" />
                 <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-black leading-snug">{post.title}</h3>
@@ -332,13 +334,13 @@ export default function HomePage() {
 
       <section className="overflow-hidden py-12">
         <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
-        <div className="mx-auto mt-8 w-full max-w-4xl overflow-hidden px-4">
+        <div className="mx-auto mt-8 w-full max-w-4xl px-4">
           <div
-            className="flex gap-5 transition-transform duration-300"
-            style={{ transform: `translateX(-${slide * 270}px)` }}
+            ref={carouselRef}
+            className="no-scrollbar flex gap-5 overflow-x-auto scroll-smooth"
           >
             {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="placeholder-block h-[360px] w-[250px] shrink-0 rounded-2xl" />
+              <div key={item} className="placeholder-block h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 rounded-2xl" />
             ))}
           </div>
         </div>
@@ -347,7 +349,14 @@ export default function HomePage() {
             <button
               key={dot}
               className={cn("h-2.5 w-2.5 rounded-full bg-[#c9c4ec]", slide === dot && "bg-vtn-purple")}
-              onClick={() => setSlide(dot)}
+              onClick={() => {
+                setSlide(dot)
+                const container = carouselRef.current
+                if (container) {
+                  const card = container.children[dot] as HTMLElement
+                  container.scrollTo({ left: card?.offsetLeft ?? 0, behavior: "smooth" })
+                }
+              }}
               aria-label={`Chuyển slide ${dot + 1}`}
             />
           ))}

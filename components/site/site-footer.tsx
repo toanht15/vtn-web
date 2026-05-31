@@ -20,12 +20,12 @@ export function SiteFooter() {
                 tục mở lớp.
               </p>
               <div className="footer-social">
-                <span className="social-btn" title="Facebook">
+                <a className="social-btn" href="https://www.facebook.com/vietinhnguyen" target="_blank" rel="noopener noreferrer" aria-label="Facebook Việt Tinh Nguyên">
                   <FacebookIcon className="h-[13px] w-[13px]" strokeWidth={2} />
-                </span>
-                <span className="social-btn" title="Website">
+                </a>
+                <a className="social-btn" href="https://www.viettinhnguyen.vn" target="_blank" rel="noopener noreferrer" aria-label="Website Việt Tinh Nguyên">
                   <GlobeIcon className="h-[13px] w-[13px]" strokeWidth={2} />
-                </span>
+                </a>
               </div>
             </div>
 

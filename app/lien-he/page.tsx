@@ -86,16 +86,30 @@ export default function ContactPage() {
 
       <section className="relative mx-auto mb-12 flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
         <span className="text-sm font-black">Bạn cần hỗ trợ thêm</span>
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+        <a
+          href="mailto:hotro247@vietinhnguyen.com"
+          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#c8ee00]"
+          aria-label="Gửi email hỗ trợ"
+        >
           <Mail className="h-5 w-5" />
-        </span>
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+        </a>
+        <button
+          type="button"
+          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#c8ee00]"
+          aria-label="Mở chat hỗ trợ"
+          onClick={openChat}
+        >
           <MessageCircle className="h-5 w-5" />
-        </span>
-        <div className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white" onClick={openChat}>
-          <Input className="h-8 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0" placeholder="Bạn muốn tìm thông tin gì" readOnly />
-          <Search className="h-3.5 w-3.5" />
-        </div>
+        </button>
+        <button
+          type="button"
+          className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white transition hover:bg-[#4636e8]"
+          onClick={openChat}
+          aria-label="Tìm thông tin"
+        >
+          <span className="flex-1 text-left text-xs text-white/70">Bạn muốn tìm thông tin gì</span>
+          <Search className="h-3.5 w-3.5 shrink-0" />
+        </button>
       </section>
     </SitePageShell>
   )

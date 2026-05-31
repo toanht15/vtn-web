@@ -26,16 +26,21 @@ export function SitePageShell({
   mainClassName,
 }: SitePageShellProps) {
   return (
-    <main className={mainClassName}>
-      <section className={headerClassName}>
-        {headerBackground}
-        <div className={cn("relative z-10", headerInnerClassName)}>
-          <SiteHeader {...headerProps} />
-          {headerContent}
-        </div>
-      </section>
-      {children}
-      <SiteFooter />
-    </main>
+    <>
+      <a href="#main-content" className="skip-link">
+        Bỏ qua điều hướng
+      </a>
+      <main className={mainClassName} id="main-content">
+        <section className={headerClassName}>
+          {headerBackground}
+          <div className={cn("relative z-10", headerInnerClassName)}>
+            <SiteHeader {...headerProps} />
+            {headerContent}
+          </div>
+        </section>
+        {children}
+        <SiteFooter />
+      </main>
+    </>
   )
 }

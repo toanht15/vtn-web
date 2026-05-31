@@ -151,30 +151,36 @@ export default function CoursesPage() {
                 </p>
               </div>
 
-              <button className="mt-6 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple" onClick={() => setOpenInfo((value) => !value)}>
+              <button
+                className="mt-6 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple"
+                aria-expanded={openInfo}
+                aria-controls="course-info"
+                onClick={() => setOpenInfo((value) => !value)}
+              >
                 Thông tin khoá học
               </button>
-              {openInfo ? (
-                <div className="mt-4 space-y-3 rounded-2xl bg-white p-5 text-sm leading-7 shadow-sm">
-                  <p><strong>Đối tượng học:</strong> người đang làm việc trong lĩnh vực văn thư - lưu trữ chưa có văn bằng đúng chuyên ngành, sở quản chứng chỉ nghiệp vụ để hoàn thiện hồ sơ.</p>
-                  <p><strong>Chứng chỉ:</strong> do Trường ĐH KHXH&NV, ĐHQG-HCM cấp, có giá trị sử dụng lâu dài trên toàn quốc.</p>
-                  <p><strong>Hình thức học:</strong> trực tuyến trên Google Meet.</p>
-                  <p><strong>Học phí:</strong> 3.000.000 đồng/học viên (giảm thêm 200.000 đồng học phí theo nhóm 2 người).</p>
-                  <p><strong>Mọi thông tin liên hệ:</strong><br />Công ty Giáo dục Việt Tinh Nguyên<br />Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM<br />Website: https://www.viettinhnguyen.vn/<br />Hotline: 038.260.2840 (Phòng Đào tạo)</p>
-                </div>
-              ) : null}
+              <div id="course-info" hidden={!openInfo} className="mt-4 space-y-3 rounded-2xl bg-white p-5 text-sm leading-7 shadow-sm">
+                <p><strong>Đối tượng học:</strong> người đang làm việc trong lĩnh vực văn thư - lưu trữ chưa có văn bằng đúng chuyên ngành, sở quản chứng chỉ nghiệp vụ để hoàn thiện hồ sơ.</p>
+                <p><strong>Chứng chỉ:</strong> do Trường ĐH KHXH&NV, ĐHQG-HCM cấp, có giá trị sử dụng lâu dài trên toàn quốc.</p>
+                <p><strong>Hình thức học:</strong> trực tuyến trên Google Meet.</p>
+                <p><strong>Học phí:</strong> 3.000.000 đồng/học viên (giảm thêm 200.000 đồng học phí theo nhóm 2 người).</p>
+                <p><strong>Mọi thông tin liên hệ:</strong><br />Công ty Giáo dục Việt Tinh Nguyên<br />Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM<br />Website: https://www.viettinhnguyen.vn/<br />Hotline: 038.260.2840 (Phòng Đào tạo)</p>
+              </div>
 
-              <button className="mt-5 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple" onClick={() => setOpenSyllabus((value) => !value)}>
+              <button
+                className="mt-5 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple"
+                aria-expanded={openSyllabus}
+                aria-controls="course-syllabus"
+                onClick={() => setOpenSyllabus((value) => !value)}
+              >
                 Chương trình giảng dạy
               </button>
-              {openSyllabus ? (
-                <div className="mt-4 space-y-3 rounded-2xl bg-white p-5 text-sm leading-7 shadow-sm">
-                  <p><strong>Chuyên đề 1:</strong> Tổng quan về giá trị sống và kỹ năng sống.</p>
-                  <p><strong>Chuyên đề 2:</strong> Phương pháp và kỹ thuật giảng dạy giá trị sống và kỹ năng sống.</p>
-                  <p><strong>Chuyên đề 3:</strong> Tổ chức hoạt động trải nghiệm và hoạt động giáo dục ngoài giờ.</p>
-                  <p><strong>Chuyên đề 4:</strong> Hướng dẫn thiết kế giáo án và thực hành.</p>
-                </div>
-              ) : null}
+              <div id="course-syllabus" hidden={!openSyllabus} className="mt-4 space-y-3 rounded-2xl bg-white p-5 text-sm leading-7 shadow-sm">
+                <p><strong>Chuyên đề 1:</strong> Tổng quan về giá trị sống và kỹ năng sống.</p>
+                <p><strong>Chuyên đề 2:</strong> Phương pháp và kỹ thuật giảng dạy giá trị sống và kỹ năng sống.</p>
+                <p><strong>Chuyên đề 3:</strong> Tổ chức hoạt động trải nghiệm và hoạt động giáo dục ngoài giờ.</p>
+                <p><strong>Chuyên đề 4:</strong> Hướng dẫn thiết kế giáo án và thực hành.</p>
+              </div>
             </article>
 
             <Card className="h-fit rounded-[22px] border-0 bg-vtn-purple p-5 text-white shadow-xl">
@@ -191,11 +197,17 @@ export default function CoursesPage() {
                   </div>
                   <div>
                     <Label className="text-xs text-white">Giới tính</Label>
-                    <div className="mt-1 grid grid-cols-2 rounded-full border border-white/35 p-1">
+                    <div
+                      className="mt-1 grid grid-cols-2 rounded-full border border-white/35 p-1"
+                      role="radiogroup"
+                      aria-label="Giới tính"
+                    >
                       {["Nam", "Nữ"].map((item) => (
                         <button
                           type="button"
                           key={item}
+                          role="radio"
+                          aria-checked={gender === item}
                           className={cn("rounded-full py-2 text-xs font-black", gender === item && "bg-vtn-lime text-vtn-dark")}
                           onClick={() => setGender(item)}
                         >
@@ -208,7 +220,7 @@ export default function CoursesPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="birthday" className="text-xs text-white">Ngày tháng năm sinh</Label>
-                    <Input id="birthday" name="birthday" placeholder="dd/mm/yyyy" className="mt-1 border-white/30 bg-transparent text-white placeholder:text-white/50" />
+                    <Input id="birthday" name="birthday" type="date" className="mt-1 border-white/30 bg-transparent text-white [color-scheme:dark]" />
                   </div>
                   <div>
                     <Label htmlFor="phone" className="text-xs text-white">Số điện thoại</Label>
@@ -222,7 +234,7 @@ export default function CoursesPage() {
                   </div>
                   <div>
                     <Label htmlFor="issued-date" className="text-xs text-white">Ngày cấp</Label>
-                    <Input id="issued-date" name="issued-date" placeholder="dd/mm/yyyy" className="mt-1 border-white/30 bg-transparent text-white placeholder:text-white/50" />
+                    <Input id="issued-date" name="issued-date" type="date" className="mt-1 border-white/30 bg-transparent text-white [color-scheme:dark]" />
                   </div>
                 </div>
                 <div>
@@ -240,7 +252,7 @@ export default function CoursesPage() {
       <Container className="-mt-5">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-wrap items-center justify-between gap-8">
-            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+            <Button className="btn-red h-auto hover:bg-[#e03c31]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
             <a className="inline-flex items-center gap-3 text-sm font-black" href="#related">
               Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
             </a>
@@ -257,7 +269,7 @@ export default function CoursesPage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-lime bg-vtn-red h-auto hover:bg-[#c8ee00]">Khám phá thêm</Button>
+            <Button className="btn-red h-auto hover:bg-[#e03c31]">Khám phá thêm</Button>
           </div>
         </Container>
       </section>
