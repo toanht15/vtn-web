@@ -85,11 +85,18 @@ export function SiteFooter() {
                 Tên thương hiệu: Việt Tinh Nguyên
               </div>
             </div>
-            <p className="footer-note">
-              Thông tin khóa học được cập nhật thường xuyên theo lịch khai giảng và
-              kế hoạch tuyển sinh. Đội ngũ tư vấn luôn sẵn sàng hỗ trợ học viên hoàn
-              thiện hồ sơ, lựa chọn khóa học phù hợp và theo dõi tiến độ chứng chỉ.
-            </p>
+            <div>
+              <p className="footer-note">
+                Thông tin khóa học được cập nhật thường xuyên theo lịch khai giảng và
+                kế hoạch tuyển sinh. Đội ngũ tư vấn luôn sẵn sàng hỗ trợ học viên hoàn
+                thiện hồ sơ, lựa chọn khóa học phù hợp và theo dõi tiến độ chứng chỉ.
+              </p>
+              <div className="mt-3 flex gap-4" style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)" }}>
+                <Link href="/chinh-sach-bao-mat" className="hover:text-white/75 transition-colors">Chính sách bảo mật</Link>
+                <Link href="/dieu-khoan-su-dung" className="hover:text-white/75 transition-colors">Điều khoản sử dụng</Link>
+                <span>© 2026 Việt Tinh Nguyên</span>
+              </div>
+            </div>
           </div>
         </Container>
       </div>

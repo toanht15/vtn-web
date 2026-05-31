@@ -134,7 +134,11 @@ export default function CoursesPage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             <article>
-              <div className="placeholder-block h-[300px] rounded-[22px]" />
+              <img
+                src="https://picsum.photos/seed/course-detail/900/600"
+                alt="Hình ảnh khoá học"
+                className="h-[300px] w-full rounded-[22px] object-cover"
+              />
               <h2 className="mt-7 text-[22px] font-black leading-tight text-vtn-purple">
                 Phương pháp giảng dạy Giá trị sống và Kỹ năng sống - Tổ chức hoạt động
                 trải nghiệm và hoạt động giáo dục ngoài giờ (Khóa 34) - Dự kiến khai
@@ -265,7 +269,7 @@ export default function CoursesPage() {
           <h2 className="section-title">Khoá học liên quan</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {offers.map((item, index) => (
-              <OfferCard key={index} title={item.title} />
+              <OfferCard key={index} title={item.title} imageUrl={item.imageUrl} />
             ))}
           </div>
           <div className="mt-8 text-center">

@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Be_Vietnam_Pro } from "next/font/google"
 
 import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
 import { ChatModalProvider } from "@/components/site/chat-modal"
 
-const inter = Inter({
+const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700", "800", "900"],
+  display: "swap",
 })
 
 export const metadata: Metadata = {
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
   },
   description:
     "Khóa học chứng chỉ và bồi dưỡng nghiệp vụ từ các trường đại học uy tín.",
+  openGraph: {
+    title: "Việt Tinh Nguyên – Đào tạo chứng chỉ nghiệp vụ",
+    description: "Khóa học chứng chỉ và bồi dưỡng nghiệp vụ từ các trường đại học uy tín.",
+    type: "website",
+  },
 }
 
 export default function RootLayout({
@@ -26,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body className={inter.className}>
+      <body className={beVietnamPro.className}>
         <ConsultModalProvider>
           <ChatModalProvider>{children}</ChatModalProvider>
         </ConsultModalProvider>

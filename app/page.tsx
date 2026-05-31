@@ -253,7 +253,11 @@ export default function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="placeholder-block min-h-[210px] rounded-xl" />
+                <img
+                  src="https://picsum.photos/seed/course-preview/520/420"
+                  alt="Hình ảnh khoá học"
+                  className="min-h-[210px] w-full rounded-xl object-cover"
+                />
               </div>
             </Card>
           </div>
@@ -267,8 +271,8 @@ export default function HomePage() {
             <button
               key={tab}
               className={cn(
-                "rounded-full border border-vtn-purple px-4 py-2 text-xs font-black text-vtn-purple",
-                newsTab === index && "bg-vtn-purple text-white",
+                "rounded-full border border-vtn-purple px-4 py-2 text-xs font-bold text-vtn-purple transition hover:bg-vtn-purple/10",
+                newsTab === index && "bg-vtn-purple text-white hover:bg-vtn-purple",
               )}
               onClick={() => setNewsTab(index)}
             >
@@ -279,14 +283,18 @@ export default function HomePage() {
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
-              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md" onClick={() => setSelectedPost(post)}>
-                <div className="placeholder-block h-44" />
+              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md hover:-translate-y-0.5" onClick={() => setSelectedPost(post)}>
+                <img
+                  src={`https://picsum.photos/seed/news${index + 1}/600/300`}
+                  alt=""
+                  className="h-44 w-full object-cover"
+                />
                 <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
-                  <h3 className="min-h-[48px] overflow-hidden text-sm font-black leading-snug">{post.title}</h3>
+                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug">{post.title}</h3>
                   <p className="mt-3 text-xs leading-6 text-vtn-dark/75">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-bold text-vtn-dark/80">{post.meta}</span>
-                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-black text-white">
+                    <span className="text-xs font-semibold text-vtn-dark/70">{post.meta}</span>
+                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-bold text-white">
                       {post.tag}
                     </span>
                   </div>
@@ -295,37 +303,37 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]">Xem thêm</Button>
+            <Button className="btn-red h-auto">Xem thêm</Button>
           </div>
         </Container>
       </section>
 
       <section className="relative py-12">
-        <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
-        <Container className="mt-8 grid max-w-5xl gap-5 md:grid-cols-3">
-          {offers.map((offer, index) => (
-            <OfferCard key={index} title={offer.title} />
-          ))}
+        <h2 className="section-title">Ưu đãi đang chạy</h2>
+        <Container className="mt-8 max-w-5xl">
+          <div className="grid gap-5 md:grid-cols-[1.6fr_1fr_1fr]">
+            {offers.map((offer, index) => (
+              <OfferCard key={index} title={offer.title} imageUrl={offer.imageUrl} />
+            ))}
+          </div>
         </Container>
       </section>
 
-      <div className="dark-divider" />
-
-      <section className="py-12">
+      <section className="section-dark py-14">
         <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
-        <div className="mx-auto mt-8 grid max-w-3xl gap-7 px-4 sm:grid-cols-3">
+        <div className="mx-auto mt-10 grid max-w-3xl gap-7 px-4 sm:grid-cols-3">
           {stats.map((stat) => {
             const Icon = stat.icon
             return (
               <div key={stat.label} className="text-center">
                 <div className="relative mx-auto grid h-20 w-20 place-items-center">
-                  <div className="absolute h-16 w-16 rounded-full bg-vtn-lime" />
-                  <Icon className="relative h-12 w-12 text-vtn-purple" strokeWidth={1.6} />
+                  <div className="absolute h-16 w-16 rounded-full bg-vtn-lime/20" />
+                  <Icon className="relative h-12 w-12 text-vtn-lime" strokeWidth={1.6} />
                 </div>
-                <div className="mt-2 text-3xl font-black text-vtn-purple">
+                <div className="mt-3 text-4xl font-black text-white">
                   <StatCounter value={stat.value} />
                 </div>
-                <div className="text-xs font-bold text-[#6b5eb8]">{stat.label}</div>
+                <div className="mt-1 text-xs font-semibold text-white/60">{stat.label}</div>
               </div>
             )
           })}
@@ -339,8 +347,22 @@ export default function HomePage() {
             ref={carouselRef}
             className="no-scrollbar flex gap-5 overflow-x-auto scroll-smooth"
           >
-            {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="placeholder-block h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 rounded-2xl" />
+            {[
+              { seed: "step1", label: "Đăng ký trực tuyến" },
+              { seed: "step2", label: "Nộp hồ sơ" },
+              { seed: "step3", label: "Tham gia học" },
+              { seed: "step4", label: "Nhận chứng chỉ" },
+            ].map((item) => (
+              <div key={item.seed} className="relative h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 overflow-hidden rounded-2xl">
+                <img
+                  src={`https://picsum.photos/seed/${item.seed}/500/720`}
+                  alt={item.label}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10">
+                  <p className="text-sm font-bold text-white">{item.label}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
