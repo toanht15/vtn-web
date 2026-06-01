@@ -13,6 +13,11 @@ export type CourseSummary = {
   tag?: string
 }
 
+export type ImageAsset = {
+  src: string
+  alt: string
+}
+
 export type BlogPost = {
   title: string
   meta: string
@@ -20,6 +25,14 @@ export type BlogPost = {
   tag?: string
   slug?: string
   body?: string
+  image?: ImageAsset
+}
+
+export type OfferItem = {
+  title: string
+  meta: string
+  tag: string
+  image: ImageAsset
 }
 
 export type FaqItem = {

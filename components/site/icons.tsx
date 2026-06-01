@@ -17,10 +17,10 @@ export function StarLogo(props: SVGProps<SVGSVGElement>) {
 export function LogoMark({ compact = false }: { compact?: boolean }) {
   return compact ? (
     <div className="logo-grid" aria-hidden="true">
-      <span style={{ background: "#5142f3" }} />
-      <span style={{ background: "#0d47a1" }} />
-      <span style={{ background: "#ef493d" }} />
-      <span style={{ background: "#d4f500" }} />
+      <span style={{ background: "#4338ca" }} />
+      <span style={{ background: "#0369a1" }} />
+      <span style={{ background: "#dc2626" }} />
+      <span style={{ background: "#d9f99d" }} />
     </div>
   ) : (
     <div className="grid h-[34px] w-[34px] place-items-center rounded-[7px] bg-vtn-purple text-white">

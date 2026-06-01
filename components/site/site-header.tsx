@@ -38,11 +38,11 @@ export function SiteHeader({
         <Link className="logo-link" href="/">
           <LogoMark compact={logoVariant === "grid"} />
           <span>
-            <span className={cn("block text-sm font-black", !lightLogo && "text-[#1a1a1a]")}>
+            <span className={cn("block text-sm font-black", lightLogo ? "text-white" : "text-slate-950")}>
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className="block text-[10px] font-bold text-vtn-purple">Giáo dục &amp; Đào tạo</span>
+              <span className={cn("block text-[10px] font-bold", lightLogo ? "text-white/70" : "text-vtn-blue")}>Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -53,7 +53,10 @@ export function SiteHeader({
             <Link
               key={item.href}
               href={item.href}
-              className={cn(pathname === item.href && (lightLogo ? "active-light" : "active"))}
+              className={cn(
+                (pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))) &&
+                  (lightLogo ? "active-light" : "active"),
+              )}
             >
               {item.label}
             </Link>
@@ -89,11 +92,11 @@ export function SiteHeader({
           />
 
           {/* Drawer */}
-          <div className="mobile-drawer relative ml-auto flex h-full w-72 flex-col bg-white shadow-2xl">
+          <div className="mobile-drawer relative ml-auto flex h-full w-80 max-w-[86vw] flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
               <Link className="logo-link" href="/" onClick={() => setMenuOpen(false)}>
                 <LogoMark compact />
-                <span className="text-sm font-black text-vtn-dark">Việt Tinh Nguyên</span>
+                <span className="text-sm font-black text-slate-950">Việt Tinh Nguyên</span>
               </Link>
               <button
                 className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-lavender"
@@ -110,10 +113,10 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-xl px-4 py-3 text-sm font-bold transition hover:bg-vtn-lavender",
-                    pathname === item.href
-                      ? "bg-vtn-lavender text-vtn-purple"
-                      : "text-vtn-dark",
+                    "rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-slate-100",
+                    (pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href)))
+                      ? "bg-indigo-50 text-vtn-blue"
+                      : "text-slate-700",
                   )}
                   onClick={() => setMenuOpen(false)}
                 >

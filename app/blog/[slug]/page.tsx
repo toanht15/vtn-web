@@ -1,6 +1,7 @@
 "use client"
 
-import { Bookmark, Bot, ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { useParams } from "next/navigation"
+import { Bookmark, Bot, ChevronLeft, Search, ShieldCheck } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -12,162 +13,156 @@ import { SitePageShell } from "@/components/site/site-page-shell"
 import { useChatModal } from "@/components/site/chat-modal"
 import { newsPosts, offers } from "@/lib/site-data"
 
-const tags = ["#VietTinhNguyen", "#tintuc", "#giaoducvietnam", "#nhtucgiaoduc"]
+const tags = ["#VietTinhNguyen", "#tintuc", "#giaoducvietnam", "#boiduongnghiepvu"]
 
 export default function BlogPostPage() {
   const { openChat } = useChatModal()
+  const params = useParams<{ slug: string }>()
+  const post = newsPosts.find((item) => item.slug === params.slug) ?? newsPosts[0]
+  const paragraphs = post.body?.split("\n\n").filter(Boolean) ?? []
+  const relatedPosts = newsPosts.filter((item) => item.slug !== post.slug).slice(0, 3)
+
   return (
-    <SitePageShell headerClassName="bg-vtn-lavender" headerProps={{ logoVariant: "grid" }}>
-      <section className="relative py-10">
+    <SitePageShell headerClassName="bg-white" headerProps={{ logoVariant: "grid" }}>
+      <section className="section-band pt-10">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
-            <article>
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-2 text-xs font-black text-vtn-purple"
-              >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <article className="min-w-0">
+              <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-black text-vtn-blue">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
                   <ChevronLeft className="h-4 w-4" />
                 </span>
-                Trang trước
+                Quay lại Blog
               </Link>
 
-              <div className="placeholder-block mt-5 h-[300px] rounded-[20px]" />
-
-              <div className="mt-4 flex items-center gap-3">
-                <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-black text-white">
-                  Tin tức
-                </span>
-                <span className="text-xs font-bold text-vtn-purple">24/5/2026 · 2.8K lượt xem</span>
-                <span className="ml-auto grid h-7 w-7 place-items-center rounded-full border border-vtn-purple/30 text-vtn-purple">
-                  <Bookmark className="h-3.5 w-3.5" />
-                </span>
+              <div className="mt-7 overflow-hidden rounded-lg bg-slate-100">
+                {post.image ? (
+                  <img src={post.image.src} alt={post.image.alt} className="h-[260px] w-full object-cover sm:h-[420px]" />
+                ) : null}
               </div>
 
-              <h1 className="mt-3 text-[24px] font-black leading-tight">
-                Bộ trưởng Bộ GD&ĐT Hoàng Minh Sơn: Rà soát các hội thi để giáo viên tập trung vào chuyên môn.
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {post.tag ? (
+                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-black text-vtn-purple">
+                    {post.tag}
+                  </span>
+                ) : null}
+                <span className="text-xs font-black text-vtn-blue">{post.meta}</span>
+                <button
+                  type="button"
+                  className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-blue/40 hover:text-vtn-blue"
+                  aria-label="Lưu bài viết"
+                >
+                  <Bookmark className="h-4 w-4" />
+                </button>
+              </div>
+
+              <h1 className="mt-4 max-w-4xl text-[32px] font-black leading-tight text-slate-950 sm:text-[44px]">
+                {post.title}
               </h1>
 
-              <div className="mt-6 space-y-4 text-sm leading-7 text-vtn-dark/80">
-                <p className="font-bold">Lorem ipsum dolor sit amet</p>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-                  labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-                  voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-                  proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde
-                  omnis iste natus error sit voluptatem accusantium doloremque laudantium.
-                </p>
-                <p className="font-bold">Doloremque laudantium.</p>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-                  labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-                  voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-                  proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde
-                  omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam,
-                  eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
-                  Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia
-                  consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam
-                  est, qui dolorem ipsum quia dolor sit amet, consectetur adipisci velit, sed quia non numquam
-                  eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.
-                </p>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-                  labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-                  voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-                  proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde
-                  omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam,
-                  eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
-                  Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
-                </p>
+              <div className="mt-7 space-y-5 text-base leading-8 text-slate-700">
+                {paragraphs.map((paragraph, index) => (
+                  <p key={index} className={index === 0 ? "text-lg font-semibold leading-8 text-slate-800" : undefined}>
+                    {paragraph}
+                  </p>
+                ))}
               </div>
 
-              <div className="mt-8 space-y-1 text-sm leading-7">
-                <p className="font-black">Mọi thông tin liên hệ:</p>
-                <p>Công ty Giáo dục Việt Tinh Nguyên</p>
-                <p>Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM</p>
-                <p>Website: https://www.viettinhnguyen.vn/</p>
-                <p>Hotline: 038.260.2840 (Phòng Đào tạo)</p>
-              </div>
+              <Card className="surface-card mt-9 p-5">
+                <div className="flex gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                    <ShieldCheck className="h-5 w-5" />
+                  </span>
+                  <div className="text-sm leading-7 text-slate-600">
+                    <p className="font-black text-slate-950">Mọi thông tin liên hệ:</p>
+                    <p>Công ty Giáo dục Việt Tinh Nguyên</p>
+                    <p>Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM</p>
+                    <p>Website: https://www.viettinhnguyen.vn/</p>
+                    <p>Hotline: 038.260.2840 (Phòng Đào tạo)</p>
+                  </div>
+                </div>
+              </Card>
 
               <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-vtn-purple/30 px-3 py-1 text-[11px] font-bold text-vtn-purple"
+                      className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold text-slate-600"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-                <div className="text-right">
-                  <p className="text-xs font-bold text-vtn-dark/60">Đánh giá: 4.5/33</p>
-                  <div className="mt-1 flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <span key={star} className={`text-base leading-none ${star <= 4 ? "text-yellow-400" : "text-gray-300"}`}>
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                <Button className="btn-primary h-auto" onClick={openChat}>
+                  Hỏi về khóa học liên quan
+                </Button>
               </div>
             </article>
 
-            <aside>
-              <h2 className="text-[28px] font-black text-vtn-purple">Ưu đãi hot</h2>
-              <div className="mt-5 grid gap-5">
-                {offers.map((offer, index) => (
-                  <OfferCard key={index} title={offer.title} />
-                ))}
-              </div>
-
-              <div className="mt-8 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
-                  <Bot className="h-5 w-5" />
-                </span>
-                <div className="flex flex-1 items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white" onClick={openChat}>
-                  <Input
-                    className="h-7 border-0 bg-transparent px-0 text-xs text-white placeholder:text-white/70 focus-visible:ring-0"
-                    placeholder="Bạn muốn tìm thông tin gì"
-                    readOnly
-                  />
-                  <Search className="h-3.5 w-3.5" />
+            <aside className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-black text-slate-950">Ưu đãi hot</h2>
+                <div className="mt-5 grid gap-5">
+                  {offers.map((offer) => (
+                    <OfferCard
+                      key={offer.title}
+                      title={offer.title}
+                      image={offer.image}
+                      meta={offer.meta}
+                      tag={offer.tag}
+                      href="/khoa-hoc"
+                      variant="compact"
+                    />
+                  ))}
                 </div>
               </div>
+
+              <button
+                type="button"
+                className="surface-card flex w-full items-center gap-3 p-4 text-left transition hover:border-vtn-blue/40"
+                onClick={openChat}
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                  <Bot className="h-5 w-5" />
+                </span>
+                <Input
+                  className="min-h-0 border-0 bg-transparent px-0 text-xs text-slate-700 placeholder:text-slate-500 focus-visible:ring-0"
+                  placeholder="Bạn muốn tìm thông tin gì"
+                  readOnly
+                />
+                <Search className="h-4 w-4 shrink-0 text-vtn-blue" />
+              </button>
             </aside>
           </div>
         </Container>
       </section>
 
-      <section className="py-10">
+      <section className="section-band bg-white">
         <h2 className="section-title">Bài viết liên quan</h2>
-        <Container className="mt-8">
+        <Container className="mt-9">
           <div className="grid gap-5 md:grid-cols-3">
-            {newsPosts.slice(0, 3).map((post, index) => (
-              <Card key={index} className="overflow-hidden rounded-2xl border-0 shadow-md">
-                <div className="placeholder-block h-[166px]" />
-                <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-bold text-white/75">{post.meta}</div>
-                    <h3 className="mt-1 text-sm font-black leading-snug">{post.title}</h3>
+            {relatedPosts.map((item) => (
+              <Link key={item.title} href={`/blog/${item.slug}`} className="group block focus-visible:rounded-lg">
+                <Card className="soft-card h-full overflow-hidden">
+                  {item.image ? (
+                    <img
+                      src={item.image.src}
+                      alt={item.image.alt}
+                      className="h-[180px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.025]"
+                    />
+                  ) : null}
+                  <div className="p-5">
+                    <div className="text-[11px] font-black uppercase text-vtn-blue">{item.meta}</div>
+                    <h3 className="mt-2 text-base font-black leading-snug text-slate-950">{item.title}</h3>
                   </div>
-                  <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[5px] bg-vtn-red">
-                    <ChevronRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-                  </span>
-                </div>
-              </Card>
+                </Card>
+              </Link>
             ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]">Xem thêm</Button>
           </div>
         </Container>
       </section>
-
-      <div className="dark-divider" />
     </SitePageShell>
   )
 }
