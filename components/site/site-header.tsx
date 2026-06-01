@@ -42,7 +42,7 @@ export function SiteHeader({
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className="block text-[10px] font-bold text-vtn-purple">Giáo dục &amp; Đào tạo</span>
+              <span className="block text-[10px] font-bold text-vtn-blue">Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -96,7 +96,7 @@ export function SiteHeader({
                 <span className="text-sm font-black text-vtn-dark">Việt Tinh Nguyên</span>
               </Link>
               <button
-                className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-lavender"
+                className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-tint"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Đóng menu"
               >
@@ -110,9 +110,9 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-xl px-4 py-3 text-sm font-bold transition hover:bg-vtn-lavender",
+                    "rounded-xl px-4 py-3 text-sm font-bold transition hover:bg-vtn-tint",
                     pathname === item.href
-                      ? "bg-vtn-lavender text-vtn-purple"
+                      ? "bg-vtn-tint text-vtn-blue"
                       : "text-vtn-dark",
                   )}
                   onClick={() => setMenuOpen(false)}

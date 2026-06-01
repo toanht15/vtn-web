@@ -45,7 +45,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-3xl bg-vtn-purple p-8 text-white shadow-2xl">
+      <div className="relative w-full max-w-md rounded-3xl bg-vtn-blue p-8 text-white shadow-2xl">
         <button
           className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-lime text-vtn-lime hover:bg-vtn-lime/10"
           onClick={onClose}
@@ -104,7 +104,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
 
           {status && <p className="text-center text-xs font-bold text-white/90">{status}</p>}
 
-          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-lime font-black text-vtn-dark hover:bg-[#c8ee00]">
+          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-lime font-black text-vtn-dark hover:bg-[#c2e000]">
             NHẬN TƯ VẤN NGAY
           </Button>
         </form>

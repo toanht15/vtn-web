@@ -24,13 +24,13 @@ export const courseCategories: CourseCategory[] = [
 ]
 
 export const partnerBadges: PartnerBadge[] = [
-  { label: "USSH", size: 86, background: "#1a237e", fontSize: 13 },
-  { label: "SGT", size: 56, background: "#0d47a1", fontSize: 10 },
-  { label: "VINH\nUNIVERSITY", size: 98, background: "#1565c0", fontSize: 9 },
-  { label: "ĐHSP", size: 62, background: "#4527a0", fontSize: 10 },
-  { label: "Edu", size: 50, background: "#6a1b9a", fontSize: 10 },
-  { label: "Cert", size: 72, background: "#283593", fontSize: 10 },
-  { label: "ĐH\nMở", size: 44, background: "#1a237e", fontSize: 9 },
+  { label: "USSH", size: 86, background: "#1e3a8a", fontSize: 13 },
+  { label: "SGT", size: 56, background: "#1d4ed8", fontSize: 10 },
+  { label: "VINH\nUNIVERSITY", size: 98, background: "#2563eb", fontSize: 9 },
+  { label: "ĐHSP", size: 62, background: "#1e40af", fontSize: 10 },
+  { label: "Edu", size: 50, background: "#3b82f6", fontSize: 10 },
+  { label: "Cert", size: 72, background: "#1d4ed8", fontSize: 10 },
+  { label: "ĐH\nMở", size: 44, background: "#1e3a8a", fontSize: 9 },
 ]
 
 export const newsPosts: BlogPost[] = [
