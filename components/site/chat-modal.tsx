@@ -74,7 +74,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <div className="surface-card relative flex h-[560px] w-full max-w-2xl flex-col overflow-hidden bg-white shadow-2xl">
         <button
-          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-blue/40 hover:text-vtn-blue"
+          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-purple/40 hover:text-vtn-purple"
           onClick={onClose}
           aria-label="Đóng"
         >
@@ -83,7 +83,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
 
         <div className="border-b border-slate-200 bg-slate-50 px-6 py-5">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-lime-100 text-vtn-purple">
               <Bot className="h-5 w-5" />
             </span>
             <div>
@@ -101,7 +101,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
                   "max-w-[78%] rounded-lg px-4 py-3 text-sm leading-6",
                   msg.role === "bot"
                     ? "bg-slate-100 text-slate-700"
-                    : "bg-vtn-blue text-white",
+                    : "bg-vtn-purple text-white",
                 )}
               >
                 {msg.text}
@@ -123,7 +123,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={send}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-blue text-white transition hover:bg-sky-800"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-purple text-white transition hover:bg-[#4338ca]"
               aria-label="Gửi tin nhắn"
             >
               <Send className="h-4 w-4" />

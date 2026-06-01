@@ -78,7 +78,7 @@ export default function CoursesPage() {
           </div>
           <Card className="surface-card border-white/10 bg-white p-5 text-slate-950">
             <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                 <Search className="h-5 w-5" />
               </span>
               <div>
@@ -223,7 +223,7 @@ export default function CoursesPage() {
                   const Icon = item.icon
                   return (
                     <Card key={item.label} className="soft-card p-5">
-                      <Icon className="h-5 w-5 text-vtn-blue" />
+                      <Icon className="h-5 w-5 text-vtn-purple" />
                       <h3 className="mt-3 text-sm font-black text-slate-950">{item.label}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-600">{item.value}</p>
                     </Card>
@@ -296,7 +296,7 @@ export default function CoursesPage() {
                           key={item}
                           role="radio"
                           aria-checked={gender === item}
-                          className={cn("rounded-md text-xs font-black text-slate-600 transition", gender === item && "bg-indigo-50 text-vtn-purple")}
+                          className={cn("rounded-md text-xs font-black text-slate-600 transition", gender === item && "bg-lime-100 text-vtn-purple")}
                           onClick={() => setGender(item)}
                         >
                           {item}

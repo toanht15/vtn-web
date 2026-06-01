@@ -96,7 +96,7 @@ export default function AboutPage() {
                 return (
                   <Card key={item.title} className="soft-card p-6">
                     <div className="flex gap-4">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                         <Icon className="h-5 w-5" />
                       </span>
                       <div>

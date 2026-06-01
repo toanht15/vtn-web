@@ -42,7 +42,7 @@ export function SiteHeader({
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className={cn("block text-[10px] font-bold", lightLogo ? "text-white/70" : "text-vtn-blue")}>Giáo dục &amp; Đào tạo</span>
+              <span className={cn("block text-[10px] font-bold", lightLogo ? "text-white/70" : "text-vtn-purple")}>Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -115,7 +115,7 @@ export function SiteHeader({
                   className={cn(
                     "rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-slate-100",
                     (pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href)))
-                      ? "bg-indigo-50 text-vtn-blue"
+                      ? "bg-lime-100 text-vtn-purple"
                       : "text-slate-700",
                   )}
                   onClick={() => setMenuOpen(false)}

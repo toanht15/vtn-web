@@ -28,8 +28,8 @@ export default function BlogPostPage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
             <article className="min-w-0">
-              <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-black text-vtn-blue">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+              <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-black text-vtn-purple">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                   <ChevronLeft className="h-4 w-4" />
                 </span>
                 Quay lại Blog
@@ -43,14 +43,14 @@ export default function BlogPostPage() {
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 {post.tag ? (
-                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-black text-vtn-purple">
+                  <span className="rounded-full bg-lime-100 px-3 py-1 text-[11px] font-black text-vtn-purple">
                     {post.tag}
                   </span>
                 ) : null}
-                <span className="text-xs font-black text-vtn-blue">{post.meta}</span>
+                <span className="text-xs font-black text-vtn-purple">{post.meta}</span>
                 <button
                   type="button"
-                  className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-blue/40 hover:text-vtn-blue"
+                  className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-purple/40 hover:text-vtn-purple"
                   aria-label="Lưu bài viết"
                 >
                   <Bookmark className="h-4 w-4" />
@@ -71,7 +71,7 @@ export default function BlogPostPage() {
 
               <Card className="surface-card mt-9 p-5">
                 <div className="flex gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                     <ShieldCheck className="h-5 w-5" />
                   </span>
                   <div className="text-sm leading-7 text-slate-600">
@@ -121,10 +121,10 @@ export default function BlogPostPage() {
 
               <button
                 type="button"
-                className="surface-card flex w-full items-center gap-3 p-4 text-left transition hover:border-vtn-blue/40"
+                className="surface-card flex w-full items-center gap-3 p-4 text-left transition hover:border-vtn-purple/40"
                 onClick={openChat}
               >
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                   <Bot className="h-5 w-5" />
                 </span>
                 <Input
@@ -132,7 +132,7 @@ export default function BlogPostPage() {
                   placeholder="Bạn muốn tìm thông tin gì"
                   readOnly
                 />
-                <Search className="h-4 w-4 shrink-0 text-vtn-blue" />
+                <Search className="h-4 w-4 shrink-0 text-vtn-purple" />
               </button>
             </aside>
           </div>
@@ -154,7 +154,7 @@ export default function BlogPostPage() {
                     />
                   ) : null}
                   <div className="p-5">
-                    <div className="text-[11px] font-black uppercase text-vtn-blue">{item.meta}</div>
+                    <div className="text-[11px] font-black uppercase text-vtn-purple">{item.meta}</div>
                     <h3 className="mt-2 text-base font-black leading-snug text-slate-950">{item.title}</h3>
                   </div>
                 </Card>

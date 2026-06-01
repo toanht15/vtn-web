@@ -60,7 +60,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="surface-card relative max-h-[92vh] w-full max-w-md overflow-y-auto bg-white p-6 text-slate-950 shadow-2xl sm:p-8">
         <button
-          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-blue/40 hover:text-vtn-blue"
+          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-vtn-purple/40 hover:text-vtn-purple"
           onClick={onClose}
           aria-label="Đóng"
         >
@@ -95,7 +95,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
                     aria-checked={gender === item}
                     className={cn(
                       "rounded-md text-sm font-black text-slate-600 transition",
-                      gender === item && "bg-indigo-50 text-vtn-purple",
+                      gender === item && "bg-lime-100 text-vtn-purple",
                     )}
                     onClick={() => setGender(item)}
                   >

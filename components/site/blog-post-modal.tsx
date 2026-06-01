@@ -36,7 +36,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="surface-card relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden bg-white shadow-2xl">
         <button
-          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white/90 text-slate-500 transition hover:border-vtn-blue/40 hover:text-vtn-blue"
+          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white/90 text-slate-500 transition hover:border-vtn-purple/40 hover:text-vtn-purple"
           onClick={onClose}
           aria-label="Đóng"
         >
@@ -52,11 +52,11 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
         <div className="overflow-y-auto p-6 pt-4">
           <div className="flex items-center gap-3">
             {post.tag && (
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-black text-vtn-purple">
+              <span className="rounded-full bg-lime-100 px-3 py-1 text-[11px] font-black text-vtn-purple">
                 {post.tag}
               </span>
             )}
-            <span className="text-xs font-bold text-vtn-blue">{post.meta}</span>
+            <span className="text-xs font-bold text-vtn-purple">{post.meta}</span>
           </div>
 
           <h2 id="blog-modal-title" className="mt-3 text-2xl font-black leading-tight text-slate-950">{post.title}</h2>

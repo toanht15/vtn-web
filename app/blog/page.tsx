@@ -45,17 +45,17 @@ export default function BlogPage() {
           </div>
           <button
             type="button"
-            className="surface-card flex min-h-16 items-center gap-3 p-4 text-left transition hover:border-vtn-blue/40"
+            className="surface-card flex min-h-16 items-center gap-3 p-4 text-left transition hover:border-vtn-purple/40"
             onClick={openChat}
           >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lime-100 text-vtn-purple">
               <Bot className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-black text-slate-950">Tìm thông tin nhanh</span>
               <span className="mt-1 block text-xs font-semibold text-slate-500">Hỏi về khóa học, ưu đãi hoặc lịch khai giảng</span>
             </span>
-            <Search className="h-4 w-4 shrink-0 text-vtn-blue" />
+            <Search className="h-4 w-4 shrink-0 text-vtn-purple" />
           </button>
         </Container>
       }
@@ -95,15 +95,15 @@ export default function BlogPage() {
                     <div className="p-6 sm:p-8">
                       <div className="flex flex-wrap items-center gap-3">
                         {featured.tag ? (
-                          <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-black text-vtn-purple">
+                          <span className="rounded-full bg-lime-100 px-3 py-1 text-[11px] font-black text-vtn-purple">
                             {featured.tag}
                           </span>
                         ) : null}
-                        <span className="text-xs font-black text-vtn-blue">{featured.meta}</span>
+                        <span className="text-xs font-black text-vtn-purple">{featured.meta}</span>
                       </div>
                       <h2 className="mt-4 text-3xl font-black leading-tight text-slate-950">{featured.title}</h2>
                       <p className="mt-4 text-sm leading-7 text-slate-600">{featured.excerpt}</p>
-                      <span className="mt-6 inline-flex items-center gap-2 text-sm font-black text-vtn-blue">
+                      <span className="mt-6 inline-flex items-center gap-2 text-sm font-black text-vtn-purple">
                         Đọc bài viết
                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -125,7 +125,7 @@ export default function BlogPage() {
                       ) : null}
                       <div className="p-5">
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-[11px] font-black uppercase text-vtn-blue">{post.meta}</span>
+                          <span className="text-[11px] font-black uppercase text-vtn-purple">{post.meta}</span>
                           {post.tag ? (
                             <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black text-slate-600">
                               {post.tag}
@@ -165,10 +165,10 @@ export default function BlogPage() {
 
               <button
                 type="button"
-                className="surface-card flex w-full items-center gap-3 p-4 text-left transition hover:border-vtn-blue/40"
+                className="surface-card flex w-full items-center gap-3 p-4 text-left transition hover:border-vtn-purple/40"
                 onClick={openChat}
               >
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                   <Bot className="h-5 w-5" />
                 </span>
                 <Input
@@ -176,7 +176,7 @@ export default function BlogPage() {
                   placeholder="Bạn muốn tìm thông tin gì"
                   readOnly
                 />
-                <Search className="h-4 w-4 shrink-0 text-vtn-blue" />
+                <Search className="h-4 w-4 shrink-0 text-vtn-purple" />
               </button>
             </aside>
           </div>

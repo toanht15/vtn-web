@@ -56,9 +56,9 @@ export function OfferCard({
 
       <div className={cn("flex min-w-0 flex-col gap-3 p-5", variant === "compact" && "p-4")}>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-black uppercase text-vtn-blue">{meta}</span>
+          <span className="text-[11px] font-black uppercase text-vtn-purple">{meta}</span>
           {href ? (
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-vtn-blue" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-vtn-purple" />
           ) : (
             <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
           )}

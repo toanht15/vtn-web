@@ -13,7 +13,7 @@ export default function ContactPage() {
   return (
     <SitePageShell
       headerClassName="relative overflow-hidden bg-slate-950 text-white"
-      headerBackground={<div className="absolute inset-0 bg-[linear-gradient(120deg,#0f172a_0%,#1e3a8a_62%,#0369a1_100%)]" />}
+      headerBackground={<div className="absolute inset-0 bg-[linear-gradient(120deg,#160f3a_0%,#2d206f_54%,#5142f3_100%)]" />}
       headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <Container className="relative z-10 grid min-h-[360px] gap-8 pb-14 pt-12 lg:grid-cols-[1fr_360px] lg:items-end">
@@ -29,11 +29,11 @@ export default function ContactPage() {
           </div>
           <div className="surface-card border-white/10 bg-white p-5 text-slate-950">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                 <Phone className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-black uppercase text-vtn-blue">Hotline phòng đào tạo</p>
+                <p className="text-xs font-black uppercase text-vtn-purple">Hotline phòng đào tạo</p>
                 <p className="mt-1 text-xl font-black">038.260.2840</p>
               </div>
             </div>
@@ -52,7 +52,7 @@ export default function ContactPage() {
           <Accordion type="single" collapsible className="mx-auto max-w-3xl space-y-3">
             {faqs.map((faq, index) => (
               <AccordionItem key={faq.question} value={`item-${index}`} className="soft-card overflow-hidden border">
-                <AccordionTrigger className="px-5 py-4 text-left text-sm font-black text-slate-950 hover:no-underline data-[state=open]:bg-indigo-50">
+                <AccordionTrigger className="px-5 py-4 text-left text-sm font-black text-slate-950 hover:no-underline data-[state=open]:bg-lime-100">
                   {faq.question}
                 </AccordionTrigger>
                 <AccordionContent className="bg-white px-5 py-4 text-sm leading-7 text-slate-600">
@@ -119,14 +119,14 @@ export default function ContactPage() {
         <span className="text-sm font-black text-slate-950">Bạn cần hỗ trợ thêm</span>
         <a
           href="mailto:hotro247@vietinhnguyen.com"
-          className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple transition hover:bg-indigo-100"
+          className="grid h-11 w-11 place-items-center rounded-full bg-lime-100 text-vtn-purple transition hover:bg-lime-200"
           aria-label="Gửi email hỗ trợ"
         >
           <Mail className="h-5 w-5" />
         </a>
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-full bg-indigo-50 text-vtn-purple transition hover:bg-indigo-100"
+          className="grid h-11 w-11 place-items-center rounded-full bg-lime-100 text-vtn-purple transition hover:bg-lime-200"
           aria-label="Mở chat hỗ trợ"
           onClick={openChat}
         >

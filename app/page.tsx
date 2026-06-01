@@ -138,7 +138,7 @@ export default function HomePage() {
               hoàn thiện chứng chỉ với đội ngũ tư vấn phản hồi nhanh, dễ hiểu.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button className="btn-accent h-auto" onClick={openModal}>
+              <Button className="btn-primary h-auto" onClick={openModal}>
                 Nhận tư vấn khóa học
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -160,24 +160,24 @@ export default function HomePage() {
             <div className="grid gap-4 p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="text-xs font-black uppercase text-vtn-blue">Tìm khóa phù hợp</span>
+                  <span className="text-xs font-black uppercase text-vtn-purple">Tìm khóa phù hợp</span>
                   <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950">Bạn muốn học chứng chỉ gì?</h2>
                 </div>
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-indigo-50 text-vtn-purple">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lime-100 text-vtn-purple">
                   <Search className="h-5 w-5" />
                 </span>
               </div>
               <button
                 type="button"
                 onClick={openChat}
-                className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 text-left transition hover:border-vtn-blue/40 hover:bg-white"
+                className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 text-left transition hover:border-vtn-purple/40 hover:bg-white"
               >
                 <Input
                   className="min-h-0 border-0 bg-transparent px-0 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:ring-0"
                   placeholder="Nhập nhu cầu học, chứng chỉ, lịch khai giảng..."
                   readOnly
                 />
-                <MessageCircle className="h-5 w-5 shrink-0 text-vtn-blue" />
+                <MessageCircle className="h-5 w-5 shrink-0 text-vtn-purple" />
               </button>
               <div className="grid gap-3 sm:grid-cols-2">
                 {["Học online buổi tối", "Hồ sơ chứng chỉ", "Lịch khai giảng gần nhất", "Ưu đãi nhóm"].map((item) => (
@@ -185,7 +185,7 @@ export default function HomePage() {
                     key={item}
                     type="button"
                     onClick={openChat}
-                    className="min-h-11 rounded-lg border border-slate-200 px-3 text-left text-sm font-bold text-slate-700 transition hover:border-vtn-blue/40 hover:bg-slate-50"
+                    className="min-h-11 rounded-lg border border-slate-200 px-3 text-left text-sm font-bold text-slate-700 transition hover:border-vtn-purple/40 hover:bg-slate-50"
                   >
                     {item}
                   </button>
@@ -209,7 +209,7 @@ export default function HomePage() {
                     style={{
                       width: i % 2 ? 14 : 10,
                       height: i % 2 ? 14 : 10,
-                      background: i % 3 === 0 ? "#d9f99d" : i % 3 === 1 ? "#0369a1" : "#4338ca",
+                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#ef493d" : "#5142f3",
                     }}
                   />
                   <span
@@ -338,9 +338,9 @@ export default function HomePage() {
                 ) : null}
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-black text-vtn-blue">{post.meta}</span>
+                    <span className="text-xs font-black text-vtn-purple">{post.meta}</span>
                     {post.tag ? (
-                      <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-black text-vtn-purple">
+                      <span className="rounded-full bg-lime-100 px-3 py-1 text-[11px] font-black text-vtn-purple">
                         {post.tag}
                       </span>
                     ) : null}
@@ -409,12 +409,12 @@ export default function HomePage() {
               <Card key={item.label} className="soft-card overflow-hidden">
                 <div className="relative h-44">
                   <img src={item.image.src} alt={item.image.alt} className="h-full w-full object-cover" />
-                  <span className="absolute left-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-black text-vtn-blue shadow-sm">
+                  <span className="absolute left-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-black text-vtn-purple shadow-sm">
                     {index + 1}
                   </span>
                 </div>
                 <div className="p-5">
-                  <div className="flex items-center gap-2 text-vtn-blue">
+                  <div className="flex items-center gap-2 text-vtn-purple">
                     {index === 0 ? <CheckCircle2 className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" />}
                     <h3 className="text-base font-black text-slate-950">{item.label}</h3>
                   </div>
