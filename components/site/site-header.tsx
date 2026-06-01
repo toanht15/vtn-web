@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
 
 import { navItems } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
@@ -34,7 +33,7 @@ export function SiteHeader({
 
   return (
     <>
-      <header className={cn("site-header", lightLogo && "site-header-light text-white")}>
+      <header className={cn("site-header", lightLogo && "site-header-light")}>
         <Link className="logo-link" href="/">
           <LogoMark compact={logoVariant === "grid"} />
           <span>
@@ -42,7 +41,7 @@ export function SiteHeader({
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className="block text-[10px] font-bold text-vtn-purple">Giáo dục &amp; Đào tạo</span>
+              <span className="block text-[10px] font-bold text-vtn-blue">Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -62,13 +61,14 @@ export function SiteHeader({
 
         {/* Hamburger button — shown below 860px */}
         <button
-          className="hamburger-btn"
-          onClick={() => setMenuOpen(true)}
+          className={cn("hamburger-btn", menuOpen && "is-open")}
+          onClick={() => setMenuOpen((value) => !value)}
           aria-label="Mở menu điều hướng"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
         >
-          <Menu className="h-5 w-5" />
+          <span className="hamburger-line" />
+          <span className="hamburger-line" />
         </button>
       </header>
 
@@ -76,48 +76,23 @@ export function SiteHeader({
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="fixed inset-0 z-50 flex"
+          className="mobile-menu-overlay"
           role="dialog"
           aria-modal="true"
           aria-label="Menu điều hướng"
+          onClick={() => setMenuOpen(false)}
         >
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setMenuOpen(false)}
-            aria-hidden="true"
-          />
-
-          {/* Drawer */}
-          <div className="mobile-drawer relative ml-auto flex h-full w-72 flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-              <Link className="logo-link" href="/" onClick={() => setMenuOpen(false)}>
-                <LogoMark compact />
-                <span className="text-sm font-black text-vtn-dark">Việt Tinh Nguyên</span>
-              </Link>
-              <button
-                className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-lavender"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Đóng menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <nav className="flex flex-col gap-1 p-4" aria-label="Điều hướng chính">
+          <div className="mobile-menu-card is-open" onClick={(event) => event.stopPropagation()}>
+            <nav aria-label="Điều hướng chính">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "rounded-xl px-4 py-3 text-sm font-bold transition hover:bg-vtn-lavender",
-                    pathname === item.href
-                      ? "bg-vtn-lavender text-vtn-purple"
-                      : "text-vtn-dark",
-                  )}
+                  className={cn(pathname === item.href && "active")}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span aria-hidden="true">↗</span>
                 </Link>
               ))}
             </nav>

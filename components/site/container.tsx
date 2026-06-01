@@ -1,11 +1,11 @@
+import type { HTMLAttributes } from "react"
+
 import { cn } from "@/lib/utils"
 
 export function Container({
   className,
   children,
-}: Readonly<{
-  className?: string
-  children: React.ReactNode
-}>) {
-  return <div className={cn("vtn-container", className)}>{children}</div>
+  ...props
+}: Readonly<HTMLAttributes<HTMLDivElement>>) {
+  return <div className={cn("vtn-container", className)} {...props}>{children}</div>
 }

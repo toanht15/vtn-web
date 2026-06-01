@@ -24,13 +24,55 @@ export const courseCategories: CourseCategory[] = [
 ]
 
 export const partnerBadges: PartnerBadge[] = [
-  { label: "USSH", size: 86, background: "#1a237e", fontSize: 13 },
-  { label: "SGT", size: 56, background: "#0d47a1", fontSize: 10 },
-  { label: "VINH\nUNIVERSITY", size: 98, background: "#1565c0", fontSize: 9 },
-  { label: "ĐHSP", size: 62, background: "#4527a0", fontSize: 10 },
-  { label: "Edu", size: 50, background: "#6a1b9a", fontSize: 10 },
-  { label: "Cert", size: 72, background: "#283593", fontSize: 10 },
-  { label: "ĐH\nMở", size: 44, background: "#1a237e", fontSize: 9 },
+  { label: "USSH", size: 86, background: "#06366f", fontSize: 13 },
+  { label: "SGT", size: 56, background: "#075ab8", fontSize: 10 },
+  { label: "VINH\nUNIVERSITY", size: 98, background: "#0b74de", fontSize: 9 },
+  { label: "ĐHSP", size: 62, background: "#0a4f9e", fontSize: 10 },
+  { label: "Edu", size: 50, background: "#102033", fontSize: 10 },
+  { label: "Cert", size: 72, background: "#06366f", fontSize: 10 },
+  { label: "ĐH\nMở", size: 44, background: "#075ab8", fontSize: 9 },
+]
+
+export const educationImages = {
+  hero: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1400&q=82",
+  coursePreview: "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1100&q=82",
+  courseDetail: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1300&q=82",
+  blogFeature: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1300&q=82",
+  aboutCommunity: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1100&q=82",
+  aboutOnline: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=82",
+  aboutCertificate: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1100&q=82",
+}
+
+export const newsImageUrls = [
+  "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=82",
+  "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=82",
+  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=82",
+  "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=900&q=82",
+  "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=82",
+  "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=82",
+]
+
+export const learningSteps = [
+  {
+    label: "Chọn lộ trình",
+    detail: "Tư vấn viên rà soát nhu cầu, lịch học và hồ sơ hiện có.",
+    imageUrl: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=700&q=82",
+  },
+  {
+    label: "Hoàn tất hồ sơ",
+    detail: "Nhận hướng dẫn giấy tờ, biểu mẫu và lịch khai giảng rõ ràng.",
+    imageUrl: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=82",
+  },
+  {
+    label: "Học cùng giảng viên",
+    detail: "Theo lớp trực tuyến hoặc lịch cuối tuần, có hỗ trợ học vụ.",
+    imageUrl: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=82",
+  },
+  {
+    label: "Nhận chứng chỉ",
+    detail: "Theo dõi tiến độ và hoàn thiện chứng chỉ có giá trị toàn quốc.",
+    imageUrl: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=700&q=82",
+  },
 ]
 
 export const newsPosts: BlogPost[] = [
@@ -89,19 +131,19 @@ export const offers: { title: string; meta: string; tag: string; imageUrl: strin
     title: "Giảm 200K cho khóa nghiệp vụ sư phạm – hết tháng 7",
     meta: "Ưu đãi",
     tag: "Hot",
-    imageUrl: "https://picsum.photos/seed/offer10/600/400",
+    imageUrl: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=82",
   },
   {
     title: "Đăng ký nhóm 2 người trở lên: giảm thêm 15% học phí",
     meta: "Ưu đãi",
     tag: "Ưu đãi",
-    imageUrl: "https://picsum.photos/seed/offer11/600/400",
+    imageUrl: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=900&q=82",
   },
   {
     title: "Đăng ký trước 20/7: nhận bộ tài liệu ôn thi miễn phí",
     meta: "Ưu đãi",
     tag: "Ưu đãi",
-    imageUrl: "https://picsum.photos/seed/offer12/600/400",
+    imageUrl: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=82",
   },
 ]
 

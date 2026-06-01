@@ -2,11 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
-import { ChevronDown, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
+import Image from "next/image"
+import {
+  ArrowDown,
+  ArrowRight,
+  Award,
+  BookOpenCheck,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  GraduationCap,
+  Search,
+  Users,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
@@ -14,21 +24,35 @@ import { useConsultModal } from "@/components/site/consult-modal"
 import { useChatModal } from "@/components/site/chat-modal"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
-import { courseCategories, newsPosts, offers, partnerBadges } from "@/lib/site-data"
+import {
+  courseCategories,
+  educationImages,
+  learningSteps,
+  newsImageUrls,
+  newsPosts,
+  offers,
+  partnerBadges,
+} from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
 const universities = ["Đại học Nhân văn Hồ Chí Minh", "Đại học Nhân văn Hà Nội"]
 const newsTabs = ["Mới nhất", "Sự kiện", "Ưu đãi", "Tin tức"]
 const stats = [
   { label: "Đối tác liên kết", value: 15, icon: Users },
-  { label: "Khoá học", value: 54, icon: GraduationCap },
-  { label: "Khoá học đã diễn ra", value: 500, icon: Award },
+  { label: "Khoá học đang mở", value: 54, icon: GraduationCap },
+  { label: "Khoá đã tổ chức", value: 500, icon: Award },
+]
+const courseFacts = [
+  "Học trực tuyến qua Google Meet",
+  "Chứng chỉ có giá trị toàn quốc",
+  "Lịch học tối hoặc cuối tuần",
 ]
 
-function useCountdown(targetDate: string) {
+function useCountdown(targetDate: string | null) {
   const [value, setValue] = useState("00:00:00")
 
   useEffect(() => {
+    if (!targetDate) return
     const target = new Date(targetDate).getTime()
     const tick = () => {
       const diff = Math.max(0, target - Date.now())
@@ -82,8 +106,8 @@ export default function HomePage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const countdownTarget = useRef(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
-  const countdown = useCountdown(countdownTarget.current)
+  const [countdownTarget] = useState(() => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
+  const countdown = useCountdown(countdownTarget)
   const [sidebar, setSidebar] = useState(0)
   const [sidebarOffset, setSidebarOffset] = useState(0)
   const SIDEBAR_VISIBLE = 6
@@ -99,291 +123,486 @@ export default function HomePage() {
 
   return (
     <SitePageShell
-      headerClassName="relative h-[430px] overflow-hidden bg-vtn-lavender"
-      headerInnerClassName="h-full"
+      mainClassName="site-surface"
+      headerClassName="premium-hero"
+      headerInnerClassName="min-h-[780px] pb-16 pt-32 md:pt-36"
       headerProps={{ logoVariant: "grid" }}
       headerBackground={
         <>
-          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_90%_at_50%_0%)]" />
-          <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(46%_20%_at_50%_0%)]" />
-          <button
-            className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
-            onClick={() => document.getElementById("partners")?.scrollIntoView()}
-            aria-label="Cuộn tới đối tác"
-          >
-            <ChevronDown className="h-4 w-4" />
-          </button>
+          <div className="absolute inset-y-0 right-0 hidden w-[42%] bg-vtn-blue/10 [clip-path:polygon(18%_0,100%_0,100%_100%,0_100%)] lg:block" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-vtn-blue/10" />
         </>
       }
       headerContent={
-        <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
-            <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
-              Bạn muốn tìm hiểu thêm về khóa bồi dưỡng
-            </span>
-            <Input
-              className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
-              placeholder="Nhập thông tin bạn muốn tìm kiếm..."
-            />
-            <Button size="icon" className="h-8 w-8 rounded-full  hover:bg-white/30" onClick={openChat}>
-              <Search className="h-6 w-6" />
-            </Button>
+        <Container className="grid items-center gap-10 lg:grid-cols-[1.04fr_0.96fr]">
+          <div data-reveal>
+            <span className="eyebrow">Giáo dục &amp; chứng chỉ nghiệp vụ</span>
+            <h1 className="mt-7 max-w-3xl text-[48px] font-black leading-[1.02] text-vtn-dark md:text-[76px]">
+              Việt Tinh Nguyên
+              <span className="block text-vtn-blue">học đúng lộ trình,</span>
+              <span className="block">nhận chứng chỉ vững vàng.</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-[17px] font-medium leading-8 text-vtn-dark/70">
+              Nền tảng tuyển sinh và hỗ trợ học viên cho các khóa bồi dưỡng ngắn hạn,
+              nghiệp vụ sư phạm, kỹ năng sống và quản lý giáo dục từ các đơn vị đào tạo
+              uy tín.
+            </p>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button className="magnetic-button group h-auto bg-vtn-blue text-white hover:bg-vtn-blue-deep" onClick={openModal}>
+                Nhận tư vấn khóa học
+                <span className="button-orb bg-white/15 text-white">
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.45} />
+                </span>
+              </Button>
+              <button
+                type="button"
+                className="magnetic-button group bg-white text-vtn-blue ring-1 ring-vtn-blue/10 hover:bg-vtn-lavender"
+                onClick={() => document.getElementById("partners")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                Xem đối tác
+                <span className="button-orb bg-vtn-lime text-vtn-blue">
+                  <ArrowDown className="h-4 w-4" strokeWidth={1.45} />
+                </span>
+              </button>
+            </div>
+
+            <div className="mt-10 grid max-w-2xl gap-3 sm:grid-cols-3">
+              {stats.map((stat, index) => {
+                const Icon = stat.icon
+                return (
+                  <div
+                    key={stat.label}
+                    data-reveal
+                    className="bezel"
+                    style={{ transitionDelay: `${index * 80}ms` }}
+                  >
+                    <div className="bezel-core p-4">
+                      <Icon className="h-5 w-5 text-vtn-blue" strokeWidth={1.45} />
+                      <div className="mt-4 text-2xl font-black text-vtn-dark">
+                        <StatCounter value={stat.value} />
+                      </div>
+                      <p className="mt-1 text-[11px] font-bold leading-snug text-vtn-dark/60">{stat.label}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
           </div>
-        </div>
+
+          <div data-reveal className="bezel relative mx-auto w-full max-w-[560px]">
+            <div className="bezel-core overflow-hidden">
+              <Image
+                src={educationImages.hero}
+                alt="Học viên trong khuôn viên đại học"
+                width={1100}
+                height={820}
+                priority
+                unoptimized
+                className="h-[520px] w-full object-cover"
+              />
+              <div className="absolute bottom-8 left-8 right-8 rounded-[1.5rem] bg-white/90 p-5 shadow-[0_20px_50px_rgba(6,54,111,0.16)]">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[11px] font-black uppercase text-vtn-blue">Lớp gần nhất</p>
+                    <p className="mt-1 text-lg font-black text-vtn-dark">Nghiệp vụ Văn thư - Lưu trữ K29</p>
+                  </div>
+                  <div className="rounded-full bg-vtn-lime px-4 py-2 text-xs font-black text-vtn-dark">
+                    {countdown}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Container>
       }
     >
-      <section id="partners" className="overflow-hidden py-12">
-        <h2 className="section-title">Đối tác uy tín</h2>
-        <div className="mt-6 overflow-hidden">
-          <div className="marquee-track flex w-max items-center gap-3 [animation:marquee_30s_linear_infinite] will-change-transform sm:gap-5">
-            {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
-              const i = index % partnerBadges.length
-              return (
-                <div key={index} className="contents">
-                  <span
-                    className="shrink-0 rounded-full"
-                    style={{
-                      width: i % 2 ? 18 : 14,
-                      height: i % 2 ? 18 : 14,
-                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#ef493d" : "#5142f3",
-                    }}
-                  />
-                  <span
-                    className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-black leading-tight text-white shadow-[0_3px_16px_rgba(0,0,0,.18)]"
-                    style={{
-                      background: partner.background,
-                      "--partner-size": `${partner.size}px`,
-                      "--partner-font": `${partner.fontSize}px`,
-                    } as CSSProperties}
-                  >
-                    {partner.label}
-                  </span>
-                </div>
-              )
-            })}
+      <section id="partners" className="overflow-hidden py-24 md:py-32">
+        <Container>
+          <div className="mx-auto max-w-3xl text-center" data-reveal>
+            <span className="eyebrow">Đối tác đào tạo</span>
+            <h2 className="section-title centered mt-5">Mạng lưới liên kết đáng tin cậy</h2>
+            <p className="section-sub centered">
+              Các chương trình được tổ chức theo lịch khai giảng rõ ràng, thông tin minh
+              bạch và quy trình hỗ trợ hồ sơ nhất quán.
+            </p>
           </div>
-        </div>
+
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+            {partnerBadges.map((partner, index) => (
+              <div
+                key={partner.label}
+                data-reveal
+                className="bezel rounded-full"
+                style={{ transitionDelay: `${index * 55}ms` }}
+              >
+                <span
+                  className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full text-center font-black leading-tight text-white"
+                  style={{
+                    background: partner.background,
+                    "--partner-size": `${partner.size}px`,
+                    "--partner-font": `${partner.fontSize}px`,
+                  } as CSSProperties}
+                >
+                  {partner.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Container>
       </section>
 
-      <section className="relative py-12">
-        <h2 className="section-title">Khám phá các khoá học</h2>
-        <p className="section-sub">
-          Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ
-          ngôn ngữ được cung cấp từ nhiều trường Đại học, cao đẳng uy tín
-        </p>
-        <Container className="mt-8 max-w-5xl">
-          <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
-            <aside className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
-              <button
-                className="grid w-full shrink-0 place-items-center p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
-                onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
-                disabled={sidebarOffset === 0}
-              >
-                <ChevronUp className="h-5 w-5" />
-              </button>
-              <div className="flex-1">
-                {courseCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
-                  const globalIndex = sidebarOffset + index
-                  return (
-                    <button
-                      key={category.label}
-                      className={cn(
-                        "w-full border-t border-[#8d7be8]/20 px-4 py-3 text-left text-[12.5px] font-bold leading-snug transition",
-                        sidebar === globalIndex ? "text-vtn-purple" : "text-vtn-dark/60 hover:text-vtn-dark",
-                      )}
-                      onClick={() => setSidebar(globalIndex)}
-                    >
-                      {category.label}
-                    </button>
-                  )
-                })}
+      <section className="py-24 md:py-32">
+        <Container>
+          <div className="grid items-end gap-6 md:grid-cols-[0.9fr_1fr]" data-reveal>
+            <div>
+              <span className="eyebrow">Course explorer</span>
+              <h2 className="section-title mt-5">Khám phá khóa học đang mở</h2>
+            </div>
+            <p className="section-sub md:ml-auto">
+              Chọn nhóm nghiệp vụ, trường cấp chứng chỉ và nhận lộ trình phù hợp trước khi
+              hoàn tất hồ sơ.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <aside className="bezel h-full" data-reveal>
+              <div className="bezel-core flex h-full flex-col overflow-hidden p-2">
+                <button
+                  className="grid h-11 w-full shrink-0 place-items-center rounded-full text-vtn-blue motion-smooth hover:bg-vtn-lavender disabled:opacity-30"
+                  onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
+                  disabled={sidebarOffset === 0}
+                  aria-label="Danh mục trước"
+                >
+                  <ChevronUp className="h-5 w-5" strokeWidth={1.45} />
+                </button>
+                <div className="flex-1 space-y-1 py-2">
+                  {courseCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
+                    const globalIndex = sidebarOffset + index
+                    return (
+                      <button
+                        key={category.label}
+                        className={cn(
+                          "w-full rounded-2xl px-4 py-4 text-left text-[13px] font-black leading-snug motion-smooth",
+                          sidebar === globalIndex
+                            ? "bg-vtn-blue text-white"
+                            : "text-vtn-dark/60 hover:bg-vtn-lavender hover:text-vtn-dark",
+                        )}
+                        onClick={() => setSidebar(globalIndex)}
+                      >
+                        {category.label}
+                      </button>
+                    )
+                  })}
+                </div>
+                <button
+                  className="mt-auto grid h-11 w-full shrink-0 place-items-center rounded-full text-vtn-blue motion-smooth hover:bg-vtn-lavender disabled:opacity-30"
+                  onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
+                  disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
+                  aria-label="Danh mục tiếp theo"
+                >
+                  <ChevronDown className="h-5 w-5" strokeWidth={1.45} />
+                </button>
               </div>
-              <button
-                className="mt-auto grid w-full shrink-0 place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
-                onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
-                disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
-              >
-                <ChevronDown className="h-5 w-5" />
-              </button>
             </aside>
 
-            <Card className="min-w-0 overflow-hidden rounded-2xl border-0 shadow-[0_8px_28px_rgba(81,66,243,.12)]">
-              <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-purple p-2">
-                {universities.map((item, index) => (
-                  <button
-                    key={item}
-                    className={cn(
-                      "max-w-[210px] shrink-0 rounded-full px-4 py-2 text-xs font-black text-white/75 transition",
-                      university === index && "bg-white/20 text-white",
-                    )}
-                    onClick={() => setUniversity(index)}
-                  >
-                    {item}
-                  </button>
-                ))}
+            <div className="bezel blue-bezel" data-reveal style={{ transitionDelay: "120ms" }}>
+              <div className="bezel-core overflow-hidden">
+                <div className="no-scrollbar flex gap-2 overflow-x-auto p-3">
+                  {universities.map((item, index) => (
+                    <button
+                      key={item}
+                      className={cn(
+                        "shrink-0 rounded-full px-5 py-3 text-xs font-black motion-smooth",
+                        university === index
+                          ? "bg-vtn-lime text-vtn-dark"
+                          : "bg-white/10 text-white/70 hover:bg-white/15 hover:text-white",
+                      )}
+                      onClick={() => setUniversity(index)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid gap-8 p-6 md:grid-cols-[minmax(0,1fr)_320px] md:p-8">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-white/80">
+                        Khai giảng 05/2026
+                      </span>
+                      <span className="rounded-full bg-vtn-lime px-3 py-1 text-[11px] font-black text-vtn-dark">
+                        Cuối tuần
+                      </span>
+                    </div>
+                    <h3 className="mt-5 max-w-2xl text-2xl font-black leading-tight text-white">
+                      Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
+                    </h3>
+                    <p className="mt-5 max-w-3xl text-sm leading-7 text-white/80">
+                      Chương trình dành cho người đang công tác tại cơ quan, tổ chức hành
+                      chính sự nghiệp cần hoàn thiện nghiệp vụ, chuẩn hóa hồ sơ và bổ sung
+                      chứng chỉ theo yêu cầu đơn vị.
+                    </p>
+
+                    <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                      {courseFacts.map((fact) => (
+                        <div key={fact} className="rounded-[1.25rem] bg-white/10 p-4">
+                          <CheckCircle2 className="h-5 w-5 text-vtn-lime" strokeWidth={1.45} />
+                          <p className="mt-3 text-xs font-bold leading-5 text-white/80">{fact}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-4">
+                      <Button className="magnetic-button group h-auto bg-vtn-lime text-vtn-dark hover:bg-[#bdeb21]" onClick={openModal}>
+                        Nhận tư vấn ngay
+                        <span className="button-orb bg-vtn-blue text-white">
+                          <ArrowRight className="h-4 w-4" strokeWidth={1.45} />
+                        </span>
+                      </Button>
+                      <div className="text-xs text-white/70">
+                        Còn lại <span className="ml-2 rounded-full bg-white/10 px-3 py-1 font-black text-white">{countdown}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bezel bg-white/10 p-1.5">
+                    <div className="bezel-core overflow-hidden bg-white/10">
+                      <Image
+                        src={educationImages.coursePreview}
+                        alt="Học viên chuẩn bị tài liệu khóa học"
+                        width={700}
+                        height={760}
+                        unoptimized
+                        className="h-[340px] w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
-                <div>
-                  <h3 className="text-lg font-black text-white">
-                    Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
-                  </h3>
-                  <p className="mt-4 text-sm leading-7 text-white/85">
-                    <strong>Giảng viên:</strong> ThS. Hoàng Quang Trường, ThS. Lê Thị Thái,
-                    ThS. Nguyễn Trọng Tín, ThS. Nguyễn Hoài An
-                    <br />
-                    <strong>Thời gian:</strong> 05/2026 - 07/2026 | Cuối tuần thứ 2, 3 - 4h
-                    <br />
-                    <strong>Đối tượng:</strong> Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp
-                    <br />
-                    <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
-                  </p>
-                  <div className="mt-6 flex flex-wrap items-center gap-5">
-                    <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
-                    <div className="text-xs text-white/80">
-                      <span>Thời gian đăng ký còn lại</span>
-                      <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">
-                        {countdown}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <section className="py-24 md:py-32">
+        <Container>
+          <div className="mx-auto max-w-3xl text-center" data-reveal>
+            <span className="eyebrow">Tin tức &amp; cập nhật</span>
+            <h2 className="section-title centered mt-5">Hôm nay có gì mới?</h2>
+          </div>
+          <div className="no-scrollbar mt-8 flex justify-start gap-2 overflow-x-auto sm:justify-center" data-reveal>
+            {newsTabs.map((tab, index) => (
+              <button
+                key={tab}
+                className={cn(
+                  "rounded-full px-5 py-3 text-xs font-black ring-1 ring-vtn-blue/10 motion-smooth",
+                  newsTab === index
+                    ? "bg-vtn-blue text-white"
+                    : "bg-white text-vtn-blue hover:bg-vtn-lavender",
+                )}
+                onClick={() => setNewsTab(index)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filteredNews.slice(0, 6).map((post, index) => (
+              <button
+                type="button"
+                key={`${post.title}-${index}`}
+                data-reveal
+                className="bezel group overflow-hidden text-left motion-smooth hover:-translate-y-1"
+                style={{ transitionDelay: `${index * 55}ms` }}
+                onClick={() => setSelectedPost(post)}
+              >
+                <div className="bezel-core h-full overflow-hidden">
+                  <Image
+                    src={newsImageUrls[index % newsImageUrls.length]}
+                    alt={post.title}
+                    width={700}
+                    height={420}
+                    unoptimized
+                    className="h-48 w-full object-cover"
+                  />
+                  <div className="flex min-h-[210px] flex-col justify-between p-5">
+                    <div>
+                      <span className="rounded-full bg-vtn-lime px-3 py-1 text-[11px] font-black text-vtn-dark">
+                        {post.tag}
+                      </span>
+                      <h3 className="mt-4 text-[16px] font-black leading-snug text-vtn-dark">{post.title}</h3>
+                      <p className="mt-3 text-sm leading-6 text-vtn-dark/60">{post.excerpt}</p>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between gap-3">
+                      <span className="text-xs font-bold text-vtn-dark/50">{post.meta}</span>
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-vtn-blue text-white motion-smooth group-hover:translate-x-1 group-hover:-translate-y-[1px]">
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.45} />
                       </span>
                     </div>
                   </div>
                 </div>
-                <img
-                  src="https://picsum.photos/seed/course-preview/520/420"
-                  alt="Hình ảnh khoá học"
-                  className="min-h-[210px] w-full rounded-xl object-cover"
-                />
-              </div>
-            </Card>
-          </div>
-        </Container>
-      </section>
-
-      <section className="relative py-12">
-        <h2 className="section-title">Hôm nay có gì mới?</h2>
-        <div className="no-scrollbar mt-6 flex justify-start gap-2 overflow-x-auto px-4 sm:justify-center">
-          {newsTabs.map((tab, index) => (
-            <button
-              key={tab}
-              className={cn(
-                "rounded-full border border-vtn-purple px-4 py-2 text-xs font-bold text-vtn-purple transition hover:bg-vtn-purple/10",
-                newsTab === index && "bg-vtn-purple text-white hover:bg-vtn-purple",
-              )}
-              onClick={() => setNewsTab(index)}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-        <Container className="relative mt-8 max-w-5xl">
-          <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredNews.slice(0, 6).map((post, index) => (
-              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md hover:-translate-y-0.5" onClick={() => setSelectedPost(post)}>
-                <img
-                  src={`https://picsum.photos/seed/news${index + 1}/600/300`}
-                  alt=""
-                  className="h-44 w-full object-cover"
-                />
-                <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
-                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug">{post.title}</h3>
-                  <p className="mt-3 text-xs leading-6 text-vtn-dark/75">{post.excerpt}</p>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-vtn-dark/70">{post.meta}</span>
-                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-bold text-white">
-                      {post.tag}
-                    </span>
-                  </div>
-                </div>
-              </Card>
+              </button>
             ))}
           </div>
-          <div className="mt-8 text-center">
-            <Button className="btn-red h-auto">Xem thêm</Button>
+
+          <div className="mt-10 text-center" data-reveal>
+            <Button className="btn-blue h-auto">Xem thêm tin tức</Button>
           </div>
         </Container>
       </section>
 
-      <section className="relative py-12">
-        <h2 className="section-title">Ưu đãi đang chạy</h2>
-        <Container className="mt-8 max-w-5xl">
-          <div className="grid gap-5 md:grid-cols-[1.6fr_1fr_1fr]">
+      <section className="py-24 md:py-32">
+        <Container>
+          <div className="grid items-end gap-6 md:grid-cols-[0.9fr_1fr]" data-reveal>
+            <div>
+              <span className="eyebrow">Ưu đãi tuyển sinh</span>
+              <h2 className="section-title mt-5">Ưu đãi đang chạy</h2>
+            </div>
+            <p className="section-sub md:ml-auto">
+              Các gói hỗ trợ học phí và tài liệu được cập nhật theo lịch khai giảng từng tháng.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-[1.25fr_1fr_1fr]">
             {offers.map((offer, index) => (
-              <OfferCard key={index} title={offer.title} imageUrl={offer.imageUrl} />
+              <div key={offer.title} data-reveal style={{ transitionDelay: `${index * 80}ms` }}>
+                <OfferCard title={offer.title} imageUrl={offer.imageUrl} meta={offer.meta} />
+              </div>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="section-dark py-14">
-        <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
-        <div className="mx-auto mt-10 grid max-w-3xl gap-7 px-4 sm:grid-cols-3">
-          {stats.map((stat) => {
-            const Icon = stat.icon
-            return (
-              <div key={stat.label} className="text-center">
-                <div className="relative mx-auto grid h-20 w-20 place-items-center">
-                  <div className="absolute h-16 w-16 rounded-full bg-vtn-lime/20" />
-                  <Icon className="relative h-12 w-12 text-vtn-lime" strokeWidth={1.6} />
-                </div>
-                <div className="mt-3 text-4xl font-black text-white">
-                  <StatCounter value={stat.value} />
-                </div>
-                <div className="mt-1 text-xs font-semibold text-white/60">{stat.label}</div>
-              </div>
-            )
-          })}
-        </div>
+      <section className="bg-vtn-blue-deep py-24 text-white md:py-32">
+        <Container>
+          <div className="grid gap-10 md:grid-cols-[0.9fr_1.1fr]" data-reveal>
+            <div>
+              <span className="eyebrow bg-white/10 text-vtn-lime">Kết quả vận hành</span>
+              <h2 className="mt-5 text-[34px] font-black leading-tight md:text-[56px]">
+                500+ học viên đã chọn Việt Tinh Nguyên.
+              </h2>
+              <p className="mt-5 max-w-xl text-sm leading-7 text-white/70">
+                Mỗi khóa học được theo dõi từ tư vấn, hồ sơ, lịch học đến chứng chỉ, giúp
+                người học bớt rối trong các thủ tục hành chính.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {stats.map((stat, index) => {
+                const Icon = stat.icon
+                return (
+                  <div
+                    key={stat.label}
+                    className="rounded-[1.75rem] bg-white/10 p-6"
+                    data-reveal
+                    style={{ transitionDelay: `${index * 80}ms` }}
+                  >
+                    <Icon className="h-8 w-8 text-vtn-lime" strokeWidth={1.35} />
+                    <div className="mt-8 text-4xl font-black text-white">
+                      <StatCounter value={stat.value} />
+                    </div>
+                    <div className="mt-2 text-xs font-bold text-white/60">{stat.label}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </Container>
       </section>
 
-      <section className="overflow-hidden py-12">
-        <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
-        <div className="mx-auto mt-8 w-full max-w-4xl px-4">
+      <section className="overflow-hidden py-24 md:py-32">
+        <Container>
+          <div className="grid items-end gap-6 md:grid-cols-[0.9fr_1fr]" data-reveal>
+            <div>
+              <span className="eyebrow">Quy trình học viên</span>
+              <h2 className="section-title mt-5">Đăng ký dễ dàng, học tập an tâm</h2>
+            </div>
+            <p className="section-sub md:ml-auto">
+              Bốn bước rõ ràng để người học biết mình đang ở đâu và cần chuẩn bị gì tiếp theo.
+            </p>
+          </div>
+
           <div
             ref={carouselRef}
-            className="no-scrollbar flex gap-5 overflow-x-auto scroll-smooth"
+            className="no-scrollbar mt-12 flex gap-5 overflow-x-auto scroll-smooth"
+            data-reveal
           >
-            {[
-              { seed: "step1", label: "Đăng ký trực tuyến" },
-              { seed: "step2", label: "Nộp hồ sơ" },
-              { seed: "step3", label: "Tham gia học" },
-              { seed: "step4", label: "Nhận chứng chỉ" },
-            ].map((item) => (
-              <div key={item.seed} className="relative h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 overflow-hidden rounded-2xl">
-                <img
-                  src={`https://picsum.photos/seed/${item.seed}/500/720`}
-                  alt={item.label}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10">
-                  <p className="text-sm font-bold text-white">{item.label}</p>
+            {learningSteps.map((item, index) => (
+              <article
+                key={item.label}
+                className="bezel w-[min(330px,_calc(100vw-3rem))] shrink-0 overflow-hidden"
+                style={{ transitionDelay: `${index * 70}ms` }}
+              >
+                <div className="bezel-core overflow-hidden">
+                  <Image src={item.imageUrl} alt={item.label} width={700} height={900} unoptimized className="h-[360px] w-full object-cover" />
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="rounded-full bg-vtn-lime px-3 py-1 text-[11px] font-black text-vtn-dark">
+                        Bước {index + 1}
+                      </span>
+                      <BookOpenCheck className="h-5 w-5 text-vtn-blue" strokeWidth={1.45} />
+                    </div>
+                    <h3 className="mt-4 text-xl font-black text-vtn-dark">{item.label}</h3>
+                    <p className="mt-2 text-sm leading-6 text-vtn-dark/60">{item.detail}</p>
+                  </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
-        </div>
-        <div className="mt-5 flex justify-center gap-2">
-          {[0, 1].map((dot) => (
-            <button
-              key={dot}
-              className={cn("h-2.5 w-2.5 rounded-full bg-[#c9c4ec]", slide === dot && "bg-vtn-purple")}
-              onClick={() => {
-                setSlide(dot)
-                const container = carouselRef.current
-                if (container) {
-                  const card = container.children[dot] as HTMLElement
-                  container.scrollTo({ left: card?.offsetLeft ?? 0, behavior: "smooth" })
-                }
-              }}
-              aria-label={`Chuyển slide ${dot + 1}`}
-            />
-          ))}
-        </div>
+
+          <div className="mt-6 flex justify-center gap-2">
+            {[0, 1].map((dot) => (
+              <button
+                key={dot}
+                className={cn("h-3 w-3 rounded-full bg-vtn-blue/20 motion-smooth", slide === dot && "w-8 bg-vtn-blue")}
+                onClick={() => {
+                  setSlide(dot)
+                  const container = carouselRef.current
+                  if (container) {
+                    const card = container.children[dot] as HTMLElement
+                    container.scrollTo({ left: card?.offsetLeft ?? 0, behavior: "smooth" })
+                  }
+                }}
+                aria-label={`Chuyển slide ${dot + 1}`}
+              />
+            ))}
+          </div>
+        </Container>
       </section>
+
+      <section className="pb-24">
+        <Container>
+          <div className="bezel blue-bezel" data-reveal>
+            <div className="bezel-core grid gap-8 p-7 md:grid-cols-[1fr_auto] md:items-center md:p-10">
+              <div>
+                <span className="eyebrow bg-white/10 text-vtn-lime">Cần tìm khóa phù hợp?</span>
+                <h2 className="mt-5 text-3xl font-black leading-tight text-white md:text-5xl">
+                  Gửi nhu cầu, đội tư vấn sẽ đề xuất lộ trình học.
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Button className="magnetic-button group h-auto bg-vtn-lime text-vtn-dark hover:bg-[#bdeb21]" onClick={openModal}>
+                  Đăng ký tư vấn
+                  <span className="button-orb bg-vtn-blue text-white">
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.45} />
+                  </span>
+                </Button>
+                <button
+                  type="button"
+                  className="magnetic-button group bg-white/10 text-white hover:bg-white/15"
+                  onClick={openChat}
+                >
+                  Hỏi nhanh
+                  <span className="button-orb bg-white/10 text-white">
+                    <Search className="h-4 w-4" strokeWidth={1.45} />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
       <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
     </SitePageShell>
   )

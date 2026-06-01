@@ -60,7 +60,7 @@ export function SiteFooter() {
                 Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
                 của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+              <ConsultButton className="btn-lime mt-4 h-auto">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>
@@ -91,9 +91,9 @@ export function SiteFooter() {
                 kế hoạch tuyển sinh. Đội ngũ tư vấn luôn sẵn sàng hỗ trợ học viên hoàn
                 thiện hồ sơ, lựa chọn khóa học phù hợp và theo dõi tiến độ chứng chỉ.
               </p>
-              <div className="mt-3 flex gap-4" style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)" }}>
-                <Link href="/chinh-sach-bao-mat" className="hover:text-white/75 transition-colors">Chính sách bảo mật</Link>
-                <Link href="/dieu-khoan-su-dung" className="hover:text-white/75 transition-colors">Điều khoản sử dụng</Link>
+              <div className="mt-3 flex flex-wrap gap-4" style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)" }}>
+                <Link href="/chinh-sach-bao-mat" className="motion-smooth hover:text-white/75">Chính sách bảo mật</Link>
+                <Link href="/dieu-khoan-su-dung" className="motion-smooth hover:text-white/75">Điều khoản sử dụng</Link>
                 <span>© 2026 Việt Tinh Nguyên</span>
               </div>
             </div>
