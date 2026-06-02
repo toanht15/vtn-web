@@ -119,7 +119,7 @@ export default function HomePage() {
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
           <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
             <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
-              Bạn muốn tìm hiểu thêm về khóa bồi dưỡng
+              Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
             <Input
               className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
