@@ -9,7 +9,7 @@ export function ConsultButton({ className, children }: { className?: string; chi
   const { openModal } = useConsultModal()
   return (
     <Button className={className} onClick={openModal}>
-      {children ?? "NHẬN TƯ VẤN NGAY"}
+      {children ?? "Nhận tư vấn miễn phí"}
     </Button>
   )
 }
