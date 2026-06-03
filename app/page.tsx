@@ -1,23 +1,14 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import {
-  ArrowRight,
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Clock3,
-  FileText,
-  GraduationCap,
-  Handshake,
-  MessageCircle,
-  ShieldCheck,
-} from "lucide-react"
-import Image from "next/image"
+import type { CSSProperties } from "react"
+import { ChevronDown, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
+import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { useChatModal } from "@/components/site/chat-modal"
@@ -28,63 +19,33 @@ import { cn } from "@/lib/utils"
 
 const universities = ["Đại học Nhân văn Hồ Chí Minh", "Đại học Nhân văn Hà Nội"]
 const newsTabs = ["Mới nhất", "Sự kiện", "Ưu đãi", "Tin tức"]
-
 const stats = [
-  {
-    label: "Đối tác liên kết",
-    value: 15,
-    icon: Handshake,
-    description: "Thông tin đơn vị cấp chứng chỉ được xác nhận trước khi học viên đăng ký.",
-  },
-  {
-    label: "Khoá học",
-    value: 54,
-    icon: GraduationCap,
-    description: "Danh mục bồi dưỡng rõ lộ trình, lịch học và điều kiện tham gia.",
-  },
-  {
-    label: "Khoá học đã diễn ra",
-    value: 500,
-    icon: Award,
-    description: "Kinh nghiệm tổ chức lớp online và cuối tuần cho người đang đi làm.",
-  },
+  { label: "Đối tác liên kết", value: 15, icon: Users },
+  { label: "Khoá học", value: 54, icon: GraduationCap },
+  { label: "Khoá học đã diễn ra", value: 500, icon: Award },
 ]
 
-const advisoryPromises = [
-  "Tư vấn viên phản hồi trong giờ làm việc, không tự ý chốt đăng ký.",
-  "Học phí, lịch học và đơn vị cấp chứng chỉ được xác nhận trước khi bạn đóng phí.",
-  "Bạn có thể hỏi thêm, so sánh khóa học hoặc dừng trao đổi bất cứ lúc nào.",
-]
+function useCountdown(targetDate: string) {
+  const [value, setValue] = useState("00:00:00")
 
-const courseFacts = [
-  { label: "Lịch học", value: "05/2026 - 07/2026, cuối tuần thứ 2, 3 - 4h" },
-  { label: "Hình thức", value: "Học trực tuyến, có hỗ trợ hồ sơ và nhắc lịch trước buổi học" },
-  { label: "Đối tượng", value: "Người đang công tác tại cơ quan, trường học hoặc cần bổ sung nghiệp vụ" },
-  { label: "Chứng chỉ", value: "Thông tin đơn vị cấp và giá trị sử dụng được gửi để học viên kiểm tra trước" },
-]
+  useEffect(() => {
+    const target = new Date(targetDate).getTime()
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now())
+      const h = Math.floor(diff / 3600000)
+      const m = Math.floor((diff % 3600000) / 60000)
+      const s = Math.floor((diff % 60000) / 1000)
+      setValue(
+        `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`,
+      )
+    }
+    tick()
+    const interval = window.setInterval(tick, 1000)
+    return () => window.clearInterval(interval)
+  }, [targetDate])
 
-const processSteps = [
-  {
-    title: "Hỏi nhu cầu",
-    text: "Bạn chia sẻ vị trí công việc, hồ sơ cần bổ sung và thời gian có thể học.",
-    icon: MessageCircle,
-  },
-  {
-    title: "Đối chiếu khóa phù hợp",
-    text: "Tư vấn viên gửi lộ trình, lịch học, học phí và điều kiện nhận chứng chỉ.",
-    icon: BookOpen,
-  },
-  {
-    title: "Xác nhận minh bạch",
-    text: "Bạn kiểm tra thông tin trước khi quyết định, không cần đăng ký ngay khi hỏi.",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Theo học có hỗ trợ",
-    text: "Đội ngũ học vụ nhắc lịch, hướng dẫn hồ sơ và cập nhật tiến độ chứng chỉ.",
-    icon: FileText,
-  },
-]
+  return value
+}
 
 function StatCounter({ value }: { value: number }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -100,7 +61,7 @@ function StatCounter({ value }: { value: number }) {
         if (!entry.isIntersecting || done) return
         done = true
         let current = 0
-        const duration = value > 100 ? 1500 : 1000
+        const duration = value > 100 ? 1800 : 1200
         const step = value / (duration / 16)
         const timer = window.setInterval(() => {
           current = Math.min(value, current + step)
@@ -121,190 +82,139 @@ export default function HomePage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const [category, setCategory] = useState(0)
+  const countdownTarget = useRef(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
+  const countdown = useCountdown(countdownTarget.current)
+  const [sidebar, setSidebar] = useState(0)
+  const [sidebarOffset, setSidebarOffset] = useState(0)
+  const SIDEBAR_VISIBLE = 6
   const [university, setUniversity] = useState(0)
   const [newsTab, setNewsTab] = useState(0)
+  const [slide, setSlide] = useState(0)
+  const carouselRef = useRef<HTMLDivElement>(null)
 
   const filteredNews = useMemo(() => {
     const tab = newsTabs[newsTab]
     return tab === "Mới nhất" ? newsPosts : newsPosts.filter((post) => post.tag === tab)
   }, [newsTab])
 
-  const selectedCategory = courseCategories[category]?.label ?? courseCategories[0].label
-
   return (
     <SitePageShell
-      headerClassName="relative overflow-hidden bg-vtn-lavender"
+      headerClassName="relative h-[430px] overflow-hidden bg-vtn-lavender"
+      headerInnerClassName="h-full"
       headerProps={{ logoVariant: "grid" }}
       headerBackground={
         <>
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#eff6ff_0%,#f8fafc_72%,#fff7ed_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-vtn-graybar/70" />
-          <div
-            className="absolute left-0 top-24 h-44 w-full opacity-[0.16]"
-            style={{
-              backgroundImage:
-                "linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px)",
-              backgroundSize: "40px 40px",
-            }}
-            aria-hidden="true"
-          />
+          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_90%_at_50%_0%)]" />
+          <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(46%_20%_at_50%_0%)]" />
+          <button
+            className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
+            onClick={() => document.getElementById("partners")?.scrollIntoView()}
+            aria-label="Cuộn tới đối tác"
+          >
+            <ChevronDown className="h-4 w-4" />
+          </button>
         </>
       }
       headerContent={
-        <Container className="relative z-10 grid gap-10 pb-16 pt-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:pb-20 lg:pt-14">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-vtn-blue/20 bg-white px-3 py-1.5 text-xs font-bold text-vtn-blue shadow-[0_8px_24px_rgba(37,99,235,.08)]">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Tư vấn minh bạch, không áp lực đăng ký
-            </div>
-            <h1 className="mt-6 max-w-3xl text-[clamp(34px,6vw,62px)] font-black leading-[1.06] text-vtn-dark">
-              Tìm khóa bồi dưỡng phù hợp, được tư vấn minh bạch.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-700 sm:text-lg">
-              Việt Tinh Nguyên giúp học viên đối chiếu nhu cầu hồ sơ, lịch học và chứng
-              chỉ trước khi ra quyết định. Bạn có thể hỏi trước, kiểm tra kỹ, rồi mới đăng ký.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button className="btn-red h-12 px-6 text-sm" onClick={openModal}>
-                Nhận tư vấn miễn phí
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button
-                variant="outline"
-                className="h-12 rounded-full border-vtn-blue/25 bg-white px-6 text-sm font-bold text-vtn-blue hover:bg-vtn-blue/5"
-                onClick={() => document.getElementById("courses")?.scrollIntoView()}
-              >
-                Xem khóa học
-              </Button>
-              <Button
-                variant="ghost"
-                className="h-12 rounded-full px-5 text-sm font-bold text-vtn-dark hover:bg-white/70"
-                onClick={openChat}
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Hỏi nhanh
-              </Button>
-            </div>
-            <ul className="mt-7 grid gap-3 text-sm leading-6 text-slate-700 sm:grid-cols-3">
-              {advisoryPromises.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vtn-blue" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+        <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
+          <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
+            <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
+              Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
+            </span>
+            <Input
+              className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
+              placeholder="Nhập thông tin bạn muốn tìm kiếm..."
+            />
+            <Button size="icon" className="h-8 w-8 rounded-full  hover:bg-white/30" onClick={openChat}>
+              <Search className="h-6 w-6" />
+            </Button>
           </div>
-
-          <Card className="surface-card overflow-hidden border-vtn-blue/10 shadow-none">
-            <div className="media-frame relative h-48 rounded-none">
-              <Image
-                src="https://picsum.photos/seed/ethical-advisory/720/420"
-                alt="Học viên trao đổi với tư vấn viên về lộ trình học trực tuyến"
-                fill
-                sizes="(min-width: 1024px) 420px, 100vw"
-                className="media-img"
-                priority
-              />
-            </div>
-            <div className="p-6">
-              <div className="flex items-start gap-3">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-vtn-blue/10 text-vtn-blue">
-                  <Clock3 className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-black text-vtn-dark">Phiếu tư vấn rõ ràng</h2>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">
-                    Sau khi để lại nhu cầu, bạn nhận thông tin khóa học, lịch học,
-                    học phí và các bước hồ sơ để tự kiểm tra trước.
-                  </p>
-                </div>
-              </div>
-              <div className="mt-5 grid gap-3 rounded-[8px] bg-vtn-soft p-4 text-sm text-slate-700">
-                <p className="font-bold text-vtn-dark">Bạn luôn được quyền:</p>
-                <p>Hỏi thêm thông tin, từ chối nhận tư vấn tiếp, hoặc hẹn lại khi sẵn sàng.</p>
-              </div>
-            </div>
-          </Card>
-        </Container>
+        </div>
       }
     >
-      <section id="partners" className="section-block bg-white">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Đối tác được trình bày rõ ràng</h2>
-            <p className="section-sub">
-              Thông tin đối tác và đơn vị liên kết được hiển thị tĩnh để người học dễ đọc,
-              dễ kiểm tra, không phụ thuộc vào chuyển động.
-            </p>
-          </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {partnerBadges.map((partner, index) => (
-              <Card key={`${partner.label}-${index}`} className="surface-card flex items-center gap-4 border-vtn-blue/10 p-4 shadow-none">
-                <span
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-[8px] text-center text-[11px] font-black leading-tight text-white"
-                  style={{ backgroundColor: partner.background }}
-                  aria-hidden="true"
-                >
-                  {partner.label}
-                </span>
-                <div>
-                  <h3 className="whitespace-pre-line text-sm font-black leading-snug text-vtn-dark">
+      <section id="partners" className="overflow-hidden py-12">
+        <h2 className="section-title">Đối tác uy tín</h2>
+        <div className="mt-6 overflow-hidden">
+          <div className="marquee-track flex w-max items-center gap-3 [animation:marquee_30s_linear_infinite] will-change-transform sm:gap-5">
+            {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
+              const i = index % partnerBadges.length
+              return (
+                <div key={index} className="contents">
+                  <span
+                    className="shrink-0 rounded-full"
+                    style={{
+                      width: i % 2 ? 18 : 14,
+                      height: i % 2 ? 18 : 14,
+                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#ef493d" : "#5142f3",
+                    }}
+                  />
+                  <span
+                    className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-black leading-tight text-white shadow-[0_3px_16px_rgba(0,0,0,.18)]"
+                    style={{
+                      background: partner.background,
+                      "--partner-size": `${partner.size}px`,
+                      "--partner-font": `${partner.fontSize}px`,
+                    } as CSSProperties}
+                  >
                     {partner.label}
-                  </h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">Đối tác liên kết đào tạo</p>
+                  </span>
                 </div>
-              </Card>
-            ))}
+              )
+            })}
           </div>
-        </Container>
+        </div>
       </section>
 
-      <section id="courses" className="section-block bg-vtn-lavender">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Khám phá các khoá học</h2>
-            <p className="section-sub">
-              Chọn nhóm nghiệp vụ để xem thông tin cốt lõi. Mỗi khóa cần được xác nhận
-              lịch học, học phí và hồ sơ trước khi đăng ký.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 lg:grid-cols-[260px_1fr]">
-            <Card className="surface-card border-vtn-blue/10 p-4 shadow-none">
-              <h3 className="text-sm font-black text-vtn-dark">Danh mục khóa học</h3>
-              <div className="mt-4 grid gap-2">
-                {courseCategories.map((item, index) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    aria-pressed={category === index}
-                    className={cn(
-                      "rounded-[8px] border px-3 py-2.5 text-left text-sm font-bold leading-snug transition-colors duration-200",
-                      category === index
-                        ? "border-vtn-blue bg-vtn-blue text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-vtn-blue/40 hover:bg-vtn-blue/5",
-                    )}
-                    onClick={() => setCategory(index)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+      <section className="relative py-12">
+        <h2 className="section-title">Khám phá các khoá học</h2>
+        <p className="section-sub">
+          Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ
+          ngôn ngữ được cung cấp từ nhiều trường Đại học, cao đẳng uy tín
+        </p>
+        <Container className="mt-8 max-w-5xl">
+          <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
+            <aside className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
+              <button
+                className="grid w-full shrink-0 place-items-center p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
+                disabled={sidebarOffset === 0}
+              >
+                <ChevronUp className="h-5 w-5" />
+              </button>
+              <div className="flex-1">
+                {courseCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
+                  const globalIndex = sidebarOffset + index
+                  return (
+                    <button
+                      key={category.label}
+                      className={cn(
+                        "w-full border-t border-[#8d7be8]/20 px-4 py-3 text-left text-[12.5px] font-bold leading-snug transition",
+                        sidebar === globalIndex ? "text-vtn-purple" : "text-vtn-dark/60 hover:text-vtn-dark",
+                      )}
+                      onClick={() => setSidebar(globalIndex)}
+                    >
+                      {category.label}
+                    </button>
+                  )
+                })}
               </div>
-            </Card>
+              <button
+                className="mt-auto grid w-full shrink-0 place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
+                disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
+              >
+                <ChevronDown className="h-5 w-5" />
+              </button>
+            </aside>
 
-            <Card className="surface-card overflow-hidden border-vtn-blue/10 shadow-none">
-              <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-slate-200 bg-white p-3">
+            <Card className="min-w-0 overflow-hidden rounded-2xl border-0 shadow-[0_8px_28px_rgba(81,66,243,.12)]">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-purple p-2">
                 {universities.map((item, index) => (
                   <button
                     key={item}
-                    type="button"
-                    aria-pressed={university === index}
                     className={cn(
-                      "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors duration-200",
-                      university === index
-                        ? "border-vtn-blue bg-vtn-blue text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-vtn-blue/40 hover:bg-vtn-blue/5",
+                      "max-w-[210px] shrink-0 rounded-full px-4 py-2 text-xs font-black text-white/75 transition",
+                      university === index && "bg-white/20 text-white",
                     )}
                     onClick={() => setUniversity(index)}
                   >
@@ -312,217 +222,167 @@ export default function HomePage() {
                   </button>
                 ))}
               </div>
-              <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_280px] md:p-6">
+              <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.12em] text-vtn-blue">
-                    {selectedCategory}
-                  </p>
-                  <h3 className="mt-2 text-2xl font-black leading-tight text-vtn-dark">
+                  <h3 className="text-lg font-black text-white">
                     Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-slate-700">
-                    Khóa học dành cho học viên cần bổ sung nghiệp vụ hành chính, văn thư
-                    và lưu trữ. Tư vấn viên sẽ gửi thông tin chi tiết theo trường liên kết:
-                    <strong> {universities[university]}</strong>.
+                  <p className="mt-4 text-sm leading-7 text-white/85">
+                    <strong>Giảng viên:</strong> ThS. Hoàng Quang Trường, ThS. Lê Thị Thái,
+                    ThS. Nguyễn Trọng Tín, ThS. Nguyễn Hoài An
+                    <br />
+                    <strong>Thời gian:</strong> 05/2026 - 07/2026 | Cuối tuần thứ 2, 3 - 4h
+                    <br />
+                    <strong>Đối tượng:</strong> Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
+                    hành chính sự nghiệp
+                    <br />
+                    <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
                   </p>
-                  <dl className="mt-5 grid gap-3">
-                    {courseFacts.map((fact) => (
-                      <div key={fact.label} className="rounded-[8px] border border-slate-200 bg-white p-4">
-                        <dt className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">
-                          {fact.label}
-                        </dt>
-                        <dd className="mt-1 text-sm leading-6 text-vtn-dark">{fact.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                    <Button className="btn-red h-11 px-5" onClick={openModal}>
-                      Nhận tư vấn khóa này
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="h-11 rounded-full border-vtn-blue/25 bg-white px-5 font-bold text-vtn-blue hover:bg-vtn-blue/5"
-                      onClick={openChat}
-                    >
-                      Hỏi nhanh trước khi đăng ký
-                    </Button>
+                  <div className="mt-6 flex flex-wrap items-center gap-5">
+                    <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+                    <div className="text-xs text-white/80">
+                      <span>Thời gian đăng ký còn lại</span>
+                      <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">
+                        {countdown}
+                      </span>
+                    </div>
                   </div>
-                  <p className="mt-4 text-xs leading-5 text-slate-600">
-                    Tư vấn không đồng nghĩa với giữ chỗ hay yêu cầu thanh toán. Bạn chỉ
-                    đăng ký khi đã kiểm tra đủ thông tin.
-                  </p>
                 </div>
-                <div className="media-frame relative min-h-[260px]">
-                  <Image
-                    src="https://picsum.photos/seed/course-preview/520/620"
-                    alt="Học viên tham gia lớp bồi dưỡng nghiệp vụ trực tuyến"
-                    fill
-                    sizes="(min-width: 768px) 280px, 100vw"
-                    className="media-img"
-                  />
-                </div>
+                <img
+                  src="https://picsum.photos/seed/course-preview/520/420"
+                  alt="Hình ảnh khoá học"
+                  className="min-h-[210px] w-full rounded-xl object-cover"
+                />
               </div>
             </Card>
           </div>
         </Container>
       </section>
 
-      <section className="section-block bg-white">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Hôm nay có gì mới?</h2>
-            <p className="section-sub">
-              Cập nhật lịch khai giảng, chính sách ưu đãi và thông tin giáo dục với nhãn
-              nội dung rõ ràng.
-            </p>
-          </div>
-          <div className="no-scrollbar mt-6 flex justify-start gap-2 overflow-x-auto px-1 sm:justify-center">
-            {newsTabs.map((tab, index) => (
-              <button
-                key={tab}
-                type="button"
-                aria-pressed={newsTab === index}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors duration-200",
-                  newsTab === index
-                    ? "border-vtn-blue bg-vtn-blue text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-vtn-blue/40 hover:bg-vtn-blue/5",
-                )}
-                onClick={() => setNewsTab(index)}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-          <div className="mt-8 grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <section className="relative py-12">
+        <h2 className="section-title">Hôm nay có gì mới?</h2>
+        <div className="no-scrollbar mt-6 flex justify-start gap-2 overflow-x-auto px-4 sm:justify-center">
+          {newsTabs.map((tab, index) => (
+            <button
+              key={tab}
+              className={cn(
+                "rounded-full border border-vtn-purple px-4 py-2 text-xs font-bold text-vtn-purple transition hover:bg-vtn-purple/10",
+                newsTab === index && "bg-vtn-purple text-white hover:bg-vtn-purple",
+              )}
+              onClick={() => setNewsTab(index)}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+        <Container className="relative mt-8 max-w-5xl">
+          <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
-              <button
-                key={`${post.title}-${index}`}
-                type="button"
-                className="interactive-card min-w-0 overflow-hidden rounded-[8px] border border-vtn-blue/10 bg-white text-left shadow-none"
-                onClick={() => setSelectedPost(post)}
-              >
-                <div className="media-frame relative h-44 rounded-none">
-                  <Image
-                    src={`https://picsum.photos/seed/news${index + 1}/600/300`}
-                    alt={`Minh họa bài viết: ${post.title}`}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="media-img"
-                  />
-                </div>
-                <div className="min-w-0 p-5">
-                  <span className="inline-flex rounded-full bg-vtn-soft px-3 py-1 text-[11px] font-black text-vtn-blue">
-                    {post.tag}
-                  </span>
-                  <h3 className="mt-3 min-h-[48px] overflow-hidden text-sm font-black leading-snug text-vtn-dark">
-                    {post.title}
-                  </h3>
-                  <p className="mt-3 text-xs leading-6 text-slate-600">{post.excerpt}</p>
-                  <p className="mt-4 text-xs font-semibold text-slate-500">{post.meta}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="section-block bg-vtn-lavender">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Ưu đãi được nói rõ điều kiện</h2>
-            <p className="section-sub">
-              Mỗi ưu đãi cần được tư vấn viên xác nhận thời hạn, đối tượng áp dụng và
-              chi phí thực tế trước khi học viên quyết định.
-            </p>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {offers.map((offer, index) => (
-              <Card key={offer.title} className="surface-card overflow-hidden border-vtn-blue/10 shadow-none">
-                <div className="media-frame relative h-48 rounded-none">
-                  <Image
-                    src={offer.imageUrl}
-                    alt={`Minh họa ưu đãi: ${offer.title}`}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="media-img"
-                  />
-                </div>
-                <div className="p-5">
-                  <span className="inline-flex rounded-full bg-white px-3 py-1 text-[11px] font-black text-vtn-blue">
-                    Ưu đãi {index + 1}
-                  </span>
-                  <h3 className="mt-3 text-base font-black leading-snug text-vtn-dark">{offer.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
-                    Tư vấn viên sẽ gửi điều kiện áp dụng bằng nội dung rõ ràng trước khi
-                    bạn xác nhận đăng ký.
-                  </p>
-                  <Button className="btn-red mt-5 h-10 px-5" onClick={openModal}>
-                    Hỏi điều kiện ưu đãi
-                  </Button>
+              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md hover:-translate-y-0.5" onClick={() => setSelectedPost(post)}>
+                <img
+                  src={`https://picsum.photos/seed/news${index + 1}/600/300`}
+                  alt=""
+                  className="h-44 w-full object-cover"
+                />
+                <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
+                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug">{post.title}</h3>
+                  <p className="mt-3 text-xs leading-6 text-vtn-dark/75">{post.excerpt}</p>
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="text-xs font-semibold text-vtn-dark/70">{post.meta}</span>
+                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-bold text-white">
+                      {post.tag}
+                    </span>
+                  </div>
                 </div>
               </Card>
             ))}
           </div>
-        </Container>
-      </section>
-
-      <section className="section-block bg-white">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Học viên chọn Việt Tinh Nguyên vì sự rõ ràng</h2>
-            <p className="section-sub">
-              Số liệu được dùng như tín hiệu tham khảo, không thay thế việc học viên tự
-              kiểm tra thông tin khóa học trước khi đăng ký.
-            </p>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {stats.map((stat) => {
-              const Icon = stat.icon
-              return (
-                <Card key={stat.label} className="surface-card border-vtn-blue/10 p-6 text-center shadow-none">
-                  <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-vtn-blue/10 text-vtn-blue">
-                    <Icon className="h-7 w-7" strokeWidth={1.8} aria-hidden="true" />
-                  </div>
-                  <div className="mt-4 text-4xl font-black text-vtn-dark">
-                    <StatCounter value={stat.value} />
-                  </div>
-                  <h3 className="mt-2 text-sm font-black text-vtn-dark">{stat.label}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{stat.description}</p>
-                </Card>
-              )
-            })}
+          <div className="mt-8 text-center">
+            <Button className="btn-red h-auto">Xem thêm</Button>
           </div>
         </Container>
       </section>
 
-      <section className="section-block bg-vtn-lavender">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
-            <p className="section-sub">
-              Quy trình được trình bày theo từng bước để bạn biết điều gì xảy ra trước,
-              trong và sau khi đăng ký.
-            </p>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-4">
-            {processSteps.map((step, index) => {
-              const Icon = step.icon
-              return (
-                <Card key={step.title} className="surface-card border-vtn-blue/10 p-5 shadow-none">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="grid h-11 w-11 place-items-center rounded-full bg-vtn-blue text-white">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <span className="text-xs font-black text-slate-500">Bước {index + 1}</span>
-                  </div>
-                  <h3 className="mt-5 text-base font-black leading-snug text-vtn-dark">{step.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{step.text}</p>
-                </Card>
-              )
-            })}
+      <section className="relative py-12">
+        <h2 className="section-title">Ưu đãi đang chạy</h2>
+        <Container className="mt-8 max-w-5xl">
+          <div className="grid gap-5 md:grid-cols-[1.6fr_1fr_1fr]">
+            {offers.map((offer, index) => (
+              <OfferCard key={index} title={offer.title} imageUrl={offer.imageUrl} />
+            ))}
           </div>
         </Container>
+      </section>
+
+      <section className="section-dark py-14">
+        <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
+        <div className="mx-auto mt-10 grid max-w-3xl gap-7 px-4 sm:grid-cols-3">
+          {stats.map((stat) => {
+            const Icon = stat.icon
+            return (
+              <div key={stat.label} className="text-center">
+                <div className="relative mx-auto grid h-20 w-20 place-items-center">
+                  <div className="absolute h-16 w-16 rounded-full bg-vtn-lime/20" />
+                  <Icon className="relative h-12 w-12 text-vtn-lime" strokeWidth={1.6} />
+                </div>
+                <div className="mt-3 text-4xl font-black text-white">
+                  <StatCounter value={stat.value} />
+                </div>
+                <div className="mt-1 text-xs font-semibold text-white/60">{stat.label}</div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="overflow-hidden py-12">
+        <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
+        <div className="mx-auto mt-8 w-full max-w-4xl px-4">
+          <div
+            ref={carouselRef}
+            className="no-scrollbar flex gap-5 overflow-x-auto scroll-smooth"
+          >
+            {[
+              { seed: "step1", label: "Đăng ký trực tuyến" },
+              { seed: "step2", label: "Nộp hồ sơ" },
+              { seed: "step3", label: "Tham gia học" },
+              { seed: "step4", label: "Nhận chứng chỉ" },
+            ].map((item) => (
+              <div key={item.seed} className="relative h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 overflow-hidden rounded-2xl">
+                <img
+                  src={`https://picsum.photos/seed/${item.seed}/500/720`}
+                  alt={item.label}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10">
+                  <p className="text-sm font-bold text-white">{item.label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-5 flex justify-center gap-2">
+          {[0, 1].map((dot) => (
+            <button
+              key={dot}
+              className={cn("h-2.5 w-2.5 rounded-full bg-[#c9c4ec]", slide === dot && "bg-vtn-purple")}
+              onClick={() => {
+                setSlide(dot)
+                const container = carouselRef.current
+                if (container) {
+                  const card = container.children[dot] as HTMLElement
+                  container.scrollTo({ left: card?.offsetLeft ?? 0, behavior: "smooth" })
+                }
+              }}
+              aria-label={`Chuyển slide ${dot + 1}`}
+            />
+          ))}
+        </div>
       </section>
       <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
     </SitePageShell>

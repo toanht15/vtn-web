@@ -42,7 +42,7 @@ export function SiteHeader({
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className="block text-[10px] font-bold text-vtn-blue">Giáo dục &amp; Đào tạo</span>
+              <span className="block text-[10px] font-bold text-vtn-purple">Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -60,6 +60,7 @@ export function SiteHeader({
           ))}
         </nav>
 
+        {/* Hamburger button — shown below 860px */}
         <button
           className="hamburger-btn"
           onClick={() => setMenuOpen(true)}
@@ -88,14 +89,14 @@ export function SiteHeader({
           />
 
           {/* Drawer */}
-          <div className="mobile-drawer relative ml-auto flex h-full w-72 flex-col bg-white shadow-[0_20px_60px_rgba(31,26,67,.22)]">
+          <div className="mobile-drawer relative ml-auto flex h-full w-72 flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
               <Link className="logo-link" href="/" onClick={() => setMenuOpen(false)}>
                 <LogoMark compact />
                 <span className="text-sm font-black text-vtn-dark">Việt Tinh Nguyên</span>
               </Link>
               <button
-                className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-blue/10"
+                className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-lavender"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Đóng menu"
               >
@@ -109,9 +110,9 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-[8px] px-4 py-3 text-sm font-bold transition-colors duration-200 hover:bg-vtn-lavender",
+                    "rounded-xl px-4 py-3 text-sm font-bold transition hover:bg-vtn-lavender",
                     pathname === item.href
-                      ? "bg-vtn-soft text-vtn-blue"
+                      ? "bg-vtn-lavender text-vtn-purple"
                       : "text-vtn-dark",
                   )}
                   onClick={() => setMenuOpen(false)}

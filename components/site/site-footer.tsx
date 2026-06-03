@@ -15,8 +15,9 @@ export function SiteFooter() {
               <h4>Về chúng tôi</h4>
               <p>
                 Việt Tinh Nguyên chuyên các khóa ngắn hạn thiết kế phục vụ cho nhu cầu
-                của học viên trên toàn quốc. Mỗi khóa học cần được xác nhận rõ lịch học,
-                học phí, hồ sơ và thông tin chứng chỉ trước khi đăng ký.
+                của các bạn học viên trên toàn quốc. Học Online vẫn tốt như Offline, có
+                Chứng chỉ chuẩn Bộ, hỗ trợ tận tâm suốt khóa học, đảm bảo đầu ra, liên
+                tục mở lớp.
               </p>
               <div className="footer-social">
                 <a className="social-btn" href="https://www.facebook.com/vietinhnguyen" target="_blank" rel="noopener noreferrer" aria-label="Facebook Việt Tinh Nguyên">
@@ -56,11 +57,11 @@ export function SiteFooter() {
                 Email: doitac.ctv@vietinhnguyen.com
               </p>
               <p className="mt-3">
-                Bạn có thể để lại nhu cầu để tư vấn viên gửi thông tin rõ ràng trước khi
-                quyết định đăng ký.
+                Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
+                của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="btn-red mt-4 h-10 px-5 text-[11px]">
-                Nhận tư vấn miễn phí
+              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+                NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>
           </div>
