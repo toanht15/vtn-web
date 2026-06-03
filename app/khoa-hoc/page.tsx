@@ -46,21 +46,24 @@ export default function CoursesPage() {
 
   return (
     <SitePageShell
-      headerClassName="bg-vtn-purple text-white"
+      headerClassName="bg-vtn-blue text-white"
       headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <Container className="flex min-h-[380px] flex-wrap items-end justify-between gap-5 pb-12">
-          <h1 className="text-[34px] font-black">Danh mục khoá học</h1>
-          <button className="inline-flex items-center gap-3 rounded-full bg-vtn-red px-5 py-2 text-xs font-black shadow-lg" onClick={openChat}>
-            Khoá học muốn tìm
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-white/20">
+          <div>
+            <p className="text-sm font-semibold text-white/75">Danh mục đào tạo</p>
+            <h1 className="mt-2 text-[clamp(30px,5vw,48px)] font-black leading-tight">Tìm khóa học theo nhu cầu hồ sơ</h1>
+          </div>
+          <button className="inline-flex items-center gap-3 rounded-lg bg-vtn-lime px-5 py-3 text-xs font-black text-vtn-blue-ink shadow-lg" onClick={openChat}>
+            Hỏi khóa học cần tìm
+            <span className="grid h-6 w-6 place-items-center rounded-md bg-white/55">
               <Search className="h-3 w-3" />
             </span>
           </button>
         </Container>
       }
     >
-      <section className="bg-vtn-dark py-8">
+      <section className="bg-vtn-blue-ink py-8">
         <Container className="flex items-center gap-4 overflow-hidden">
           <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/10" onClick={() => rotateCategory(-1)}>
             <ChevronLeft className="h-9 w-9" />
@@ -70,8 +73,8 @@ export default function CoursesPage() {
               <button
                 key={item.label}
                 className={cn(
-                  "h-[64px] w-[118px] shrink-0 border-l border-white/20 px-3 text-[11px] font-black leading-tight text-white/55 transition hover:text-white",
-                  category === index && "text-white",
+                  "h-[64px] w-[118px] shrink-0 border-l border-white/20 px-3 text-[11px] font-black leading-tight text-white/60 transition hover:text-white",
+                  category === index && "bg-white/10 text-white",
                 )}
                 onClick={() => setCategory(index)}
               >
@@ -87,7 +90,7 @@ export default function CoursesPage() {
 
       <section className="py-8">
         <Container className="grid gap-4 md:grid-cols-2">
-          <div className="flex h-14 w-full items-center overflow-hidden rounded-full bg-vtn-purple p-1 text-white">
+          <div className="flex h-14 w-full items-center overflow-hidden rounded-lg border border-vtn-border bg-white p-1 text-vtn-blue">
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10">
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -95,8 +98,8 @@ export default function CoursesPage() {
               <button
                 key={item}
                 className={cn(
-                  "h-full flex-1 whitespace-pre-line rounded-full px-4 text-[11px] font-bold leading-tight text-white/75 transition hover:text-white",
-                  university === index && "font-black text-white",
+                  "h-full flex-1 whitespace-pre-line rounded-md px-4 text-[11px] font-bold leading-tight text-vtn-muted transition hover:text-vtn-blue-ink",
+                  university === index && "bg-vtn-blue-soft font-black text-vtn-blue-ink",
                 )}
                 onClick={() => setUniversity(index)}
               >
@@ -107,7 +110,7 @@ export default function CoursesPage() {
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-          <div className="no-scrollbar flex h-14 w-full items-center gap-2 overflow-x-auto rounded-full bg-vtn-lime p-1">
+          <div className="no-scrollbar flex h-14 w-full items-center gap-2 overflow-x-auto rounded-lg border border-vtn-border bg-vtn-blue-soft p-1">
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10">
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -115,8 +118,8 @@ export default function CoursesPage() {
               <button
                 key={item}
                 className={cn(
-                  "h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/55 transition hover:text-vtn-dark",
-                  code === index && "font-black text-vtn-dark",
+                  "h-full flex-1 shrink-0 rounded-md px-3 text-xs font-bold text-vtn-muted transition hover:text-vtn-blue-ink",
+                  code === index && "bg-white font-black text-vtn-blue-ink",
                 )}
                 onClick={() => setCode(index)}
               >
@@ -137,9 +140,9 @@ export default function CoursesPage() {
               <img
                 src="https://picsum.photos/seed/course-detail/900/600"
                 alt="Hình ảnh khoá học"
-                className="h-[300px] w-full rounded-[22px] object-cover"
+                className="h-[300px] w-full rounded-xl object-cover saturate-[0.86]"
               />
-              <h2 className="mt-7 text-[22px] font-black leading-tight text-vtn-purple">
+              <h2 className="mt-7 text-[clamp(22px,3vw,32px)] font-black leading-tight text-vtn-blue-ink">
                 Phương pháp giảng dạy Giá trị sống và Kỹ năng sống - Tổ chức hoạt động
                 trải nghiệm và hoạt động giáo dục ngoài giờ (Khóa 34) - Dự kiến khai
                 giảng 29/06/2026
@@ -156,14 +159,14 @@ export default function CoursesPage() {
               </div>
 
               <button
-                className="mt-6 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple"
+                className="mt-6 rounded-lg border border-vtn-border bg-white px-5 py-2 text-xs font-black text-vtn-blue hover:bg-vtn-blue-soft"
                 aria-expanded={openInfo}
                 aria-controls="course-info"
                 onClick={() => setOpenInfo((value) => !value)}
               >
                 Thông tin khoá học
               </button>
-              <div id="course-info" hidden={!openInfo} className="mt-4 space-y-3 rounded-2xl bg-white p-5 text-sm leading-7 shadow-sm">
+              <div id="course-info" hidden={!openInfo} className="mt-4 space-y-3 rounded-xl border border-vtn-border bg-white p-5 text-sm leading-7 shadow-sm">
                 <p><strong>Đối tượng học:</strong> người đang làm việc trong lĩnh vực văn thư - lưu trữ chưa có văn bằng đúng chuyên ngành, sở quản chứng chỉ nghiệp vụ để hoàn thiện hồ sơ.</p>
                 <p><strong>Chứng chỉ:</strong> do Trường ĐH KHXH&NV, ĐHQG-HCM cấp, có giá trị sử dụng lâu dài trên toàn quốc.</p>
                 <p><strong>Hình thức học:</strong> trực tuyến trên Google Meet.</p>
@@ -172,14 +175,14 @@ export default function CoursesPage() {
               </div>
 
               <button
-                className="mt-5 rounded-full border border-vtn-purple bg-white px-5 py-2 text-xs font-black text-vtn-purple"
+                className="mt-5 rounded-lg border border-vtn-border bg-white px-5 py-2 text-xs font-black text-vtn-blue hover:bg-vtn-blue-soft"
                 aria-expanded={openSyllabus}
                 aria-controls="course-syllabus"
                 onClick={() => setOpenSyllabus((value) => !value)}
               >
                 Chương trình giảng dạy
               </button>
-              <div id="course-syllabus" hidden={!openSyllabus} className="mt-4 space-y-3 rounded-2xl bg-white p-5 text-sm leading-7 shadow-sm">
+              <div id="course-syllabus" hidden={!openSyllabus} className="mt-4 space-y-3 rounded-xl border border-vtn-border bg-white p-5 text-sm leading-7 shadow-sm">
                 <p><strong>Chuyên đề 1:</strong> Tổng quan về giá trị sống và kỹ năng sống.</p>
                 <p><strong>Chuyên đề 2:</strong> Phương pháp và kỹ thuật giảng dạy giá trị sống và kỹ năng sống.</p>
                 <p><strong>Chuyên đề 3:</strong> Tổ chức hoạt động trải nghiệm và hoạt động giáo dục ngoài giờ.</p>
@@ -187,22 +190,23 @@ export default function CoursesPage() {
               </div>
             </article>
 
-            <Card className="h-fit rounded-[22px] border-0 bg-vtn-purple p-5 text-white shadow-xl">
-              <h2 className="text-center text-lg font-black">ĐĂNG KÝ KHOÁ HỌC</h2>
+            <Card className="h-fit rounded-xl border-vtn-border bg-white p-5 text-vtn-dark shadow-[0_16px_40px_rgba(8,47,73,.12)]">
+              <h2 className="text-center text-lg font-black text-vtn-blue-ink">Gửi thông tin đăng ký</h2>
+              <p className="mt-2 text-center text-sm leading-6 text-vtn-muted">Tư vấn viên sẽ xác nhận điều kiện trước khi chốt hồ sơ.</p>
               <form className="mt-5 space-y-4" onSubmit={submitForm}>
                 <div>
-                  <Label htmlFor="name" className="text-xs text-white">Họ và tên</Label>
-                  <Input id="name" name="name" className="mt-1 border-white/30 bg-transparent text-white placeholder:text-white/50" />
+                  <Label htmlFor="name" className="text-xs font-bold text-vtn-blue-ink">Họ và tên</Label>
+                  <Input id="name" name="name" className="mt-1 border-vtn-border bg-white" />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="ethnicity" className="text-xs text-white">Dân tộc</Label>
-                    <Input id="ethnicity" name="ethnicity" className="mt-1 border-white/30 bg-transparent text-white" />
+                    <Label htmlFor="ethnicity" className="text-xs font-bold text-vtn-blue-ink">Dân tộc</Label>
+                    <Input id="ethnicity" name="ethnicity" className="mt-1 border-vtn-border bg-white" />
                   </div>
                   <div>
-                    <Label className="text-xs text-white">Giới tính</Label>
+                    <Label className="text-xs font-bold text-vtn-blue-ink">Giới tính</Label>
                     <div
-                      className="mt-1 grid grid-cols-2 rounded-full border border-white/35 p-1"
+                      className="mt-1 grid grid-cols-2 rounded-lg border border-vtn-border bg-vtn-blue-soft/45 p-1"
                       role="radiogroup"
                       aria-label="Giới tính"
                     >
@@ -212,7 +216,7 @@ export default function CoursesPage() {
                           key={item}
                           role="radio"
                           aria-checked={gender === item}
-                          className={cn("rounded-full py-2 text-xs font-black", gender === item && "bg-vtn-lime text-vtn-dark")}
+                          className={cn("rounded-md py-2 text-xs font-black text-vtn-muted", gender === item && "bg-vtn-blue text-white")}
                           onClick={() => setGender(item)}
                         >
                           {item}
@@ -223,30 +227,34 @@ export default function CoursesPage() {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="birthday" className="text-xs text-white">Ngày tháng năm sinh</Label>
-                    <Input id="birthday" name="birthday" type="date" className="mt-1 border-white/30 bg-transparent text-white [color-scheme:dark]" />
+                    <Label htmlFor="birthday" className="text-xs font-bold text-vtn-blue-ink">Ngày tháng năm sinh</Label>
+                    <Input id="birthday" name="birthday" type="date" className="mt-1 border-vtn-border bg-white" />
                   </div>
                   <div>
-                    <Label htmlFor="phone" className="text-xs text-white">Số điện thoại</Label>
-                    <Input id="phone" name="phone" type="tel" className="mt-1 border-white/30 bg-transparent text-white" />
+                    <Label htmlFor="phone" className="text-xs font-bold text-vtn-blue-ink">Số điện thoại</Label>
+                    <Input id="phone" name="phone" type="tel" className="mt-1 border-vtn-border bg-white" />
                   </div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="id-card" className="text-xs text-white">Căn cước công dân</Label>
-                    <Input id="id-card" name="id-card" className="mt-1 border-white/30 bg-transparent text-white" />
+                    <Label htmlFor="id-card" className="text-xs font-bold text-vtn-blue-ink">Căn cước công dân</Label>
+                    <Input id="id-card" name="id-card" className="mt-1 border-vtn-border bg-white" />
                   </div>
                   <div>
-                    <Label htmlFor="issued-date" className="text-xs text-white">Ngày cấp</Label>
-                    <Input id="issued-date" name="issued-date" type="date" className="mt-1 border-white/30 bg-transparent text-white [color-scheme:dark]" />
+                    <Label htmlFor="issued-date" className="text-xs font-bold text-vtn-blue-ink">Ngày cấp</Label>
+                    <Input id="issued-date" name="issued-date" type="date" className="mt-1 border-vtn-border bg-white" />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="email" className="text-xs text-white">Email</Label>
-                  <Input id="email" name="email" type="email" className="mt-1 border-white/30 bg-transparent text-white" />
+                  <Label htmlFor="email" className="text-xs font-bold text-vtn-blue-ink">Email</Label>
+                  <Input id="email" name="email" type="email" className="mt-1 border-vtn-border bg-white" />
                 </div>
-                <Button className="w-full rounded-full bg-vtn-lime font-black text-vtn-dark hover:bg-[#c8ee00]">GỬI ĐĂNG KÝ</Button>
-                {status ? <p className="text-center text-xs font-bold text-white">{status}</p> : null}
+                <Button className="w-full rounded-lg bg-vtn-lime font-black text-vtn-blue-ink hover:bg-[#a9cc00]">Gửi thông tin để được hỗ trợ</Button>
+                {status ? (
+                  <p className="rounded-lg bg-vtn-blue-soft px-3 py-2 text-center text-xs font-bold text-vtn-blue-ink" role={status.startsWith("Vui") ? "alert" : "status"}>
+                    {status}
+                  </p>
+                ) : null}
               </form>
             </Card>
           </div>
@@ -256,9 +264,9 @@ export default function CoursesPage() {
       <Container className="-mt-5">
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-wrap items-center justify-between gap-8">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+            <Button className="btn-lime h-auto" onClick={openModal}>Nhận tư vấn khóa phù hợp</Button>
             <a className="inline-flex items-center gap-3 text-sm font-black" href="#related">
-              Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
+              Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-lg bg-vtn-blue-soft text-vtn-blue"><ChevronRight className="h-4 w-4" /></span>
             </a>
           </div>
         </div>
@@ -273,7 +281,7 @@ export default function CoursesPage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto hover:bg-[#e03c31]">Khám phá thêm</Button>
+            <Button className="btn-lime h-auto">Khám phá thêm</Button>
           </div>
         </Container>
       </section>
