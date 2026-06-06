@@ -164,13 +164,12 @@
     z-index: 0;
     object-fit: cover;
     object-position: center 60%;
-    transform: scale(1.025);
-    filter: blur(3px) saturate(1.05) contrast(1.04);
+    transform: scale(1.01);
+    filter: saturate(1.06) contrast(1.03);
   }
 
   .shared-hero-overlay,
-  .shared-hero-lime,
-  .shared-hero-fade {
+  .shared-hero-lime {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -179,24 +178,17 @@
   .shared-hero-overlay {
     z-index: 1;
     background:
-      linear-gradient(180deg, rgba(15, 23, 42, 0.48) 0%, rgba(30, 64, 175, 0.58) 56%, rgba(15, 23, 42, 0.7) 100%),
-      linear-gradient(90deg, rgba(15, 23, 42, 0.26), rgba(30, 64, 175, 0.02), rgba(15, 23, 42, 0.34));
+      linear-gradient(180deg, rgba(15, 23, 42, 0.38) 0%, rgba(30, 64, 175, 0.34) 58%, rgba(15, 23, 42, 0.52) 100%),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.22), rgba(30, 64, 175, 0.01), rgba(15, 23, 42, 0.24));
   }
 
   .shared-hero-lime {
     z-index: 2;
-    opacity: 0.32;
+    opacity: 0.18;
     background:
-      radial-gradient(circle at 48% 12%, rgba(200, 242, 0, 0.42), transparent 34%),
-      radial-gradient(circle at 78% 72%, rgba(59, 130, 246, 0.28), transparent 38%);
+      radial-gradient(circle at 48% 12%, rgba(200, 242, 0, 0.34), transparent 34%),
+      radial-gradient(circle at 78% 72%, rgba(59, 130, 246, 0.2), transparent 38%);
     mix-blend-mode: screen;
-  }
-
-  .shared-hero-fade {
-    z-index: 3;
-    inset-block-start: auto;
-    height: 54px;
-    background: linear-gradient(to top, rgba(241, 246, 255, 0.82), rgba(241, 246, 255, 0));
   }
 
   .shared-hero-inner {
@@ -214,7 +206,7 @@
 
   .shared-hero-cue {
     position: absolute;
-    z-index: 5;
+    z-index: 4;
     bottom: 24px;
     left: 50%;
     display: grid;
@@ -695,7 +687,7 @@
   }
 
   .shared-hero-image {
-    transform: scale(1.025);
+    transform: scale(1.01);
   }
 
   .mobile-drawer {
@@ -711,10 +703,6 @@
 
   .shared-hero-article {
     min-height: 360px;
-  }
-
-  .shared-hero-fade {
-    height: 46px;
   }
 
   .hero-page-content {
