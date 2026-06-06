@@ -14,11 +14,22 @@ import { useConsultModal } from "@/components/site/consult-modal"
 import { useChatModal } from "@/components/site/chat-modal"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
-import { courseCategories, newsPosts, offers, partnerBadges } from "@/lib/site-data"
+import { Markdown } from "@/components/site/markdown"
+import { blogCategories, blogPosts, categories, courses, partnerBadges, universities } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
-const universities = ["Đại học Nhân văn Hồ Chí Minh", "Đại học Nhân văn Hà Nội"]
-const newsTabs = ["Mới nhất", "Sự kiện", "Ưu đãi", "Tin tức"]
+function formatDate(iso: string) {
+  const [year, month, day] = iso.split("-")
+  return `${day}/${month}/${year}`
+}
+
+const categoryLabel = (id: string) => blogCategories.find((c) => c.id === id)?.label ?? id
+
+const newsTabs: { id: string; label: string }[] = [
+  { id: "all", label: "Mới nhất" },
+  ...blogCategories,
+]
+
 const stats = [
   { label: "Đối tác liên kết", value: 15, icon: Users },
   { label: "Khoá học", value: 54, icon: GraduationCap },
@@ -82,8 +93,21 @@ export default function HomePage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const [countdownTarget] = useState(() => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
-  const countdown = useCountdown(countdownTarget)
+  // Khoá hiển thị ở homepage = khoá có hạn đăng ký gần nhất còn ở tương lai.
+  const [homeCourse] = useState(() => {
+    const now = Date.now()
+    const upcoming = courses
+      .filter((c) => new Date(c.registrationDeadline).getTime() > now)
+      .sort((a, b) => a.registrationDeadline.localeCompare(b.registrationDeadline))
+    return upcoming[0] ?? courses[0]
+  })
+  const homeCohort = homeCourse.cohorts[0]
+  const countdown = useCountdown(homeCourse.registrationDeadline)
+  const sortedPosts = useMemo(
+    () => [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    [],
+  )
+  const hotOffers = useMemo(() => blogPosts.filter((p) => p.hotOffer), [])
   const [sidebar, setSidebar] = useState(0)
   const [sidebarOffset, setSidebarOffset] = useState(0)
   const SIDEBAR_VISIBLE = 6
@@ -94,8 +118,8 @@ export default function HomePage() {
 
   const filteredNews = useMemo(() => {
     const tab = newsTabs[newsTab]
-    return tab === "Mới nhất" ? newsPosts : newsPosts.filter((post) => post.tag === tab)
-  }, [newsTab])
+    return tab.id === "all" ? sortedPosts : sortedPosts.filter((post) => post.categoryId === tab.id)
+  }, [newsTab, sortedPosts])
 
   return (
     <SitePageShell
@@ -171,11 +195,11 @@ export default function HomePage() {
                 <ChevronUp className="h-5 w-5" />
               </button>
               <div className="flex-1">
-                {courseCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
+                {categories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
                   const globalIndex = sidebarOffset + index
                   return (
                     <button
-                      key={category.label}
+                      key={category.id}
                       className={cn(
                         "w-full border-t border-blue-100 px-4 py-3.5 text-left text-[13px] font-semibold leading-snug transition",
                         sidebar === globalIndex ? "bg-vtn-lavender text-vtn-purple" : "text-slate-600 hover:text-vtn-dark",
@@ -189,8 +213,8 @@ export default function HomePage() {
               </div>
               <button
                 className="mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
-                onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
-                disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
+                onClick={() => setSidebarOffset((v) => Math.min(categories.length - SIDEBAR_VISIBLE, v + 1))}
+                disabled={sidebarOffset >= categories.length - SIDEBAR_VISIBLE}
               >
                 <ChevronDown className="h-5 w-5" />
               </button>
@@ -200,38 +224,32 @@ export default function HomePage() {
               <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-purple p-2">
                 {universities.map((item, index) => (
                   <button
-                    key={item}
+                    key={item.id}
                     className={cn(
                       "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
                       university === index && "bg-white text-vtn-purple shadow-sm",
                     )}
                     onClick={() => setUniversity(index)}
                   >
-                    {item}
+                    {item.shortName.replace("\n", " ")}
                   </button>
                 ))}
               </div>
               <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
                 <div>
                   <h3 className="text-lg font-extrabold text-white">
-                    Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
+                    {homeCourse.title}
+                    {homeCohort ? ` (Khóa ${homeCohort.code})` : ""}
                   </h3>
-                  <p className="mt-4 text-sm leading-7 text-white/85">
-                    <strong>Giảng viên:</strong> ThS. Hoàng Quang Trường, ThS. Lê Thị Thái,
-                    ThS. Nguyễn Trọng Tín, ThS. Nguyễn Hoài An
-                    <br />
-                    <strong>Thời gian:</strong> 05/2026 - 07/2026 | Cuối tuần thứ 2, 3 - 4h
-                    <br />
-                    <strong>Đối tượng:</strong> Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp Người đang công tác tại các cơ quan, tổ chức
-                    hành chính sự nghiệp
-                    <br />
-                    <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
-                  </p>
+                  <div className="mt-4 text-sm leading-7 text-white/85">
+                    <Markdown source={homeCourse.instructors} className="space-y-1" />
+                    {homeCohort ? (
+                      <p className="mt-2">
+                        <strong>Thời gian:</strong> {homeCohort.schedule}
+                      </p>
+                    ) : null}
+                    <p className="mt-2">{homeCourse.summary}</p>
+                  </div>
                   <div className="mt-6 flex flex-wrap items-center gap-5">
                     <Button className="btn-lime h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
                     <div className="text-sm text-white/82">
@@ -243,8 +261,8 @@ export default function HomePage() {
                   </div>
                 </div>
                 <img
-                  src="https://picsum.photos/seed/course-preview/520/420"
-                  alt="Hình ảnh khoá học"
+                  src={homeCourse.image}
+                  alt={homeCourse.title}
                   className="min-h-[210px] w-full rounded-xl object-cover"
                 />
               </div>
@@ -258,33 +276,33 @@ export default function HomePage() {
         <div className="no-scrollbar mt-6 flex justify-start gap-2 overflow-x-auto px-4 sm:justify-center">
           {newsTabs.map((tab, index) => (
             <button
-              key={tab}
+              key={tab.id}
               className={cn(
                 "rounded-full border border-vtn-purple/25 bg-white px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender",
                 newsTab === index && "bg-vtn-purple text-white hover:bg-vtn-purple",
               )}
               onClick={() => setNewsTab(index)}
             >
-              {tab}
+              {tab.label}
             </button>
           ))}
         </div>
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredNews.slice(0, 6).map((post, index) => (
-              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" onClick={() => setSelectedPost(post)}>
+            {filteredNews.slice(0, 6).map((post) => (
+              <Card key={post.slug} className="cursor-pointer overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" onClick={() => setSelectedPost(post)}>
                 <img
-                  src={`https://picsum.photos/seed/news${index + 1}/600/300`}
-                  alt=""
+                  src={post.image}
+                  alt={post.title}
                   className="h-44 w-full object-cover"
                 />
                 <div className="min-w-0 bg-white p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-dark">{post.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500">{post.meta}</span>
+                    <span className="text-xs font-semibold text-slate-500">{formatDate(post.publishedAt)}</span>
                     <span className="rounded-full bg-vtn-lime px-3 py-1 text-xs font-bold text-vtn-dark">
-                      {post.tag}
+                      {categoryLabel(post.categoryId)}
                     </span>
                   </div>
                 </div>
@@ -301,8 +319,8 @@ export default function HomePage() {
         <h2 className="section-title">Ưu đãi đang chạy</h2>
         <Container className="mt-8 max-w-5xl">
           <div className="grid gap-5 md:grid-cols-[1.6fr_1fr_1fr]">
-            {offers.map((offer, index) => (
-              <OfferCard key={index} title={offer.title} imageUrl={offer.imageUrl} />
+            {hotOffers.map((offer) => (
+              <OfferCard key={offer.slug} title={offer.title} imageUrl={offer.image} />
             ))}
           </div>
         </Container>

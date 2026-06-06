@@ -8,29 +8,45 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Container } from "@/components/site/container"
+import { Markdown } from "@/components/site/markdown"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { useChatModal } from "@/components/site/chat-modal"
-import { courseCategories, offers } from "@/lib/site-data"
+import { categories, companyInfo, courses, universities } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
-const universities = ["Đại học Nhân văn\nHồ Chí Minh", "Đại học Nhân văn\nHà Nội"]
-const codes = ["K32", "K33", "K34", "K35", "K36"]
+function formatDate(iso: string) {
+  const [year, month, day] = iso.split("-")
+  return `${day}/${month}/${year}`
+}
+
+const defaultCourse = courses.find((c) => c.categoryId === "van-thu-luu-tru") ?? courses[0]
 
 export default function CoursesPage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
-  const [category, setCategory] = useState(4)
-  const [university, setUniversity] = useState(0)
-  const [code, setCode] = useState(2)
+  const [categoryId, setCategoryId] = useState(defaultCourse.categoryId)
+  const [universityId, setUniversityId] = useState(defaultCourse.universityId)
+  const [cohortCode, setCohortCode] = useState(defaultCourse.cohorts[0]?.code ?? "")
   const [gender, setGender] = useState("Nam")
   const [openInfo, setOpenInfo] = useState(true)
   const [openSyllabus, setOpenSyllabus] = useState(true)
   const [status, setStatus] = useState("")
 
+  const categoryIndex = categories.findIndex((c) => c.id === categoryId)
+  const selectedCourse = courses.find(
+    (c) => c.categoryId === categoryId && c.universityId === universityId,
+  )
+  const selectedCohort =
+    selectedCourse?.cohorts.find((c) => c.code === cohortCode) ?? selectedCourse?.cohorts[0]
+
+  const related = courses.filter((c) => c.categoryId === categoryId && c.slug !== selectedCourse?.slug)
+  const relatedCourses = (related.length ? related : courses.filter((c) => c.slug !== selectedCourse?.slug)).slice(0, 3)
+
   function rotateCategory(dir: number) {
-    setCategory((value) => (value + dir + courseCategories.length) % courseCategories.length)
+    const next = (categoryIndex + dir + categories.length) % categories.length
+    setCategoryId(categories[next].id)
   }
 
   function submitForm(event: FormEvent<HTMLFormElement>) {
@@ -65,14 +81,14 @@ export default function CoursesPage() {
             <ChevronLeft className="h-9 w-9" />
           </button>
           <div className="no-scrollbar flex min-h-[96px] flex-1 items-start justify-start overflow-x-auto scroll-smooth">
-            {courseCategories.map((item, index) => (
+            {categories.map((item) => (
               <button
-                key={item.label}
+                key={item.id}
                 className={cn(
                   "h-[72px] w-[124px] shrink-0 border-l border-white/15 px-3 text-xs font-semibold leading-tight text-white/58 transition hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                  category === index && "bg-white/10 text-white",
+                  categoryId === item.id && "bg-white/10 text-white",
                 )}
-                onClick={() => setCategory(index)}
+                onClick={() => setCategoryId(item.id)}
               >
                 {item.label}
               </button>
@@ -86,20 +102,20 @@ export default function CoursesPage() {
 
       <section className="py-8">
         <Container className="grid gap-4 md:grid-cols-2">
-          <div className="flex h-14 w-full items-center overflow-hidden rounded-full bg-vtn-purple p-1 text-white shadow-sm">
+          <div className="no-scrollbar flex h-14 w-full items-center gap-1 overflow-x-auto rounded-full bg-vtn-purple p-1 text-white shadow-sm">
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            {universities.map((item, index) => (
+            {universities.map((item) => (
               <button
-                key={item}
+                key={item.id}
                 className={cn(
-                  "h-full flex-1 whitespace-pre-line rounded-full px-4 text-xs font-semibold leading-tight text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                  university === index && "bg-white font-extrabold text-vtn-purple",
+                  "h-full min-w-[120px] shrink-0 whitespace-pre-line rounded-full px-4 text-xs font-semibold leading-tight text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
+                  universityId === item.id && "bg-white font-extrabold text-vtn-purple",
                 )}
-                onClick={() => setUniversity(index)}
+                onClick={() => setUniversityId(item.id)}
               >
-                {item}
+                {item.shortName}
               </button>
             ))}
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10">
@@ -110,16 +126,16 @@ export default function CoursesPage() {
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            {codes.map((item, index) => (
+            {(selectedCourse?.cohorts ?? []).map((item) => (
               <button
-                key={item}
+                key={item.code}
                 className={cn(
                   "h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/65 transition hover:bg-white/30 hover:text-vtn-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-purple",
-                  code === index && "bg-white font-extrabold text-vtn-dark shadow-sm",
+                  selectedCohort?.code === item.code && "bg-white font-extrabold text-vtn-dark shadow-sm",
                 )}
-                onClick={() => setCode(index)}
+                onClick={() => setCohortCode(item.code)}
               >
-                {item}
+                {item.code}
               </button>
             ))}
             <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10">
@@ -133,57 +149,59 @@ export default function CoursesPage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             <article>
-              <img
-                src="https://picsum.photos/seed/course-detail/900/600"
-                alt="Hình ảnh khoá học"
-                className="h-[300px] w-full rounded-2xl object-cover shadow-sm ring-1 ring-blue-100"
-              />
-              <h2 className="mt-7 break-words text-[24px] font-extrabold leading-tight text-vtn-purple [overflow-wrap:anywhere]">
-                Phương pháp giảng dạy Giá trị sống và Kỹ năng sống - Tổ chức hoạt động
-                trải nghiệm và hoạt động giáo dục ngoài giờ (Khóa 34) - Dự kiến khai
-                giảng 29/06/2026
-              </h2>
-              <div className="mt-5 space-y-2 text-[15px] leading-7 text-slate-700">
-                <p>
-                  <strong>Giảng viên:</strong> PGS.TS Nguyễn Văn Tường, TS. Nguyễn Viên
-                  Thông, TS. Phan Công Khanh, TS. Khổng Quang, TS. Hồ Văn Phúc.
-                </p>
-                <p>
-                  <strong>Thời gian học:</strong> 14 buổi, (18g30 - 21g30) học vào thứ 2
-                  - 4 - 6
-                </p>
-              </div>
+              {selectedCourse && selectedCohort ? (
+                <>
+                  <img
+                    src={selectedCourse.image}
+                    alt={selectedCourse.title}
+                    className="h-[300px] w-full rounded-2xl object-cover shadow-sm ring-1 ring-blue-100"
+                  />
+                  <h2 className="mt-7 break-words text-[24px] font-extrabold leading-tight text-vtn-purple [overflow-wrap:anywhere]">
+                    {selectedCourse.title} (Khóa {selectedCohort.code}) – Dự kiến khai giảng {formatDate(selectedCohort.startDate)}
+                  </h2>
+                  <div className="mt-5 space-y-2 text-[15px] leading-7 text-slate-700">
+                    <Markdown source={selectedCourse.instructors} className="space-y-2" />
+                    <p>
+                      <strong>Thời gian học:</strong> {selectedCohort.schedule}
+                    </p>
+                  </div>
 
-              <button
-                className="mt-6 rounded-full border border-vtn-purple/25 bg-white px-5 py-2.5 text-xs font-extrabold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-expanded={openInfo}
-                aria-controls="course-info"
-                onClick={() => setOpenInfo((value) => !value)}
-              >
-                Thông tin khoá học
-              </button>
-              <div id="course-info" hidden={!openInfo} className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-white p-5 text-[15px] leading-7 text-slate-700 shadow-sm">
-                <p><strong>Đối tượng học:</strong> người đang làm việc trong lĩnh vực văn thư - lưu trữ chưa có văn bằng đúng chuyên ngành, sở quản chứng chỉ nghiệp vụ để hoàn thiện hồ sơ.</p>
-                <p><strong>Chứng chỉ:</strong> do Trường ĐH KHXH&NV, ĐHQG-HCM cấp, có giá trị sử dụng lâu dài trên toàn quốc.</p>
-                <p><strong>Hình thức học:</strong> trực tuyến trên Google Meet.</p>
-                <p><strong>Học phí:</strong> 3.000.000 đồng/học viên (giảm thêm 200.000 đồng học phí theo nhóm 2 người).</p>
-                <p><strong>Mọi thông tin liên hệ:</strong><br />Công ty Giáo dục Việt Tinh Nguyên<br />Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM<br />Website: https://www.viettinhnguyen.vn/<br />Hotline: 038.260.2840 (Phòng Đào tạo)</p>
-              </div>
+                  <button
+                    className="mt-6 rounded-full border border-vtn-purple/25 bg-white px-5 py-2.5 text-xs font-extrabold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-expanded={openInfo}
+                    aria-controls="course-info"
+                    onClick={() => setOpenInfo((value) => !value)}
+                  >
+                    Thông tin khoá học
+                  </button>
+                  <div id="course-info" hidden={!openInfo} className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-white p-5 text-[15px] leading-7 text-slate-700 shadow-sm">
+                    <Markdown source={selectedCourse.info} />
+                    <div className="space-y-1 border-t border-blue-100 pt-3">
+                      <p><strong>Mọi thông tin liên hệ:</strong></p>
+                      <p>{companyInfo.name}</p>
+                      <p>{companyInfo.address}</p>
+                      <p>Website: {companyInfo.website}</p>
+                      <p>Hotline: {companyInfo.hotline}</p>
+                    </div>
+                  </div>
 
-              <button
-                className="mt-5 rounded-full border border-vtn-purple/25 bg-white px-5 py-2.5 text-xs font-extrabold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-expanded={openSyllabus}
-                aria-controls="course-syllabus"
-                onClick={() => setOpenSyllabus((value) => !value)}
-              >
-                Chương trình giảng dạy
-              </button>
-              <div id="course-syllabus" hidden={!openSyllabus} className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-white p-5 text-[15px] leading-7 text-slate-700 shadow-sm">
-                <p><strong>Chuyên đề 1:</strong> Tổng quan về giá trị sống và kỹ năng sống.</p>
-                <p><strong>Chuyên đề 2:</strong> Phương pháp và kỹ thuật giảng dạy giá trị sống và kỹ năng sống.</p>
-                <p><strong>Chuyên đề 3:</strong> Tổ chức hoạt động trải nghiệm và hoạt động giáo dục ngoài giờ.</p>
-                <p><strong>Chuyên đề 4:</strong> Hướng dẫn thiết kế giáo án và thực hành.</p>
-              </div>
+                  <button
+                    className="mt-5 rounded-full border border-vtn-purple/25 bg-white px-5 py-2.5 text-xs font-extrabold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-expanded={openSyllabus}
+                    aria-controls="course-syllabus"
+                    onClick={() => setOpenSyllabus((value) => !value)}
+                  >
+                    Chương trình giảng dạy
+                  </button>
+                  <div id="course-syllabus" hidden={!openSyllabus} className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-white p-5 text-[15px] leading-7 text-slate-700 shadow-sm">
+                    <Markdown source={selectedCourse.syllabus} />
+                  </div>
+                </>
+              ) : (
+                <div className="grid h-[300px] place-items-center rounded-2xl border border-dashed border-blue-200 bg-white px-6 text-center text-sm font-semibold text-slate-500">
+                  Khoá học cho lựa chọn này đang được cập nhật. Vui lòng chọn trường khác hoặc liên hệ tư vấn.
+                </div>
+              )}
             </article>
 
             <Card className="h-fit rounded-2xl border border-blue-900/10 bg-vtn-purple p-5 text-white shadow-xl">
@@ -267,8 +285,8 @@ export default function CoursesPage() {
         <Container>
           <h2 className="section-title">Khoá học liên quan</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {offers.map((item, index) => (
-              <OfferCard key={index} title={item.title} imageUrl={item.imageUrl} />
+            {relatedCourses.map((item) => (
+              <OfferCard key={item.slug} title={item.title} imageUrl={item.image} />
             ))}
           </div>
           <div className="mt-8 text-center">

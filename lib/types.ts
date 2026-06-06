@@ -3,23 +3,72 @@ export type NavItem = {
   href: string
 }
 
-export type CourseCategory = {
+// ---- Khoá học ----
+
+export type Category = {
+  id: string
   label: string
 }
 
-export type CourseSummary = {
+export type University = {
+  id: string
+  shortName: string
+  fullName: string
+}
+
+/** Một đợt khai giảng của khoá học. schedule là free text. startDate là ISO (YYYY-MM-DD). */
+export type Cohort = {
+  code: string
+  startDate: string
+  schedule: string
+}
+
+export type Course = {
+  slug: string
   title: string
-  meta: string
-  tag?: string
+  categoryId: string
+  universityId: string
+  summary: string
+  image: string
+  /** ISO (YYYY-MM-DD). Nếu ở tương lai, khoá được hiển thị ở homepage kèm countdown. */
+  registrationDeadline: string
+  /** Markdown — danh sách giảng viên. */
+  instructors: string
+  /** Markdown — Thông tin khoá học (đối tượng, chứng chỉ, hình thức, học phí). */
+  info: string
+  /** Markdown — Chương trình giảng dạy. */
+  syllabus: string
+  cohorts: Cohort[]
+}
+
+// ---- Blog ----
+
+export type BlogCategory = {
+  id: string
+  label: string
 }
 
 export type BlogPost = {
+  slug: string
   title: string
-  meta: string
-  excerpt?: string
-  tag?: string
-  slug?: string
-  body?: string
+  categoryId: string
+  excerpt: string
+  /** ISO (YYYY-MM-DD). */
+  publishedAt: string
+  image: string
+  /** Chỉ dùng cho bài thuộc category "uu-dai": hiển thị ở "Ưu đãi đang chạy" (home) và "Ưu đãi hot" (blog). */
+  hotOffer?: boolean
+  /** Markdown — nội dung bài viết. */
+  body: string
+}
+
+// ---- Dùng chung ----
+
+export type CompanyInfo = {
+  name: string
+  address: string
+  hotline: string
+  website: string
 }
 
 export type FaqItem = {

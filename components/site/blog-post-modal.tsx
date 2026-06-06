@@ -4,6 +4,8 @@ import { X } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
+import { Markdown } from "@/components/site/markdown"
+import { blogCategories } from "@/lib/site-data"
 import type { BlogPost } from "@/lib/types"
 
 type BlogPostModalProps = {
@@ -11,10 +13,15 @@ type BlogPostModalProps = {
   onClose: () => void
 }
 
+function formatDate(iso: string) {
+  const [year, month, day] = iso.split("-")
+  return `${day}/${month}/${year}`
+}
+
 export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
   if (!post) return null
 
-  const paragraphs = post.body?.split("\n\n").filter(Boolean) ?? []
+  const categoryLabel = blogCategories.find((c) => c.id === post.categoryId)?.label
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -28,35 +35,29 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
           <X className="h-4 w-4" />
         </button>
 
-        <div className="placeholder-block h-[200px] shrink-0" />
+        <img src={post.image} alt={post.title} className="h-[200px] w-full shrink-0 object-cover" />
 
         <div className="overflow-y-auto p-6 pt-4">
           <div className="flex items-center gap-3">
-            {post.tag && (
+            {categoryLabel && (
               <span className="rounded-full bg-vtn-purple px-3 py-1 text-xs font-semibold text-white">
-                {post.tag}
+                {categoryLabel}
               </span>
             )}
-            <span className="text-xs font-bold text-vtn-dark/60">{post.meta}</span>
+            <span className="text-xs font-bold text-vtn-dark/60">{formatDate(post.publishedAt)}</span>
           </div>
 
           <h2 className="mt-3 text-xl font-extrabold leading-tight text-vtn-dark">{post.title}</h2>
 
-          <div className="mt-4 space-y-3 text-sm leading-7 text-vtn-dark/80">
-            {paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
+          <Markdown source={post.body} className="mt-4 text-sm leading-7 text-vtn-dark/80" />
 
-          {post.slug && (
-            <div className="mt-6 text-right">
-              <Button asChild className="rounded-full bg-vtn-purple text-white hover:bg-blue-800">
-                <Link href={`/blog/${post.slug}`} onClick={onClose}>
-                  Đọc thêm →
-                </Link>
-              </Button>
-            </div>
-          )}
+          <div className="mt-6 text-right">
+            <Button asChild className="rounded-full bg-vtn-purple text-white hover:bg-blue-800">
+              <Link href={`/blog/${post.slug}`} onClick={onClose}>
+                Đọc thêm →
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
     </div>
