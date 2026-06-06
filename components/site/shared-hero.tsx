@@ -50,9 +50,11 @@ export function SharedHero({
       <div className={cn("shared-hero-inner", contentClassName)}>{children}</div>
       {showScrollCue ? (
         <button
-          className="shared-hero-cue"
+          className="has-tooltip shared-hero-cue"
           onClick={scrollToTarget}
           aria-label="Cuộn tới nội dung tiếp theo"
+          title="Cuộn tới nội dung tiếp theo"
+          data-tooltip="Cuộn xuống"
         >
           <ChevronDown className="h-4 w-4" />
         </button>

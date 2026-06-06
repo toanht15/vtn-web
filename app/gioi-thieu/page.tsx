@@ -88,7 +88,7 @@ export default function AboutPage() {
       headerContent={
         <div className="hero-page-content">
           <div className="mx-auto max-w-3xl">
-            <Link href="/" className="inline-flex items-center gap-2 rounded-lg text-xs font-bold text-white/85 transition hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime">
+            <Link href="/" className="has-tooltip tooltip-bottom inline-flex items-center gap-2 rounded-lg text-xs font-bold text-white/85 transition hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" title="Quay lại trang chủ" data-tooltip="Quay lại trang chủ">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime">
                 <ArrowLeft className="h-4 w-4" />
               </span>
@@ -119,7 +119,7 @@ export default function AboutPage() {
             </p>
             <div className="grid max-w-[420px] grid-cols-4 gap-3 px-6 sm:grid-cols-6 sm:px-0">
               {iconRows.map((Icon, index) => (
-                <span key={index} className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-vtn-purple shadow-sm ring-1 ring-blue-100">
+                <span key={index} className="surface-card grid h-11 w-11 place-items-center rounded-2xl text-vtn-purple">
                   <Icon className="h-5 w-5" strokeWidth={2.3} />
                 </span>
               ))}
@@ -149,13 +149,13 @@ export default function AboutPage() {
                 key={item.seed}
                 src={`https://picsum.photos/seed/${item.seed}/570/860`}
                 alt={item.alt}
-                className="h-[430px] w-full rounded-2xl object-cover shadow-sm ring-1 ring-blue-100"
+                className="h-[430px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
               />
             ))}
           </div>
         </section>
 
-        <section className="mt-20 rounded-2xl border border-blue-100 bg-white p-9 shadow-sm">
+        <section className="surface-panel mt-20 rounded-2xl p-9">
           <div className="grid items-center gap-8 sm:grid-cols-[1fr_260px]">
             <div>
               <h2 className="text-[26px] font-extrabold leading-tight text-vtn-purple">Hợp tác tuyển sinh</h2>
@@ -183,7 +183,7 @@ export default function AboutPage() {
           <img
             src="https://picsum.photos/seed/about4/570/860"
             alt="Học viên Việt Tinh Nguyên"
-            className="h-[430px] w-full rounded-2xl object-cover shadow-sm ring-1 ring-blue-100"
+            className="h-[430px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
           />
         </section>
 
@@ -196,7 +196,7 @@ export default function AboutPage() {
               <GlobeIcon className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
-          <ConsultButton className="rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]">
+          <ConsultButton className="has-tooltip rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]" title="Nhận tư vấn tuyển sinh" data-tooltip="Nhận tư vấn">
             NHẬN TƯ VẤN NGAY
           </ConsultButton>
         </div>

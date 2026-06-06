@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
+import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -137,15 +138,22 @@ export default function HomePage() {
       showHeroScrollCue
       headerContent={
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div className="flex w-full max-w-[min(600px,calc(100vw-32px))] min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 bg-vtn-purple p-2 pl-3 shadow-[0_20px_42px_rgba(15,23,42,.22)]">
+          <div className="blue-panel flex w-full max-w-[min(600px,calc(100vw-32px))] min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 p-2 pl-3 shadow-[0_22px_48px_rgba(16,39,102,.28)]">
             <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white sm:inline">
               Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
             <Input
-              className="h-10 w-0 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-white placeholder:text-white/65 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-10 w-0 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-white shadow-none placeholder:text-white/65 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
               placeholder="Nhập thông tin bạn muốn tìm kiếm..."
             />
-            <Button size="icon" className="h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bce600]" onClick={openChat}>
+            <Button
+              size="icon"
+              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bce600]"
+              onClick={openChat}
+              aria-label="Mở tìm kiếm tư vấn"
+              title="Mở tìm kiếm tư vấn"
+              data-tooltip="Mở tìm kiếm tư vấn"
+            >
               <Search className="h-5 w-5" />
             </Button>
           </div>
@@ -192,26 +200,31 @@ export default function HomePage() {
           ngôn ngữ được cung cấp từ nhiều trường Đại học, cao đẳng uy tín
         </p>
         <Container className="mt-8 max-w-5xl">
-          <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
-            <aside className="flex h-full flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
+          <div className="grid items-stretch gap-5 lg:grid-cols-[196px_1fr]">
+            <aside className="surface-card flex h-full flex-col self-stretch overflow-hidden rounded-2xl">
               <button
-                className="grid w-full shrink-0 place-items-center p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
+                className="has-tooltip grid w-full shrink-0 place-items-center p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
                 disabled={sidebarOffset === 0}
+                aria-label="Xem nhóm khoá học phía trên"
+                title="Xem nhóm khoá học phía trên"
+                data-tooltip="Nhóm khoá học phía trên"
               >
                 <ChevronUp className="h-5 w-5" />
               </button>
-              <div className="flex-1">
+              <div className="flex flex-1 flex-col">
                 {categories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
                   const globalIndex = sidebarOffset + index
                   return (
                     <button
                       key={category.id}
                       className={cn(
-                        "w-full border-t border-blue-100 px-4 py-3.5 text-left text-[13px] font-semibold leading-snug transition",
-                        sidebar === globalIndex ? "bg-vtn-lavender text-vtn-purple" : "text-slate-600 hover:text-vtn-dark",
+                        "has-tooltip flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
+                        sidebar === globalIndex ? "bg-vtn-lavender text-vtn-purple shadow-[inset_3px_0_0_#1e40af]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-dark",
                       )}
                       onClick={() => setSidebar(globalIndex)}
+                      title={`Xem khoá học ${category.label}`}
+                      data-tooltip={`Xem ${category.label}`}
                     >
                       {category.label}
                     </button>
@@ -219,54 +232,63 @@ export default function HomePage() {
                 })}
               </div>
               <button
-                className="mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
+                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.min(categories.length - SIDEBAR_VISIBLE, v + 1))}
                 disabled={sidebarOffset >= categories.length - SIDEBAR_VISIBLE}
+                aria-label="Xem nhóm khoá học phía dưới"
+                title="Xem nhóm khoá học phía dưới"
+                data-tooltip="Nhóm khoá học phía dưới"
               >
                 <ChevronDown className="h-5 w-5" />
               </button>
             </aside>
 
-            <Card className="min-w-0 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
-              <div className="flex min-w-0 items-center gap-2 bg-vtn-purple p-2">
+            <Card className="surface-panel h-full min-w-0 overflow-hidden rounded-2xl">
+              <div className="blue-panel flex min-w-0 items-center gap-2 p-3">
                 <button
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple disabled:opacity-40"
+                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.max(0, v - 1))}
                   disabled={university === 0}
                   aria-label="Trường đại học trước"
+                  title="Trường đại học trước"
+                  data-tooltip="Trường trước"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
+                <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1">
                   {universities.map((item, index) => (
                     <button
                       key={item.id}
                       className={cn(
-                        "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
+                        "has-tooltip max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
                         university === index && "bg-white text-vtn-purple shadow-sm",
                       )}
                       onClick={() => setUniversity(index)}
+                      title={`Chọn ${item.shortName.replace("\n", " ")}`}
+                      data-tooltip={`Chọn ${item.shortName.replace("\n", " ")}`}
                     >
                       {item.shortName.replace("\n", " ")}
                     </button>
                   ))}
                 </div>
                 <button
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple disabled:opacity-40"
+                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.min(universities.length - 1, v + 1))}
                   disabled={university >= universities.length - 1}
                   aria-label="Trường đại học tiếp theo"
+                  title="Trường đại học tiếp theo"
+                  data-tooltip="Trường tiếp theo"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
+              <div className="blue-panel grid min-w-0 gap-7 px-6 pb-7 pt-5 text-white md:grid-cols-[minmax(0,1fr)_260px] lg:px-7">
                 <div className="min-w-0">
                   <h3 className="break-words text-lg font-extrabold text-white">
                     {homeCourse.title}
                     {homeCohort ? ` (Khóa ${homeCohort.code})` : ""}
                   </h3>
-                  <div className="mt-4 text-sm leading-7 text-white/85">
+                  <div className="mt-4 text-sm leading-7 text-white/86">
                     <Markdown source={homeCourse.instructors} className="space-y-1" />
                     {homeCohort ? (
                       <p className="mt-2">
@@ -275,11 +297,18 @@ export default function HomePage() {
                     ) : null}
                     <p className="mt-2">{homeCourse.summary}</p>
                   </div>
-                  <div className="mt-6 flex flex-wrap items-center gap-5">
-                    <Button className="btn-lime h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
-                    <div className="text-sm text-white/82">
-                      <span>Thời gian đăng ký còn lại</span>
-                      <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-extrabold text-white">
+                  <div className="mt-6 grid gap-3 sm:inline-grid sm:grid-cols-[auto_auto] sm:items-center sm:gap-4">
+                    <Button
+                      className="has-tooltip btn-red h-auto justify-self-start"
+                      onClick={openModal}
+                      title="Nhận tư vấn về khoá học này"
+                      data-tooltip="Nhận tư vấn về khoá học này"
+                    >
+                      NHẬN TƯ VẤN NGAY
+                    </Button>
+                    <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/18 bg-white/10 px-3 py-2 text-xs font-bold text-white/84">
+                      <span className="shrink-0">Còn lại</span>
+                      <span className="tabular shrink-0 rounded-full bg-vtn-red px-2.5 py-1 font-extrabold text-white shadow-[0_8px_18px_rgba(229,72,61,.24)]">
                         {countdown}
                       </span>
                     </div>
@@ -303,10 +332,12 @@ export default function HomePage() {
             <button
               key={tab.id}
               className={cn(
-                "rounded-full border border-vtn-purple/25 bg-white px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender",
-                newsTab === index && "bg-vtn-purple text-white hover:bg-vtn-purple",
+                "has-tooltip rounded-full border border-vtn-purple/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-purple/35 hover:bg-vtn-lavender",
+                newsTab === index && "bg-vtn-purple text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-purple",
               )}
               onClick={() => setNewsTab(index)}
+              title={`Lọc tin ${tab.label}`}
+              data-tooltip={`Lọc tin ${tab.label}`}
             >
               {tab.label}
             </button>
@@ -315,13 +346,13 @@ export default function HomePage() {
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post) => (
-              <Card key={post.slug} className="cursor-pointer overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" onClick={() => setSelectedPost(post)}>
+              <Card key={post.slug} className="interactive-lift surface-card cursor-pointer overflow-hidden rounded-2xl" onClick={() => setSelectedPost(post)}>
                 <img
                   src={post.image}
                   alt={post.title}
                   className="h-44 w-full object-cover"
                 />
-                <div className="min-w-0 bg-white p-5 text-vtn-dark">
+                <div className="min-w-0 bg-white/95 p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-dark">{post.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
@@ -335,7 +366,9 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto">Xem thêm</Button>
+            <Button asChild className="has-tooltip btn-red h-auto" title="Xem tất cả tin tức" data-tooltip="Đi tới trang Blog">
+              <Link href="/blog">Xem thêm</Link>
+            </Button>
           </div>
         </Container>
       </section>
@@ -345,7 +378,16 @@ export default function HomePage() {
         <Container className="mt-8 max-w-5xl">
           <div className="grid auto-rows-fr gap-5 md:grid-cols-3">
             {hotOffers.slice(0, 3).map((offer) => (
-              <OfferCard key={offer.slug} title={offer.title} imageUrl={offer.image} />
+              <OfferCard
+                key={offer.slug}
+                title={offer.title}
+                imageUrl={offer.image}
+                className="has-tooltip"
+                tooltipTitle={`Mở ưu đãi ${offer.title}`}
+                aria-label={`Mở ưu đãi ${offer.title}`}
+                data-tooltip="Mở chi tiết ưu đãi"
+                onClick={() => setSelectedPost(offer)}
+              />
             ))}
           </div>
         </Container>
@@ -362,7 +404,7 @@ export default function HomePage() {
                   <div className="absolute h-16 w-16 rounded-full bg-vtn-lime/20" />
                   <Icon className="relative h-12 w-12 text-vtn-lime" strokeWidth={1.6} />
                 </div>
-                <div className="mt-3 text-4xl font-extrabold text-white">
+                <div className="tabular mt-3 text-4xl font-extrabold text-white">
                   <StatCounter value={stat.value} />
                 </div>
                 <div className="mt-1 text-sm font-semibold text-white/65">{stat.label}</div>
@@ -377,7 +419,7 @@ export default function HomePage() {
         <div className="mx-auto mt-8 w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {learningSteps.map((item) => (
-              <div key={item.seed} className="relative h-[340px] min-w-0 overflow-hidden rounded-2xl border border-blue-100 shadow-sm">
+              <div key={item.seed} className="interactive-lift surface-card relative h-[340px] min-w-0 overflow-hidden rounded-2xl">
                 <img
                   src={`https://picsum.photos/seed/${item.seed}/500/720`}
                   alt={item.label}
