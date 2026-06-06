@@ -24,9 +24,12 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/lien-he`, `/gioi-thieu`.
 - `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
-- `lib/types.ts` — All shared TypeScript types (`NavItem`, `CourseSummary`, `BlogPost`, `FaqItem`, etc.).
-- `lib/site-data.ts` — All static content/copy (nav items, course categories, blog posts, FAQs, partner badges). Edit this file to update site content.
+- `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
+- `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `partnerBadges`, `faqs`).
+- `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
+- `components/site/markdown.tsx` — `<Markdown>` wrapper (react-markdown + remark-gfm) for Markdown content fields (`Course.instructors/info/syllabus`, `BlogPost.body`).
+- `docs/data-model.md` — Full data-model reference: entities, fields, relationships, display logic, and how to add courses/posts.
 - `html/` — Original static HTML mockups used as design reference. Not served by Next.js.
 
 ### Page shell pattern
@@ -49,4 +52,6 @@ Pages that use client hooks (state, effects, IntersectionObserver) must declare 
 
 ### Content updates
 
-All visible text, data arrays, and static copy live in `lib/site-data.ts`. Types for those data structures are in `lib/types.ts`. Pages import from both and render directly — there is no CMS or API layer.
+All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). Types for those data structures are in `lib/types.ts`. Pages import from `@/lib/site-data` and render directly — there is no CMS or API layer.
+
+The courses/blog data model (entities, fields, relationships, which fields are Markdown, and how to add a course or blog post) is documented in **`docs/data-model.md`** — read it before changing data shapes. Key points: entity IDs are kebab-case slugs; `Course.instructors/info/syllabus` and `BlogPost.body` are Markdown; a course appears on the homepage with a countdown when its `registrationDeadline` is in the future; blog posts with `hotOffer` feed the "Ưu đãi" spots.
