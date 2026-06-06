@@ -22,8 +22,8 @@ export default function ContactPage() {
       <section className="-mt-7 px-4">
         <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, index) => (
-            <AccordionItem key={faq.question} value={`item-${index}`} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
-              <AccordionTrigger className="bg-vtn-purple px-5 py-4 text-left text-sm font-extrabold text-white hover:no-underline data-[state=open]:bg-blue-800">
+            <AccordionItem key={faq.question} value={`item-${index}`} className="surface-card overflow-hidden rounded-2xl">
+              <AccordionTrigger className="has-tooltip blue-panel px-5 py-4 text-left text-sm font-extrabold text-white hover:no-underline data-[state=open]:bg-blue-800" title={`Mở câu hỏi: ${faq.question}`} data-tooltip="Mở câu trả lời">
                 {faq.question}
               </AccordionTrigger>
               <AccordionContent className="bg-white px-5 py-4 text-[15px] leading-7 text-slate-700">
@@ -37,7 +37,7 @@ export default function ContactPage() {
       <section className="py-14">
         <h2 className="section-title">Thông tin liên hệ</h2>
         <Container className="mt-8">
-          <div className="grid overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm lg:grid-cols-[1fr_1fr]">
+          <div className="surface-panel grid overflow-hidden rounded-2xl lg:grid-cols-[1fr_1fr]">
             <div className="min-h-[350px] bg-[#e8eef0]">
               <iframe
                 src="https://www.google.com/maps?q=154%2F30%20Ph%E1%BA%A1m%20V%C4%83n%20Hai%2C%20Ph%C6%B0%E1%BB%9Dng%20T%C3%A2n%20S%C6%A1n%20H%C3%B2a%2C%20TP.HCM&output=embed"
@@ -47,7 +47,7 @@ export default function ContactPage() {
                 className="h-full min-h-[350px] w-full border-0"
               />
             </div>
-            <div className="bg-vtn-dark p-7">
+            <div className="blue-panel p-7">
               <h3 className="text-xl font-extrabold text-white">Tại TP. HCM</h3>
               <div className="mt-5 space-y-5 text-[15px] leading-7 text-white/86">
                 <p>
@@ -83,24 +83,30 @@ export default function ContactPage() {
         <span className="text-sm font-extrabold text-vtn-dark">Bạn cần hỗ trợ thêm</span>
         <a
           href="mailto:hotro247@vietinhnguyen.com"
-          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Gửi email hỗ trợ"
+          title="Gửi email hỗ trợ"
+          data-tooltip="Gửi email hỗ trợ"
         >
           <Mail className="h-5 w-5" />
         </a>
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Mở chat hỗ trợ"
           onClick={openChat}
+          title="Mở chat hỗ trợ"
+          data-tooltip="Mở chat hỗ trợ"
         >
           <MessageCircle className="h-5 w-5" />
         </button>
         <button
           type="button"
-          className="flex min-h-11 min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip blue-panel flex min-h-11 min-w-[260px] items-center gap-2 rounded-full px-4 py-2 text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={openChat}
           aria-label="Tìm thông tin"
+          title="Mở chat tìm thông tin"
+          data-tooltip="Mở chat tìm thông tin"
         >
           <span className="flex-1 text-left text-xs text-white/70">Bạn muốn tìm thông tin gì</span>
           <Search className="h-3.5 w-3.5 shrink-0" />

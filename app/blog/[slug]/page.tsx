@@ -42,19 +42,20 @@ export default function BlogPostPage() {
       headerProps={{ logoVariant: "grid" }}
       heroVariant="article"
       headerContent={
-        <Container className="hero-page-content">
-          <div className="mx-auto max-w-3xl text-left sm:text-center">
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 rounded-lg text-xs font-extrabold text-white/85 transition hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime"
-            >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
-                <ChevronLeft className="h-4 w-4" />
-              </span>
-              Trang trước
-            </Link>
-
-            <div className="mt-5 flex flex-wrap items-center justify-start gap-3 sm:justify-center">
+        <Container className="hero-page-content relative">
+          <Link
+            href="/blog"
+            className="has-tooltip tooltip-bottom absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime sm:left-0 sm:top-4"
+            title="Quay lại trang Blog"
+            data-tooltip="Quay lại Blog"
+          >
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </span>
+            Trang trước
+          </Link>
+          <div className="mx-auto max-w-3xl pt-8 text-left sm:pt-0 sm:text-center">
+            <div className="flex flex-wrap items-center justify-start gap-3 sm:justify-center">
               <span className="rounded-full bg-vtn-lime px-3 py-1 text-xs font-bold text-vtn-dark">
                 {categoryLabel(post.categoryId)}
               </span>
@@ -76,7 +77,7 @@ export default function BlogPostPage() {
               <img
                 src={post.image}
                 alt={post.title}
-                className="h-[300px] w-full rounded-2xl object-cover shadow-sm ring-1 ring-blue-100"
+                className="h-[300px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
               />
 
               <Markdown source={post.body} className="mt-6 text-[15px] leading-8 text-slate-700" />
@@ -94,7 +95,7 @@ export default function BlogPostPage() {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-vtn-purple/25 bg-white px-3 py-1 text-xs font-bold text-vtn-purple shadow-sm"
+                      className="rounded-full border border-vtn-purple/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)]"
                     >
                       {tag}
                     </span>
@@ -127,9 +128,22 @@ export default function BlogPostPage() {
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
                   <Bot className="h-5 w-5" />
                 </span>
-                <div className="flex min-h-11 flex-1 items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white shadow-sm" onClick={openChat}>
+                <div
+                  className="has-tooltip blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
+                  onClick={openChat}
+                  role="button"
+                  tabIndex={0}
+                  title="Mở chat tìm thông tin"
+                  data-tooltip="Mở chat tìm thông tin"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      openChat()
+                    }
+                  }}
+                >
                   <Input
-                    className="h-7 border-0 bg-transparent px-0 text-sm text-white placeholder:text-white/70 focus-visible:ring-0 focus-visible:ring-offset-0"
+                    className="h-7 border-0 bg-transparent px-0 text-sm text-white shadow-none placeholder:text-white/70 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
                     placeholder="Bạn muốn tìm thông tin gì"
                     readOnly
                   />
@@ -148,9 +162,9 @@ export default function BlogPostPage() {
             <div className="grid gap-5 md:grid-cols-3">
               {relatedPosts.map((related) => (
                 <Link key={related.slug} href={`/blog/${related.slug}`}>
-                  <Card className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                  <Card className="interactive-lift surface-card overflow-hidden rounded-2xl">
                     <img src={related.image} alt={related.title} className="h-[166px] w-full object-cover" />
-                    <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
+                    <div className="blue-panel flex items-center gap-3 p-4 text-white">
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-semibold text-white/75">{formatDate(related.publishedAt)}</div>
                         <h3 className="mt-1 text-sm font-bold leading-snug">{related.title}</h3>
@@ -164,7 +178,9 @@ export default function BlogPostPage() {
               ))}
             </div>
             <div className="mt-8 text-center">
-              <Button className="btn-red h-auto">Xem thêm</Button>
+              <Button asChild className="has-tooltip btn-red h-auto" title="Xem thêm bài viết" data-tooltip="Xem thêm bài viết">
+                <Link href="/blog">Xem thêm</Link>
+              </Button>
             </div>
           </Container>
         </section>

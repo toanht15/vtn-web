@@ -449,7 +449,7 @@ export const courses: Course[] = [
     categoryId: "van-thu-luu-tru",
     universityId: "dh-sai-gon",
     summary:
-      "Khóa nhập môn văn thư – lưu trữ cho người mới, do Trường Đại học Sài Gòn cấp chứng chỉ.",
+      "Khóa nhập môn văn thư – lưu trữ cho người mới, do Trường Đại học Sài Gòn cấp chứng chỉ. Khóa nhập môn văn thư – lưu trữ cho người mới, do Trường Đại học Sài Gòn cấp chứng chỉ.",
     image: "https://picsum.photos/seed/course-vanthu-saigon/900/600",
     registrationDeadline: "2026-06-18",
     instructors: "**Giảng viên:** ThS. Phạm Thị Ngọc, ThS. Đoàn Minh Trí.",

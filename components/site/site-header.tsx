@@ -66,11 +66,13 @@ export function SiteHeader({
 
         {/* Hamburger button — shown below 860px */}
         <button
-          className="hamburger-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="has-tooltip hamburger-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           onClick={() => setMenuOpen(true)}
           aria-label="Mở menu điều hướng"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
+          title="Mở menu điều hướng"
+          data-tooltip="Mở menu"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -100,9 +102,11 @@ export function SiteHeader({
                 <span className="text-sm font-extrabold text-vtn-dark">Việt Tinh Nguyên</span>
               </Link>
               <button
-                className="grid h-10 w-10 place-items-center rounded-full text-vtn-dark transition hover:bg-vtn-lavender hover:text-vtn-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="has-tooltip grid h-10 w-10 place-items-center rounded-full text-vtn-dark transition hover:bg-vtn-lavender hover:text-vtn-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Đóng menu"
+                title="Đóng menu"
+                data-tooltip="Đóng menu"
               >
                 <X className="h-5 w-5" />
               </button>

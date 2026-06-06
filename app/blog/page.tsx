@@ -47,15 +47,17 @@ export default function BlogPage() {
       }
     >
       <section className="px-4 py-5">
-        <div className="no-scrollbar mx-auto flex max-w-4xl items-center overflow-x-auto rounded-full bg-vtn-purple p-2 text-white shadow-sm">
+        <div className="blue-panel no-scrollbar mx-auto flex max-w-4xl items-center overflow-x-auto rounded-full p-2 text-white">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               className={cn(
-                "flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
+                "has-tooltip flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
                 activeId === tab.id && "rounded-full bg-white font-extrabold text-vtn-purple",
               )}
               onClick={() => setActiveId(tab.id)}
+              title={`Lọc bài viết ${tab.label}`}
+              data-tooltip={`Lọc ${tab.label}`}
             >
               {tab.label}
             </button>
@@ -71,7 +73,7 @@ export default function BlogPage() {
                 <img
                   src={featured.image}
                   alt={featured.title}
-                  className="h-[260px] w-full rounded-2xl object-cover shadow-sm ring-1 ring-blue-100"
+                  className="h-[260px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
                 />
                 <div className="mt-4 text-sm font-semibold text-vtn-purple">
                   {formatDate(featured.publishedAt)} · {categoryLabel(featured.categoryId)}
@@ -84,13 +86,13 @@ export default function BlogPage() {
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 {gridPosts.map((post) => (
                   <Link key={post.slug} href={`/blog/${post.slug}`}>
-                    <Card className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                    <Card className="interactive-lift surface-card overflow-hidden rounded-2xl">
                       <img
                         src={post.image}
                         alt={post.title}
                         className="h-[166px] w-full object-cover"
                       />
-                      <div className="flex items-center gap-3 bg-vtn-purple p-4 text-white">
+                      <div className="blue-panel flex items-center gap-3 p-4 text-white">
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-semibold text-white/75">{formatDate(post.publishedAt)}</div>
                           <h3 className="mt-1 text-sm font-bold leading-snug">{post.title}</h3>
@@ -108,7 +110,9 @@ export default function BlogPage() {
               </div>
 
               <div className="mt-8 text-center">
-                <Button className="btn-red h-auto">Xem thêm</Button>
+                <Button asChild className="has-tooltip btn-red h-auto" title="Xem thêm tin tức" data-tooltip="Xem thêm tin tức">
+                  <Link href="/blog">Xem thêm</Link>
+                </Button>
               </div>
             </div>
 
@@ -126,8 +130,21 @@ export default function BlogPage() {
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
                   <Bot className="h-5 w-5" />
                 </span>
-                <div className="flex min-h-11 flex-1 items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white shadow-sm" onClick={openChat}>
-                  <Input className="h-7 border-0 bg-transparent px-0 text-sm text-white placeholder:text-white/70 focus-visible:ring-0 focus-visible:ring-offset-0" placeholder="Bạn muốn tìm thông tin gì" readOnly />
+                <div
+                  className="has-tooltip blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
+                  onClick={openChat}
+                  role="button"
+                  tabIndex={0}
+                  title="Mở chat tìm thông tin"
+                  data-tooltip="Mở chat tìm thông tin"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      openChat()
+                    }
+                  }}
+                >
+                  <Input className="h-7 border-0 bg-transparent px-0 text-sm text-white shadow-none placeholder:text-white/70 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0" placeholder="Bạn muốn tìm thông tin gì" readOnly />
                   <Search className="h-3.5 w-3.5" />
                 </div>
               </div>
