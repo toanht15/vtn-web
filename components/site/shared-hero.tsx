@@ -47,7 +47,6 @@ export function SharedHero({
       />
       <div className="shared-hero-overlay" />
       <div className="shared-hero-lime" />
-      <div className="shared-hero-fade" />
       <div className={cn("shared-hero-inner", contentClassName)}>{children}</div>
       {showScrollCue ? (
         <button

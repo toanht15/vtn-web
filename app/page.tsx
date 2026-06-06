@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
-import { ChevronDown, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -34,6 +34,15 @@ const stats = [
   { label: "Đối tác liên kết", value: 15, icon: Users },
   { label: "Khoá học", value: 54, icon: GraduationCap },
   { label: "Khoá học đã diễn ra", value: 500, icon: Award },
+]
+
+const learningSteps = [
+  { seed: "step1", label: "Đăng ký trực tuyến" },
+  { seed: "step2", label: "Tư vấn lộ trình" },
+  { seed: "step3", label: "Nộp hồ sơ" },
+  { seed: "step4", label: "Nhận lịch học" },
+  { seed: "step5", label: "Tham gia học" },
+  { seed: "step6", label: "Nhận chứng chỉ" },
 ]
 
 function useCountdown(targetDate: string) {
@@ -113,8 +122,6 @@ export default function HomePage() {
   const SIDEBAR_VISIBLE = 6
   const [university, setUniversity] = useState(0)
   const [newsTab, setNewsTab] = useState(0)
-  const [slide, setSlide] = useState(0)
-  const carouselRef = useRef<HTMLDivElement>(null)
 
   const filteredNews = useMemo(() => {
     const tab = newsTabs[newsTab]
@@ -130,12 +137,12 @@ export default function HomePage() {
       showHeroScrollCue
       headerContent={
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div className="flex w-full max-w-[600px] min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 bg-vtn-purple p-2 pl-3 shadow-[0_20px_42px_rgba(15,23,42,.22)]">
+          <div className="flex w-full max-w-[min(600px,calc(100vw-32px))] min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 bg-vtn-purple p-2 pl-3 shadow-[0_20px_42px_rgba(15,23,42,.22)]">
             <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white sm:inline">
               Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
             <Input
-              className="h-10 min-w-0 border-0 bg-transparent px-1 text-sm text-white placeholder:text-white/65 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="h-10 w-0 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-white placeholder:text-white/65 focus-visible:ring-0 focus-visible:ring-offset-0"
               placeholder="Nhập thông tin bạn muốn tìm kiếm..."
             />
             <Button size="icon" className="h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bce600]" onClick={openChat}>
@@ -145,10 +152,10 @@ export default function HomePage() {
         </div>
       }
     >
-      <section id="partners" className="overflow-hidden py-14">
+      <section id="partners" className="overflow-hidden py-[70px]">
         <h2 className="section-title">Đối tác uy tín</h2>
-        <div className="mt-6 overflow-hidden">
-          <div className="marquee-track flex w-max items-center gap-3 [animation:marquee_44s_linear_infinite] will-change-transform sm:gap-5">
+        <div className="mt-8 overflow-hidden">
+          <div className="marquee-track flex w-max items-center gap-4 [animation:marquee_44s_linear_infinite] will-change-transform sm:gap-7">
             {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
               const i = index % partnerBadges.length
               return (
@@ -156,8 +163,8 @@ export default function HomePage() {
                   <span
                     className="shrink-0 rounded-full"
                     style={{
-                      width: i % 2 ? 18 : 14,
-                      height: i % 2 ? 18 : 14,
+                      width: i % 2 ? 22 : 18,
+                      height: i % 2 ? 22 : 18,
                       background: i % 3 === 0 ? "#c8f200" : i % 3 === 1 ? "#e5483d" : "#1e40af",
                     }}
                   />
@@ -165,8 +172,8 @@ export default function HomePage() {
                     className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-extrabold leading-tight text-white shadow-[0_8px_20px_rgba(15,23,42,.14)]"
                     style={{
                       background: partner.background,
-                      "--partner-size": `${partner.size}px`,
-                      "--partner-font": `${partner.fontSize}px`,
+                      "--partner-size": `${Math.round(partner.size * 1.25)}px`,
+                      "--partner-font": `${Math.round(partner.fontSize * 1.14)}px`,
                     } as CSSProperties}
                   >
                     {partner.label}
@@ -221,23 +228,41 @@ export default function HomePage() {
             </aside>
 
             <Card className="min-w-0 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
-              <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-purple p-2">
-                {universities.map((item, index) => (
-                  <button
-                    key={item.id}
-                    className={cn(
-                      "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
-                      university === index && "bg-white text-vtn-purple shadow-sm",
-                    )}
-                    onClick={() => setUniversity(index)}
-                  >
-                    {item.shortName.replace("\n", " ")}
-                  </button>
-                ))}
+              <div className="flex min-w-0 items-center gap-2 bg-vtn-purple p-2">
+                <button
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple disabled:opacity-40"
+                  onClick={() => setUniversity((v) => Math.max(0, v - 1))}
+                  disabled={university === 0}
+                  aria-label="Trường đại học trước"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
+                  {universities.map((item, index) => (
+                    <button
+                      key={item.id}
+                      className={cn(
+                        "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
+                        university === index && "bg-white text-vtn-purple shadow-sm",
+                      )}
+                      onClick={() => setUniversity(index)}
+                    >
+                      {item.shortName.replace("\n", " ")}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple disabled:opacity-40"
+                  onClick={() => setUniversity((v) => Math.min(universities.length - 1, v + 1))}
+                  disabled={university >= universities.length - 1}
+                  aria-label="Trường đại học tiếp theo"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               </div>
               <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
-                <div>
-                  <h3 className="text-lg font-extrabold text-white">
+                <div className="min-w-0">
+                  <h3 className="break-words text-lg font-extrabold text-white">
                     {homeCourse.title}
                     {homeCohort ? ` (Khóa ${homeCohort.code})` : ""}
                   </h3>
@@ -318,8 +343,8 @@ export default function HomePage() {
       <section className="relative py-12">
         <h2 className="section-title">Ưu đãi đang chạy</h2>
         <Container className="mt-8 max-w-5xl">
-          <div className="grid gap-5 md:grid-cols-[1.6fr_1fr_1fr]">
-            {hotOffers.map((offer) => (
+          <div className="grid auto-rows-fr gap-5 md:grid-cols-3">
+            {hotOffers.slice(0, 3).map((offer) => (
               <OfferCard key={offer.slug} title={offer.title} imageUrl={offer.image} />
             ))}
           </div>
@@ -349,18 +374,10 @@ export default function HomePage() {
 
       <section className="overflow-hidden py-12">
         <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
-        <div className="mx-auto mt-8 w-full max-w-4xl px-4">
-          <div
-            ref={carouselRef}
-            className="no-scrollbar flex gap-5 overflow-x-auto scroll-smooth"
-          >
-            {[
-              { seed: "step1", label: "Đăng ký trực tuyến" },
-              { seed: "step2", label: "Nộp hồ sơ" },
-              { seed: "step3", label: "Tham gia học" },
-              { seed: "step4", label: "Nhận chứng chỉ" },
-            ].map((item) => (
-              <div key={item.seed} className="relative h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 overflow-hidden rounded-2xl border border-blue-100 shadow-sm">
+        <div className="mx-auto mt-8 w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {learningSteps.map((item) => (
+              <div key={item.seed} className="relative h-[340px] min-w-0 overflow-hidden rounded-2xl border border-blue-100 shadow-sm">
                 <img
                   src={`https://picsum.photos/seed/${item.seed}/500/720`}
                   alt={item.label}
@@ -372,23 +389,6 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-        </div>
-        <div className="mt-5 flex justify-center gap-2">
-          {[0, 1].map((dot) => (
-            <button
-              key={dot}
-              className={cn("h-2.5 w-2.5 rounded-full bg-blue-200 transition", slide === dot && "bg-vtn-purple")}
-              onClick={() => {
-                setSlide(dot)
-                const container = carouselRef.current
-                if (container) {
-                  const card = container.children[dot] as HTMLElement
-                  container.scrollTo({ left: card?.offsetLeft ?? 0, behavior: "smooth" })
-                }
-              }}
-              aria-label={`Chuyển slide ${dot + 1}`}
-            />
-          ))}
         </div>
       </section>
       <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
