@@ -12,14 +12,18 @@ import { LogoMark } from "@/components/site/icons"
 export type SiteHeaderProps = {
   logoVariant?: "mark" | "grid"
   lightLogo?: boolean
+  variant?: "default" | "hero"
 }
 
 export function SiteHeader({
   logoVariant = "mark",
   lightLogo = false,
+  variant = "default",
 }: SiteHeaderProps) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  const isHero = variant === "hero"
+  const isLight = lightLogo || isHero
 
   useEffect(() => {
     if (!menuOpen) return
@@ -34,15 +38,15 @@ export function SiteHeader({
 
   return (
     <>
-      <header className={cn("site-header", lightLogo && "site-header-light text-white")}>
-        <Link className="logo-link" href="/">
+      <header className={cn("site-header", isHero && "site-header-hero", isLight && "site-header-light text-white")}>
+        <Link className="logo-link rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="/">
           <LogoMark compact={logoVariant === "grid"} />
           <span>
-            <span className={cn("block text-sm font-black", !lightLogo && "text-[#1a1a1a]")}>
+            <span className={cn("block text-sm font-extrabold", !isLight && "text-vtn-dark")}>
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className="block text-[10px] font-bold text-vtn-purple">Giáo dục &amp; Đào tạo</span>
+              <span className={cn("block text-[10px] font-semibold", isLight ? "text-white/70" : "text-vtn-purple")}>Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -53,7 +57,7 @@ export function SiteHeader({
             <Link
               key={item.href}
               href={item.href}
-              className={cn(pathname === item.href && (lightLogo ? "active-light" : "active"))}
+              className={cn(pathname === item.href && (isLight ? "active-light" : "active"))}
             >
               {item.label}
             </Link>
@@ -62,7 +66,7 @@ export function SiteHeader({
 
         {/* Hamburger button — shown below 860px */}
         <button
-          className="hamburger-btn"
+          className="hamburger-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           onClick={() => setMenuOpen(true)}
           aria-label="Mở menu điều hướng"
           aria-expanded={menuOpen}
@@ -91,12 +95,12 @@ export function SiteHeader({
           {/* Drawer */}
           <div className="mobile-drawer relative ml-auto flex h-full w-72 flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-              <Link className="logo-link" href="/" onClick={() => setMenuOpen(false)}>
+              <Link className="logo-link rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="/" onClick={() => setMenuOpen(false)}>
                 <LogoMark compact />
-                <span className="text-sm font-black text-vtn-dark">Việt Tinh Nguyên</span>
+                <span className="text-sm font-extrabold text-vtn-dark">Việt Tinh Nguyên</span>
               </Link>
               <button
-                className="grid h-9 w-9 place-items-center rounded-full text-vtn-dark hover:bg-vtn-lavender"
+                className="grid h-10 w-10 place-items-center rounded-full text-vtn-dark transition hover:bg-vtn-lavender hover:text-vtn-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Đóng menu"
               >
@@ -110,9 +114,9 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-xl px-4 py-3 text-sm font-bold transition hover:bg-vtn-lavender",
+                    "rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     pathname === item.href
-                      ? "bg-vtn-lavender text-vtn-purple"
+                      ? "bg-vtn-lavender text-vtn-purple shadow-sm"
                       : "text-vtn-dark",
                   )}
                   onClick={() => setMenuOpen(false)}

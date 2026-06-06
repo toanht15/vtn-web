@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useRef, useEffect, useState, type ReactNode, type KeyboardEvent, type FormEvent } from "react"
+import { createContext, useContext, useRef, useEffect, useState, type ReactNode, type KeyboardEvent } from "react"
 import { Send, X } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
@@ -58,10 +58,10 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-vtn-lavender shadow-2xl">
+      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-blue-100 bg-vtn-lavender shadow-2xl">
         <button
-          className="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple text-vtn-purple hover:bg-vtn-purple/10"
+          className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-purple/25 bg-white/85 text-vtn-purple transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onClose}
           aria-label="Đóng"
         >
@@ -73,10 +73,10 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
             <div key={i} className={cn("flex", msg.role === "bot" ? "justify-end" : "justify-start")}>
               <p
                 className={cn(
-                  "max-w-[72%] rounded-2xl px-4 py-3 text-sm leading-6",
+                  "max-w-[72%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm",
                   msg.role === "bot"
-                    ? "bg-[#ccc8dc] text-vtn-dark"
-                    : "italic text-vtn-dark/75",
+                    ? "bg-white text-vtn-dark"
+                    : "bg-vtn-purple text-white",
                 )}
               >
                 {msg.text}
@@ -87,15 +87,15 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="p-4 pt-0">
-          <div className="flex items-center gap-2 rounded-full border-2 border-vtn-purple/30 bg-white px-4 py-2">
+          <div className="flex items-center gap-2 rounded-full border border-vtn-purple/25 bg-white px-4 py-2 shadow-sm">
             <Input
-              className="border-0 bg-transparent px-0 text-sm focus-visible:ring-0 placeholder:text-vtn-dark/40"
+              className="border-0 bg-transparent px-0 text-sm placeholder:text-vtn-dark/45 focus-visible:ring-0 focus-visible:ring-offset-0"
               placeholder="Nhập thông tin bạn muốn hỏi"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
             />
-            <button onClick={send} className="shrink-0 text-vtn-purple hover:text-vtn-purple/70">
+            <button onClick={send} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <Send className="h-4 w-4" />
             </button>
           </div>

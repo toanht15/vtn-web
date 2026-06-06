@@ -82,8 +82,8 @@ export default function HomePage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const countdownTarget = useRef(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
-  const countdown = useCountdown(countdownTarget.current)
+  const [countdownTarget] = useState(() => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString())
+  const countdown = useCountdown(countdownTarget)
   const [sidebar, setSidebar] = useState(0)
   const [sidebarOffset, setSidebarOffset] = useState(0)
   const SIDEBAR_VISIBLE = 6
@@ -99,43 +99,32 @@ export default function HomePage() {
 
   return (
     <SitePageShell
-      headerClassName="relative h-[430px] overflow-hidden bg-vtn-lavender"
       headerInnerClassName="h-full"
       headerProps={{ logoVariant: "grid" }}
-      headerBackground={
-        <>
-          <div className="absolute inset-0 z-0 bg-vtn-lime [clip-path:ellipse(72%_90%_at_50%_0%)]" />
-          <div className="absolute inset-0 z-[1] bg-vtn-lavender [clip-path:ellipse(46%_20%_at_50%_0%)]" />
-          <button
-            className="absolute bottom-6 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-vtn-red text-white shadow-[0_4px_14px_rgba(239,73,61,.4)] transition-transform hover:-translate-y-0.5"
-            onClick={() => document.getElementById("partners")?.scrollIntoView()}
-            aria-label="Cuộn tới đối tác"
-          >
-            <ChevronDown className="h-4 w-4" />
-          </button>
-        </>
-      }
+      heroScrollTargetId="partners"
+      heroVariant="home"
+      showHeroScrollCue
       headerContent={
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div className="flex w-[540px] max-w-full min-w-0 items-center gap-2.5 rounded-full bg-vtn-purple p-[7px] pl-[7px] shadow-[0_6px_28px_rgba(81,66,243,.32)]">
-            <span className="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold text-white sm:inline">
+          <div className="flex w-full max-w-[600px] min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 bg-vtn-purple p-2 pl-3 shadow-[0_20px_42px_rgba(15,23,42,.22)]">
+            <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white sm:inline">
               Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
             </span>
             <Input
-              className="h-8 min-w-0 border-0 bg-transparent px-1 text-xs text-white placeholder:text-white/55 focus-visible:ring-0"
+              className="h-10 min-w-0 border-0 bg-transparent px-1 text-sm text-white placeholder:text-white/65 focus-visible:ring-0 focus-visible:ring-offset-0"
               placeholder="Nhập thông tin bạn muốn tìm kiếm..."
             />
-            <Button size="icon" className="h-8 w-8 rounded-full  hover:bg-white/30" onClick={openChat}>
-              <Search className="h-6 w-6" />
+            <Button size="icon" className="h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bce600]" onClick={openChat}>
+              <Search className="h-5 w-5" />
             </Button>
           </div>
         </div>
       }
     >
-      <section id="partners" className="overflow-hidden py-12">
+      <section id="partners" className="overflow-hidden py-14">
         <h2 className="section-title">Đối tác uy tín</h2>
         <div className="mt-6 overflow-hidden">
-          <div className="marquee-track flex w-max items-center gap-3 [animation:marquee_30s_linear_infinite] will-change-transform sm:gap-5">
+          <div className="marquee-track flex w-max items-center gap-3 [animation:marquee_44s_linear_infinite] will-change-transform sm:gap-5">
             {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
               const i = index % partnerBadges.length
               return (
@@ -145,11 +134,11 @@ export default function HomePage() {
                     style={{
                       width: i % 2 ? 18 : 14,
                       height: i % 2 ? 18 : 14,
-                      background: i % 3 === 0 ? "#d4f500" : i % 3 === 1 ? "#ef493d" : "#5142f3",
+                      background: i % 3 === 0 ? "#c8f200" : i % 3 === 1 ? "#e5483d" : "#1e40af",
                     }}
                   />
                   <span
-                    className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-black leading-tight text-white shadow-[0_3px_16px_rgba(0,0,0,.18)]"
+                    className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-extrabold leading-tight text-white shadow-[0_8px_20px_rgba(15,23,42,.14)]"
                     style={{
                       background: partner.background,
                       "--partner-size": `${partner.size}px`,
@@ -173,9 +162,9 @@ export default function HomePage() {
         </p>
         <Container className="mt-8 max-w-5xl">
           <div className="grid gap-5 lg:grid-cols-[196px_1fr]">
-            <aside className="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#9d8df4] bg-white shadow-[0_2px_14px_rgba(81,66,243,.08)]">
+            <aside className="flex h-full flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
               <button
-                className="grid w-full shrink-0 place-items-center p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                className="grid w-full shrink-0 place-items-center p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
                 disabled={sidebarOffset === 0}
               >
@@ -188,8 +177,8 @@ export default function HomePage() {
                     <button
                       key={category.label}
                       className={cn(
-                        "w-full border-t border-[#8d7be8]/20 px-4 py-3 text-left text-[12.5px] font-bold leading-snug transition",
-                        sidebar === globalIndex ? "text-vtn-purple" : "text-vtn-dark/60 hover:text-vtn-dark",
+                        "w-full border-t border-blue-100 px-4 py-3.5 text-left text-[13px] font-semibold leading-snug transition",
+                        sidebar === globalIndex ? "bg-vtn-lavender text-vtn-purple" : "text-slate-600 hover:text-vtn-dark",
                       )}
                       onClick={() => setSidebar(globalIndex)}
                     >
@@ -199,7 +188,7 @@ export default function HomePage() {
                 })}
               </div>
               <button
-                className="mt-auto grid w-full shrink-0 place-items-center border-t border-[#8d7be8]/20 p-2 text-vtn-purple hover:bg-vtn-purple/5 disabled:opacity-30"
+                className="mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.min(courseCategories.length - SIDEBAR_VISIBLE, v + 1))}
                 disabled={sidebarOffset >= courseCategories.length - SIDEBAR_VISIBLE}
               >
@@ -207,14 +196,14 @@ export default function HomePage() {
               </button>
             </aside>
 
-            <Card className="min-w-0 overflow-hidden rounded-2xl border-0 shadow-[0_8px_28px_rgba(81,66,243,.12)]">
+            <Card className="min-w-0 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
               <div className="no-scrollbar flex gap-2 overflow-x-auto bg-vtn-purple p-2">
                 {universities.map((item, index) => (
                   <button
                     key={item}
                     className={cn(
-                      "max-w-[210px] shrink-0 rounded-full px-4 py-2 text-xs font-black text-white/75 transition",
-                      university === index && "bg-white/20 text-white",
+                      "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
+                      university === index && "bg-white text-vtn-purple shadow-sm",
                     )}
                     onClick={() => setUniversity(index)}
                   >
@@ -224,7 +213,7 @@ export default function HomePage() {
               </div>
               <div className="grid min-w-0 gap-6 bg-vtn-purple p-6 text-white md:grid-cols-[minmax(0,1fr)_260px]">
                 <div>
-                  <h3 className="text-lg font-black text-white">
+                  <h3 className="text-lg font-extrabold text-white">
                     Nghiệp vụ Văn thư - Lưu trữ (Khóa 29)
                   </h3>
                   <p className="mt-4 text-sm leading-7 text-white/85">
@@ -244,10 +233,10 @@ export default function HomePage() {
                     <strong>Chứng chỉ:</strong> Bộ Giáo dục và Đào tạo cấp, có giá trị toàn quốc
                   </p>
                   <div className="mt-6 flex flex-wrap items-center gap-5">
-                    <Button className="bg-lime text-black btn-lime h-auto hover:bg-[#c8ee00]" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
-                    <div className="text-xs text-white/80">
+                    <Button className="btn-lime h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+                    <div className="text-sm text-white/82">
                       <span>Thời gian đăng ký còn lại</span>
-                      <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-black text-white">
+                      <span className="ml-3 rounded-full bg-vtn-red px-3 py-1 font-extrabold text-white">
                         {countdown}
                       </span>
                     </div>
@@ -271,7 +260,7 @@ export default function HomePage() {
             <button
               key={tab}
               className={cn(
-                "rounded-full border border-vtn-purple px-4 py-2 text-xs font-bold text-vtn-purple transition hover:bg-vtn-purple/10",
+                "rounded-full border border-vtn-purple/25 bg-white px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-sm transition hover:bg-vtn-lavender",
                 newsTab === index && "bg-vtn-purple text-white hover:bg-vtn-purple",
               )}
               onClick={() => setNewsTab(index)}
@@ -283,18 +272,18 @@ export default function HomePage() {
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post, index) => (
-              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border-0 shadow-sm transition hover:shadow-md hover:-translate-y-0.5" onClick={() => setSelectedPost(post)}>
+              <Card key={`${post.title}-${index}`} className="cursor-pointer overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" onClick={() => setSelectedPost(post)}>
                 <img
                   src={`https://picsum.photos/seed/news${index + 1}/600/300`}
                   alt=""
                   className="h-44 w-full object-cover"
                 />
-                <div className="min-w-0 bg-vtn-lime p-5 text-vtn-dark">
-                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug">{post.title}</h3>
-                  <p className="mt-3 text-xs leading-6 text-vtn-dark/75">{post.excerpt}</p>
+                <div className="min-w-0 bg-white p-5 text-vtn-dark">
+                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-dark">{post.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-vtn-dark/70">{post.meta}</span>
-                    <span className="rounded-full bg-vtn-purple px-3 py-1 text-[11px] font-bold text-white">
+                    <span className="text-xs font-semibold text-slate-500">{post.meta}</span>
+                    <span className="rounded-full bg-vtn-lime px-3 py-1 text-xs font-bold text-vtn-dark">
                       {post.tag}
                     </span>
                   </div>
@@ -330,10 +319,10 @@ export default function HomePage() {
                   <div className="absolute h-16 w-16 rounded-full bg-vtn-lime/20" />
                   <Icon className="relative h-12 w-12 text-vtn-lime" strokeWidth={1.6} />
                 </div>
-                <div className="mt-3 text-4xl font-black text-white">
+                <div className="mt-3 text-4xl font-extrabold text-white">
                   <StatCounter value={stat.value} />
                 </div>
-                <div className="mt-1 text-xs font-semibold text-white/60">{stat.label}</div>
+                <div className="mt-1 text-sm font-semibold text-white/65">{stat.label}</div>
               </div>
             )
           })}
@@ -353,7 +342,7 @@ export default function HomePage() {
               { seed: "step3", label: "Tham gia học" },
               { seed: "step4", label: "Nhận chứng chỉ" },
             ].map((item) => (
-              <div key={item.seed} className="relative h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 overflow-hidden rounded-2xl">
+              <div key={item.seed} className="relative h-[360px] w-[min(250px,_calc(100vw-4rem))] shrink-0 overflow-hidden rounded-2xl border border-blue-100 shadow-sm">
                 <img
                   src={`https://picsum.photos/seed/${item.seed}/500/720`}
                   alt={item.label}
@@ -370,7 +359,7 @@ export default function HomePage() {
           {[0, 1].map((dot) => (
             <button
               key={dot}
-              className={cn("h-2.5 w-2.5 rounded-full bg-[#c9c4ec]", slide === dot && "bg-vtn-purple")}
+              className={cn("h-2.5 w-2.5 rounded-full bg-blue-200 transition", slide === dot && "bg-vtn-purple")}
               onClick={() => {
                 setSlide(dot)
                 const container = carouselRef.current

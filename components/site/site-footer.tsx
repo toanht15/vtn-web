@@ -60,7 +60,7 @@ export function SiteFooter() {
                 Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
                 của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-[11px] font-black text-white hover:bg-[#e03c31]">
+              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>
