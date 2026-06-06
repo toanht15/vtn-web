@@ -3,7 +3,6 @@
 import { Mail, MessageCircle, Search } from "lucide-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useChatModal } from "@/components/site/chat-modal"
@@ -13,25 +12,21 @@ export default function ContactPage() {
   const { openChat } = useChatModal()
   return (
     <SitePageShell
-      headerClassName="relative overflow-hidden bg-vtn-lavender"
-      headerBackground={
-        <div className="absolute inset-x-0 top-0 h-[260px] bg-vtn-red" />
-      }
       headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
-        <h1 className="pb-16 pt-12 text-center text-[34px] font-black text-white">
-          Câu hỏi thường gặp
-        </h1>
+        <div className="hero-page-content">
+          <h1 className="hero-page-title">Câu hỏi thường gặp</h1>
+        </div>
       }
     >
       <section className="-mt-7 px-4">
         <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, index) => (
-            <AccordionItem key={faq.question} value={`item-${index}`} className="overflow-hidden rounded-[22px] border-0 shadow-xl">
-              <AccordionTrigger className="bg-vtn-purple px-5 py-4 text-left text-sm font-black text-white hover:no-underline data-[state=open]:bg-[#4636e8]">
+            <AccordionItem key={faq.question} value={`item-${index}`} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
+              <AccordionTrigger className="bg-vtn-purple px-5 py-4 text-left text-sm font-extrabold text-white hover:no-underline data-[state=open]:bg-blue-800">
                 {faq.question}
               </AccordionTrigger>
-              <AccordionContent className="bg-white px-5 py-4 text-sm leading-7 text-[#4e4a61]">
+              <AccordionContent className="bg-white px-5 py-4 text-[15px] leading-7 text-slate-700">
                 {faq.answer}
               </AccordionContent>
             </AccordionItem>
@@ -42,7 +37,7 @@ export default function ContactPage() {
       <section className="py-14">
         <h2 className="section-title">Thông tin liên hệ</h2>
         <Container className="mt-8">
-          <div className="grid overflow-hidden rounded-[24px] bg-white shadow-xl lg:grid-cols-[1fr_1fr]">
+          <div className="grid overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm lg:grid-cols-[1fr_1fr]">
             <div className="min-h-[350px] bg-[#e8eef0]">
               <iframe
                 src="https://www.google.com/maps?q=154%2F30%20Ph%E1%BA%A1m%20V%C4%83n%20Hai%2C%20Ph%C6%B0%E1%BB%9Dng%20T%C3%A2n%20S%C6%A1n%20H%C3%B2a%2C%20TP.HCM&output=embed"
@@ -53,8 +48,8 @@ export default function ContactPage() {
               />
             </div>
             <div className="bg-vtn-dark p-7">
-              <h3 className="text-xl font-black text-white">Tại TP. HCM</h3>
-              <div className="mt-5 space-y-5 text-sm leading-7 text-white/85">
+              <h3 className="text-xl font-extrabold text-white">Tại TP. HCM</h3>
+              <div className="mt-5 space-y-5 text-[15px] leading-7 text-white/86">
                 <p>
                   <strong>Văn phòng tuyển sinh:</strong> 154/30/3 Phạm Văn Hai, Phường Tân
                   Sơn Hòa, Thành phố Hồ Chí Minh
@@ -75,7 +70,7 @@ export default function ContactPage() {
                     nhận hồ sơ trực tiếp tại địa chỉ này.
                   </span>
                 </p>
-                <div className="rounded-full bg-white/10 px-5 py-3 text-center text-sm font-black text-white">
+                <div className="rounded-full bg-vtn-lime px-5 py-3 text-center text-sm font-extrabold text-vtn-dark">
                   Hotline: 038.260.2840 (Phòng Đào tạo)
                 </div>
               </div>
@@ -85,17 +80,17 @@ export default function ContactPage() {
       </section>
 
       <section className="relative mx-auto mb-12 flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
-        <span className="text-sm font-black">Bạn cần hỗ trợ thêm</span>
+        <span className="text-sm font-extrabold text-vtn-dark">Bạn cần hỗ trợ thêm</span>
         <a
           href="mailto:hotro247@vietinhnguyen.com"
-          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#c8ee00]"
+          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Gửi email hỗ trợ"
         >
           <Mail className="h-5 w-5" />
         </a>
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#c8ee00]"
+          className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Mở chat hỗ trợ"
           onClick={openChat}
         >
@@ -103,7 +98,7 @@ export default function ContactPage() {
         </button>
         <button
           type="button"
-          className="flex min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white transition hover:bg-[#4636e8]"
+          className="flex min-h-11 min-w-[260px] items-center gap-2 rounded-full bg-vtn-purple px-4 py-2 text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={openChat}
           aria-label="Tìm thông tin"
         >
