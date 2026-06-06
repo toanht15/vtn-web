@@ -148,7 +148,7 @@ export default function HomePage() {
             />
             <Button
               size="icon"
-              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bce600]"
+              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bcd233]"
               onClick={openChat}
               aria-label="Mở tìm kiếm tư vấn"
               title="Mở tìm kiếm tư vấn"
@@ -173,7 +173,7 @@ export default function HomePage() {
                     style={{
                       width: i % 2 ? 22 : 18,
                       height: i % 2 ? 22 : 18,
-                      background: i % 3 === 0 ? "#c8f200" : i % 3 === 1 ? "#e5483d" : "#1e40af",
+                      background: i % 3 === 0 ? "#c7dd3c" : i % 3 === 1 ? "#e5483d" : "#1e40af",
                     }}
                   />
                   <span
@@ -261,7 +261,7 @@ export default function HomePage() {
                       key={item.id}
                       className={cn(
                         "has-tooltip max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
-                        university === index && "bg-white text-vtn-purple shadow-sm",
+                        university === index && "font-extrabold text-vtn-lime",
                       )}
                       onClick={() => setUniversity(index)}
                       title={`Chọn ${item.shortName.replace("\n", " ")}`}
