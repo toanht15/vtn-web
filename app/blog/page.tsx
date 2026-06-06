@@ -53,7 +53,7 @@ export default function BlogPage() {
               key={tab.id}
               className={cn(
                 "has-tooltip flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                activeId === tab.id && "rounded-full bg-white font-extrabold text-vtn-purple",
+                activeId === tab.id && "font-extrabold text-vtn-lime",
               )}
               onClick={() => setActiveId(tab.id)}
               title={`Lọc bài viết ${tab.label}`}

@@ -44,14 +44,14 @@ const iconRows = [
 function RocketStairsIllustration(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 520 360" fill="none" aria-hidden="true" {...props}>
-      <circle cx="214" cy="150" r="122" fill="#c8f200" />
+      <circle cx="214" cy="150" r="122" fill="#c7dd3c" />
       <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5">
         <path d="M132 291h224v-20h-190v-20h190v-20h-154v-20h154v-20h-119v-20h119v-20h-84v-20h84v-20h-50" />
         <path d="M145 223c-26 14-52 38-58 63 24-9 48-26 63-51" />
         <path d="M108 235c-22 2-44 15-58 35 19-4 35-2 49 6" />
         <path d="M96 267c-24 8-43 24-54 48 22-4 42-14 59-30" />
         <path d="M134 202l89-63c42-30 77-22 103 24-15 8-34 16-58 23l-91 28z" fill="#f1f6ff" />
-        <path d="M236 152c11-9 23-7 32 4 9 12 8 24-3 34-12 10-25 8-34-4-9-11-7-24 5-34z" fill="#c8f200" />
+        <path d="M236 152c11-9 23-7 32 4 9 12 8 24-3 34-12 10-25 8-34-4-9-11-7-24 5-34z" fill="#c7dd3c" />
         <path d="M171 211l-36 34 54-18" />
         <path d="M188 164l-45-1 33 32" />
         <path d="M227 123c-2-30 8-48 29-54 16 17 25 38 28 64" />
@@ -67,7 +67,7 @@ function RocketStairsIllustration(props: SVGProps<SVGSVGElement>) {
 function HandshakeIllustration(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 260 170" fill="none" aria-hidden="true" {...props}>
-      <circle cx="150" cy="84" r="68" fill="#c8f200" />
+      <circle cx="150" cy="84" r="68" fill="#c7dd3c" />
       <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="9">
         <path d="M37 49l36 18-31 63-36-18z" fill="#f1f6ff" />
         <path d="M221 49l-36 18 31 63 36-18z" fill="#f1f6ff" />

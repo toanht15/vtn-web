@@ -81,7 +81,7 @@ export default function CoursesPage() {
       headerContent={
         <Container className="hero-page-content flex-col gap-5">
           <h1 className="hero-page-title">Danh mục khoá học</h1>
-          <button className="has-tooltip tooltip-bottom inline-flex min-h-11 items-center gap-3 rounded-full bg-vtn-lime px-5 py-2 text-xs font-extrabold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] transition hover:-translate-y-0.5 hover:bg-[#bce600] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={openChat} title="Mở tìm kiếm khoá học" data-tooltip="Mở tìm kiếm khoá học">
+          <button className="has-tooltip tooltip-bottom inline-flex min-h-11 items-center gap-3 rounded-full bg-vtn-lime px-5 py-2 text-xs font-extrabold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] transition hover:-translate-y-0.5 hover:bg-[#bcd233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={openChat} title="Mở tìm kiếm khoá học" data-tooltip="Mở tìm kiếm khoá học">
             Khoá học muốn tìm
             <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-purple text-white">
               <Search className="h-3 w-3" />
@@ -101,7 +101,7 @@ export default function CoursesPage() {
                 key={item.id}
                 className={cn(
                   "has-tooltip h-[56px] w-[124px] shrink-0 border-l border-white/15 px-3 text-xs font-semibold leading-tight text-white/64 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                  categoryId === item.id && "bg-white/14 text-white shadow-[inset_0_-3px_0_#c8f200]",
+                  categoryId === item.id && "font-bold text-vtn-lime shadow-[inset_0_-3px_0_#c7dd3c]",
                 )}
                 onClick={() => setCategoryId(item.id)}
                 title={`Chọn ${item.label}`}
@@ -128,7 +128,7 @@ export default function CoursesPage() {
                 key={item.id}
                 className={cn(
                   "has-tooltip h-full min-w-[120px] shrink-0 whitespace-pre-line rounded-full px-4 text-xs font-semibold leading-tight text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                  universityId === item.id && "bg-white font-extrabold text-vtn-purple",
+                  universityId === item.id && "font-extrabold text-vtn-lime",
                 )}
                 onClick={() => setUniversityId(item.id)}
                 title={`Chọn ${item.shortName.replace("\n", " ")}`}
@@ -149,8 +149,8 @@ export default function CoursesPage() {
               <button
                 key={item.code}
                 className={cn(
-                  "has-tooltip h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/65 transition hover:bg-white/30 hover:text-vtn-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-purple",
-                  selectedCohort?.code === item.code && "bg-white font-extrabold text-vtn-dark shadow-sm",
+                  "has-tooltip h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/60 transition hover:bg-black/5 hover:text-vtn-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-purple",
+                  selectedCohort?.code === item.code && "bg-vtn-purple font-extrabold text-white shadow-[0_6px_16px_rgba(30,64,175,.38)]",
                 )}
                 onClick={() => setCohortCode(item.code)}
                 title={`Chọn khoá ${item.code}`}
@@ -289,7 +289,7 @@ export default function CoursesPage() {
                   <Label htmlFor="email" className="text-sm font-semibold text-white">Email</Label>
                   <Input id="email" name="email" type="email" required aria-invalid={isErrorStatus} className="mt-1.5 border-white/30 bg-white/10 text-white focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
                 </div>
-                <Button className="has-tooltip w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-[#bce600]" title="Gửi thông tin đăng ký" data-tooltip="Gửi đăng ký">GỬI ĐĂNG KÝ</Button>
+                <Button className="has-tooltip w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-[#bcd233]" title="Gửi thông tin đăng ký" data-tooltip="Gửi đăng ký">GỬI ĐĂNG KÝ</Button>
                 {status ? (
                   <p
                     className={cn("status-message", isErrorStatus ? "status-message-error" : "status-message-success")}

@@ -118,7 +118,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
             </p>
           )}
 
-          <Button className="has-tooltip mt-2 h-12 w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-[#bce600]" title="Gửi thông tin tư vấn" data-tooltip="Gửi tư vấn">
+          <Button className="has-tooltip mt-2 h-12 w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-[#bcd233]" title="Gửi thông tin tư vấn" data-tooltip="Gửi tư vấn">
             NHẬN TƯ VẤN NGAY
           </Button>
         </form>
