@@ -73,7 +73,7 @@ export default function BlogPage() {
                   alt={featured.title}
                   className="h-[260px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
                 />
-                <div className="mt-4 text-sm font-semibold text-vtn-purple">
+                <div className="mt-4 text-sm font-semibold text-vtn-blue">
                   {formatDate(featured.publishedAt)} · {categoryLabel(featured.categoryId)}
                 </div>
                 <h2 className="mt-2 text-[23px] font-bold leading-tight text-vtn-dark">
@@ -96,7 +96,7 @@ export default function BlogPage() {
                           <h3 className="mt-1 text-sm font-bold leading-snug">{post.title}</h3>
                         </div>
                         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime">
-                          <ChevronRight className="h-3.5 w-3.5 text-vtn-purple" strokeWidth={2.5} />
+                          <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
                         </span>
                       </div>
                     </Card>
@@ -115,7 +115,7 @@ export default function BlogPage() {
             </div>
 
             <aside>
-              <h2 className="text-[28px] font-extrabold text-vtn-purple">Ưu đãi hot</h2>
+              <h2 className="text-[28px] font-extrabold text-vtn-blue">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-5">
                 {hotOffers.map((offer) => (
                   <Link key={offer.slug} href={`/blog/${offer.slug}`}>

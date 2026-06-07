@@ -203,7 +203,7 @@ export default function HomePage() {
           <div className="grid items-stretch gap-5 lg:grid-cols-[196px_1fr]">
             <aside className="surface-card flex h-full flex-col self-stretch overflow-hidden rounded-2xl">
               <button
-                className="has-tooltip grid w-full shrink-0 place-items-center p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
+                className="has-tooltip grid w-full shrink-0 place-items-center p-2.5 text-vtn-blue transition hover:bg-vtn-lavender disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
                 disabled={sidebarOffset === 0}
                 aria-label="Xem nhóm khoá học phía trên"
@@ -220,7 +220,7 @@ export default function HomePage() {
                       key={category.id}
                       className={cn(
                         "flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
-                        sidebar === globalIndex ? "bg-vtn-lavender text-vtn-purple shadow-[inset_3px_0_0_#1e40af]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-dark",
+                        sidebar === globalIndex ? "bg-vtn-lavender text-vtn-blue shadow-[inset_3px_0_0_#1e40af]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-dark",
                       )}
                       onClick={() => setSidebar(globalIndex)}
                     >
@@ -230,7 +230,7 @@ export default function HomePage() {
                 })}
               </div>
               <button
-                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-purple transition hover:bg-vtn-lavender disabled:opacity-30"
+                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-blue transition hover:bg-vtn-lavender disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.min(categories.length - SIDEBAR_VISIBLE, v + 1))}
                 disabled={sidebarOffset >= categories.length - SIDEBAR_VISIBLE}
                 aria-label="Xem nhóm khoá học phía dưới"
@@ -244,7 +244,7 @@ export default function HomePage() {
             <Card className="surface-panel h-full min-w-0 overflow-hidden rounded-2xl">
               <div className="blue-panel flex min-w-0 items-center gap-2 p-3">
                 <button
-                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple active:translate-y-px disabled:opacity-40"
+                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-blue active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.max(0, v - 1))}
                   disabled={university === 0}
                   aria-label="Trường đại học trước"
@@ -268,7 +268,7 @@ export default function HomePage() {
                   ))}
                 </div>
                 <button
-                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-purple active:translate-y-px disabled:opacity-40"
+                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-blue active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.min(universities.length - 1, v + 1))}
                   disabled={university >= universities.length - 1}
                   aria-label="Trường đại học tiếp theo"
@@ -326,8 +326,8 @@ export default function HomePage() {
             <button
               key={tab.id}
               className={cn(
-                "rounded-full border border-vtn-purple/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-purple/35 hover:bg-vtn-lavender",
-                newsTab === index && "bg-vtn-purple text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-purple",
+                "rounded-full border border-vtn-blue/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-blue shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-blue/35 hover:bg-vtn-lavender",
+                newsTab === index && "bg-vtn-blue text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-blue",
               )}
               onClick={() => setNewsTab(index)}
             >

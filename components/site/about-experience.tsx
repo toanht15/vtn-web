@@ -35,13 +35,13 @@ const assistantLabels = [
 ]
 
 const communityPeople = [
-  { name: "Học viên", color: "#e5483d", x: "4%", y: "31%" },
-  { name: "Giảng viên", color: "#1e40af", x: "15%", y: "58%" },
-  { name: "Cộng tác viên", color: "#0f766e", x: "30%", y: "26%" },
-  { name: "Doanh nghiệp", color: "#f59e0b", x: "46%", y: "61%" },
-  { name: "Nhà trường", color: "#7c3aed", x: "62%", y: "33%" },
-  { name: "Tư vấn viên", color: "#db2777", x: "78%", y: "59%" },
-  { name: "Đối tác", color: "#16a34a", x: "90%", y: "28%" },
+  { name: "Học viên", color: "#1e40af", x: "4%", y: "31%" },
+  { name: "Giảng viên", color: "#2563eb", x: "15%", y: "58%" },
+  { name: "Cộng tác viên", color: "#3b82f6", x: "30%", y: "26%" },
+  { name: "Doanh nghiệp", color: "#60a5fa", x: "46%", y: "61%" },
+  { name: "Nhà trường", color: "#1e3a8a", x: "62%", y: "33%" },
+  { name: "Tư vấn viên", color: "#c7dd3c", x: "78%", y: "59%" },
+  { name: "Đối tác", color: "#0f172a", x: "90%", y: "28%" },
 ]
 
 const bentoCards = [

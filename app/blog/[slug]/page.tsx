@@ -93,7 +93,7 @@ export default function BlogPostPage() {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-vtn-purple/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)]"
+                      className="rounded-full border border-vtn-blue/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-blue shadow-[0_8px_20px_rgba(30,64,175,.08)]"
                     >
                       {tag}
                     </span>
@@ -113,7 +113,7 @@ export default function BlogPostPage() {
             </article>
 
             <aside>
-              <h2 className="text-[28px] font-extrabold text-vtn-purple">Ưu đãi hot</h2>
+              <h2 className="text-[28px] font-extrabold text-vtn-blue">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-5">
                 {hotOffers.map((offer) => (
                   <Link key={offer.slug} href={`/blog/${offer.slug}`}>
@@ -166,7 +166,7 @@ export default function BlogPostPage() {
                         <h3 className="mt-1 text-sm font-bold leading-snug">{related.title}</h3>
                       </div>
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime">
-                        <ChevronRight className="h-3.5 w-3.5 text-vtn-purple" strokeWidth={2.5} />
+                        <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
                       </span>
                     </div>
                   </Card>

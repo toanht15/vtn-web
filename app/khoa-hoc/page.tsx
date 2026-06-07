@@ -83,7 +83,7 @@ export default function CoursesPage() {
           <h1 className="hero-page-title">Danh mục khoá học</h1>
           <button className="inline-flex min-h-11 items-center gap-3 rounded-full bg-vtn-lime px-5 py-2 text-xs font-extrabold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] transition hover:-translate-y-0.5 hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={openChat}>
             Khoá học muốn tìm
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-purple text-white">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-blue text-white">
               <Search className="h-3 w-3" />
             </span>
           </button>
@@ -124,7 +124,7 @@ export default function CoursesPage() {
       <section className="py-12">
         <Container className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            {/* <div className="px-1 text-xs font-extrabold text-vtn-purple">Trường cấp chứng chỉ</div> */}
+            {/* <div className="px-1 text-xs font-extrabold text-vtn-blue">Trường cấp chứng chỉ</div> */}
             <div className="blue-panel no-scrollbar flex h-14 w-full items-center gap-1 overflow-x-auto rounded-full p-1 text-white">
               <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10" onClick={() => rotateUniversity(-1)} aria-label="Trường trước" title="Trường trước" data-tooltip="Trường trước">
                 <ChevronLeft className="h-4 w-4" />
@@ -147,7 +147,7 @@ export default function CoursesPage() {
             </div>
           </div>
           <div className="space-y-2">
-            {/* <div className="px-1 text-xs font-extrabold text-vtn-purple">Khoá khai giảng</div> */}
+            {/* <div className="px-1 text-xs font-extrabold text-vtn-blue">Khoá khai giảng</div> */}
             <div className="no-scrollbar flex h-14 w-full items-center gap-2 overflow-x-auto rounded-full border border-lime-300/70 bg-vtn-lime p-1 shadow-[0_12px_28px_rgba(30,64,175,.12)]">
               <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10" onClick={() => rotateCohort(-1)} aria-label="Khoá trước" title="Khoá trước" data-tooltip="Khoá trước">
                 <ChevronLeft className="h-4 w-4" />
@@ -156,8 +156,8 @@ export default function CoursesPage() {
                 <button
                   key={item.code}
                   className={cn(
-                    "h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/60 transition hover:bg-black/5 hover:text-vtn-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-purple",
-                    selectedCohort?.code === item.code && "bg-vtn-purple font-extrabold text-white shadow-[0_6px_16px_rgba(30,64,175,.38)]",
+                    "h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-dark/60 transition hover:bg-black/5 hover:text-vtn-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue",
+                    selectedCohort?.code === item.code && "bg-vtn-blue font-extrabold text-white shadow-[0_6px_16px_rgba(30,64,175,.38)]",
                   )}
                   onClick={() => setCohortCode(item.code)}
                 >
@@ -183,7 +183,7 @@ export default function CoursesPage() {
                     alt={selectedCourse.title}
                     className="h-[300px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
                   />
-                  <h2 className="mt-7 break-words text-[24px] font-extrabold leading-tight text-vtn-purple [overflow-wrap:anywhere]">
+                  <h2 className="mt-7 break-words text-[24px] font-extrabold leading-tight text-vtn-blue [overflow-wrap:anywhere]">
                     {selectedCourse.title} (Khóa {selectedCohort.code}) – Dự kiến khai giảng {formatDate(selectedCohort.startDate)}
                   </h2>
                   <div className="mt-5 space-y-2 text-[15px] leading-7 text-slate-700">
@@ -194,7 +194,7 @@ export default function CoursesPage() {
                   </div>
 
                   <button
-                    className="mt-6 rounded-full border border-vtn-purple/20 bg-white/90 px-5 py-2.5 text-xs font-extrabold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-purple/35 hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-6 rounded-full border border-vtn-blue/20 bg-white/90 px-5 py-2.5 text-xs font-extrabold text-vtn-blue shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-blue/35 hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-expanded={openInfo}
                     aria-controls="course-info"
                     onClick={() => setOpenInfo((value) => !value)}
@@ -213,7 +213,7 @@ export default function CoursesPage() {
                   </div>
 
                   <button
-                    className="mt-5 rounded-full border border-vtn-purple/20 bg-white/90 px-5 py-2.5 text-xs font-extrabold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-purple/35 hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-5 rounded-full border border-vtn-blue/20 bg-white/90 px-5 py-2.5 text-xs font-extrabold text-vtn-blue shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-blue/35 hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-expanded={openSyllabus}
                     aria-controls="course-syllabus"
                     onClick={() => setOpenSyllabus((value) => !value)}
@@ -312,7 +312,7 @@ export default function CoursesPage() {
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="flex flex-wrap items-center justify-between gap-8">
             <Button className="btn-red h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
-            <a className="inline-flex items-center gap-3 rounded-lg text-sm font-extrabold text-vtn-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#related">
+            <a className="inline-flex items-center gap-3 rounded-lg text-sm font-extrabold text-vtn-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#related">
               Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-lime"><ChevronRight className="h-4 w-4" /></span>
             </a>
           </div>
