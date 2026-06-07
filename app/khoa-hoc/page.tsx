@@ -93,8 +93,8 @@ export default function CoursesPage() {
       <section className="section-dark py-4">
         <Container className="space-y-2">
           <div className="flex items-center justify-between gap-4 px-1 text-xs font-extrabold text-white/80">
-            <span id="course-category-filter">Danh mục khoá học</span>
-            <span className="font-semibold text-white/45">Vuốt để xem thêm</span>
+            {/* <span id="course-category-filter">Danh mục khoá học</span> */}
+            {/* <span className="font-semibold text-white/45">Vuốt để xem thêm</span> */}
           </div>
           <div className="flex items-center gap-3 overflow-hidden">
             <button className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={() => rotateCategory(-1)} aria-label="Danh mục trước" title="Danh mục trước" data-tooltip="Danh mục trước">
@@ -124,7 +124,7 @@ export default function CoursesPage() {
       <section className="py-12">
         <Container className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <div className="px-1 text-xs font-extrabold text-vtn-purple">Trường cấp chứng chỉ</div>
+            {/* <div className="px-1 text-xs font-extrabold text-vtn-purple">Trường cấp chứng chỉ</div> */}
             <div className="blue-panel no-scrollbar flex h-14 w-full items-center gap-1 overflow-x-auto rounded-full p-1 text-white">
               <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10" onClick={() => rotateUniversity(-1)} aria-label="Trường trước" title="Trường trước" data-tooltip="Trường trước">
                 <ChevronLeft className="h-4 w-4" />
@@ -147,7 +147,7 @@ export default function CoursesPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <div className="px-1 text-xs font-extrabold text-vtn-purple">Khoá khai giảng</div>
+            {/* <div className="px-1 text-xs font-extrabold text-vtn-purple">Khoá khai giảng</div> */}
             <div className="no-scrollbar flex h-14 w-full items-center gap-2 overflow-x-auto rounded-full border border-lime-300/70 bg-vtn-lime p-1 shadow-[0_12px_28px_rgba(30,64,175,.12)]">
               <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10" onClick={() => rotateCohort(-1)} aria-label="Khoá trước" title="Khoá trước" data-tooltip="Khoá trước">
                 <ChevronLeft className="h-4 w-4" />
