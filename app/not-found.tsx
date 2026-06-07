@@ -1,0 +1,45 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { SitePageShell } from "@/components/site/site-page-shell"
+
+export const metadata: Metadata = {
+  title: "404 — Không tìm thấy trang",
+}
+
+export default function NotFound() {
+  return (
+    <SitePageShell
+      headerProps={{ logoVariant: "grid", lightLogo: true }}
+      headerContent={
+        <div className="hero-page-content">
+          <div className="mx-auto max-w-2xl">
+            <h1 className="hero-page-title">404</h1>
+            <p className="hero-page-subtitle">Không tìm thấy trang bạn cần</p>
+          </div>
+        </div>
+      }
+    >
+      <section className="py-16 text-center">
+        <p className="section-sub">
+          Có thể đường dẫn đã thay đổi hoặc trang không còn tồn tại. Bạn có thể quay
+          về trang chủ hoặc khám phá các khoá học của Việt Tinh Nguyên.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 px-4">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center rounded-full bg-vtn-lime px-6 py-3 text-sm font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime"
+          >
+            Về trang chủ
+          </Link>
+          <Link
+            href="/khoa-hoc"
+            className="inline-flex items-center justify-center rounded-full border border-vtn-purple/20 bg-white px-6 py-3 text-sm font-extrabold text-vtn-purple transition hover:border-vtn-purple/40 hover:bg-blue-50"
+          >
+            Xem khoá học
+          </Link>
+        </div>
+      </section>
+    </SitePageShell>
+  )
+}
