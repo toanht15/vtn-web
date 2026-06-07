@@ -103,26 +103,57 @@ export default function HomePage() {
   const { openModal } = useConsultModal()
   const { openChat } = useChatModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  // Khoá hiển thị ở homepage = khoá có hạn đăng ký gần nhất còn ở tương lai.
-  const [homeCourse] = useState(() => {
+  // Khoá mặc định = khoá có hạn đăng ký gần nhất còn ở tương lai.
+  const [defaultCourse] = useState(() => {
     const now = Date.now()
     const upcoming = courses
       .filter((c) => new Date(c.registrationDeadline).getTime() > now)
       .sort((a, b) => a.registrationDeadline.localeCompare(b.registrationDeadline))
     return upcoming[0] ?? courses[0]
   })
-  const homeCohort = homeCourse.cohorts[0]
-  const countdown = useCountdown(homeCourse.registrationDeadline)
   const sortedPosts = useMemo(
     () => [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     [],
   )
   const hotOffers = useMemo(() => blogPosts.filter((p) => p.hotOffer), [])
-  const [sidebar, setSidebar] = useState(0)
   const [sidebarOffset, setSidebarOffset] = useState(0)
   const SIDEBAR_VISIBLE = 6
-  const [university, setUniversity] = useState(0)
+  // Danh mục khoá học đang chọn (sidebar bên trái).
+  const [sidebar, setSidebar] = useState(() =>
+    Math.max(0, categories.findIndex((c) => c.id === defaultCourse.categoryId)),
+  )
+  // Trường đại học đang chọn (tab phía trên) — index trong danh sách trường có khoá thuộc danh mục.
+  const [university, setUniversity] = useState(() => {
+    const inCategory = courses.filter((c) => c.categoryId === defaultCourse.categoryId)
+    const available = universities.filter((u) => inCategory.some((c) => c.universityId === u.id))
+    return Math.max(0, available.findIndex((u) => u.id === defaultCourse.universityId))
+  })
   const [newsTab, setNewsTab] = useState(0)
+
+  const selectedCategory = categories[sidebar]
+  // Các khoá thuộc danh mục đang chọn, và các trường thực sự có khoá trong danh mục đó.
+  const coursesInCategory = useMemo(
+    () => courses.filter((c) => c.categoryId === selectedCategory.id),
+    [selectedCategory.id],
+  )
+  const availableUniversities = useMemo(
+    () => universities.filter((u) => coursesInCategory.some((c) => c.universityId === u.id)),
+    [coursesInCategory],
+  )
+  const universityIndex = Math.min(university, Math.max(0, availableUniversities.length - 1))
+  const selectedUniversity = availableUniversities[universityIndex]
+  const homeCourse =
+    coursesInCategory.find((c) => c.universityId === selectedUniversity?.id) ??
+    coursesInCategory[0] ??
+    defaultCourse
+  const homeCohort = homeCourse.cohorts[0]
+  const countdown = useCountdown(homeCourse.registrationDeadline)
+
+  // Đổi danh mục thì quay về trường đầu tiên có khoá trong danh mục đó.
+  const selectCategory = (index: number) => {
+    setSidebar(index)
+    setUniversity(0)
+  }
 
   const filteredNews = useMemo(() => {
     const tab = newsTabs[newsTab]
@@ -222,7 +253,7 @@ export default function HomePage() {
                         "flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
                         sidebar === globalIndex ? "bg-vtn-lavender text-vtn-blue shadow-[inset_3px_0_0_#1e40af]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-dark",
                       )}
-                      onClick={() => setSidebar(globalIndex)}
+                      onClick={() => selectCategory(globalIndex)}
                     >
                       {category.label}
                     </button>
@@ -246,7 +277,7 @@ export default function HomePage() {
                 <button
                   className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-blue active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.max(0, v - 1))}
-                  disabled={university === 0}
+                  disabled={universityIndex === 0}
                   aria-label="Trường đại học trước"
                   title="Trường đại học trước"
                   data-tooltip="Trường trước"
@@ -254,12 +285,12 @@ export default function HomePage() {
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1">
-                  {universities.map((item, index) => (
+                  {availableUniversities.map((item, index) => (
                     <button
                       key={item.id}
                       className={cn(
                         "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
-                        university === index && "font-extrabold text-vtn-lime",
+                        universityIndex === index && "font-extrabold text-vtn-lime",
                       )}
                       onClick={() => setUniversity(index)}
                     >
@@ -269,8 +300,8 @@ export default function HomePage() {
                 </div>
                 <button
                   className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-blue active:translate-y-px disabled:opacity-40"
-                  onClick={() => setUniversity((v) => Math.min(universities.length - 1, v + 1))}
-                  disabled={university >= universities.length - 1}
+                  onClick={() => setUniversity((v) => Math.min(availableUniversities.length - 1, v + 1))}
+                  disabled={universityIndex >= availableUniversities.length - 1}
                   aria-label="Trường đại học tiếp theo"
                   title="Trường đại học tiếp theo"
                   data-tooltip="Trường tiếp theo"
