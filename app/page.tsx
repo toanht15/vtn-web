@@ -148,7 +148,7 @@ export default function HomePage() {
             />
             <Button
               size="icon"
-              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bcd233]"
+              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-dark hover:bg-vtn-lime-deep"
               onClick={openChat}
               aria-label="Mở tìm kiếm tư vấn"
               title="Mở tìm kiếm tư vấn"

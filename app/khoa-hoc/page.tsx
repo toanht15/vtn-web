@@ -81,7 +81,7 @@ export default function CoursesPage() {
       headerContent={
         <Container className="hero-page-content flex-col gap-5">
           <h1 className="hero-page-title">Danh mục khoá học</h1>
-          <button className="inline-flex min-h-11 items-center gap-3 rounded-full bg-vtn-lime px-5 py-2 text-xs font-extrabold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] transition hover:-translate-y-0.5 hover:bg-[#bcd233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={openChat}>
+          <button className="inline-flex min-h-11 items-center gap-3 rounded-full bg-vtn-lime px-5 py-2 text-xs font-extrabold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] transition hover:-translate-y-0.5 hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={openChat}>
             Khoá học muốn tìm
             <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-purple text-white">
               <Search className="h-3 w-3" />
@@ -121,7 +121,7 @@ export default function CoursesPage() {
         </Container>
       </section>
 
-      <section className="py-8">
+      <section className="py-12">
         <Container className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <div className="px-1 text-xs font-extrabold text-vtn-purple">Trường cấp chứng chỉ</div>
@@ -292,7 +292,7 @@ export default function CoursesPage() {
                   <Label htmlFor="email" className="text-sm font-semibold text-white">Email *</Label>
                   <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-1.5 border-white/30 bg-white/10 text-white focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
                 </div>
-                <Button className="w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-[#bcd233]">GỬI ĐĂNG KÝ</Button>
+                <Button className="w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-vtn-lime-deep">GỬI ĐĂNG KÝ</Button>
                 {status ? (
                   <p
                     className={cn("status-message", isErrorStatus ? "status-message-error" : "status-message-success")}

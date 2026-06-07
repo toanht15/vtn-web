@@ -63,7 +63,7 @@ export default function BlogPage() {
         </div>
       </section>
 
-      <section className="relative py-10">
+      <section className="relative py-12">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <div>
@@ -125,7 +125,7 @@ export default function BlogPage() {
               </div>
 
               <div className="mt-8 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark">
                   <Bot className="h-5 w-5" />
                 </span>
                 <div
