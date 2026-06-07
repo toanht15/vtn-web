@@ -1,5 +1,13 @@
 import type { Category, Course, University } from "@/lib/types"
 
+const courseImages = {
+  admin: "/images/generated/course-admin-office.jpg",
+  classroom: "/images/generated/course-classroom.jpg",
+  language: "/images/generated/course-online-language.jpg",
+  psychology: "/images/generated/course-psychology-skills.jpg",
+  teachers: "/images/generated/course-teachers.jpg",
+} as const
+
 export const categories: Category[] = [
   { id: "van-thu-luu-tru", label: "Văn thư lưu trữ" },
   { id: "bao-chi", label: "Báo chí" },
@@ -60,7 +68,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Bồi dưỡng nghiệp vụ văn thư – lưu trữ cho cán bộ đang công tác tại cơ quan, tổ chức hành chính sự nghiệp.",
-    image: "https://picsum.photos/seed/course-vanthu/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-07-10",
     instructors:
       "**Giảng viên:** ThS. Hoàng Quang Trường, ThS. Lê Thị Thái, ThS. Nguyễn Trọng Tín, ThS. Nguyễn Hoài An.",
@@ -92,7 +100,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Trang bị kỹ năng viết tin, bài, phỏng vấn và sản xuất nội dung truyền thông hiện đại.",
-    image: "https://picsum.photos/seed/course-baochi/900/600",
+    image: courseImages.classroom,
     registrationDeadline: "2026-05-20",
     instructors: "**Giảng viên:** TS. Trần Minh Hải, ThS. Phạm Thu Hương, Nhà báo Lê Quốc Bảo.",
     info: [
@@ -118,7 +126,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Bồi dưỡng năng lực tư vấn, hỗ trợ tâm lý cho học sinh trong trường học.",
-    image: "https://picsum.photos/seed/course-tamly/900/600",
+    image: courseImages.psychology,
     registrationDeadline: "2026-07-05",
     instructors: "**Giảng viên:** PGS.TS Nguyễn Văn Tường, TS. Phan Công Khanh, TS. Hồ Văn Phúc.",
     info: [
@@ -145,7 +153,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Nghiệp vụ kế toán theo chế độ kế toán hành chính sự nghiệp dành cho trường học.",
-    image: "https://picsum.photos/seed/course-ketoantruong/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-04-30",
     instructors: "**Giảng viên:** ThS. Đỗ Thị Lan, ThS. Vũ Hồng Phúc.",
     info: [
@@ -171,7 +179,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Tổ chức hoạt động trải nghiệm và hoạt động giáo dục ngoài giờ gắn với giá trị sống – kỹ năng sống.",
-    image: "https://picsum.photos/seed/course-kynangsong/900/600",
+    image: courseImages.psychology,
     registrationDeadline: "2026-06-26",
     instructors:
       "**Giảng viên:** PGS.TS Nguyễn Văn Tường, TS. Nguyễn Viên Thông, TS. Phan Công Khanh, TS. Khổng Quang, TS. Hồ Văn Phúc.",
@@ -203,7 +211,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Chương trình bồi dưỡng tiêu chuẩn ngạch chuyên viên cho cán bộ, công chức, viên chức.",
-    image: "https://picsum.photos/seed/course-chuyenvien/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-07-20",
     instructors: "**Giảng viên:** TS. Nguyễn Đức Anh, ThS. Trần Bảo Long.",
     info: [
@@ -229,7 +237,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Chương trình bồi dưỡng tiêu chuẩn ngạch chuyên viên chính dành cho cán bộ quản lý.",
-    image: "https://picsum.photos/seed/course-cvchinh/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-05-10",
     instructors: "**Giảng viên:** PGS.TS Lê Minh Quân, TS. Đặng Thị Hồng.",
     info: [
@@ -255,7 +263,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Bồi dưỡng tiêu chuẩn chức danh nghề nghiệp ngạch kế toán viên.",
-    image: "https://picsum.photos/seed/course-ketoanvien/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-08-01",
     instructors: "**Giảng viên:** ThS. Nguyễn Thị Mai, ThS. Bùi Quang Khải.",
     info: [
@@ -281,7 +289,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Nâng cao năng lực quản lý cho cán bộ quản lý cơ sở giáo dục các cấp.",
-    image: "https://picsum.photos/seed/course-quanlygd/900/600",
+    image: courseImages.teachers,
     registrationDeadline: "2026-07-15",
     instructors: "**Giảng viên:** PGS.TS Trần Thị Hương, TS. Lê Hoàng Nam.",
     info: [
@@ -307,7 +315,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Bồi dưỡng nghiệp vụ sư phạm cho giảng viên, giáo viên các cấp và giáo dục nghề nghiệp.",
-    image: "https://picsum.photos/seed/course-supham/900/600",
+    image: courseImages.teachers,
     registrationDeadline: "2026-07-20",
     instructors: "**Giảng viên:** PGS.TS Nguyễn Thị Bình, TS. Hoàng Văn Cường.",
     info: [
@@ -337,7 +345,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Luyện thi và cấp chứng chỉ năng lực tiếng Anh theo khung năng lực ngoại ngữ 6 bậc.",
-    image: "https://picsum.photos/seed/course-tienganh/900/600",
+    image: courseImages.language,
     registrationDeadline: "2026-05-30",
     instructors: "**Giảng viên:** ThS. Nguyễn Khánh Vy, ThS. Trần Đức Thịnh.",
     info: [
@@ -363,7 +371,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Trang bị kiến thức và kỹ năng quản trị nguồn nhân lực cho cán bộ phụ trách nhân sự.",
-    image: "https://picsum.photos/seed/course-nhansu/900/600",
+    image: courseImages.classroom,
     registrationDeadline: "2026-08-10",
     instructors: "**Giảng viên:** TS. Phạm Hữu Nghĩa, ThS. Ngô Thanh Huyền.",
     info: [
@@ -389,7 +397,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Khóa văn thư – lưu trữ do Trường ĐH KHXH&NV Hà Nội cấp chứng chỉ, lịch học đa dạng theo nhiều đợt.",
-    image: "https://picsum.photos/seed/course-vanthu-hn/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-07-25",
     instructors: "**Giảng viên:** TS. Lê Thị Hồng, ThS. Nguyễn Bá Cường, ThS. Đỗ Mạnh Hà.",
     info: [
@@ -419,7 +427,7 @@ export const courses: Course[] = [
     universityId: "dh-noi-vu",
     summary:
       "Khóa chuyên sâu về quản lý hồ sơ và lưu trữ tài liệu, do Trường Đại học Nội vụ Hà Nội cấp chứng chỉ.",
-    image: "https://picsum.photos/seed/course-vanthu-noivu/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-07-12",
     instructors: "**Giảng viên:** PGS.TS Nguyễn Thị Kim Bình, TS. Trần Văn Quý, ThS. Lê Hồng Sơn.",
     info: [
@@ -450,7 +458,7 @@ export const courses: Course[] = [
     universityId: "dh-sai-gon",
     summary:
       "Khóa nhập môn văn thư – lưu trữ cho người mới, do Trường Đại học Sài Gòn cấp chứng chỉ. Khóa nhập môn văn thư – lưu trữ cho người mới, do Trường Đại học Sài Gòn cấp chứng chỉ.",
-    image: "https://picsum.photos/seed/course-vanthu-saigon/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-06-18",
     instructors: "**Giảng viên:** ThS. Phạm Thị Ngọc, ThS. Đoàn Minh Trí.",
     info: [
@@ -478,7 +486,7 @@ export const courses: Course[] = [
     universityId: "dh-vinh",
     summary:
       "Khóa nâng cao dành cho cán bộ lưu trữ khu vực miền Trung, do Trường Đại học Vinh cấp chứng chỉ.",
-    image: "https://picsum.photos/seed/course-vanthu-vinh/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-08-08",
     instructors: "**Giảng viên:** TS. Hoàng Đình Phú, ThS. Nguyễn Thị Hoa.",
     info: [
@@ -506,7 +514,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Khóa nghiệp vụ sư phạm do Trường ĐH KHXH&NV TP.HCM cấp chứng chỉ, nhiều đợt khai giảng trong năm.",
-    image: "https://picsum.photos/seed/course-supham-hcm/900/600",
+    image: courseImages.teachers,
     registrationDeadline: "2026-07-18",
     instructors: "**Giảng viên:** PGS.TS Trần Văn Hùng, TS. Lê Thị Mỹ Dung, ThS. Phạm Quốc Toản.",
     info: [
@@ -537,7 +545,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Khóa luyện thi bậc B1 – B2 do Trường ĐH KHXH&NV Hà Nội cấp chứng chỉ, nhiều khung giờ học.",
-    image: "https://picsum.photos/seed/course-tienganh-b2/900/600",
+    image: courseImages.language,
     registrationDeadline: "2026-06-20",
     instructors: "**Giảng viên:** ThS. Hoàng Thị Lan, ThS. Nguyễn Tuấn Kiệt.",
     info: [
@@ -565,7 +573,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Khóa tâm lý học đường do Trường ĐH KHXH&NV Hà Nội cấp chứng chỉ.",
-    image: "https://picsum.photos/seed/course-tamly-hn/900/600",
+    image: courseImages.psychology,
     registrationDeadline: "2026-04-15",
     instructors: "**Giảng viên:** PGS.TS Đinh Thị Kim Thoa, TS. Nguyễn Hữu Long.",
     info: [
@@ -592,7 +600,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Khóa quản lý giáo dục do Trường ĐH KHXH&NV Hà Nội cấp chứng chỉ, dành cho cán bộ quản lý các cấp.",
-    image: "https://picsum.photos/seed/course-quanlygd-hn/900/600",
+    image: courseImages.teachers,
     registrationDeadline: "2026-08-05",
     instructors: "**Giảng viên:** PGS.TS Nguyễn Thị Mỹ Lộc, TS. Trần Anh Tuấn.",
     info: [
@@ -620,7 +628,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Khóa kế toán viên do Trường ĐH KHXH&NV Hà Nội cấp chứng chỉ.",
-    image: "https://picsum.photos/seed/course-ketoanvien-hn/900/600",
+    image: courseImages.admin,
     registrationDeadline: "2026-09-01",
     instructors: "**Giảng viên:** ThS. Trần Thị Hằng, ThS. Lê Văn Đức.",
     info: [

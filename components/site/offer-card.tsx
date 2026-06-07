@@ -14,7 +14,7 @@ export function OfferCard({ title, imageUrl, tooltipTitle, className, onClick, o
   return (
     <Card
       className={cn(
-        "group flex h-full min-h-[316px] flex-col overflow-hidden rounded-2xl border-blue-100/80 bg-white/95 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-1 hover:border-blue-300/70 hover:shadow-[0_18px_42px_rgba(30,64,175,.16)]",
+        "group flex h-full min-h-[316px] flex-col overflow-hidden rounded-2xl border-blue-100/80 bg-white/95 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-blue-300/70 hover:shadow-[0_14px_32px_rgba(30,64,175,.14)]",
         onClick && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className,
       )}

@@ -294,7 +294,7 @@
     font-size: clamp(32px, 5vw, 52px);
     font-weight: 900;
     line-height: 1.02;
-    letter-spacing: -0.015em;
+    letter-spacing: 0;
     text-wrap: balance;
     text-shadow: 0 14px 34px rgba(16, 39, 102, 0.38);
   }
@@ -326,7 +326,7 @@
     font-size: clamp(25px, 3vw, 36px);
     font-weight: 900;
     line-height: 1.08;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     text-align: center;
     text-wrap: balance;
   }
@@ -455,11 +455,11 @@
   .interactive-lift:hover {
     border-color: rgba(30, 64, 175, 0.24);
     box-shadow: var(--vtn-shadow), var(--vtn-highlight);
-    transform: translateY(-4px);
+    transform: translateY(-2px);
   }
 
   .interactive-lift:active {
-    transform: translateY(-2px) scale(0.995);
+    transform: translateY(-1px) scale(0.995);
   }
 
   .tabular {
@@ -989,6 +989,22 @@
 
   .mobile-drawer {
     animation: none;
+  }
+
+  .interactive-lift,
+  .btn-lime,
+  .btn-red,
+  .site-nav a,
+  .social-btn {
+    transition: none;
+  }
+
+  .interactive-lift:hover,
+  .btn-lime:hover,
+  .btn-red:hover,
+  .site-nav a:hover,
+  .social-btn:hover {
+    transform: none;
   }
 }
 

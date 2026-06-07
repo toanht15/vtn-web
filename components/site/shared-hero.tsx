@@ -41,7 +41,7 @@ export function SharedHero({
         src="/images/hero-education.png"
         alt=""
         fill
-        priority={variant === "home"}
+        priority
         sizes="100vw"
         className="shared-hero-image"
       />

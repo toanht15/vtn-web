@@ -38,12 +38,12 @@ const stats = [
 ]
 
 const learningSteps = [
-  { seed: "step1", label: "Đăng ký trực tuyến" },
-  { seed: "step2", label: "Tư vấn lộ trình" },
-  { seed: "step3", label: "Nộp hồ sơ" },
-  { seed: "step4", label: "Nhận lịch học" },
-  { seed: "step5", label: "Tham gia học" },
-  { seed: "step6", label: "Nhận chứng chỉ" },
+  { seed: "step1", label: "Đăng ký trực tuyến", image: "/images/generated/blog-enrollment-offer.jpg" },
+  { seed: "step2", label: "Tư vấn lộ trình", image: "/images/generated/course-psychology-skills.jpg" },
+  { seed: "step3", label: "Nộp hồ sơ", image: "/images/generated/course-admin-office.jpg" },
+  { seed: "step4", label: "Nhận lịch học", image: "/images/generated/blog-education-news.jpg" },
+  { seed: "step5", label: "Tham gia học", image: "/images/generated/course-classroom.jpg" },
+  { seed: "step6", label: "Nhận chứng chỉ", image: "/images/generated/about-learner.jpg" },
 ]
 
 function useCountdown(targetDate: string) {
@@ -219,12 +219,10 @@ export default function HomePage() {
                     <button
                       key={category.id}
                       className={cn(
-                        "has-tooltip flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
+                        "flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
                         sidebar === globalIndex ? "bg-vtn-lavender text-vtn-purple shadow-[inset_3px_0_0_#1e40af]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-dark",
                       )}
                       onClick={() => setSidebar(globalIndex)}
-                      title={`Xem khoá học ${category.label}`}
-                      data-tooltip={`Xem ${category.label}`}
                     >
                       {category.label}
                     </button>
@@ -260,12 +258,10 @@ export default function HomePage() {
                     <button
                       key={item.id}
                       className={cn(
-                        "has-tooltip max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
+                        "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
                         university === index && "font-extrabold text-vtn-lime",
                       )}
                       onClick={() => setUniversity(index)}
-                      title={`Chọn ${item.shortName.replace("\n", " ")}`}
-                      data-tooltip={`Chọn ${item.shortName.replace("\n", " ")}`}
                     >
                       {item.shortName.replace("\n", " ")}
                     </button>
@@ -299,10 +295,8 @@ export default function HomePage() {
                   </div>
                   <div className="mt-6 grid gap-3 sm:inline-grid sm:grid-cols-[auto_auto] sm:items-center sm:gap-4">
                     <Button
-                      className="has-tooltip btn-red h-auto justify-self-start"
+                      className="btn-red h-auto justify-self-start"
                       onClick={openModal}
-                      title="Nhận tư vấn về khoá học này"
-                      data-tooltip="Nhận tư vấn về khoá học này"
                     >
                       NHẬN TƯ VẤN NGAY
                     </Button>
@@ -332,12 +326,10 @@ export default function HomePage() {
             <button
               key={tab.id}
               className={cn(
-                "has-tooltip rounded-full border border-vtn-purple/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-purple/35 hover:bg-vtn-lavender",
+                "rounded-full border border-vtn-purple/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-purple shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-purple/35 hover:bg-vtn-lavender",
                 newsTab === index && "bg-vtn-purple text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-purple",
               )}
               onClick={() => setNewsTab(index)}
-              title={`Lọc tin ${tab.label}`}
-              data-tooltip={`Lọc tin ${tab.label}`}
             >
               {tab.label}
             </button>
@@ -366,7 +358,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button asChild className="has-tooltip btn-red h-auto" title="Xem tất cả tin tức" data-tooltip="Đi tới trang Blog">
+            <Button asChild className="btn-red h-auto">
               <Link href="/blog">Xem thêm</Link>
             </Button>
           </div>
@@ -382,10 +374,8 @@ export default function HomePage() {
                 key={offer.slug}
                 title={offer.title}
                 imageUrl={offer.image}
-                className="has-tooltip"
-                tooltipTitle={`Mở ưu đãi ${offer.title}`}
+                className=""
                 aria-label={`Mở ưu đãi ${offer.title}`}
-                data-tooltip="Mở chi tiết ưu đãi"
                 onClick={() => setSelectedPost(offer)}
               />
             ))}
@@ -421,7 +411,7 @@ export default function HomePage() {
             {learningSteps.map((item) => (
               <div key={item.seed} className="interactive-lift surface-card relative h-[340px] min-w-0 overflow-hidden rounded-2xl">
                 <img
-                  src={`https://picsum.photos/seed/${item.seed}/500/720`}
+                  src={item.image}
                   alt={item.label}
                   className="h-full w-full object-cover"
                 />

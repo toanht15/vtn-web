@@ -52,12 +52,10 @@ export default function BlogPage() {
             <button
               key={tab.id}
               className={cn(
-                "has-tooltip flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
+                "flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
                 activeId === tab.id && "font-extrabold text-vtn-lime",
               )}
               onClick={() => setActiveId(tab.id)}
-              title={`Lọc bài viết ${tab.label}`}
-              data-tooltip={`Lọc ${tab.label}`}
             >
               {tab.label}
             </button>
@@ -110,7 +108,7 @@ export default function BlogPage() {
               </div>
 
               <div className="mt-8 text-center">
-                <Button asChild className="has-tooltip btn-red h-auto" title="Xem thêm tin tức" data-tooltip="Xem thêm tin tức">
+                <Button asChild className="btn-red h-auto">
                   <Link href="/blog">Xem thêm</Link>
                 </Button>
               </div>
@@ -131,12 +129,10 @@ export default function BlogPage() {
                   <Bot className="h-5 w-5" />
                 </span>
                 <div
-                  className="has-tooltip blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
+                  className="blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
                   onClick={openChat}
                   role="button"
                   tabIndex={0}
-                  title="Mở chat tìm thông tin"
-                  data-tooltip="Mở chat tìm thông tin"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault()

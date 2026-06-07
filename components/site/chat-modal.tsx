@@ -5,6 +5,7 @@ import { Send, X } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { useDialogFocus } from "@/components/site/use-dialog-focus"
 
 type Message = { role: "bot" | "user"; text: string }
 
@@ -33,7 +34,9 @@ export function ChatModalProvider({ children }: { children: ReactNode }) {
 function ChatModalUI({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([WELCOME])
   const [input, setInput] = useState("")
+  const inputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -59,7 +62,14 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="surface-panel relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-2xl">
+      <div
+        ref={dialogRef}
+        className="surface-panel relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Chat tư vấn"
+        tabIndex={-1}
+      >
         <button
           className="has-tooltip absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-purple/25 bg-white/85 text-vtn-purple transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onClose}
@@ -91,6 +101,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
         <div className="p-4 pt-0">
           <div className="flex items-center gap-2 rounded-full border border-vtn-purple/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(30,64,175,.1)]">
             <Input
+              ref={inputRef}
               className="border-0 bg-transparent px-0 text-sm shadow-none placeholder:text-vtn-dark/45 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
               placeholder="Nhập thông tin bạn muốn hỏi"
               value={input}

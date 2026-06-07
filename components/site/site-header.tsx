@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react"
 import { navItems } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 import { LogoMark } from "@/components/site/icons"
+import { useDialogFocus } from "@/components/site/use-dialog-focus"
 
 export type SiteHeaderProps = {
   logoVariant?: "mark" | "grid"
@@ -24,17 +25,7 @@ export function SiteHeader({
   const [menuOpen, setMenuOpen] = useState(false)
   const isHero = variant === "hero"
   const isLight = lightLogo || isHero
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false) }
-    document.addEventListener("keydown", onKey)
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.removeEventListener("keydown", onKey)
-      document.body.style.overflow = ""
-    }
-  }, [menuOpen])
+  const menuDialogRef = useDialogFocus<HTMLDivElement>(menuOpen, () => setMenuOpen(false))
 
   return (
     <>
@@ -82,10 +73,12 @@ export function SiteHeader({
       {menuOpen && (
         <div
           id="mobile-menu"
+          ref={menuDialogRef}
           className="fixed inset-0 z-50 flex"
           role="dialog"
           aria-modal="true"
           aria-label="Menu điều hướng"
+          tabIndex={-1}
         >
           {/* Backdrop */}
           <div
