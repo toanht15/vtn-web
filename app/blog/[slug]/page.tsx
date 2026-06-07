@@ -45,9 +45,7 @@ export default function BlogPostPage() {
         <Container className="hero-page-content relative">
           <Link
             href="/blog"
-            className="has-tooltip tooltip-bottom absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime sm:left-0 sm:top-4"
-            title="Quay lại trang Blog"
-            data-tooltip="Quay lại Blog"
+            className="absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime sm:left-0 sm:top-4"
           >
             <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -129,12 +127,10 @@ export default function BlogPostPage() {
                   <Bot className="h-5 w-5" />
                 </span>
                 <div
-                  className="has-tooltip blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
+                  className="blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
                   onClick={openChat}
                   role="button"
                   tabIndex={0}
-                  title="Mở chat tìm thông tin"
-                  data-tooltip="Mở chat tìm thông tin"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault()
@@ -178,7 +174,7 @@ export default function BlogPostPage() {
               ))}
             </div>
             <div className="mt-8 text-center">
-              <Button asChild className="has-tooltip btn-red h-auto" title="Xem thêm bài viết" data-tooltip="Xem thêm bài viết">
+              <Button asChild className="btn-red h-auto">
                 <Link href="/blog">Xem thêm</Link>
               </Button>
             </div>

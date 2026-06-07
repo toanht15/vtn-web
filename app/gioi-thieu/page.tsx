@@ -88,7 +88,7 @@ export default function AboutPage() {
       headerContent={
         <div className="hero-page-content">
           <div className="mx-auto max-w-3xl">
-            <Link href="/" className="has-tooltip tooltip-bottom inline-flex items-center gap-2 rounded-lg text-xs font-bold text-white/85 transition hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" title="Quay lại trang chủ" data-tooltip="Quay lại trang chủ">
+            <Link href="/" className="inline-flex items-center gap-2 rounded-lg text-xs font-bold text-white/85 transition hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-lime">
                 <ArrowLeft className="h-4 w-4" />
               </span>
@@ -141,13 +141,13 @@ export default function AboutPage() {
 
           <div className="grid gap-8">
             {[
-              { seed: "about1", alt: "Không gian học tập" },
-              { seed: "about2", alt: "Lớp học trực tuyến" },
-              { seed: "about3", alt: "Cộng đồng học viên" },
+              { src: "/images/generated/course-classroom.jpg", alt: "Không gian học tập" },
+              { src: "/images/generated/course-online-language.jpg", alt: "Lớp học trực tuyến" },
+              { src: "/images/generated/course-teachers.jpg", alt: "Cộng đồng học viên" },
             ].map((item) => (
               <img
-                key={item.seed}
-                src={`https://picsum.photos/seed/${item.seed}/570/860`}
+                key={item.src}
+                src={item.src}
                 alt={item.alt}
                 className="h-[430px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
               />
@@ -181,7 +181,7 @@ export default function AboutPage() {
             </p>
           </div>
           <img
-            src="https://picsum.photos/seed/about4/570/860"
+            src="/images/generated/about-learner.jpg"
             alt="Học viên Việt Tinh Nguyên"
             className="h-[430px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
           />
@@ -196,7 +196,7 @@ export default function AboutPage() {
               <GlobeIcon className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
-          <ConsultButton className="has-tooltip rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]" title="Nhận tư vấn tuyển sinh" data-tooltip="Nhận tư vấn">
+          <ConsultButton className="rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]">
             NHẬN TƯ VẤN NGAY
           </ConsultButton>
         </div>
