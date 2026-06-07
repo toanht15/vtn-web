@@ -20,11 +20,11 @@ export function SiteFooter() {
                 tục mở lớp.
               </p>
               <div className="footer-social">
-                <a className="social-btn" href="https://www.facebook.com/vietinhnguyen" target="_blank" rel="noopener noreferrer" aria-label="Facebook Việt Tinh Nguyên">
-                  <FacebookIcon className="h-[13px] w-[13px]" strokeWidth={2} />
+                <a className="social-btn flex items-center justify-center" href="https://www.facebook.com/vietinhnguyen" target="_blank" rel="noopener noreferrer" aria-label="Facebook Việt Tinh Nguyên">
+                  <FacebookIcon className="block h-[17px] w-[17px]" />
                 </a>
-                <a className="social-btn" href="https://www.viettinhnguyen.vn" target="_blank" rel="noopener noreferrer" aria-label="Website Việt Tinh Nguyên">
-                  <GlobeIcon className="h-[13px] w-[13px]" strokeWidth={2} />
+                <a className="social-btn flex items-center justify-center" href="https://www.viettinhnguyen.vn" target="_blank" rel="noopener noreferrer" aria-label="Website Việt Tinh Nguyên">
+                  <GlobeIcon className="block h-[17px] w-[17px]" strokeWidth={2.1} />
                 </a>
               </div>
             </div>
@@ -60,7 +60,7 @@ export function SiteFooter() {
                 Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
                 của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]">
+              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-vtn-red-deep">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>

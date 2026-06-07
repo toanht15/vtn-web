@@ -114,7 +114,7 @@ export default function AboutPage() {
           <RocketStairsIllustration className="absolute left-1/2 top-8 h-[280px] w-[420px] -translate-x-1/2 text-vtn-purple sm:left-auto sm:right-[-170px] sm:top-8 sm:h-[430px] sm:w-[650px] sm:translate-x-0" />
 
           <div className="absolute bottom-0 left-0 right-0 grid items-end gap-5 pb-2 sm:bottom-5 sm:grid-cols-[140px_1fr] sm:gap-8 sm:pb-0">
-            <p className="ml-6 max-w-[260px] text-xs font-bold leading-snug text-slate-700 sm:ml-0 sm:max-w-[150px]">
+            <p className="ml-6 max-w-[260px] text-xs font-bold leading-snug text-slate-600 sm:ml-0 sm:max-w-[150px]">
               Nhiều khóa học đến từ các đối tác uy tín phục vụ theo nhu cầu thực tế
             </p>
             <div className="grid max-w-[420px] grid-cols-4 gap-3 px-6 sm:grid-cols-6 sm:px-0">
@@ -187,7 +187,7 @@ export default function AboutPage() {
           />
         </section>
 
-        <div className="mt-24 flex items-center justify-between">
+        <div className="mt-20 flex items-center justify-between">
           <div className="flex gap-3 text-vtn-purple">
             <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-vtn-purple">
               <FacebookIcon className="h-4 w-4" strokeWidth={2} />
@@ -196,7 +196,7 @@ export default function AboutPage() {
               <GlobeIcon className="h-4 w-4" strokeWidth={2} />
             </span>
           </div>
-          <ConsultButton className="rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-[#d63b32]">
+          <ConsultButton className="rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-vtn-red-deep">
             NHẬN TƯ VẤN NGAY
           </ConsultButton>
         </div>

@@ -47,7 +47,7 @@ export default function BlogPostPage() {
             href="/blog"
             className="absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime sm:left-0 sm:top-4"
           >
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-lime text-vtn-dark">
               <ChevronLeft className="h-3.5 w-3.5" />
             </span>
             Trang trước
@@ -68,7 +68,7 @@ export default function BlogPostPage() {
         </Container>
       }
     >
-      <section className="relative py-10">
+      <section className="relative py-12">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <article>
@@ -123,7 +123,7 @@ export default function BlogPostPage() {
               </div>
 
               <div className="mt-8 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark">
                   <Bot className="h-5 w-5" />
                 </span>
                 <div
@@ -152,7 +152,7 @@ export default function BlogPostPage() {
       </section>
 
       {relatedPosts.length > 0 && (
-        <section className="py-10">
+        <section className="py-12">
           <h2 className="section-title">Bài viết liên quan</h2>
           <Container className="mt-8">
             <div className="grid gap-5 md:grid-cols-3">

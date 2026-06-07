@@ -26,7 +26,9 @@
   --color-vtn-lavender: #eef5ff;
   --color-vtn-purple: #1e40af;
   --color-vtn-lime: #c7dd3c;
+  --color-vtn-lime-deep: #bcd233;
   --color-vtn-red: #e5483d;
+  --color-vtn-red-deep: #d63b32;
   --color-vtn-dark: #0f172a;
   --color-vtn-graybar: #cbd5e1;
 
@@ -775,18 +777,23 @@
   }
 
   .social-btn {
-    width: 28px;
-    height: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 50%;
-    display: grid;
-    place-items: center;
-    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.06);
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, color 180ms ease;
   }
 
   .social-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.9);
+    color: #ffffff;
     transform: translateY(-1px);
   }
 

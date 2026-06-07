@@ -148,7 +148,7 @@ export default function HomePage() {
             />
             <Button
               size="icon"
-              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-purple hover:bg-[#bcd233]"
+              className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-dark hover:bg-vtn-lime-deep"
               onClick={openChat}
               aria-label="Mở tìm kiếm tư vấn"
               title="Mở tìm kiếm tư vấn"
@@ -385,19 +385,19 @@ export default function HomePage() {
 
       <section className="section-dark py-14">
         <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
-        <div className="mx-auto mt-10 grid max-w-3xl gap-7 px-4 sm:grid-cols-3">
+        <div className="mx-auto mt-12 grid w-[calc(100%-32px)] max-w-[1320px] gap-10 sm:grid-cols-3 sm:gap-14">
           {stats.map((stat) => {
             const Icon = stat.icon
             return (
               <div key={stat.label} className="text-center">
-                <div className="relative mx-auto grid h-20 w-20 place-items-center">
-                  <div className="absolute h-16 w-16 rounded-full bg-vtn-lime/20" />
-                  <Icon className="relative h-12 w-12 text-vtn-lime" strokeWidth={1.6} />
+                <div className="relative mx-auto grid h-24 w-24 place-items-center">
+                  <div className="absolute h-20 w-20 rounded-full bg-vtn-lime/20" />
+                  <Icon className="relative h-14 w-14 text-vtn-lime" strokeWidth={1.6} />
                 </div>
-                <div className="tabular mt-3 text-4xl font-extrabold text-white">
+                <div className="tabular mt-4 text-5xl font-extrabold text-white sm:text-6xl">
                   <StatCounter value={stat.value} />
                 </div>
-                <div className="mt-1 text-sm font-semibold text-white/65">{stat.label}</div>
+                <div className="mt-2 text-base font-semibold text-white/70 sm:text-lg">{stat.label}</div>
               </div>
             )
           })}

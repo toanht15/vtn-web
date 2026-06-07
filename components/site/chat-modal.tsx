@@ -108,7 +108,7 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
             />
-            <button onClick={send} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bcd233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
+            <button onClick={send} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
               <Send className="h-4 w-4" />
             </button>
           </div>

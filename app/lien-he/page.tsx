@@ -83,7 +83,7 @@ export default function ContactPage() {
         <span className="text-sm font-extrabold text-vtn-dark">Bạn cần hỗ trợ thêm</span>
         <a
           href="mailto:hotro247@vietinhnguyen.com"
-          className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bcd233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Gửi email hỗ trợ"
           title="Gửi email hỗ trợ"
           data-tooltip="Gửi email hỗ trợ"
@@ -92,7 +92,7 @@ export default function ContactPage() {
         </a>
         <button
           type="button"
-          className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-purple transition hover:bg-[#bcd233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Mở chat hỗ trợ"
           onClick={openChat}
           title="Mở chat hỗ trợ"

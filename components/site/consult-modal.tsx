@@ -132,7 +132,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
             </p>
           )}
 
-          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-[#bcd233]">
+          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-vtn-lime-deep">
             NHẬN TƯ VẤN NGAY
           </Button>
         </form>
