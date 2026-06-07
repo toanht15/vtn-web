@@ -34,7 +34,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/khoa-hoc"
-            className="inline-flex items-center justify-center rounded-full border border-vtn-purple/20 bg-white px-6 py-3 text-sm font-extrabold text-vtn-purple transition hover:border-vtn-purple/40 hover:bg-blue-50"
+            className="inline-flex items-center justify-center rounded-full border border-vtn-blue/20 bg-white px-6 py-3 text-sm font-extrabold text-vtn-blue transition hover:border-vtn-blue/40 hover:bg-blue-50"
           >
             Xem khoá học
           </Link>

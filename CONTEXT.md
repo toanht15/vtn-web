@@ -18,4 +18,8 @@ Modal hiển thị nội dung đầy đủ của một **BlogPost** ngay trên h
 
 Card hiển thị tóm tắt một **BlogPost**. Có hai biến thể:
 - **Homepage card** (nền lime): click → mở **Blog Preview Popup**
-- **Blog list card** (nền tím): click → navigate sang `/blog/[slug]` (blog detail page)
+- **Blog list card** (nền xanh dương — `.blue-panel`): click → navigate sang `/blog/[slug]` (blog detail page)
+
+## Bảng màu thương hiệu (Brand palette)
+
+Tông màu VTN: **xanh dương** `vtn-blue` (#1e40af, màu chính) · **lime** `vtn-lime` (#c7dd3c, accent/CTA) · **đỏ** `vtn-red` (#e5483d, chỉ dùng cho urgency: đếm ngược, ưu đãi, lỗi). Thương hiệu là xanh dương, **không phải tím** (token `vtn-purple` cũ đã đổi tên thành `vtn-blue`). Chi tiết quy ước styling xem `AGENTS.md`.

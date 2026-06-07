@@ -57,7 +57,7 @@ export default function ContactPage() {
                 <p>
                   <strong>Thời gian làm việc: từ thứ 2 đến thứ 6</strong> (trừ thứ 7, Chủ
                   nhật và các ngày lễ) | Từ 9:00 - 12:00 sáng đến 13:30 - 17:30
-                  <span className="mt-2 block text-xs text-white/50">
+                  <span className="mt-2 block text-xs text-white/75">
                     Lưu ý: Khi đến trực tiếp Văn phòng tuyển sinh vui lòng mặc trang phục
                     lịch sự với gọi trước tư vấn viên hỗ trợ.
                   </span>
@@ -65,7 +65,7 @@ export default function ContactPage() {
                 <p>
                   <strong>Nhận hồ sơ online:</strong> 115/41/64 Lê Văn Sỹ, Phường Phú Nhuận,
                   Thành phố Hồ Chí Minh.
-                  <span className="mt-2 block text-xs text-white/50">
+                  <span className="mt-2 block text-xs text-white/75">
                     Lưu ý: Nếu hồ sơ trực tiếp vui lòng đến Văn phòng tuyển sinh, không
                     nhận hồ sơ trực tiếp tại địa chỉ này.
                   </span>
