@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Be_Vietnam_Pro } from "next/font/google"
+import { Be_Vietnam_Pro, Outfit } from "next/font/google"
 
 import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
@@ -9,6 +9,14 @@ const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700", "800", "900"],
   display: "swap",
+  variable: "--font-be-vietnam-pro",
+})
+
+const outfit = Outfit({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  display: "swap",
+  variable: "--font-outfit",
 })
 
 export const metadata: Metadata = {
@@ -32,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body className={beVietnamPro.className}>
+      <body className={`${beVietnamPro.className} ${beVietnamPro.variable} ${outfit.variable}`}>
         <ConsultModalProvider>
           <ChatModalProvider>{children}</ChatModalProvider>
         </ConsultModalProvider>
