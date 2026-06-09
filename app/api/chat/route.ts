@@ -21,15 +21,16 @@ async function readMessages(request: Request): Promise<ChatMessage[]> {
 
 export async function POST(request: Request): Promise<Response> {
   const messages = await readMessages(request)
+
+  // Bad request (không có tin nhắn người dùng) → fallback luôn, khỏi tốn 1 lần gọi model.
+  if (messages.length === 0) {
+    return Response.json({ reply: FALLBACK_TEXT, error: true })
+  }
+
   const result = await handleChatMessages(messages, {
     data: { courses, categories, universities },
     generateReply,
   })
-
-  // Bad request (không có tin nhắn người dùng) cũng dùng cùng fallback.
-  if (messages.length === 0 && !result.error) {
-    return Response.json({ reply: FALLBACK_TEXT, error: true })
-  }
 
   return Response.json(result)
 }
