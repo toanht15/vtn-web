@@ -35,23 +35,18 @@ export function searchCourses(
   const needle = normalizeVietnamese(query)
   if (!needle) return []
 
-  return courses
-    .filter((course) => {
-      const category = categories.find((item) => item.id === course.categoryId)
-      const university = universities.find((item) => item.id === course.universityId)
-      const haystack = normalizeVietnamese(
-        [
-          course.title,
-          course.summary,
-          category?.label ?? "",
-          university?.shortName ?? "",
-          university?.fullName ?? "",
-        ].join(" "),
-      )
-      return haystack.includes(needle)
-    })
-    .map((course) => ({
-      course,
-      university: universities.find((item) => item.id === course.universityId),
-    }))
+  return courses.flatMap((course) => {
+    const category = categories.find((item) => item.id === course.categoryId)
+    const university = universities.find((item) => item.id === course.universityId)
+    const haystack = normalizeVietnamese(
+      [
+        course.title,
+        course.summary,
+        category?.label ?? "",
+        university?.shortName ?? "",
+        university?.fullName ?? "",
+      ].join(" "),
+    )
+    return haystack.includes(needle) ? [{ course, university }] : []
+  })
 }
