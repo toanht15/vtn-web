@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { ChevronLeft, ChevronRight, Search, Sparkles } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -184,16 +184,16 @@ export default function CoursesPage() {
               <div className="surface-card absolute left-0 right-0 top-[calc(100%+8px)] z-20 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(30,64,175,.22)]">
                 <p className="text-sm font-semibold text-vtn-dark">Không tìm thấy khoá phù hợp</p>
                 <p className="mt-1 text-xs font-medium text-slate-600">
-                  Để lại lời nhắn, tư vấn viên sẽ giúp bạn tìm khoá phù hợp.
+                  Để Trợ lý tư vấn AI gợi ý khoá phù hợp cho bạn.
                 </p>
                 <button
                   type="button"
-                  onClick={openChat}
+                  onClick={() => openChat(query.trim())}
                   className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-lime px-4 py-2 text-xs font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
                 >
-                  Liên hệ tư vấn
+                  Hỏi trợ lý AI
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-blue text-white">
-                    <Search className="h-3 w-3" />
+                    <Sparkles className="h-3 w-3" />
                   </span>
                 </button>
               </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Users, GraduationCap, Award } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Sparkles, Users, GraduationCap, Award } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -233,7 +233,7 @@ export default function HomePage() {
               <Button
                 size="icon"
                 className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-dark hover:bg-vtn-lime-deep"
-                onClick={openChat}
+                onClick={() => openChat()}
                 aria-label="Mở tìm kiếm tư vấn"
                 title="Mở tìm kiếm tư vấn"
                 data-tooltip="Mở tìm kiếm tư vấn"
@@ -270,16 +270,16 @@ export default function HomePage() {
               <div className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]">
                 <p className="text-sm font-semibold text-vtn-dark">Không tìm thấy khoá phù hợp</p>
                 <p className="mt-1 text-xs font-medium text-slate-600">
-                  Để lại lời nhắn, tư vấn viên sẽ giúp bạn tìm khoá phù hợp.
+                  Để Trợ lý tư vấn AI gợi ý khoá phù hợp cho bạn.
                 </p>
                 <button
                   type="button"
-                  onClick={openChat}
+                  onClick={() => openChat(query.trim())}
                   className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-lime px-4 py-2 text-xs font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
                 >
-                  Liên hệ tư vấn
+                  Hỏi trợ lý AI
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-blue text-white">
-                    <Search className="h-3 w-3" />
+                    <Sparkles className="h-3 w-3" />
                   </span>
                 </button>
               </div>

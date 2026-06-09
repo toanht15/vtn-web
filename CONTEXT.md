@@ -17,7 +17,7 @@ Một đợt mở lớp cụ thể của một **Course**, **lồng trực tiế
 
 ## Tìm kiếm khoá học (Course Search)
 
-Ô tìm kiếm giúp người dùng tìm nhanh một **Course**. Gõ tới đâu lọc tới đó (live), khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`; kết quả hiện trong **dropdown** ngay dưới ô search (mỗi dòng: tên khoá + tên trường). Không khớp gì thì dropdown hiện thông báo trống kèm lối liên hệ tư vấn (mở chat). Course Search xuất hiện ở **hai chỗ**, khác nhau ở hành vi khi chọn kết quả:
+Ô tìm kiếm giúp người dùng tìm nhanh một **Course**. Gõ tới đâu lọc tới đó (live), khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`; kết quả hiện trong **dropdown** ngay dưới ô search (mỗi dòng: tên khoá + tên trường). Không khớp gì thì dropdown hiện thông báo trống kèm lối **chuyển thẳng nội dung đã gõ sang Trợ lý tư vấn AI**: bấm nút sẽ mở chat và **tự gửi đúng chuỗi đã gõ (verbatim)** làm câu hỏi đầu tiên để bot tư vấn ngay (không phải là "để lại lời nhắn cho Tư vấn viên" — bot tự trả lời, rồi mới escalate nếu cần). Course Search xuất hiện ở **hai chỗ**, khác nhau ở hành vi khi chọn kết quả:
 - **Trên `/khoa-hoc`** — chọn kết quả **không điều hướng**, lái bộ chọn `categoryId + universityId` sẵn có để hiển thị khoá đó inline (xem **Course Detail View**).
 - **Ở hero homepage** — chọn kết quả **điều hướng sang `/khoa-hoc?course=<slug>`** (deep-link), trang đích pre-select đúng khoá. Nút lime trong pill hero vẫn là lối mở chat tư vấn, tách khỏi search.
 

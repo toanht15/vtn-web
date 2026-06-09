@@ -94,7 +94,7 @@ export default function ContactPage() {
           type="button"
           className="has-tooltip grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Mở chat hỗ trợ"
-          onClick={openChat}
+          onClick={() => openChat()}
           title="Mở chat hỗ trợ"
           data-tooltip="Mở chat hỗ trợ"
         >
@@ -103,7 +103,7 @@ export default function ContactPage() {
         <button
           type="button"
           className="blue-panel flex min-h-11 min-w-[260px] items-center gap-2 rounded-full px-4 py-2 text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={openChat}
+          onClick={() => openChat()}
           aria-label="Tìm thông tin"
         >
           <span className="flex-1 text-left text-xs text-white/70">Bạn muốn tìm thông tin gì</span>

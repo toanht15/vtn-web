@@ -14,7 +14,7 @@ type Message = ChatMessage
 
 const WELCOME: Message = { role: "bot", text: WELCOME_TEXT }
 
-type ChatModalContextType = { openChat: () => void }
+type ChatModalContextType = { openChat: (initialMessage?: string) => void }
 const ChatModalContext = createContext<ChatModalContextType>({ openChat: () => {} })
 
 export function useChatModal() {
@@ -23,30 +23,39 @@ export function useChatModal() {
 
 export function ChatModalProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [initialMessage, setInitialMessage] = useState<string | undefined>(undefined)
+
+  function openChat(message?: string) {
+    setInitialMessage(message)
+    setOpen(true)
+  }
+
   return (
-    <ChatModalContext.Provider value={{ openChat: () => setOpen(true) }}>
+    <ChatModalContext.Provider value={{ openChat }}>
       {children}
-      {open && <ChatModalUI onClose={() => setOpen(false)} />}
+      {open && <ChatModalUI initialMessage={initialMessage} onClose={() => setOpen(false)} />}
     </ChatModalContext.Provider>
   )
 }
 
-function ChatModalUI({ onClose }: { onClose: () => void }) {
+function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onClose: () => void }) {
   const { openModal: openConsultForm } = useConsultModal()
   const [messages, setMessages] = useState<Message[]>([WELCOME])
   const [input, setInput] = useState("")
   const [pending, setPending] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const pendingRef = useRef(false)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, pending])
 
-  async function send() {
-    const text = input.trim()
-    if (!text || pending) return
+  async function sendText(raw: string) {
+    const text = raw.trim()
+    if (!text || pendingRef.current) return
+    pendingRef.current = true
     const history: Message[] = [...messages, { role: "user", text }]
     setMessages(history)
     setInput("")
@@ -62,8 +71,23 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
     } catch {
       setMessages((prev) => [...prev, { role: "bot", text: FALLBACK_TEXT }])
     } finally {
+      pendingRef.current = false
       setPending(false)
     }
+  }
+
+  // Course Search không-khớp chuyển thẳng chuỗi đã gõ sang đây: tự gửi 1 lần khi mở.
+  const seededRef = useRef(false)
+  useEffect(() => {
+    if (initialMessage && !seededRef.current) {
+      seededRef.current = true
+      void sendText(initialMessage)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMessage])
+
+  function send() {
+    void sendText(input)
   }
 
   function handleKey(e: KeyboardEvent<HTMLInputElement>) {

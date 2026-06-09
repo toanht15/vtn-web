@@ -130,7 +130,7 @@ export default function BlogPage() {
                 </span>
                 <div
                   className="blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
-                  onClick={openChat}
+                  onClick={() => openChat()}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(event) => {
