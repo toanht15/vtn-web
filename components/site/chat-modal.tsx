@@ -6,6 +6,7 @@ import { Send, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
+import { useConsultModal } from "@/components/site/consult-modal"
 import { FALLBACK_TEXT, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 
 type Message = ChatMessage
@@ -30,6 +31,7 @@ export function ChatModalProvider({ children }: { children: ReactNode }) {
 }
 
 function ChatModalUI({ onClose }: { onClose: () => void }) {
+  const { openModal: openConsultForm } = useConsultModal()
   const [messages, setMessages] = useState<Message[]>([WELCOME])
   const [input, setInput] = useState("")
   const [pending, setPending] = useState(false)
@@ -114,6 +116,16 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="p-4 pt-0">
+          <p className="mb-2 px-2 text-center text-xs text-vtn-dark/60">
+            Cần tư vấn viên gọi lại?{" "}
+            <button
+              type="button"
+              onClick={openConsultForm}
+              className="font-semibold text-vtn-blue underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Để lại thông tin tư vấn
+            </button>
+          </p>
           <div className="flex items-center gap-2 rounded-full border border-vtn-blue/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(30,64,175,.1)]">
             <Input
               ref={inputRef}

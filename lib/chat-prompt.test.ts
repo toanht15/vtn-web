@@ -43,4 +43,21 @@ describe("buildChatRequest", () => {
     const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
     expect(system).toContain("tiếng Việt")
   })
+
+  it("system prompt cấm bịa: chỉ trả lời theo dữ liệu, thiếu thì nói chưa có", () => {
+    const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
+    expect(system).toContain("không bịa")
+    expect(system).toContain("chưa có thông tin")
+  })
+
+  it("system prompt giữ phạm vi: lạc đề thì kéo về chủ đề khoá học VTN", () => {
+    const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
+    expect(system).toContain("lạc đề")
+  })
+
+  it("system prompt hướng escalation tới hotline và Form đăng ký tư vấn", () => {
+    const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
+    expect(system).toContain("038.260.2840")
+    expect(system).toContain("để lại thông tin")
+  })
 })
