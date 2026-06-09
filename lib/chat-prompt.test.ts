@@ -60,4 +60,10 @@ describe("buildChatRequest", () => {
     expect(system).toContain("038.260.2840")
     expect(system).toContain("để lại thông tin")
   })
+
+  it("system prompt yêu cầu trình bày Markdown có danh sách cho dễ đọc", () => {
+    const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
+    expect(system).toContain("Markdown")
+    expect(system).toContain("danh sách")
+  })
 })

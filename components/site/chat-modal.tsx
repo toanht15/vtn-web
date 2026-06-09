@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useConsultModal } from "@/components/site/consult-modal"
+import { Markdown } from "@/components/site/markdown"
 import { FALLBACK_TEXT, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 
 type Message = ChatMessage
@@ -93,16 +94,15 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
         <div className="flex-1 space-y-4 overflow-y-auto p-6 pt-14">
           {messages.map((msg, i) => (
             <div key={i} className={cn("flex", msg.role === "bot" ? "justify-end" : "justify-start")}>
-              <p
-                className={cn(
-                  "max-w-[72%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm",
-                  msg.role === "bot"
-                    ? "bg-white/95 text-vtn-dark shadow-[0_8px_22px_rgba(30,64,175,.08)]"
-                    : "blue-panel text-white",
-                )}
-              >
-                {msg.text}
-              </p>
+              {msg.role === "bot" ? (
+                <div className="max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 text-sm leading-6 text-vtn-dark shadow-sm shadow-[0_8px_22px_rgba(30,64,175,.08)]">
+                  <Markdown source={msg.text} className="space-y-2 [&_li]:leading-6 [&_ol]:space-y-1 [&_ul]:space-y-1" />
+                </div>
+              ) : (
+                <p className="blue-panel max-w-[72%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 text-white shadow-sm">
+                  {msg.text}
+                </p>
+              )}
             </div>
           ))}
           {pending && (
