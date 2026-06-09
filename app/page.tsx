@@ -48,19 +48,25 @@ const learningSteps = [
   { seed: "step6", label: "Nhận chứng chỉ", image: "/images/generated/about-learner.jpg" },
 ]
 
+const ZERO_COUNTDOWN = { days: "00", hours: "00", minutes: "00", seconds: "00" }
+
 function useCountdown(targetDate: string) {
-  const [value, setValue] = useState("00:00:00")
+  const [value, setValue] = useState(ZERO_COUNTDOWN)
 
   useEffect(() => {
     const target = new Date(targetDate).getTime()
     const tick = () => {
       const diff = Math.max(0, target - Date.now())
-      const h = Math.floor(diff / 3600000)
+      const d = Math.floor(diff / 86400000)
+      const h = Math.floor((diff % 86400000) / 3600000)
       const m = Math.floor((diff % 3600000) / 60000)
       const s = Math.floor((diff % 60000) / 1000)
-      setValue(
-        `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`,
-      )
+      setValue({
+        days: String(d).padStart(2, "0"),
+        hours: String(h).padStart(2, "0"),
+        minutes: String(m).padStart(2, "0"),
+        seconds: String(s).padStart(2, "0"),
+      })
     }
     tick()
     const interval = window.setInterval(tick, 1000)
@@ -415,18 +421,34 @@ export default function HomePage() {
                     ) : null}
                     <p className="mt-2">{homeCourse.summary}</p>
                   </div>
-                  <div className="mt-6 grid gap-3 sm:inline-grid sm:grid-cols-[auto_auto] sm:items-center sm:gap-4">
+                  <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
                     <Button
-                      className="btn-red h-auto justify-self-start"
+                      className="btn-lime h-auto justify-self-start"
                       onClick={openModal}
                     >
                       NHẬN TƯ VẤN NGAY
                     </Button>
-                    <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/18 bg-white/10 px-3 py-2 text-xs font-bold text-white/84">
-                      <span className="shrink-0">Còn lại</span>
-                      <span className="tabular shrink-0 rounded-full bg-vtn-red px-2.5 py-1 font-extrabold text-white shadow-[0_8px_18px_rgba(229,72,61,.24)]">
-                        {countdown}
-                      </span>
+                    <div className="min-w-0">
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-white/72">
+                        Còn lại
+                      </p>
+                      <div className="flex items-start gap-2">
+                        {[
+                          { value: countdown.days, label: "ngày" },
+                          { value: countdown.hours, label: "giờ" },
+                          { value: countdown.minutes, label: "phút" },
+                          { value: countdown.seconds, label: "giây" },
+                        ].map((seg) => (
+                          <div key={seg.label} className="flex flex-col items-center gap-1">
+                            <span className="tabular flex min-w-[2.75rem] items-center justify-center rounded-lg bg-vtn-red px-2 py-1.5 text-lg font-extrabold text-white shadow-[0_8px_18px_rgba(229,72,61,.24)]">
+                              {seg.value}
+                            </span>
+                            <span className="text-[0.65rem] font-semibold text-white/72">
+                              {seg.label}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
