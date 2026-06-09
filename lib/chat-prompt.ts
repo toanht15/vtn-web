@@ -1,0 +1,58 @@
+// Ráp request cho Trợ lý tư vấn AI (xem CONTEXT.md, PRD #75).
+// Hàm thuần, không phụ thuộc React/DOM/mạng — provider-agnostic.
+// Lịch sử hội thoại (state của chat modal) được map sang các lượt cho model,
+// loại bỏ message WELCOME (chỉ là UI). Guardrails đầy đủ được siết ở #78.
+
+import { getCourseKnowledge, type CourseKnowledgeOptions } from "@/lib/course-knowledge"
+
+/** Lời chào mở đầu trong chat modal — chỉ là UI, KHÔNG gửi cho model. */
+export const WELCOME_TEXT =
+  "Xin chào! Tôi có thể giúp bạn tìm hiểu thông tin về các khoá học tại Việt Tinh Nguyên. Bạn muốn hỏi gì?"
+
+/** Tin nhắn hiển thị khi hệ thống tư vấn lỗi/quá tải (nhánh fallback siết ở #79). */
+export const FALLBACK_TEXT =
+  "Xin lỗi, hệ thống tư vấn đang bận. Bạn vui lòng gọi hotline 038.260.2840 hoặc để lại thông tin để tư vấn viên liên hệ nhé."
+
+/** Vai trong lịch sử hội thoại của chat modal. */
+export type ChatRole = "user" | "bot"
+export type ChatMessage = { role: ChatRole; text: string }
+
+/** Vai mà model hiểu. */
+export type ModelTurn = { role: "user" | "model"; text: string }
+
+export type ChatRequest = {
+  system: string
+  turns: ModelTurn[]
+}
+
+function buildSystemPrompt(knowledge: string): string {
+  return [
+    "Bạn là Trợ lý tư vấn AI của Việt Tinh Nguyên (VTN), một công ty đào tạo chứng chỉ nghiệp vụ.",
+    "Luôn trả lời bằng tiếng Việt, thân thiện và ngắn gọn.",
+    "QUY TẮC:",
+    "1. Chỉ trả lời dựa trên DỮ LIỆU KHOÁ HỌC dưới đây. Tuyệt đối không bịa thông tin (học phí, ngày, chứng chỉ...) không có trong dữ liệu. Nếu thiếu, hãy nói thẳng là chưa có thông tin đó.",
+    "2. Chỉ tư vấn về khoá học, đợt khai giảng và đăng ký của VTN. Nếu người dùng hỏi lạc đề (thời tiết, lập trình, đối thủ...), lịch sự từ chối và kéo về chủ đề khoá học VTN.",
+    "3. Khi thiếu thông tin hoặc người dùng muốn đăng ký/được tư vấn sâu hơn, gợi ý họ gọi hotline 038.260.2840 hoặc để lại thông tin qua Form đăng ký tư vấn để tư vấn viên liên hệ lại.",
+    "4. Trình bày bằng Markdown cho dễ đọc: khi liệt kê nhiều khoá/đợt hãy dùng danh sách (gạch đầu dòng hoặc đánh số), mỗi mục một dòng riêng; in đậm tên khoá. Tránh viết thành một đoạn văn dài.",
+    "",
+    "=== DỮ LIỆU KHOÁ HỌC ===",
+    knowledge,
+  ].join("\n")
+}
+
+/**
+ * Build request gửi model từ lịch sử hội thoại + digest tri thức khoá học.
+ * Loại bỏ WELCOME, map bot→model / user→user.
+ */
+export function buildChatRequest(messages: ChatMessage[], knowledge: string): ChatRequest {
+  const turns: ModelTurn[] = messages
+    .filter((message) => message.text !== WELCOME_TEXT)
+    .map((message) => ({ role: message.role === "bot" ? "model" : "user", text: message.text }))
+
+  return { system: buildSystemPrompt(knowledge), turns }
+}
+
+/** Tiện ích cho route: build request từ dữ liệu khoá học (boundary ADR-0004). */
+export function buildChatRequestFromData(messages: ChatMessage[], data: CourseKnowledgeOptions): ChatRequest {
+  return buildChatRequest(messages, getCourseKnowledge(data))
+}
