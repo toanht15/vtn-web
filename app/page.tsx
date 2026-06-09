@@ -113,6 +113,7 @@ export default function HomePage() {
     ? searchCourses(query, { courses, categories, universities })
     : []
   const showResults = searchResults.length > 0
+  const showNoMatch = hasQuery && searchResults.length === 0
 
   // Chọn một kết quả search → deep-link sang /khoa-hoc, trang đó pre-select (#69, ADR-0002).
   function goToCourse(slug: string) {
@@ -226,6 +227,24 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {showNoMatch ? (
+              <div className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]">
+                <p className="text-sm font-semibold text-vtn-dark">Không tìm thấy khoá phù hợp</p>
+                <p className="mt-1 text-xs font-medium text-slate-600">
+                  Để lại lời nhắn, tư vấn viên sẽ giúp bạn tìm khoá phù hợp.
+                </p>
+                <button
+                  type="button"
+                  onClick={openChat}
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-lime px-4 py-2 text-xs font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
+                >
+                  Liên hệ tư vấn
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-blue text-white">
+                    <Search className="h-3 w-3" />
+                  </span>
+                </button>
+              </div>
             ) : null}
           </div>
         </div>
