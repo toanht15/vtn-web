@@ -36,7 +36,9 @@ export default function CoursesPage() {
   const [query, setQuery] = useState("")
   const detailRef = useRef<HTMLElement>(null)
 
-  const searchResults = query.trim() ? searchCourses(query, { courses }) : []
+  const searchResults = query.trim()
+    ? searchCourses(query, { courses, categories, universities })
+    : []
   const showResults = searchResults.length > 0
 
   function selectCourse(course: Course) {
@@ -108,14 +110,19 @@ export default function CoursesPage() {
             />
             {showResults ? (
               <ul className="surface-card absolute left-0 right-0 top-[calc(100%+8px)] z-20 max-h-80 overflow-y-auto rounded-2xl p-1.5 text-left shadow-[0_18px_40px_rgba(30,64,175,.22)]">
-                {searchResults.map((course) => (
+                {searchResults.map(({ course, university }) => (
                   <li key={course.slug}>
                     <button
                       type="button"
                       onClick={() => selectCourse(course)}
-                      className="block w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-vtn-dark transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
+                      className="block w-full rounded-xl px-4 py-2.5 text-left transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
                     >
-                      {course.title}
+                      <span className="block text-sm font-semibold text-vtn-dark">{course.title}</span>
+                      {university ? (
+                        <span className="block text-xs font-medium text-slate-500">
+                          {university.fullName}
+                        </span>
+                      ) : null}
                     </button>
                   </li>
                 ))}
