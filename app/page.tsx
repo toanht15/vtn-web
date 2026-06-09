@@ -107,16 +107,32 @@ export default function HomePage() {
   const router = useRouter()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
   const [query, setQuery] = useState("")
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef<HTMLDivElement>(null)
 
   const hasQuery = query.trim().length > 0
   const searchResults = hasQuery
     ? searchCourses(query, { courses, categories, universities })
     : []
-  const showResults = searchResults.length > 0
-  const showNoMatch = hasQuery && searchResults.length === 0
+  const dropdownOpen = searchOpen && hasQuery
+  const showResults = dropdownOpen && searchResults.length > 0
+  const showNoMatch = dropdownOpen && searchResults.length === 0
+
+  // Đóng dropdown khi click ra ngoài ô search.
+  useEffect(() => {
+    if (!dropdownOpen) return
+    function handlePointerDown(event: PointerEvent) {
+      if (!searchRef.current?.contains(event.target as Node)) {
+        setSearchOpen(false)
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown)
+    return () => document.removeEventListener("pointerdown", handlePointerDown)
+  }, [dropdownOpen])
 
   // Chọn một kết quả search → deep-link sang /khoa-hoc, trang đó pre-select (#69, ADR-0002).
   function goToCourse(slug: string) {
+    setSearchOpen(false)
     router.push(`/khoa-hoc?course=${encodeURIComponent(slug)}`)
   }
   // Khoá mặc định = khoá có hạn đăng ký gần nhất còn ở tương lai.
@@ -185,15 +201,26 @@ export default function HomePage() {
       showHeroScrollCue
       headerContent={
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div className="relative w-full max-w-[min(600px,calc(100vw-32px))]">
+          <div ref={searchRef} className="relative w-full max-w-[min(600px,calc(100vw-32px))]">
             <div className="blue-panel flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 p-2 pl-3 shadow-[0_22px_48px_rgba(16,39,102,.28)]">
               <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white sm:inline">
                 Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
               </span>
               <Input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setSearchOpen(true)
+                }}
+                onFocus={() => setSearchOpen(true)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setSearchOpen(false)
+                }}
                 aria-label="Tìm kiếm khoá học"
+                role="combobox"
+                aria-expanded={dropdownOpen}
+                aria-controls="home-course-search-listbox"
+                aria-autocomplete="list"
                 className="h-10 w-0 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-white shadow-none placeholder:text-white/65 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder="Nhập thông tin bạn muốn tìm kiếm..."
               />
@@ -209,9 +236,14 @@ export default function HomePage() {
               </Button>
             </div>
             {showResults ? (
-              <ul className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 max-h-80 overflow-y-auto rounded-2xl p-1.5 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]">
+              <ul
+                id="home-course-search-listbox"
+                role="listbox"
+                aria-label="Kết quả tìm kiếm khoá học"
+                className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 max-h-80 overflow-y-auto rounded-2xl p-1.5 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]"
+              >
                 {searchResults.map(({ course, university }) => (
-                  <li key={course.slug}>
+                  <li key={course.slug} role="option" aria-selected={false}>
                     <button
                       type="button"
                       onClick={() => goToCourse(course.slug)}
