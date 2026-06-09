@@ -5,8 +5,7 @@ import type { ChatRequest } from "@/lib/chat-prompt"
 // provider sau MỘT boundary — đổi nhà cung cấp về sau chỉ đụng file này.
 // Server-only: đọc GEMINI_API_KEY từ env (không prefix NEXT_PUBLIC_).
 
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-2.0-flash"
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
+const DEFAULT_MODEL = "gemini-2.0-flash"
 
 type GeminiResponse = {
   candidates?: { content?: { parts?: { text?: string }[] } }[]
@@ -14,10 +13,14 @@ type GeminiResponse = {
 
 /** Gọi model và trả về text trả lời. Ném lỗi để route map sang fallback (#79). */
 export async function generateReply(request: ChatRequest): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY
+  // Trim để không dính newline/space khi dán env trên Vercel; dùng || (không phải ??)
+  // để GEMINI_MODEL rỗng cũng rơi về default thay vì tạo URL models/:generateContent → 404.
+  const apiKey = process.env.GEMINI_API_KEY?.trim()
   if (!apiKey) throw new Error("GEMINI_API_KEY chưa được cấu hình")
+  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL
 
-  const response = await fetch(`${ENDPOINT}?key=${apiKey}`, {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+  const response = await fetch(`${endpoint}?key=${apiKey}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -27,7 +30,7 @@ export async function generateReply(request: ChatRequest): Promise<string> {
   })
 
   if (!response.ok) {
-    throw new Error(`Gemini trả về ${response.status}: ${await response.text()}`)
+    throw new Error(`Gemini(${model}) trả về ${response.status}: ${await response.text()}`)
   }
 
   const data = (await response.json()) as GeminiResponse
