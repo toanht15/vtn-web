@@ -28,6 +28,28 @@ export function normalizeVietnamese(value: string): string {
     .trim()
 }
 
+export type CourseSelection = {
+  categoryId: string
+  universityId: string
+  cohortCode: string
+}
+
+/**
+ * Suy ra lựa chọn để pre-select một khoá trên /khoa-hoc từ deep-link
+ * `?course=<slug>` (xem ADR-0002). cohortCode = đợt đầu của khoá.
+ * Trả về null nếu slug rỗng hoặc không khớp khoá nào (giữ lựa chọn mặc định).
+ */
+export function resolveCourseSelection(slug: string, courses: Course[]): CourseSelection | null {
+  if (!slug) return null
+  const course = courses.find((item) => item.slug === slug)
+  if (!course) return null
+  return {
+    categoryId: course.categoryId,
+    universityId: course.universityId,
+    cohortCode: course.cohorts[0]?.code ?? "",
+  }
+}
+
 export function searchCourses(
   query: string,
   { courses, categories, universities }: CourseSearchOptions,

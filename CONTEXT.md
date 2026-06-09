@@ -17,11 +17,15 @@ Một đợt mở lớp cụ thể của một **Course**, **lồng trực tiế
 
 ## Tìm kiếm khoá học (Course Search)
 
-Ô tìm kiếm ở đầu trang `/khoa-hoc` giúp người dùng tìm nhanh một **Course**. Gõ tới đâu lọc tới đó (live), khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`. Kết quả hiện trong **dropdown** ngay dưới ô search. Chọn một kết quả **không điều hướng sang trang mới** — nó lái bộ chọn `categoryId + universityId` sẵn có để trang hiển thị khoá đó inline (xem **Course Detail View**). Không khớp gì thì dropdown hiện thông báo trống kèm lối liên hệ tư vấn (mở chat). _Tránh_: "filter", "bộ lọc" (đó là dãy tab Category/University/Cohort, khác với Course Search).
+Ô tìm kiếm giúp người dùng tìm nhanh một **Course**. Gõ tới đâu lọc tới đó (live), khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`; kết quả hiện trong **dropdown** ngay dưới ô search (mỗi dòng: tên khoá + tên trường). Không khớp gì thì dropdown hiện thông báo trống kèm lối liên hệ tư vấn (mở chat). Course Search xuất hiện ở **hai chỗ**, khác nhau ở hành vi khi chọn kết quả:
+- **Trên `/khoa-hoc`** — chọn kết quả **không điều hướng**, lái bộ chọn `categoryId + universityId` sẵn có để hiển thị khoá đó inline (xem **Course Detail View**).
+- **Ở hero homepage** — chọn kết quả **điều hướng sang `/khoa-hoc?course=<slug>`** (deep-link), trang đích pre-select đúng khoá. Nút lime trong pill hero vẫn là lối mở chat tư vấn, tách khỏi search.
+
+_Tránh_: "filter", "bộ lọc" (đó là dãy tab Category/University/Cohort, khác với Course Search).
 
 ## Course Detail View (Trang chi tiết khoá học — inline)
 
-Khu nội dung đầy đủ của **một** `Course` trên `/khoa-hoc`: ảnh, giảng viên, **Thông tin khoá học** (`info`), **Chương trình giảng dạy** (`syllabus`), form đăng ký. Khác với **BlogPost** (có route riêng `/blog/[slug]`), `Course` **không có route detail riêng** — khoá được xác định bằng cặp `(categoryId, universityId)` và hiển thị inline ngay trên `/khoa-hoc`. "Trang detail khoá học" trong hội thoại nghĩa là khu inline này, không phải một URL riêng.
+Khu nội dung đầy đủ của **một** `Course` trên `/khoa-hoc`: ảnh, giảng viên, **Thông tin khoá học** (`info`), **Chương trình giảng dạy** (`syllabus`), form đăng ký. Khác với **BlogPost** (có route riêng `/blog/[slug]`), `Course` **không có route detail riêng** — khoá được xác định bằng cặp `(categoryId, universityId)` và hiển thị inline ngay trên `/khoa-hoc`. "Trang detail khoá học" trong hội thoại nghĩa là khu inline này, không phải một URL riêng. Có thể **deep-link** tới một khoá qua query param `/khoa-hoc?course=<slug>` (trang đọc `slug`, suy ra category+university để pre-select); đây là deep-link bằng query param, **không phải** route detail riêng.
 
 ## Countdown (Đếm ngược khai giảng)
 

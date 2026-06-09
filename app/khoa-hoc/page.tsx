@@ -13,7 +13,7 @@ import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { useChatModal } from "@/components/site/chat-modal"
-import { searchCourses } from "@/lib/course-search"
+import { resolveCourseSelection, searchCourses } from "@/lib/course-search"
 import { categories, companyInfo, courses, universities } from "@/lib/site-data"
 import type { Course } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -47,6 +47,22 @@ export default function CoursesPage() {
   const dropdownOpen = searchOpen && hasQuery
   const showResults = dropdownOpen && searchResults.length > 0
   const showNoMatch = dropdownOpen && searchResults.length === 0
+
+  // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002).
+  // Dùng window.location thay vì useSearchParams để trang vẫn prerender static.
+  // Áp lựa chọn sau frame đầu (rAF) để tránh setState đồng bộ trong effect.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("course")
+    if (!slug) return
+    const selection = resolveCourseSelection(slug, courses)
+    if (!selection) return
+    requestAnimationFrame(() => {
+      setCategoryId(selection.categoryId)
+      setUniversityId(selection.universityId)
+      setCohortCode(selection.cohortCode)
+      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+  }, [])
 
   // Đóng dropdown khi click ra ngoài ô search.
   useEffect(() => {
