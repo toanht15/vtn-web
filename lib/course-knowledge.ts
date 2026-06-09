@@ -1,0 +1,37 @@
+import type { Category, Course, University } from "@/lib/types"
+
+// Tri thức khoá học cho Trợ lý tư vấn AI (xem CONTEXT.md, PRD #75).
+// ADR-0004: nguồn dữ liệu nằm sau MỘT boundary. Hôm nay caller truyền vào
+// dữ liệu tĩnh từ lib/site-data; tương lai swap sang MySQL chỉ đổi ở caller,
+// hàm thuần này (shaping logic) giữ nguyên. Không phụ thuộc React/DOM/mạng.
+
+export type CourseKnowledgeOptions = {
+  courses: Course[]
+  categories: Category[]
+  universities: University[]
+}
+
+/** shortName có thể chứa "\n" (dùng cho tab UI) — làm phẳng cho văn bản. */
+function flatten(value: string): string {
+  return value.replace(/\s*\n\s*/g, " ").trim()
+}
+
+/**
+ * Build digest text TỐI THIỂU cho toàn bộ khoá (tracer bullet #76):
+ * title, nhãn Category, tên University (resolve từ id) và summary.
+ * Chi tiết info/syllabus/cohort/deadline được bổ sung ở #77.
+ */
+export function getCourseKnowledge({ courses, categories, universities }: CourseKnowledgeOptions): string {
+  return courses
+    .map((course) => {
+      const category = categories.find((item) => item.id === course.categoryId)
+      const university = universities.find((item) => item.id === course.universityId)
+
+      const lines = [`Khoá học: ${course.title}`]
+      if (category) lines.push(`Danh mục: ${category.label}`)
+      if (university) lines.push(`Trường cấp chứng chỉ: ${university.fullName} (${flatten(university.shortName)})`)
+      if (course.summary) lines.push(`Tóm tắt: ${course.summary}`)
+      return lines.join("\n")
+    })
+    .join("\n\n")
+}

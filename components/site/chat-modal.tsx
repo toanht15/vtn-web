@@ -6,13 +6,11 @@ import { Send, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
+import { FALLBACK_TEXT, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 
-type Message = { role: "bot" | "user"; text: string }
+type Message = ChatMessage
 
-const WELCOME: Message = {
-  role: "bot",
-  text: "Xin chào! Tôi có thể giúp bạn tìm hiểu thông tin về các khoá học tại Việt Tinh Nguyên. Bạn muốn hỏi gì?",
-}
+const WELCOME: Message = { role: "bot", text: WELCOME_TEXT }
 
 type ChatModalContextType = { openChat: () => void }
 const ChatModalContext = createContext<ChatModalContextType>({ openChat: () => {} })
@@ -34,25 +32,35 @@ export function ChatModalProvider({ children }: { children: ReactNode }) {
 function ChatModalUI({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([WELCOME])
   const [input, setInput] = useState("")
+  const [pending, setPending] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages])
+  }, [messages, pending])
 
-  function send() {
+  async function send() {
     const text = input.trim()
-    if (!text) return
-    setMessages((prev) => [...prev, { role: "user", text }])
+    if (!text || pending) return
+    const history: Message[] = [...messages, { role: "user", text }]
+    setMessages(history)
     setInput("")
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { role: "bot", text: "Cảm ơn bạn đã liên hệ! Tư vấn viên sẽ phản hồi sớm nhất có thể. Bạn có thể gọi hotline 038.260.2840 để được hỗ trợ ngay." },
-      ])
-    }, 800)
+    setPending(true)
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      })
+      const data = (await res.json()) as { reply?: string }
+      setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? FALLBACK_TEXT }])
+    } catch {
+      setMessages((prev) => [...prev, { role: "bot", text: FALLBACK_TEXT }])
+    } finally {
+      setPending(false)
+    }
   }
 
   function handleKey(e: KeyboardEvent<HTMLInputElement>) {
@@ -95,6 +103,13 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
               </p>
             </div>
           ))}
+          {pending && (
+            <div className="flex justify-end" aria-live="polite">
+              <p className="max-w-[72%] rounded-2xl bg-white/95 px-4 py-3 text-sm italic leading-6 text-vtn-dark/60 shadow-[0_8px_22px_rgba(30,64,175,.08)]">
+                Đang trả lời…
+              </p>
+            </div>
+          )}
           <div ref={bottomRef} />
         </div>
 
@@ -107,8 +122,9 @@ function ChatModalUI({ onClose }: { onClose: () => void }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
+              disabled={pending}
             />
-            <button onClick={send} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
+            <button onClick={send} disabled={pending} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
               <Send className="h-4 w-4" />
             </button>
           </div>

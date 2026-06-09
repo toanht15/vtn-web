@@ -57,6 +57,20 @@ Card hiển thị tóm tắt một **BlogPost**. Có hai biến thể:
 - **Homepage card** (nền lime): click → mở **Blog Preview Popup**
 - **Blog list card** (nền xanh dương — `.blue-panel`): click → navigate sang `/blog/[slug]` (blog detail page)
 
+## Trợ lý tư vấn AI (Chat tư vấn)
+
+Bot AI trong **chat modal** (mở qua `useChatModal()` — nút lime hero, lối "tư vấn" ở empty state của Course Search). Trả lời câu hỏi của người dùng **bằng tiếng Việt**, dựa **chỉ** trên dữ liệu khoá học hiện có (`Course` / `Cohort` / `Category` / `University`); không bịa thông tin ngoài dữ liệu. Khi thiếu dữ kiện (vd học phí không viết trong `info`) hoặc khi người dùng muốn đăng ký, **escalate** sang **Form đăng ký tư vấn** / **Tư vấn viên**. Chỉ giữ lịch sử hội thoại trong state của modal (không lưu DB).
+_Tránh_: "chatbot", "trợ lý ảo" chung chung.
+
+## Form đăng ký tư vấn
+
+Form lead-capture trong `ConsultModal` (tiêu đề "Đăng ký khoá học", nút "NHẬN TƯ VẤN NGAY") — thu họ tên/SĐT/email và chuyển cho **Tư vấn viên** liên hệ lại. Khác với **Trợ lý tư vấn AI**: form không trả lời câu hỏi, chỉ ghi nhận thông tin để con người gọi lại.
+_Tránh_: gọi chung là "chat" hay "tư vấn" — đây là form, không phải bot.
+
+## Tư vấn viên
+
+**Con người** của VTN gọi lại sau khi nhận thông tin từ **Form đăng ký tư vấn**. Phân biệt với **Trợ lý tư vấn AI** (bot tự động). Hotline: `038.260.2840`.
+
 ## Bảng màu thương hiệu (Brand palette)
 
 Tông màu VTN: **xanh dương** `vtn-blue` (#1e40af, màu chính) · **lime** `vtn-lime` (#c7dd3c, accent/CTA) · **đỏ** `vtn-red` (#e5483d, chỉ dùng cho urgency: đếm ngược, ưu đãi, lỗi). Thương hiệu là xanh dương, **không phải tím** (token `vtn-purple` cũ đã đổi tên thành `vtn-blue`). Chi tiết quy ước styling xem `AGENTS.md`.
