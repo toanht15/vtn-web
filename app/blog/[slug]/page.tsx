@@ -68,15 +68,17 @@ export default function BlogPostPage() {
         </Container>
       }
     >
-      <section className="relative py-12">
+      <section className="relative py-16 md:py-20">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <article>
-              <img
-                src={post.image}
-                alt={post.title}
-                className="h-[300px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
-              />
+              <div className="group h-[300px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80">
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </div>
 
               <Markdown source={post.body} className="mt-6 text-[15px] leading-8 text-slate-700" />
 
@@ -152,20 +154,29 @@ export default function BlogPostPage() {
       </section>
 
       {relatedPosts.length > 0 && (
-        <section className="py-12">
+        <section className="py-16 md:py-24">
           <h2 className="section-title">Bài viết liên quan</h2>
-          <Container className="mt-8">
-            <div className="grid gap-5 md:grid-cols-3">
+          <p className="section-sub">
+            Cùng chủ đề bạn đang đọc — tiếp tục khám phá để nắm trọn thông tin
+          </p>
+          <Container className="mt-12">
+            <div className="grid gap-6 md:grid-cols-3">
               {relatedPosts.map((related) => (
-                <Link key={related.slug} href={`/blog/${related.slug}`}>
+                <Link key={related.slug} href={`/blog/${related.slug}`} className="group block">
                   <Card className="interactive-lift surface-card overflow-hidden rounded-2xl">
-                    <img src={related.image} alt={related.title} className="h-[166px] w-full object-cover" />
-                    <div className="blue-panel flex items-center gap-3 p-4 text-white">
+                    <div className="h-[166px] w-full overflow-hidden">
+                      <img src={related.image} alt={related.title} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                    </div>
+                    <div className="flex items-center gap-3 bg-white/95 p-4 text-vtn-dark">
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold text-white/75">{formatDate(related.publishedAt)}</div>
-                        <h3 className="mt-1 text-sm font-bold leading-snug">{related.title}</h3>
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                          <span>{formatDate(related.publishedAt)}</span>
+                          <span className="h-1 w-1 rounded-full bg-vtn-lime-deep" />
+                          <span className="text-vtn-blue">{categoryLabel(related.categoryId)}</span>
+                        </div>
+                        <h3 className="mt-1.5 text-sm font-bold leading-snug text-vtn-dark transition-colors group-hover:text-vtn-blue">{related.title}</h3>
                       </div>
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime transition group-hover:translate-x-0.5">
                         <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
                       </span>
                     </div>

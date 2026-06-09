@@ -290,11 +290,13 @@ export default function CoursesPage() {
             <article>
               {selectedCourse && selectedCohort ? (
                 <>
-                  <img
-                    src={selectedCourse.image}
-                    alt={selectedCourse.title}
-                    className="h-[300px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
-                  />
+                  <div className="group h-[300px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80">
+                    <img
+                      src={selectedCourse.image}
+                      alt={selectedCourse.title}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  </div>
                   <h2 className="mt-7 break-words text-[24px] font-extrabold leading-tight text-vtn-blue [overflow-wrap:anywhere]">
                     {selectedCourse.title} (Khóa {selectedCohort.code}) – Dự kiến khai giảng {formatDate(selectedCohort.startDate)}
                   </h2>
@@ -431,10 +433,14 @@ export default function CoursesPage() {
         </div>
       </Container>
 
-      <section id="related" className="py-14">
+      <section id="related" className="py-16 md:py-24">
         <Container>
           <h2 className="section-title">Khoá học liên quan</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <p className="section-sub">
+            Những khoá cùng nhóm chứng chỉ bạn có thể quan tâm — so sánh nhanh để
+            chọn lộ trình phù hợp nhất
+          </p>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {relatedCourses.map((item) => (
               <OfferCard key={item.slug} title={item.title} imageUrl={item.image} />
             ))}

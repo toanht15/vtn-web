@@ -63,39 +63,47 @@ export default function BlogPage() {
         </div>
       </section>
 
-      <section className="relative py-12">
+      <section className="relative py-16 md:py-24">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <div>
-              <Link href={`/blog/${featured.slug}`}>
-                <img
-                  src={featured.image}
-                  alt={featured.title}
-                  className="h-[260px] w-full rounded-2xl object-cover shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80"
-                />
+              <Link href={`/blog/${featured.slug}`} className="group block">
+                <div className="h-[260px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80">
+                  <img
+                    src={featured.image}
+                    alt={featured.title}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                </div>
                 <div className="mt-4 text-sm font-semibold text-vtn-blue">
                   {formatDate(featured.publishedAt)} · {categoryLabel(featured.categoryId)}
                 </div>
-                <h2 className="mt-2 text-[23px] font-bold leading-tight text-vtn-dark">
+                <h2 className="mt-2 text-[23px] font-bold leading-tight text-vtn-dark transition-colors group-hover:text-vtn-blue">
                   {featured.title}
                 </h2>
               </Link>
 
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              <div className="mt-10 grid gap-6 sm:grid-cols-2">
                 {gridPosts.map((post) => (
-                  <Link key={post.slug} href={`/blog/${post.slug}`}>
+                  <Link key={post.slug} href={`/blog/${post.slug}`} className="group block">
                     <Card className="interactive-lift surface-card overflow-hidden rounded-2xl">
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="h-[166px] w-full object-cover"
-                      />
-                      <div className="blue-panel flex items-center gap-3 p-4 text-white">
+                      <div className="h-[166px] w-full overflow-hidden">
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="flex items-center gap-3 bg-white/95 p-4 text-vtn-dark">
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-white/75">{formatDate(post.publishedAt)}</div>
-                          <h3 className="mt-1 text-sm font-bold leading-snug">{post.title}</h3>
+                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                            <span>{formatDate(post.publishedAt)}</span>
+                            <span className="h-1 w-1 rounded-full bg-vtn-lime-deep" />
+                            <span className="text-vtn-blue">{categoryLabel(post.categoryId)}</span>
+                          </div>
+                          <h3 className="mt-1.5 text-sm font-bold leading-snug text-vtn-dark transition-colors group-hover:text-vtn-blue">{post.title}</h3>
                         </div>
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime transition group-hover:translate-x-0.5">
                           <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
                         </span>
                       </div>
@@ -116,7 +124,7 @@ export default function BlogPage() {
 
             <aside>
               <h2 className="text-[28px] font-extrabold text-vtn-blue">Ưu đãi hot</h2>
-              <div className="mt-5 grid gap-5">
+              <div className="mt-5 grid gap-6">
                 {hotOffers.map((offer) => (
                   <Link key={offer.slug} href={`/blog/${offer.slug}`}>
                     <OfferCard title={offer.title} imageUrl={offer.image} />

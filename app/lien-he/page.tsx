@@ -34,9 +34,13 @@ export default function ContactPage() {
         </Accordion>
       </section>
 
-      <section className="py-14">
+      <section className="py-16 md:py-24">
         <h2 className="section-title">Thông tin liên hệ</h2>
-        <Container className="mt-8">
+        <p className="section-sub">
+          Ghé văn phòng tuyển sinh hoặc gọi hotline — đội ngũ tư vấn luôn sẵn
+          sàng hỗ trợ bạn trong giờ làm việc
+        </p>
+        <Container className="mt-12">
           <div className="surface-panel grid overflow-hidden rounded-2xl lg:grid-cols-[1fr_1fr]">
             <div className="min-h-[350px] bg-[#e8eef0]">
               <iframe

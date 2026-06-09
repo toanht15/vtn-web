@@ -288,7 +288,7 @@ export default function HomePage() {
         </div>
       }
     >
-      <section id="partners" className="overflow-hidden py-[70px]">
+      <section id="partners" className="overflow-hidden py-16 md:py-20">
         <h2 className="section-title">Đối tác uy tín</h2>
         <div className="mt-8 overflow-hidden">
           <div className="marquee-track flex w-max items-center gap-4 [animation:marquee_44s_linear_infinite] will-change-transform sm:gap-7">
@@ -321,13 +321,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="relative py-12">
+      <section className="relative py-16 md:py-24">
         <h2 className="section-title">Khám phá các khoá học</h2>
         <p className="section-sub">
           Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ
           ngôn ngữ được cung cấp từ nhiều trường Đại học, cao đẳng uy tín
         </p>
-        <Container className="mt-8 max-w-5xl">
+        <Container className="mt-12 max-w-5xl">
           <div className="grid items-stretch gap-5 lg:grid-cols-[196px_1fr]">
             <aside className="surface-card flex h-full flex-col self-stretch overflow-hidden rounded-2xl">
               <button
@@ -463,9 +463,13 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="relative py-12">
+      <section className="relative py-16 md:py-24">
         <h2 className="section-title">Hôm nay có gì mới?</h2>
-        <div className="no-scrollbar mt-6 flex justify-start gap-2 overflow-x-auto px-4 sm:justify-center">
+        <p className="section-sub">
+          Tin tức tuyển sinh, kinh nghiệm ôn luyện và những câu chuyện học viên
+          được cập nhật liên tục mỗi tuần
+        </p>
+        <div className="no-scrollbar mt-8 flex justify-start gap-2 overflow-x-auto px-4 sm:justify-center">
           {newsTabs.map((tab, index) => (
             <button
               key={tab.id}
@@ -482,12 +486,14 @@ export default function HomePage() {
         <Container className="relative mt-8 max-w-5xl">
           <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post) => (
-              <Card key={post.slug} className="interactive-lift surface-card cursor-pointer overflow-hidden rounded-2xl" onClick={() => setSelectedPost(post)}>
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  className="h-44 w-full object-cover"
-                />
+              <Card key={post.slug} className="group interactive-lift surface-card cursor-pointer overflow-hidden rounded-2xl" onClick={() => setSelectedPost(post)}>
+                <div className="h-44 w-full overflow-hidden">
+                  <img
+                    src={post.image}
+                    alt={post.title}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                </div>
                 <div className="min-w-0 bg-white/95 p-5 text-vtn-dark">
                   <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-dark">{post.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
@@ -509,9 +515,13 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="relative py-12">
+      <section className="relative py-16 md:py-24">
         <h2 className="section-title">Ưu đãi đang chạy</h2>
-        <Container className="mt-8 max-w-5xl">
+        <p className="section-sub">
+          Học phí ưu đãi và quà tặng có thời hạn — đăng ký sớm để giữ suất với
+          mức tốt nhất
+        </p>
+        <Container className="mt-12 max-w-5xl">
           <div className="grid auto-rows-fr gap-5 md:grid-cols-3">
             {hotOffers.slice(0, 3).map((offer) => (
               <OfferCard
@@ -527,9 +537,9 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="section-dark py-14">
+      <section className="section-dark py-20 md:py-28">
         <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
-        <div className="mx-auto mt-12 grid w-[calc(100%-32px)] max-w-[1320px] gap-10 sm:grid-cols-3 sm:gap-14">
+        <div className="mx-auto mt-14 grid w-[calc(100%-32px)] max-w-[1320px] gap-10 sm:grid-cols-3 sm:gap-14">
           {stats.map((stat) => {
             const Icon = stat.icon
             return (
@@ -548,18 +558,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="overflow-hidden py-12">
+      <section className="overflow-hidden py-16 md:py-24">
         <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
-        <div className="mx-auto mt-8 w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
+        <p className="section-sub">
+          Sáu bước rõ ràng từ lúc đăng ký đến khi cầm chứng chỉ trên tay — bạn
+          luôn biết mình đang ở đâu trên lộ trình
+        </p>
+        <div className="mx-auto mt-12 w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {learningSteps.map((item) => (
-              <div key={item.seed} className="interactive-lift surface-card relative h-[340px] min-w-0 overflow-hidden rounded-2xl">
+            {learningSteps.map((item, index) => (
+              <div key={item.seed} className="group interactive-lift surface-card relative h-[340px] min-w-0 overflow-hidden rounded-2xl">
                 <img
                   src={item.image}
                   alt={item.label}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10">
+                <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-vtn-blue/90 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(15,23,42,.28)] ring-1 ring-white/30 backdrop-blur-sm">
+                  {index + 1}
+                </span>
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 pt-12">
                   <p className="text-sm font-bold text-white">{item.label}</p>
                 </div>
               </div>
