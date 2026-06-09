@@ -1,14 +1,39 @@
 # VTN Site — Domain Glossary
 
+> Đây là từ điển ngôn ngữ miền (domain language). Mô tả khái niệm và quan hệ, không liệt kê đầy đủ field — bảng field chi tiết xem [docs/data-model.md](docs/data-model.md).
+
+## Khoá học (Course)
+
+Một khoá đào tạo / luyện thi chứng chỉ của VTN. Mỗi **Course** do **một** trường (`University`) cấp chứng chỉ và thuộc **một** danh mục (`Category`). Nội dung chuyên môn — giảng viên, thông tin khoá (đối tượng, chứng chỉ, hình thức, **học phí**), chương trình giảng dạy — viết tay bằng **Markdown** trong các field `instructors` / `info` / `syllabus`. Định danh bằng `slug` kebab-case. Học phí và "chứng chỉ do trường … cấp" **viết tay trong `info`**, không có field giá riêng và không tự suy từ `University`.
+
+## Cohort (Đợt khai giảng)
+
+Một đợt mở lớp cụ thể của một **Course**, **lồng trực tiếp** trong `Course.cohorts`. Gồm mã đợt (vd `"K34"`), ngày khai giảng dự kiến (`startDate`), và lịch học dạng free text (vd `"14 buổi, 18g30 – 21g30, T2-4-6"`). Trang `/khoa-hoc` chọn khoá theo `categoryId + universityId` rồi chọn `Cohort` theo `code`.
+
+## Category / University
+
+- **Category** — danh mục khoá học (vd "Văn thư lưu trữ"). `Course.categoryId` → `Category.id`.
+- **University** — trường cấp chứng chỉ, có `shortName` (cho tab, có thể chứa `\n`) và `fullName`. `Course.universityId` → `University.id`.
+
+## Countdown (Đếm ngược khai giảng)
+
+Mỗi `Course` có `registrationDeadline` (ISO `YYYY-MM-DD`). **Nếu deadline ở tương lai**, khoá được đưa lên homepage ở card "Khám phá khoá học" kèm đồng hồ đếm ngược tới hạn đó. Đây là một trong các chỗ dùng màu `vtn-red` (urgency) hợp lệ.
+
 ## BlogPost
 
-Một bài viết tin tức hoặc thông báo của VTN. Bao gồm:
+Một bài viết tin tức, sự kiện, ưu đãi hoặc cộng đồng của VTN. Bao gồm:
 - `title` — tiêu đề bài viết
-- `meta` — ngày đăng và lượt xem (ví dụ: "24/5/2026 · 2.8K lượt xem")
+- `categoryId` — thuộc **một** `BlogCategory` (4 mục cố định: `su-kien` "Sự kiện", `uu-dai` "Ưu đãi", `tin-tuc` "Tin tức", `cong-dong` "Cộng đồng")
 - `excerpt` — tóm tắt ngắn, hiển thị trên card
-- `tag` — phân loại ("Tin tức", "Ưu đãi", "Sự kiện")
-- `body` — nội dung đầy đủ dạng plain text; các đoạn văn phân cách bằng `\n\n`
-- `slug` — định danh URL-safe (ví dụ: `"giam-200k-khoa-hoc"`), dùng cho cả URL detail page lẫn popup
+- `publishedAt` — ngày đăng dạng ISO (`YYYY-MM-DD`); dùng để sort mới nhất
+- `image` — URL ảnh
+- `body` — nội dung đầy đủ dạng **Markdown** (render qua `components/site/markdown.tsx`)
+- `hotOffer?` — chỉ dùng cho bài thuộc category `uu-dai` (xem **Ưu đãi**)
+- `slug` — định danh URL-safe (vd `"giam-200k-khoa-hoc"`), dùng cho cả URL detail page lẫn popup
+
+## Ưu đãi (hotOffer)
+
+Bài blog thuộc category `uu-dai` được đánh dấu `hotOffer: true` sẽ xuất hiện ở khối "Ưu đãi đang chạy" (homepage) và "Ưu đãi hot" (trang blog). "Ưu đãi" là một tag/khái niệm urgency — được phép dùng màu `vtn-red`.
 
 ## Blog Preview Popup
 
