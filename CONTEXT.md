@@ -15,6 +15,14 @@ Một đợt mở lớp cụ thể của một **Course**, **lồng trực tiế
 - **Category** — danh mục khoá học (vd "Văn thư lưu trữ"). `Course.categoryId` → `Category.id`.
 - **University** — trường cấp chứng chỉ, có `shortName` (cho tab, có thể chứa `\n`) và `fullName`. `Course.universityId` → `University.id`.
 
+## Tìm kiếm khoá học (Course Search)
+
+Ô tìm kiếm ở đầu trang `/khoa-hoc` giúp người dùng tìm nhanh một **Course**. Gõ tới đâu lọc tới đó (live), khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`. Kết quả hiện trong **dropdown** ngay dưới ô search. Chọn một kết quả **không điều hướng sang trang mới** — nó lái bộ chọn `categoryId + universityId` sẵn có để trang hiển thị khoá đó inline (xem **Course Detail View**). Không khớp gì thì dropdown hiện thông báo trống kèm lối liên hệ tư vấn (mở chat). _Tránh_: "filter", "bộ lọc" (đó là dãy tab Category/University/Cohort, khác với Course Search).
+
+## Course Detail View (Trang chi tiết khoá học — inline)
+
+Khu nội dung đầy đủ của **một** `Course` trên `/khoa-hoc`: ảnh, giảng viên, **Thông tin khoá học** (`info`), **Chương trình giảng dạy** (`syllabus`), form đăng ký. Khác với **BlogPost** (có route riêng `/blog/[slug]`), `Course` **không có route detail riêng** — khoá được xác định bằng cặp `(categoryId, universityId)` và hiển thị inline ngay trên `/khoa-hoc`. "Trang detail khoá học" trong hội thoại nghĩa là khu inline này, không phải một URL riêng.
+
 ## Countdown (Đếm ngược khai giảng)
 
 Mỗi `Course` có `registrationDeadline` (ISO `YYYY-MM-DD`). **Nếu deadline ở tương lai**, khoá được đưa lên homepage ở card "Khám phá khoá học" kèm đồng hồ đếm ngược tới hạn đó. Đây là một trong các chỗ dùng màu `vtn-red` (urgency) hợp lệ.
