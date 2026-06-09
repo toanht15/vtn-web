@@ -79,4 +79,62 @@ describe("getCourseKnowledge", () => {
   it("trả về chuỗi rỗng khi không có khoá nào", () => {
     expect(getCourseKnowledge({ courses: [], categories, universities })).toBe("")
   })
+
+  it("đưa nguyên văn info và syllabus vào digest (không suy diễn)", () => {
+    const digest = getCourseKnowledge({
+      courses: [
+        course("van-thu", {
+          info: "**Đối tượng học:** cán bộ văn thư.\n\n**Chứng chỉ:** do trường cấp.",
+          syllabus: "**Chuyên đề 1:** Tổng quan văn thư.",
+        }),
+      ],
+      categories,
+      universities,
+    })
+
+    expect(digest).toContain("**Đối tượng học:** cán bộ văn thư.")
+    expect(digest).toContain("**Chứng chỉ:** do trường cấp.")
+    expect(digest).toContain("**Chuyên đề 1:** Tổng quan văn thư.")
+  })
+
+  it("liệt kê các Cohort kèm code, startDate và schedule", () => {
+    const digest = getCourseKnowledge({
+      courses: [
+        course("van-thu", {
+          cohorts: [
+            { code: "K34", startDate: "2026-06-29", schedule: "14 buổi, học thứ 2 – 4 – 6." },
+            { code: "K35", startDate: "2026-08-10", schedule: "14 buổi, học thứ 3 – 5 – 7." },
+          ],
+        }),
+      ],
+      categories,
+      universities,
+    })
+
+    expect(digest).toContain("K34")
+    expect(digest).toContain("2026-06-29")
+    expect(digest).toContain("14 buổi, học thứ 2 – 4 – 6.")
+    expect(digest).toContain("K35")
+    expect(digest).toContain("2026-08-10")
+  })
+
+  it("đưa hạn đăng ký (registrationDeadline) vào digest", () => {
+    const digest = getCourseKnowledge({
+      courses: [course("van-thu", { registrationDeadline: "2026-07-10" })],
+      categories,
+      universities,
+    })
+
+    expect(digest).toContain("2026-07-10")
+  })
+
+  it("khoá không có cohort vẫn xử lý gọn, không lỗi", () => {
+    const digest = getCourseKnowledge({
+      courses: [course("van-thu", { title: "Khoá chưa mở đợt", cohorts: [] })],
+      categories,
+      universities,
+    })
+
+    expect(digest).toContain("Khoá chưa mở đợt")
+  })
 })
