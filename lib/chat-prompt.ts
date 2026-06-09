@@ -3,9 +3,7 @@
 // Lịch sử hội thoại (state của chat modal) được map sang các lượt cho model,
 // loại bỏ message WELCOME (chỉ là UI). Guardrails đầy đủ được siết ở #78.
 
-import type { Category, Course, University } from "@/lib/types"
-
-import { getCourseKnowledge } from "@/lib/course-knowledge"
+import { getCourseKnowledge, type CourseKnowledgeOptions } from "@/lib/course-knowledge"
 
 /** Lời chào mở đầu trong chat modal — chỉ là UI, KHÔNG gửi cho model. */
 export const WELCOME_TEXT =
@@ -51,9 +49,6 @@ export function buildChatRequest(messages: ChatMessage[], knowledge: string): Ch
 }
 
 /** Tiện ích cho route: build request từ dữ liệu khoá học (boundary ADR-0004). */
-export function buildChatRequestFromData(
-  messages: ChatMessage[],
-  data: { courses: Course[]; categories: Category[]; universities: University[] },
-): ChatRequest {
+export function buildChatRequestFromData(messages: ChatMessage[], data: CourseKnowledgeOptions): ChatRequest {
   return buildChatRequest(messages, getCourseKnowledge(data))
 }
