@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -12,8 +12,9 @@ import { Markdown } from "@/components/site/markdown"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useConsultModal } from "@/components/site/consult-modal"
-import { useChatModal } from "@/components/site/chat-modal"
+import { searchCourses } from "@/lib/course-search"
 import { categories, companyInfo, courses, universities } from "@/lib/site-data"
+import type { Course } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 function formatDate(iso: string) {
@@ -25,7 +26,6 @@ const defaultCourse = courses.find((c) => c.categoryId === "van-thu-luu-tru") ??
 
 export default function CoursesPage() {
   const { openModal } = useConsultModal()
-  const { openChat } = useChatModal()
   const [categoryId, setCategoryId] = useState(defaultCourse.categoryId)
   const [universityId, setUniversityId] = useState(defaultCourse.universityId)
   const [cohortCode, setCohortCode] = useState(defaultCourse.cohorts[0]?.code ?? "")
@@ -33,6 +33,21 @@ export default function CoursesPage() {
   const [openInfo, setOpenInfo] = useState(true)
   const [openSyllabus, setOpenSyllabus] = useState(true)
   const [status, setStatus] = useState("")
+  const [query, setQuery] = useState("")
+  const detailRef = useRef<HTMLElement>(null)
+
+  const searchResults = query.trim() ? searchCourses(query, { courses }) : []
+  const showResults = searchResults.length > 0
+
+  function selectCourse(course: Course) {
+    setCategoryId(course.categoryId)
+    setUniversityId(course.universityId)
+    setCohortCode(course.cohorts[0]?.code ?? "")
+    setQuery("")
+    requestAnimationFrame(() => {
+      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+  }
 
   const categoryIndex = categories.findIndex((c) => c.id === categoryId)
   const selectedCourse = courses.find(
@@ -81,12 +96,32 @@ export default function CoursesPage() {
       headerContent={
         <Container className="hero-page-content flex-col gap-5">
           <h1 className="hero-page-title">Danh mục khoá học</h1>
-          <button className="inline-flex min-h-11 items-center gap-3 rounded-full bg-vtn-lime px-5 py-2 text-xs font-extrabold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] transition hover:-translate-y-0.5 hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime" onClick={openChat}>
-            Khoá học muốn tìm
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-vtn-blue text-white">
-              <Search className="h-3 w-3" />
-            </span>
-          </button>
+          <div className="relative w-full max-w-md">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-vtn-blue" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Tìm kiếm khoá học"
+              placeholder="Tìm khoá học..."
+              className="h-12 rounded-full border-transparent bg-white pl-11 pr-4 text-sm font-semibold text-vtn-dark shadow-[0_14px_30px_rgba(30,64,175,.18)] placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-vtn-lime"
+            />
+            {showResults ? (
+              <ul className="surface-card absolute left-0 right-0 top-[calc(100%+8px)] z-20 max-h-80 overflow-y-auto rounded-2xl p-1.5 text-left shadow-[0_18px_40px_rgba(30,64,175,.22)]">
+                {searchResults.map((course) => (
+                  <li key={course.slug}>
+                    <button
+                      type="button"
+                      onClick={() => selectCourse(course)}
+                      className="block w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-vtn-dark transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
+                    >
+                      {course.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </Container>
       }
     >
@@ -172,7 +207,7 @@ export default function CoursesPage() {
         </Container>
       </section>
 
-      <section className="pb-14">
+      <section ref={detailRef} className="scroll-mt-24 pb-14">
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             <article>
