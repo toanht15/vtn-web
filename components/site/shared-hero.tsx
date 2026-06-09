@@ -37,16 +37,18 @@ export function SharedHero({
         className,
       )}
     >
-      <Image
-        src="/images/hero-education.png"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="shared-hero-image"
-      />
-      <div className="shared-hero-overlay" />
-      <div className="shared-hero-lime" />
+      <div className="shared-hero-bg">
+        <Image
+          src="/images/hero-education.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="shared-hero-image"
+        />
+        <div className="shared-hero-overlay" />
+        <div className="shared-hero-lime" />
+      </div>
       <div className={cn("shared-hero-inner", contentClassName)}>{children}</div>
       {showScrollCue ? (
         <button

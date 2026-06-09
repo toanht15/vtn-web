@@ -194,10 +194,20 @@
   .shared-hero {
     position: relative;
     min-height: 430px;
-    overflow: hidden;
+    /* overflow visible (clip moved to .shared-hero-bg) cho phép dropdown search
+       tràn xuống dưới hero; z-index để dropdown nằm trên section kế tiếp. */
+    overflow: visible;
+    z-index: 1;
     background: #102766;
     color: white;
     isolation: isolate;
+  }
+
+  .shared-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
   }
 
   .shared-hero-home {
@@ -254,7 +264,9 @@
 
   .shared-hero-cue {
     position: absolute;
-    z-index: 4;
+    /* z-index 3 (< .shared-hero-inner z-4) để dropdown search phủ lên nút cuộn,
+       nút vẫn hiện vì .shared-hero-inner trong suốt. */
+    z-index: 3;
     bottom: 24px;
     left: 50%;
     display: grid;
