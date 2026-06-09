@@ -12,6 +12,7 @@ import { Markdown } from "@/components/site/markdown"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useConsultModal } from "@/components/site/consult-modal"
+import { useChatModal } from "@/components/site/chat-modal"
 import { searchCourses } from "@/lib/course-search"
 import { categories, companyInfo, courses, universities } from "@/lib/site-data"
 import type { Course } from "@/lib/types"
@@ -26,6 +27,7 @@ const defaultCourse = courses.find((c) => c.categoryId === "van-thu-luu-tru") ??
 
 export default function CoursesPage() {
   const { openModal } = useConsultModal()
+  const { openChat } = useChatModal()
   const [categoryId, setCategoryId] = useState(defaultCourse.categoryId)
   const [universityId, setUniversityId] = useState(defaultCourse.universityId)
   const [cohortCode, setCohortCode] = useState(defaultCourse.cohorts[0]?.code ?? "")
@@ -36,10 +38,12 @@ export default function CoursesPage() {
   const [query, setQuery] = useState("")
   const detailRef = useRef<HTMLElement>(null)
 
-  const searchResults = query.trim()
+  const hasQuery = query.trim().length > 0
+  const searchResults = hasQuery
     ? searchCourses(query, { courses, categories, universities })
     : []
   const showResults = searchResults.length > 0
+  const showNoMatch = hasQuery && searchResults.length === 0
 
   function selectCourse(course: Course) {
     setCategoryId(course.categoryId)
@@ -127,6 +131,24 @@ export default function CoursesPage() {
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {showNoMatch ? (
+              <div className="surface-card absolute left-0 right-0 top-[calc(100%+8px)] z-20 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(30,64,175,.22)]">
+                <p className="text-sm font-semibold text-vtn-dark">Không tìm thấy khoá phù hợp</p>
+                <p className="mt-1 text-xs font-medium text-slate-500">
+                  Để lại lời nhắn, tư vấn viên sẽ giúp bạn tìm khoá phù hợp.
+                </p>
+                <button
+                  type="button"
+                  onClick={openChat}
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-lime px-4 py-2 text-xs font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
+                >
+                  Liên hệ tư vấn
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-blue text-white">
+                    <Search className="h-3 w-3" />
+                  </span>
+                </button>
+              </div>
             ) : null}
           </div>
         </Container>
