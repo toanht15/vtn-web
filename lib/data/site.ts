@@ -35,15 +35,16 @@ export const courseHeadbannerSlides: HeadbannerSlide[] = [
 ]
 
 // Icon mạng xã hội ở footer (HOME-10), cao 24px.
-// TODO: LinkedIn / Threads / Instagram đang trỏ tạm về trang chủ ("/") cho đủ
-// bộ 4 icon theo thiết kế. Thay bằng URL thật khi có — khi đó nhớ đổi luôn
-// isPlaceholder về false để link mở tab mới như icon Facebook.
+// TODO: cả 4 icon đang trỏ tạm về trang chủ ("/"). Khi có URL thật thì thay
+// href và bỏ isPlaceholder để link mở sang tab mới.
+// URL Facebook đã biết (giữ lại kẻo thất lạc): https://www.facebook.com/vietinhnguyen
 export const socialLinks: SocialLink[] = [
   {
     id: "facebook",
     label: "Facebook Việt Tinh Nguyên",
     icon: "/footer/fb-home10-icon.svg",
-    href: "https://www.facebook.com/vietinhnguyen",
+    href: "/",
+    isPlaceholder: true,
   },
   {
     id: "linkedin",
