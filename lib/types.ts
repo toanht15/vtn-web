@@ -91,12 +91,15 @@ export type PartnerBadge = {
 /**
  * Một liên kết mạng xã hội ở footer (HOME-10). `href` rỗng nghĩa là chưa có
  * URL thật — icon sẽ không được render, tránh dẫn người dùng tới link chết.
+ * `isPlaceholder` đánh dấu link tạm (trỏ nội bộ trong khi chờ URL thật): link
+ * loại này mở ngay trong tab hiện tại thay vì mở tab mới.
  */
 export type SocialLink = {
   id: string
   label: string
   icon: string
   href: string
+  isPlaceholder?: boolean
 }
 
 /**

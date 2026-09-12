@@ -35,8 +35,9 @@ export const courseHeadbannerSlides: HeadbannerSlide[] = [
 ]
 
 // Icon mạng xã hội ở footer (HOME-10), cao 24px.
-// TODO: bổ sung URL thật cho LinkedIn / Threads / Instagram — để rỗng thì
-// icon không render, thay vì trỏ tới một trang không đúng.
+// TODO: LinkedIn / Threads / Instagram đang trỏ tạm về trang chủ ("/") cho đủ
+// bộ 4 icon theo thiết kế. Thay bằng URL thật khi có — khi đó nhớ đổi luôn
+// isPlaceholder về false để link mở tab mới như icon Facebook.
 export const socialLinks: SocialLink[] = [
   {
     id: "facebook",
@@ -44,9 +45,27 @@ export const socialLinks: SocialLink[] = [
     icon: "/footer/fb-home10-icon.svg",
     href: "https://www.facebook.com/vietinhnguyen",
   },
-  { id: "linkedin", label: "LinkedIn Việt Tinh Nguyên", icon: "/footer/linkedin-home10-icon.svg", href: "" },
-  { id: "threads", label: "Threads Việt Tinh Nguyên", icon: "/footer/threads-home10-icon.svg", href: "" },
-  { id: "instagram", label: "Instagram Việt Tinh Nguyên", icon: "/footer/instagram-home10-icon.svg", href: "" },
+  {
+    id: "linkedin",
+    label: "LinkedIn Việt Tinh Nguyên",
+    icon: "/footer/linkedin-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
+  {
+    id: "threads",
+    label: "Threads Việt Tinh Nguyên",
+    icon: "/footer/threads-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
+  {
+    id: "instagram",
+    label: "Instagram Việt Tinh Nguyên",
+    icon: "/footer/instagram-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
 ]
 
 export const partnerBadges: PartnerBadge[] = [

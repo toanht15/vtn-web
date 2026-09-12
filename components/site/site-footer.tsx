@@ -26,8 +26,10 @@ export function SiteFooter() {
                       key={social.id}
                       className="social-btn flex items-center justify-center"
                       href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      // Link tạm trỏ nội bộ thì mở ngay tại tab hiện tại; chỉ link
+                      // mạng xã hội thật mới mở tab mới.
+                      target={social.isPlaceholder ? undefined : "_blank"}
+                      rel={social.isPlaceholder ? undefined : "noopener noreferrer"}
                       aria-label={social.label}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
