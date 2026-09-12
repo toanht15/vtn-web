@@ -130,7 +130,6 @@ export default function CoursesPage() {
 
   return (
     <SitePageShell
-      headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <Container className="hero-page-content flex-col gap-5">
           <h1 className="hero-page-title">Danh mục khoá học</h1>

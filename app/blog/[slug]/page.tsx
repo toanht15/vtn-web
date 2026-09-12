@@ -39,7 +39,6 @@ export default function BlogPostPage() {
 
   return (
     <SitePageShell
-      headerProps={{ logoVariant: "grid" }}
       heroVariant="article"
       headerContent={
         <Container className="hero-page-content relative">

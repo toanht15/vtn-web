@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 
 import { SiteFooter } from "@/components/site/site-footer"
-import { SiteHeader, type SiteHeaderProps } from "@/components/site/site-header"
+import { SiteHeader } from "@/components/site/site-header"
 import { SharedHero } from "@/components/site/shared-hero"
 import { cn } from "@/lib/utils"
 
@@ -13,7 +13,6 @@ type SitePageShellProps = {
   headerContent?: ReactNode
   headerClassName?: string
   headerInnerClassName?: string
-  headerProps?: SiteHeaderProps
   heroScrollTargetId?: string
   heroVariant?: "home" | "page" | "article"
   mainClassName?: string
@@ -26,21 +25,18 @@ export function SitePageShell({
   headerContent,
   headerClassName,
   headerInnerClassName,
-  headerProps,
   heroScrollTargetId,
   heroVariant = "page",
   mainClassName,
   showHeroScrollCue = false,
 }: SitePageShellProps) {
-  const shellHeaderProps: SiteHeaderProps = headerContent
-    ? { ...headerProps, lightLogo: headerProps?.lightLogo ?? true, variant: headerProps?.variant ?? "hero" }
-    : { ...headerProps }
-
   return (
     <>
       <a href="#main-content" className="skip-link">
         Bỏ qua điều hướng
       </a>
+      {/* Navigation là thanh riêng trên nền sáng (140px), không còn đè lên hero. */}
+      <SiteHeader />
       <main className={mainClassName} id="main-content">
         {headerContent ? (
           <SharedHero
@@ -51,15 +47,12 @@ export function SitePageShell({
             variant={heroVariant}
           >
             {headerBackground}
-            <SiteHeader {...shellHeaderProps} />
             {headerContent}
           </SharedHero>
         ) : (
           <section className={headerClassName}>
             {headerBackground}
-            <div className={cn("relative z-10", headerInnerClassName)}>
-              <SiteHeader {...shellHeaderProps} />
-            </div>
+            <div className={cn("relative z-10", headerInnerClassName)}>{null}</div>
           </section>
         )}
         {children}

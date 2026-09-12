@@ -201,7 +201,6 @@ export default function HomePage() {
   return (
     <SitePageShell
       headerInnerClassName="h-full"
-      headerProps={{ logoVariant: "grid" }}
       heroScrollTargetId="partners"
       heroVariant="home"
       showHeroScrollCue

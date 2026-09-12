@@ -648,88 +648,47 @@
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 18px clamp(18px, 5vw, 52px);
+    height: 140px;
+    padding-inline: clamp(18px, 5vw, 52px);
+    background: var(--color-vtn-bg);
   }
 
-  .site-header-hero {
-    width: min(1200px, calc(100% - 32px));
-    margin: 14px auto 0;
-    padding: 12px clamp(14px, 3vw, 28px);
-    border: 0;
-    border-radius: 18px;
-    background: transparent;
-    box-shadow: none;
-  }
+
+
 
   .site-nav {
     display: flex;
     align-items: center;
-    gap: clamp(14px, 3vw, 30px);
-    font-size: 13.5px;
+    gap: 22px;
+    font-size: 18px;
     font-weight: 700;
     max-width: 100%;
   }
 
+
+
   .site-nav a {
     flex: 0 0 auto;
-    border-bottom: 2px solid transparent;
-    padding-bottom: 2px;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-vtn-ink);
     transition:
       color 260ms var(--ease-soft),
-      border-color 260ms var(--ease-soft),
       background-color 260ms var(--ease-soft),
       transform 260ms var(--ease-spring);
-    font-size: 13px;
-    font-weight: 700;
   }
 
-  .site-nav a:hover {
-    transform: translateY(-1px);
-  }
-
-  .site-header-hero .site-nav {
-    gap: 6px;
-  }
-
-  .site-header-hero .site-nav a {
-    border-bottom: 0;
-    border-radius: 999px;
-    color: rgba(255, 255, 255, 0.95);
-    padding: 9px 13px;
-    text-shadow: 0 1px 4px rgba(47, 37, 158, 0.55), 0 1px 2px rgba(47, 37, 158, 0.4);
-    transition:
-      background 260ms var(--ease-soft),
-      color 260ms var(--ease-soft),
-      box-shadow 260ms var(--ease-soft),
-      transform 260ms var(--ease-spring);
-  }
-
+  /* Hover và active dùng chung một hình thức: hộp lime, chữ #333 (spec Navigation). */
   .site-nav a:hover,
   .site-nav a.active {
-    color: #5246f2;
-    border-color: #5246f2;
+    background-color: var(--color-vtn-secondary);
+    color: var(--color-vtn-ink);
   }
 
   .site-nav a:active {
     transform: translateY(1px);
-  }
-
-  .site-header-light .site-nav a:hover,
-  .site-nav a.active-light {
-    color: #c6e217;
-    border-color: #c6e217;
-  }
-
-  .site-header-hero .site-nav a:hover {
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
-  }
-
-  .site-header-hero .site-nav a.active-light {
-    background: rgba(198, 226, 23, 0.18);
-    color: #d4ec4a;
-    text-shadow: none;
-    box-shadow: inset 0 0 0 1px rgba(198, 226, 23, 0.55);
   }
 
   .logo-link {
@@ -761,7 +720,7 @@
     position: relative;
     background:
       radial-gradient(circle at 14% 0%, rgba(198, 226, 23, 0.16), transparent 22rem),
-      linear-gradient(135deg, #5246f2 0%, #4438e8 52%, #2f259e 100%);
+      var(--color-vtn-primary);
     padding: 52px 0 42px;
   }
 
@@ -794,8 +753,8 @@
   }
 
   .social-btn {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 50%;
     display: inline-flex;
@@ -815,7 +774,7 @@
   }
 
   .footer-bottom {
-    background: #2f259e;
+    background: var(--color-vtn-ink);
     padding: 22px 0;
   }
 
@@ -890,14 +849,7 @@
     color: #5246f2;
   }
 
-  .site-header-hero .hamburger-btn {
-    color: white;
-  }
 
-  .site-header-hero .hamburger-btn:hover {
-    background-color: rgba(255, 255, 255, 0.13);
-    color: #c6e217;
-  }
 
   .mobile-drawer {
     animation: slideInRight 220ms ease-out;
@@ -2166,9 +2118,6 @@
     min-height: 380px;
   }
 
-  .site-header-hero {
-    margin: 10px 12px 0;
-  }
 
   .hamburger-btn {
     display: grid;

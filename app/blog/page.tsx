@@ -39,7 +39,6 @@ export default function BlogPage() {
 
   return (
     <SitePageShell
-      headerProps={{ logoVariant: "grid" }}
       headerContent={
         <div className="hero-page-content">
           <h1 className="hero-page-title">Tin tức</h1>

@@ -87,3 +87,14 @@ export type PartnerBadge = {
   background: string
   fontSize: number
 }
+
+/**
+ * Một liên kết mạng xã hội ở footer (HOME-10). `href` rỗng nghĩa là chưa có
+ * URL thật — icon sẽ không được render, tránh dẫn người dùng tới link chết.
+ */
+export type SocialLink = {
+  id: string
+  label: string
+  icon: string
+  href: string
+}

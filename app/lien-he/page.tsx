@@ -12,7 +12,6 @@ export default function ContactPage() {
   const { openChat } = useChatModal()
   return (
     <SitePageShell
-      headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <div className="hero-page-content">
           <h1 className="hero-page-title">Câu hỏi thường gặp</h1>

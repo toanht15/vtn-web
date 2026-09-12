@@ -1,4 +1,4 @@
-import type { CompanyInfo, FaqItem, NavItem, PartnerBadge } from "@/lib/types"
+import type { CompanyInfo, FaqItem, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
 
 export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/" },
@@ -14,6 +14,21 @@ export const companyInfo: CompanyInfo = {
   hotline: "038.260.2840 (Phòng Đào tạo)",
   website: "https://www.viettinhnguyen.vn/",
 }
+
+// Icon mạng xã hội ở footer (HOME-10), cao 24px.
+// TODO: bổ sung URL thật cho LinkedIn / Threads / Instagram — để rỗng thì
+// icon không render, thay vì trỏ tới một trang không đúng.
+export const socialLinks: SocialLink[] = [
+  {
+    id: "facebook",
+    label: "Facebook Việt Tinh Nguyên",
+    icon: "/footer/fb-home10-icon.svg",
+    href: "https://www.facebook.com/vietinhnguyen",
+  },
+  { id: "linkedin", label: "LinkedIn Việt Tinh Nguyên", icon: "/footer/linkedin-home10-icon.svg", href: "" },
+  { id: "threads", label: "Threads Việt Tinh Nguyên", icon: "/footer/threads-home10-icon.svg", href: "" },
+  { id: "instagram", label: "Instagram Việt Tinh Nguyên", icon: "/footer/instagram-home10-icon.svg", href: "" },
+]
 
 export const partnerBadges: PartnerBadge[] = [
   { label: "USSH", size: 86, background: "#1a237e", fontSize: 13 },

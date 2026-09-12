@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <SitePageShell
-      headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <div className="hero-page-content">
           <div className="mx-auto max-w-2xl">

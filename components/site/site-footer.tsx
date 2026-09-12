@@ -2,8 +2,7 @@ import Link from "next/link"
 
 import { Container } from "@/components/site/container"
 import { ConsultButton } from "@/components/site/consult-button"
-import { FacebookIcon, GlobeIcon, StarLogo } from "@/components/site/icons"
-import { navItems } from "@/lib/site-data"
+import { navItems, socialLinks } from "@/lib/site-data"
 
 export function SiteFooter() {
   return (
@@ -20,12 +19,21 @@ export function SiteFooter() {
                 tục mở lớp.
               </p>
               <div className="footer-social">
-                <a className="social-btn flex items-center justify-center" href="https://www.facebook.com/vietinhnguyen" target="_blank" rel="noopener noreferrer" aria-label="Facebook Việt Tinh Nguyên">
-                  <FacebookIcon className="block h-[17px] w-[17px]" />
-                </a>
-                <a className="social-btn flex items-center justify-center" href="https://www.viettinhnguyen.vn" target="_blank" rel="noopener noreferrer" aria-label="Website Việt Tinh Nguyên">
-                  <GlobeIcon className="block h-[17px] w-[17px]" strokeWidth={2.1} />
-                </a>
+                {socialLinks
+                  .filter((social) => social.href)
+                  .map((social) => (
+                    <a
+                      key={social.id}
+                      className="social-btn flex items-center justify-center"
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={social.icon} alt="" aria-hidden="true" className="block h-6 w-6" />
+                    </a>
+                  ))}
               </div>
             </div>
 
@@ -73,7 +81,8 @@ export function SiteFooter() {
           <div className="footer-bottom-inner">
             <div className="footer-brand">
               <div className="footer-logo">
-                <StarLogo className="h-[22px] w-[22px] text-white" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" className="block h-6 w-6" />
               </div>
               <div>
                 Công ty TNHH Giáo dục Việt Tinh Nguyên
