@@ -22,20 +22,26 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 ### Key directories
 
 - `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`.
-- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
+- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (HOME-01/COURSE-01 — full-bleed banner carousel plus the visually-hidden `<h1>`), `CourseSearchBar` (HOME-02/COURSE-02 — shared by both pages, differing only in what selecting a result does), feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
-- `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `partnerBadges`, `faqs`).
+- `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
+- `lib/course-search.ts` — Course Search as pure functions: `searchCourses` (≥ 2 chars, max 8 results, title matches ranked first) and `resolveSubmitTarget` (Enter / magnifier → best match, or `null` so the caller opens the AI assistant).
+- `lib/news-tabs.ts` — `HOME_NEWS_TABS` + `filterPostsForTab` for HOME-05. The tab list is written out explicitly on purpose — see `CONTEXT.md` → News Card.
+- `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
 - `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
 - `components/site/markdown.tsx` — `<Markdown>` wrapper (react-markdown + remark-gfm) for Markdown content fields (`Course.instructors/info/syllabus`, `BlogPost.body`).
 - `docs/data-model.md` — Full data-model reference: entities, fields, relationships, display logic, and how to add courses/posts.
 - `CONTEXT.md` — Domain glossary (BlogPost, News Card, Blog Preview Popup, etc.). Read it for product/domain language.
+- `public/{navigation,home,course,footer}/` — Assets delivered with Dev Handoff v1.0, named `<section code>-<purpose>`. Several rasters (the Headbanners, the 8 HOME-09 step cards) have their text **baked into the pixels** — keep each `alt` in sync with what the image actually says, and remember such a page needs its own hidden `<h1>`.
 - `html/` — Original static HTML mockups used as design reference. Not served by Next.js.
 
 ### Page shell pattern
 
-Every page uses `SitePageShell` from `components/site/site-page-shell.tsx`. It accepts slots for a hero section (`headerBackground`, `headerContent`, `headerClassName`) and renders `SiteHeader` + `SiteFooter` around page content.
+Every page uses `SitePageShell` from `components/site/site-page-shell.tsx`. It renders `SiteHeader` **above** the page, then an optional hero section (`headerBackground`, `headerContent`, `headerClassName`), then page content, then `SiteFooter`.
+
+The nav is its own 140px bar on the light page background — it no longer floats over the hero, which is why `SiteHeader` takes no variant/light props. Home and `/khoa-hoc` leave `headerContent` empty and open with a `Headbanner` instead.
 
 ## Styling conventions
 
