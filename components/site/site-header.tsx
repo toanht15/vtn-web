@@ -1,63 +1,66 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 
 import { navItems } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
-import { LogoMark } from "@/components/site/icons"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 
-export type SiteHeaderProps = {
-  logoVariant?: "mark" | "grid"
-  lightLogo?: boolean
-  variant?: "default" | "hero"
+/** Logo wordmark đã chứa sẵn chữ "Việt Tinh Nguyên" nên không viết lại bằng text. */
+function NavLogo({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link
+      className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary focus-visible:ring-offset-2"
+      href="/"
+      onClick={onClick}
+      aria-label="Việt Tinh Nguyên — về trang chủ"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/navigation/logo-nav.svg" alt="Việt Tinh Nguyên" className="block h-8 w-auto" />
+    </Link>
+  )
 }
 
-export function SiteHeader({
-  logoVariant = "mark",
-  lightLogo = false,
-  variant = "default",
-}: SiteHeaderProps) {
+export function SiteHeader() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
-  const isHero = variant === "hero"
-  const isLight = lightLogo || isHero
   const menuDialogRef = useDialogFocus<HTMLDivElement>(menuOpen, () => setMenuOpen(false))
+
+  // Khoá scroll body khi drawer mở (spec Navigation → Menu mobile).
+  useEffect(() => {
+    if (!menuOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [menuOpen])
 
   return (
     <>
-      <header className={cn("site-header", isHero && "site-header-hero", isLight && "site-header-light text-white")}>
-        <Link className="logo-link rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="/">
-          <LogoMark compact={logoVariant === "grid"} />
-          <span>
-            <span className={cn("block text-sm font-extrabold", !isLight && "text-vtn-dark")}>
-              Việt Tinh Nguyên
-            </span>
-            {logoVariant === "mark" ? (
-              <span className={cn("block text-[10px] font-semibold", isLight ? "text-white/70" : "text-vtn-blue")}>Giáo dục &amp; Đào tạo</span>
-            ) : null}
-          </span>
-        </Link>
+      <header className="site-header">
+        <NavLogo />
 
-        {/* Desktop nav — hidden below 860px */}
+        {/* Desktop nav — ẩn dưới 860px */}
         <nav className="site-nav max-[860px]:hidden" aria-label="Điều hướng chính">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={cn(pathname === item.href && (isLight ? "active-light" : "active"))}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className={cn(pathname === item.href && "active")}
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Hamburger button — shown below 860px */}
+        {/* Hamburger — hiện dưới 860px */}
         <button
-          className="has-tooltip hamburger-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="has-tooltip hamburger-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary focus-visible:ring-offset-2"
           onClick={() => setMenuOpen(true)}
           aria-label="Mở menu điều hướng"
           aria-expanded={menuOpen}
@@ -65,11 +68,11 @@ export function SiteHeader({
           title="Mở menu điều hướng"
           data-tooltip="Mở menu"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-6 w-6" />
         </button>
       </header>
 
-      {/* Mobile menu overlay */}
+      {/* Drawer mobile — trượt từ phải, có overlay */}
       {menuOpen && (
         <div
           id="mobile-menu"
@@ -80,22 +83,17 @@ export function SiteHeader({
           aria-label="Menu điều hướng"
           tabIndex={-1}
         >
-          {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setMenuOpen(false)}
             aria-hidden="true"
           />
 
-          {/* Drawer */}
           <div className="mobile-drawer relative ml-auto flex h-full w-72 flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-              <Link className="logo-link rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="/" onClick={() => setMenuOpen(false)}>
-                <LogoMark compact />
-                <span className="text-sm font-extrabold text-vtn-dark">Việt Tinh Nguyên</span>
-              </Link>
+              <NavLogo onClick={() => setMenuOpen(false)} />
               <button
-                className="has-tooltip grid h-10 w-10 place-items-center rounded-full text-vtn-dark transition hover:bg-vtn-lavender hover:text-vtn-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="has-tooltip grid h-10 w-10 place-items-center rounded-full text-vtn-ink transition hover:bg-vtn-bg hover:text-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Đóng menu"
                 title="Đóng menu"
@@ -110,11 +108,12 @@ export function SiteHeader({
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
                   className={cn(
-                    "rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "rounded-xl px-4 py-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary",
                     pathname === item.href
-                      ? "bg-vtn-lavender text-vtn-blue shadow-sm"
-                      : "text-vtn-dark",
+                      ? "bg-vtn-secondary text-vtn-ink"
+                      : "text-vtn-ink hover:bg-vtn-bg",
                   )}
                   onClick={() => setMenuOpen(false)}
                 >

@@ -1,4 +1,4 @@
-import type { CompanyInfo, FaqItem, NavItem, PartnerBadge } from "@/lib/types"
+import type { CompanyInfo, FaqItem, HeadbannerSlide, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
 
 export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/" },
@@ -14,6 +14,60 @@ export const companyInfo: CompanyInfo = {
   hotline: "038.260.2840 (Phòng Đào tạo)",
   website: "https://www.viettinhnguyen.vn/",
 }
+
+// Headbanner trang chủ (HOME-01). Hiện mới có một slide nên carousel không
+// hiện dots; thêm ảnh vào mảng là carousel tự bật.
+export const homeHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "ket-noi-hoc-tap",
+    image: "/home/banner-home01-headbanner.jpg",
+    alt: "Kết nối học tập — Đồng hành phát triển nghề nghiệp. Hỗ trợ từ đăng ký đến hoàn thành khóa học.",
+  },
+]
+
+// Headbanner trang khoá học (COURSE-01).
+export const courseHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "danh-muc-khoa-hoc",
+    image: "/course/banner-course01-headbanner.jpg",
+    alt: "Danh mục khoá học Việt Tinh Nguyên.",
+  },
+]
+
+// Icon mạng xã hội ở footer (HOME-10), cao 24px.
+// TODO: cả 4 icon đang trỏ tạm về trang chủ ("/"). Khi có URL thật thì thay
+// href và bỏ isPlaceholder để link mở sang tab mới.
+// URL Facebook đã biết (giữ lại kẻo thất lạc): https://www.facebook.com/vietinhnguyen
+export const socialLinks: SocialLink[] = [
+  {
+    id: "facebook",
+    label: "Facebook Việt Tinh Nguyên",
+    icon: "/footer/fb-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
+  {
+    id: "linkedin",
+    label: "LinkedIn Việt Tinh Nguyên",
+    icon: "/footer/linkedin-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
+  {
+    id: "threads",
+    label: "Threads Việt Tinh Nguyên",
+    icon: "/footer/threads-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
+  {
+    id: "instagram",
+    label: "Instagram Việt Tinh Nguyên",
+    icon: "/footer/instagram-home10-icon.svg",
+    href: "/",
+    isPlaceholder: true,
+  },
+]
 
 export const partnerBadges: PartnerBadge[] = [
   { label: "USSH", size: 86, background: "#1a237e", fontSize: 13 },

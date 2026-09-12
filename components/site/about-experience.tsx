@@ -35,13 +35,13 @@ const assistantLabels = [
 ]
 
 const communityPeople = [
-  { name: "Học viên", color: "#1e40af", x: "4%", y: "31%" },
-  { name: "Giảng viên", color: "#2563eb", x: "15%", y: "58%" },
-  { name: "Cộng tác viên", color: "#3b82f6", x: "30%", y: "26%" },
-  { name: "Doanh nghiệp", color: "#60a5fa", x: "46%", y: "61%" },
-  { name: "Nhà trường", color: "#1e3a8a", x: "62%", y: "33%" },
-  { name: "Tư vấn viên", color: "#c7dd3c", x: "78%", y: "59%" },
-  { name: "Đối tác", color: "#0f172a", x: "90%", y: "28%" },
+  { name: "Học viên", color: "#5246f2", x: "4%", y: "31%" },
+  { name: "Giảng viên", color: "#4438e8", x: "15%", y: "58%" },
+  { name: "Cộng tác viên", color: "#5246f2", x: "30%", y: "26%" },
+  { name: "Doanh nghiệp", color: "#5246f2", x: "46%", y: "61%" },
+  { name: "Nhà trường", color: "#2f259e", x: "62%", y: "33%" },
+  { name: "Tư vấn viên", color: "#c6e217", x: "78%", y: "59%" },
+  { name: "Đối tác", color: "#333333", x: "90%", y: "28%" },
 ]
 
 const bentoCards = [
@@ -396,7 +396,7 @@ export function AboutExperience() {
       <section className="about-momo-action" id="lien-he">
         <div className="about-momo-action-card">
           <div>
-            <BadgeCheck className="h-12 w-12 text-vtn-lime" strokeWidth={1.8} />
+            <BadgeCheck className="h-12 w-12 text-vtn-secondary" strokeWidth={1.8} />
             <h2>
               Để việc học không còn là rào cản của bạn nữa.
             </h2>

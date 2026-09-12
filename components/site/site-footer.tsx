@@ -2,8 +2,7 @@ import Link from "next/link"
 
 import { Container } from "@/components/site/container"
 import { ConsultButton } from "@/components/site/consult-button"
-import { FacebookIcon, GlobeIcon, StarLogo } from "@/components/site/icons"
-import { navItems } from "@/lib/site-data"
+import { navItems, socialLinks } from "@/lib/site-data"
 
 export function SiteFooter() {
   return (
@@ -20,12 +19,23 @@ export function SiteFooter() {
                 tục mở lớp.
               </p>
               <div className="footer-social">
-                <a className="social-btn flex items-center justify-center" href="https://www.facebook.com/vietinhnguyen" target="_blank" rel="noopener noreferrer" aria-label="Facebook Việt Tinh Nguyên">
-                  <FacebookIcon className="block h-[17px] w-[17px]" />
-                </a>
-                <a className="social-btn flex items-center justify-center" href="https://www.viettinhnguyen.vn" target="_blank" rel="noopener noreferrer" aria-label="Website Việt Tinh Nguyên">
-                  <GlobeIcon className="block h-[17px] w-[17px]" strokeWidth={2.1} />
-                </a>
+                {socialLinks
+                  .filter((social) => social.href)
+                  .map((social) => (
+                    <a
+                      key={social.id}
+                      className="social-btn flex items-center justify-center"
+                      href={social.href}
+                      // Link tạm trỏ nội bộ thì mở ngay tại tab hiện tại; chỉ link
+                      // mạng xã hội thật mới mở tab mới.
+                      target={social.isPlaceholder ? undefined : "_blank"}
+                      rel={social.isPlaceholder ? undefined : "noopener noreferrer"}
+                      aria-label={social.label}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={social.icon} alt="" aria-hidden="true" className="block h-6 w-6" />
+                    </a>
+                  ))}
               </div>
             </div>
 
@@ -60,7 +70,7 @@ export function SiteFooter() {
                 Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
                 của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="mt-4 rounded-full bg-vtn-red px-5 text-xs font-extrabold text-white hover:bg-vtn-red-deep">
+              <ConsultButton className="mt-4 h-[50px] rounded-[26px] bg-vtn-secondary px-6 text-[18px] font-black text-vtn-ink hover:bg-vtn-secondary-deep">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>
@@ -73,7 +83,8 @@ export function SiteFooter() {
           <div className="footer-bottom-inner">
             <div className="footer-brand">
               <div className="footer-logo">
-                <StarLogo className="h-[22px] w-[22px] text-white" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" className="block h-6 w-6" />
               </div>
               <div>
                 Công ty TNHH Giáo dục Việt Tinh Nguyên

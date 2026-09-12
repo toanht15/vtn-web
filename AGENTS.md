@@ -22,49 +22,78 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 ### Key directories
 
 - `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`.
-- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
+- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (HOME-01/COURSE-01 — full-bleed banner carousel plus the visually-hidden `<h1>`), `CourseSearchBar` (HOME-02/COURSE-02 — shared by both pages, differing only in what selecting a result does), feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
-- `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `partnerBadges`, `faqs`).
+- `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
+- `lib/course-search.ts` — Course Search as pure functions: `searchCourses` (≥ 2 chars, max 8 results, title matches ranked first) and `resolveSubmitTarget` (Enter / magnifier → best match, or `null` so the caller opens the AI assistant).
+- `lib/news-tabs.ts` — `HOME_NEWS_TABS` + `filterPostsForTab` for HOME-05. The tab list is written out explicitly on purpose — see `CONTEXT.md` → News Card.
+- `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
 - `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
 - `components/site/markdown.tsx` — `<Markdown>` wrapper (react-markdown + remark-gfm) for Markdown content fields (`Course.instructors/info/syllabus`, `BlogPost.body`).
 - `docs/data-model.md` — Full data-model reference: entities, fields, relationships, display logic, and how to add courses/posts.
 - `CONTEXT.md` — Domain glossary (BlogPost, News Card, Blog Preview Popup, etc.). Read it for product/domain language.
+- `public/{navigation,home,course,footer}/` — Assets delivered with Dev Handoff v1.0, named `<section code>-<purpose>`. Several rasters (the Headbanners, the 8 HOME-09 step cards) have their text **baked into the pixels** — keep each `alt` in sync with what the image actually says, and remember such a page needs its own hidden `<h1>`.
 - `html/` — Original static HTML mockups used as design reference. Not served by Next.js.
 
 ### Page shell pattern
 
-Every page uses `SitePageShell` from `components/site/site-page-shell.tsx`. It accepts slots for a hero section (`headerBackground`, `headerContent`, `headerClassName`) and renders `SiteHeader` + `SiteFooter` around page content.
+Every page uses `SitePageShell` from `components/site/site-page-shell.tsx`. It renders `SiteHeader` **above** the page, then an optional hero section (`headerBackground`, `headerContent`, `headerClassName`), then page content, then `SiteFooter`.
+
+The nav is its own 140px bar on the light page background — it no longer floats over the hero, which is why `SiteHeader` takes no variant/light props. Home and `/khoa-hoc` leave `headerContent` empty and open with a `Headbanner` instead.
 
 ## Styling conventions
 
-Tailwind CSS v4 with CSS-variable-based theming defined in `app/globals.css`. Brand colors are Tailwind theme tokens declared in the `@theme` block — these values are the source of truth:
+Tailwind CSS v4 with CSS-variable-based theming defined in `app/globals.css`. Brand colors are Tailwind theme tokens declared in the `@theme` block — these values are the source of truth. The palette comes from **VTN Home/Course Dev Handoff v1.0** and is the same palette baked into the brand assets in `public/` (see [ADR-0005](docs/adr/0005-handoff-v1-brand-palette.md)):
 
 | Token | Hex | Role |
 |-------|-----|------|
-| `vtn-blue` | `#1e40af` | Primary brand color (links, headings, panels) |
-| `vtn-lime` | `#c7dd3c` | Accent / CTA background (with `vtn-lime-deep` `#bcd233` for hover) |
-| `vtn-red` | `#e5483d` | Urgency / destructive only (with `vtn-red-deep` `#d63b32`) |
-| `vtn-lavender` | `#eef5ff` | Page background |
-| `vtn-dark` | `#0f172a` | Dark text / dark sections |
-| `vtn-graybar` | `#cbd5e1` | Decorative bars / muted UI |
+| `vtn-primary` | `#5246F2` | Primary brand color — main CTA, headings, active state, panels |
+| `vtn-secondary` | `#C6E217` | Lime — highlight, badge, icon background, secondary CTA |
+| `vtn-accent` | `#F24535` | Urgency **as a fill only** — badge/CTA background, large countdown numerals |
+| `vtn-accent-ink` | `#bf372a` | The same red, darkened for **normal-size text** so it clears AA (see below) |
+| `vtn-ink` | `#333333` | Body text |
+| `vtn-bg` | `#f0efff` | Page background |
+| `vtn-surface` | `#ECECF5` | Secondary card surface |
 
-> **Note:** The token is `vtn-blue`, not `vtn-purple` (an older name that was renamed). The brand is blue (`#1e40af`), never purple.
+> **Note:** The brand is **purple `#5246F2`**. `public/navigation/logo-nav.svg` contains exactly `#5246f2`, `#c6e217`, `#f24535` and `#333`. An earlier version of this file claimed the brand was blue `#1e40af` and "never purple" — that rule is dead; `vtn-blue` / `vtn-lime` / `vtn-red` / `vtn-lavender` / `vtn-dark` / `vtn-graybar` no longer exist.
+
+### Typography
+
+Font family is **Roboto** (`next/font/google`, subsets `latin` + `vietnamese`) — Black (900) for headings, Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
+
+### Layout metrics
+
+Container max 1200px centered, gutter ≥ 24px (`.vtn-container` already implements this — use it rather than ad-hoc `max-w-[…]`). 12-column grid, 24px column gap, 24px between cards. 120px between sections, 70px from a section title to its content. Radius scale: 8 / 14 / 18 / 25 / 40px.
 
 ### Palette discipline
 
-- **Blue is primary**, **lime is the single accent**, **red is reserved for urgency** (countdowns, hot offers, destructive/error states) — do not use red for plain decoration.
-- Keep the palette tight: blue + lime + red + neutrals. Avoid introducing off-palette hues (pink, teal, amber, purple, sky-blue). The `/gioi-thieu` (About) page was deliberately brought back in line with this palette — keep it consistent.
-- Ambient glows/gradients use blue (`rgba(30, 64, 175, …)`) and lime (`rgba(199, 221, 60, …)`) tints only.
+- **Purple is primary**, **lime is the single accent**, **red is reserved for urgency** (countdowns, hot offers, destructive/error states) — do not use red for plain decoration.
+- Keep the palette tight: purple + lime + red + neutrals. Avoid introducing off-palette hues (pink, teal, amber, sky-blue). The `/gioi-thieu` (About) page is re-skinned onto these tokens — keep it consistent.
+- Ambient glows/gradients use purple (`rgba(82, 70, 242, …)`) and lime (`rgba(198, 226, 23, …)`) tints only.
 
 ### Accessibility (WCAG AA)
 
-Maintain ≥ 4.5:1 contrast for normal text and ≥ 3:1 for large text. Watch low-opacity white text on blue panels and muted slate text on light backgrounds. Lime is only ever used as text on dark backgrounds (it fails contrast as text on light).
+Maintain ≥ 4.5:1 contrast for normal text and ≥ 3:1 for large text (large = ≥ 24px, or ≥ 18.66px bold — note the 18px body size does **not** qualify). Verified ratios for this palette:
+
+| Foreground | Background | Ratio | Verdict |
+|---|---|---|---|
+| `#333333` | `#f0efff` | 11.13:1 | ✅ |
+| `#333333` | `#C6E217` | 8.60:1 | ✅ |
+| `#ffffff` | `#5246F2` | 5.97:1 | ✅ |
+| `#5246F2` | `#f0efff` | 5.26:1 | ✅ |
+| `#ffffff` | `#F24535` | 3.70:1 | ❌ normal text — use `vtn-accent-ink` |
+| `#F24535` | `#f0efff` | 3.26:1 | ❌ normal text — use `vtn-accent-ink` |
+| `#C6E217` | `#5246F2` | 4.06:1 | ❌ normal text — lime must not be text on purple |
+
+Two standing rules follow: **lime is only ever text on `#333333`-class darks** (never on purple, never on light), and **`vtn-accent` is a fill; `vtn-accent-ink` is the text version.**
 
 ### Reusable CSS classes
 
-Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub`, `.section-dark`, `.btn-lime`, `.btn-red`, `.surface-card`, `.surface-panel`, `.blue-panel`, `.interactive-lift`, `.placeholder-block`, `.deco-bar`, `.dark-divider`, `.no-scrollbar`, and the `.about-momo-*` family for the About page.
+Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub`, `.section-dark`, `.btn-lime`, `.btn-red`, `.surface-card`, `.surface-panel`, `.primary-panel`, `.interactive-lift`, `.placeholder-block`, `.deco-bar`, `.dark-divider`, `.no-scrollbar`, and the `.about-momo-*` family for the About page.
+
+> `.primary-panel` was called `.blue-panel` before the palette change. `.btn-lime` and `.btn-red` keep their names — lime and red are still lime and red, only their hex shifted.
 
 > **Tailwind gotcha:** shadcn/ui utilities can override custom `@layer components` classes. If a color fix doesn't apply, raise selector specificity or use `!important`.
 

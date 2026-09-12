@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <SitePageShell
-      headerProps={{ logoVariant: "grid", lightLogo: true }}
       headerContent={
         <div className="hero-page-content">
           <div className="mx-auto max-w-2xl">
@@ -28,13 +27,13 @@ export default function NotFound() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 px-4">
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-full bg-vtn-lime px-6 py-3 text-sm font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime"
+            className="inline-flex items-center justify-center rounded-full bg-vtn-secondary px-6 py-3 text-sm font-extrabold text-vtn-ink transition hover:bg-vtn-secondary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
           >
             Về trang chủ
           </Link>
           <Link
             href="/khoa-hoc"
-            className="inline-flex items-center justify-center rounded-full border border-vtn-blue/20 bg-white px-6 py-3 text-sm font-extrabold text-vtn-blue transition hover:border-vtn-blue/40 hover:bg-blue-50"
+            className="inline-flex items-center justify-center rounded-full border border-vtn-primary/20 bg-white px-6 py-3 text-sm font-extrabold text-vtn-primary transition hover:border-vtn-primary/40 hover:bg-vtn-bg"
           >
             Xem khoá học
           </Link>

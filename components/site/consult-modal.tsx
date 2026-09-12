@@ -52,14 +52,14 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
       <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="blue-panel relative w-full max-w-md rounded-2xl border border-white/15 p-7 text-white shadow-2xl sm:p-8"
+        className="primary-panel relative w-full max-w-md rounded-2xl border border-white/15 p-7 text-white shadow-2xl sm:p-8"
         role="dialog"
         aria-modal="true"
         aria-labelledby="consult-modal-title"
         tabIndex={-1}
       >
         <button
-          className="has-tooltip absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/25 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime"
+          className="has-tooltip absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/25 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
           onClick={onClose}
           aria-label="Đóng"
           title="Đóng form tư vấn"
@@ -73,13 +73,13 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
         <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
           <div>
             <Label htmlFor="cm-name" className="text-sm font-semibold text-white">Họ và tên</Label>
-            <Input ref={nameInputRef} id="cm-name" name="name" required autoComplete="name" aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
+            <Input ref={nameInputRef} id="cm-name" name="name" required autoComplete="name" aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label htmlFor="cm-birthday" className="text-sm font-semibold text-white">Ngày tháng năm sinh</Label>
-              <Input id="cm-birthday" name="birthday" type="date" autoComplete="bday" className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white [color-scheme:dark] placeholder:text-white/40 focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
+              <Input id="cm-birthday" name="birthday" type="date" autoComplete="bday" className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white [color-scheme:dark] placeholder:text-white/40 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
             </div>
             <div>
               <Label className="text-sm font-semibold text-white">Giới tính</Label>
@@ -95,8 +95,8 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
                     role="radio"
                     aria-checked={gender === item}
                     className={cn(
-                      "rounded-lg text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                      gender === item ? "bg-vtn-lime text-vtn-dark" : "text-white/70 hover:text-white",
+                      "rounded-lg text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
+                      gender === item ? "bg-vtn-secondary text-vtn-ink" : "text-white/70 hover:text-white",
                     )}
                     onClick={() => setGender(item)}
                   >
@@ -109,17 +109,17 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
 
           <div>
             <Label htmlFor="cm-phone" className="text-sm font-semibold text-white">Số điện thoại</Label>
-            <Input id="cm-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
+            <Input id="cm-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
           </div>
 
           <div>
             <Label htmlFor="cm-course" className="text-sm font-semibold text-white">Khoá học đăng ký</Label>
-            <Input id="cm-course" name="course" className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
+            <Input id="cm-course" name="course" className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
           </div>
 
           <div>
             <Label htmlFor="cm-email" className="text-sm font-semibold text-white">Email</Label>
-            <Input id="cm-email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-lime" />
+            <Input id="cm-email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
           </div>
 
           {status && (
@@ -132,7 +132,7 @@ function ConsultModalUI({ onClose }: { onClose: () => void }) {
             </p>
           )}
 
-          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-lime font-extrabold text-vtn-dark hover:bg-vtn-lime-deep">
+          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-secondary font-extrabold text-vtn-ink hover:bg-vtn-secondary-deep">
             NHẬN TƯ VẤN NGAY
           </Button>
         </form>

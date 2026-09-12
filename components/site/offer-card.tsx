@@ -1,5 +1,4 @@
 import type { HTMLAttributes } from "react"
-import { ChevronRight } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
@@ -8,13 +7,15 @@ type OfferCardProps = {
   title: string
   imageUrl?: string
   tooltipTitle?: string
+  /** Icon mũi tên; mỗi section dùng một asset riêng (HOME-06 / COURSE-06). */
+  iconSrc?: string
 } & HTMLAttributes<HTMLDivElement>
 
-export function OfferCard({ title, imageUrl, tooltipTitle, className, onClick, onKeyDown, role, tabIndex, ...props }: OfferCardProps) {
+export function OfferCard({ title, imageUrl, tooltipTitle, iconSrc = "/home/arrow-home06-button.svg", className, onClick, onKeyDown, role, tabIndex, ...props }: OfferCardProps) {
   return (
     <Card
       className={cn(
-        "group flex h-full min-h-[316px] flex-col overflow-hidden rounded-2xl border-blue-100/80 bg-white/95 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-blue-300/70 hover:shadow-[0_14px_32px_rgba(30,64,175,.14)]",
+        "group flex h-full min-h-[316px] flex-col overflow-hidden rounded-[18px] border-vtn-primary/10 bg-white/95 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-vtn-primary/30 hover:shadow-[0_14px_32px_rgba(82,70,242,.14)]",
         onClick && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className,
       )}
@@ -33,22 +34,26 @@ export function OfferCard({ title, imageUrl, tooltipTitle, className, onClick, o
       {...props}
     >
       {imageUrl ? (
-        <div className="relative h-52 shrink-0 overflow-hidden">
+        <div className="relative aspect-[3/2] shrink-0 overflow-hidden">
           <img
             src={imageUrl}
             alt={title}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-vtn-blue/22 via-transparent to-transparent opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-vtn-primary/22 via-transparent to-transparent opacity-80" />
         </div>
       ) : (
         <div className="placeholder-block h-52 shrink-0" />
       )}
-      <div className="blue-panel flex flex-1 items-center gap-3 p-4 text-white">
-        <h3 className="line-clamp-3 min-h-[54px] flex-1 text-sm font-semibold leading-snug">{title}</h3>
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime transition group-hover:translate-x-0.5">
-          <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
-        </span>
+      <div className="primary-panel flex flex-1 items-center gap-3 p-4 text-white">
+        <h3 className="line-clamp-3 min-h-[54px] flex-1 text-[18px] font-bold leading-snug">{title}</h3>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={iconSrc}
+          alt=""
+          aria-hidden="true"
+          className="h-[30px] w-[30px] shrink-0 transition group-hover:translate-x-0.5"
+        />
       </div>
     </Card>
   )

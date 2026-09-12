@@ -27,12 +27,12 @@ export function Markdown({ source, className }: MarkdownProps) {
           ol: ({ children }) => <ol className="list-decimal space-y-1 pl-5">{children}</ol>,
           li: ({ children }) => <li>{children}</li>,
           a: ({ href, children }) => (
-            <a href={href} className="font-semibold text-vtn-blue underline">
+            <a href={href} className="font-semibold text-vtn-primary underline">
               {children}
             </a>
           ),
-          h2: ({ children }) => <h2 className="text-lg font-bold text-vtn-dark">{children}</h2>,
-          h3: ({ children }) => <h3 className="text-base font-bold text-vtn-dark">{children}</h3>,
+          h2: ({ children }) => <h2 className="text-lg font-bold text-vtn-ink">{children}</h2>,
+          h3: ({ children }) => <h3 className="text-base font-bold text-vtn-ink">{children}</h3>,
         }}
       >
         {source}
