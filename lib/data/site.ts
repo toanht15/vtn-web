@@ -1,4 +1,4 @@
-import type { CompanyInfo, FaqItem, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
+import type { CompanyInfo, FaqItem, HeadbannerSlide, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
 
 export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/" },
@@ -14,6 +14,25 @@ export const companyInfo: CompanyInfo = {
   hotline: "038.260.2840 (Phòng Đào tạo)",
   website: "https://www.viettinhnguyen.vn/",
 }
+
+// Headbanner trang chủ (HOME-01). Hiện mới có một slide nên carousel không
+// hiện dots; thêm ảnh vào mảng là carousel tự bật.
+export const homeHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "ket-noi-hoc-tap",
+    image: "/home/banner-home01-headbanner.jpg",
+    alt: "Kết nối học tập — Đồng hành phát triển nghề nghiệp. Hỗ trợ từ đăng ký đến hoàn thành khóa học.",
+  },
+]
+
+// Headbanner trang khoá học (COURSE-01).
+export const courseHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "danh-muc-khoa-hoc",
+    image: "/course/banner-course01-headbanner.jpg",
+    alt: "Danh mục khoá học Việt Tinh Nguyên.",
+  },
+]
 
 // Icon mạng xã hội ở footer (HOME-10), cao 24px.
 // TODO: bổ sung URL thật cho LinkedIn / Threads / Instagram — để rỗng thì

@@ -54,6 +54,11 @@
   }
 }
 
+@keyframes partner-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-33.333%); }
@@ -639,6 +644,299 @@
 
   .btn-red:active {
     transform: scale(0.97) translateY(0);
+  }
+
+  /* ---- HOME-01 / COURSE-01 · Headbanner ---- */
+  .headbanner {
+    position: relative;
+    width: 100%;
+    height: 720px;
+    max-height: 78vh;
+    overflow: hidden;
+    background: var(--color-vtn-bg);
+  }
+
+  .headbanner-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 600ms var(--ease-soft);
+  }
+
+  .headbanner-slide[data-active="true"] {
+    opacity: 1;
+  }
+
+  .headbanner-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+  }
+
+  .headbanner-dots button {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #c9c5f9;
+  }
+
+  .headbanner-dots button[data-active="true"] {
+    background: var(--color-vtn-primary);
+  }
+
+  /* ---- HOME-02 / COURSE-02 · Course Search ---- */
+  .course-search-wrap {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    padding-inline: 16px;
+  }
+
+  /* Desktop: cuộn qua thì thanh search floating ở đầu trang. */
+  .course-search-wrap.is-stuck {
+    position: fixed;
+    top: 16px;
+    left: 0;
+    right: 0;
+  }
+
+  .course-search {
+    width: min(789px, 100%);
+  }
+
+  .course-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 77px;
+    padding-inline: 24px;
+    border-radius: 999px;
+    background: var(--color-vtn-secondary);
+    box-shadow: 0 18px 40px rgba(47, 37, 158, 0.22);
+  }
+
+  .course-search-label {
+    flex: 0 0 auto;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-vtn-ink);
+  }
+
+  .course-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    font-size: 18px;
+    color: var(--color-vtn-ink);
+  }
+
+  .course-search-input::placeholder {
+    color: var(--color-vtn-ink);
+    opacity: 0.5;
+  }
+
+  .course-search-input:focus {
+    outline: none;
+  }
+
+  .course-search-bar:focus-within {
+    box-shadow:
+      0 0 0 3px var(--color-vtn-primary),
+      0 18px 40px rgba(47, 37, 158, 0.22);
+  }
+
+  .course-search-submit {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+  }
+
+  .course-search-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 10px);
+    z-index: 40;
+    max-height: 20rem;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 6px;
+    box-shadow: 0 18px 40px rgba(47, 37, 158, 0.3);
+  }
+
+  .course-search-dropdown li button {
+    display: block;
+    width: 100%;
+    border-radius: 14px;
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 16px;
+    transition: background-color 180ms var(--ease-soft);
+  }
+
+  .course-search-dropdown li button:hover {
+    background: var(--color-vtn-bg);
+  }
+
+  /* ---- HOME-03 · Dải logo đối tác ---- */
+  .partner-marquee {
+    overflow: hidden;
+    height: 432px;
+    display: flex;
+    align-items: center;
+  }
+
+  .partner-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: partner-marquee 48s linear infinite;
+    will-change: transform;
+  }
+
+  .partner-marquee:hover .partner-marquee-track,
+  .partner-marquee:focus-within .partner-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .partner-marquee-img {
+    height: 432px;
+    width: auto;
+    max-width: none;
+    flex: 0 0 auto;
+  }
+
+  /* ---- HOME-05 · News Card (nền lime, xem CONTEXT.md → News Card) ---- */
+  .news-card {
+    background: var(--color-vtn-secondary);
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+  }
+
+  .news-card-media {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+
+  .news-card-media img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-soft);
+  }
+
+  .news-card:hover .news-card-media img {
+    transform: scale(1.05);
+  }
+
+  .news-card-body {
+    padding: 18px 20px 22px;
+    color: var(--color-vtn-ink);
+  }
+
+  .news-card-tag {
+    display: inline-grid;
+    place-items: center;
+    min-width: 62px;
+    height: 26px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: var(--color-vtn-primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .news-card-title {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .news-card-excerpt {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .news-card-meta {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ---- HOME-07 · Banner nghề nghiệp (safezone 1200x384) ---- */
+  .career-banner {
+    display: block;
+    overflow: hidden;
+    border-radius: 40px;
+  }
+
+  .career-banner img {
+    display: block;
+    width: 100%;
+    height: 384px;
+    object-fit: cover;
+  }
+
+  /* ---- HOME-09 · Carousel quy trình đăng ký ---- */
+  .steps-track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+  }
+
+  .steps-item {
+    flex: 0 0 calc((100% - 24px) / 2);
+    scroll-snap-align: start;
+    border-radius: 40px;
+    overflow: hidden;
+  }
+
+  .steps-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+
+  .steps-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .steps-dots button {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #c9c5f9;
+    transition: background-color 200ms var(--ease-soft);
+  }
+
+  .steps-dots button[data-active="true"] {
+    background: var(--color-vtn-primary);
   }
 
   .site-header {
@@ -2304,5 +2602,35 @@
     width: calc(var(--partner-size) * 0.74);
     height: calc(var(--partner-size) * 0.74);
     font-size: calc(var(--partner-font) * 0.9);
+  }
+}
+
+@media (max-width: 860px) {
+  .steps-item {
+    flex: 0 0 82%;
+  }
+
+  .headbanner {
+    height: 420px;
+  }
+
+  .course-search-wrap.is-stuck {
+    top: auto;
+    bottom: 12px;
+  }
+
+  .course-search-wrap.is-stuck .course-search-dropdown {
+    top: auto;
+    bottom: calc(100% + 10px);
+  }
+
+  .course-search-bar {
+    height: 64px;
+    gap: 10px;
+    padding-inline: 18px;
+  }
+
+  .course-search-label {
+    display: none;
   }
 }

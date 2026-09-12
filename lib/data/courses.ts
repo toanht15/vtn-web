@@ -6,6 +6,11 @@ const courseImages = {
   language: "/images/generated/course-online-language.jpg",
   psychology: "/images/generated/course-psychology-skills.jpg",
   teachers: "/images/generated/course-teachers.jpg",
+  // Ảnh bàn giao (HOME-04) — chỉ gán cho đúng khoá mà ảnh mô tả, không dùng
+  // xoay vòng cho khoá khác chủ đề.
+  vanThuHcm: "/home/vtlthcm-home04-img.jpg",
+  suPhamHn: "/home/nvsp-home04-img.jpg",
+  suPhamHcm: "/home/nvsp1-home04-img.jpg",
 } as const
 
 export const categories: Category[] = [
@@ -68,7 +73,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Bồi dưỡng nghiệp vụ văn thư – lưu trữ cho cán bộ đang công tác tại cơ quan, tổ chức hành chính sự nghiệp.",
-    image: courseImages.admin,
+    image: courseImages.vanThuHcm,
     registrationDeadline: "2026-07-10",
     instructors:
       "**Giảng viên:** ThS. Hoàng Quang Trường, ThS. Lê Thị Thái, ThS. Nguyễn Trọng Tín, ThS. Nguyễn Hoài An.",
@@ -315,7 +320,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hn",
     summary:
       "Bồi dưỡng nghiệp vụ sư phạm cho giảng viên, giáo viên các cấp và giáo dục nghề nghiệp.",
-    image: courseImages.teachers,
+    image: courseImages.suPhamHn,
     registrationDeadline: "2026-07-20",
     instructors: "**Giảng viên:** PGS.TS Nguyễn Thị Bình, TS. Hoàng Văn Cường.",
     info: [
@@ -514,7 +519,7 @@ export const courses: Course[] = [
     universityId: "nhan-van-hcm",
     summary:
       "Khóa nghiệp vụ sư phạm do Trường ĐH KHXH&NV TP.HCM cấp chứng chỉ, nhiều đợt khai giảng trong năm.",
-    image: courseImages.teachers,
+    image: courseImages.suPhamHcm,
     registrationDeadline: "2026-07-18",
     instructors: "**Giảng viên:** PGS.TS Trần Văn Hùng, TS. Lê Thị Mỹ Dung, ThS. Phạm Quốc Toản.",
     info: [

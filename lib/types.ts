@@ -98,3 +98,13 @@ export type SocialLink = {
   icon: string
   href: string
 }
+
+/**
+ * Một slide của Headbanner (HOME-01 / COURSE-01). Ảnh đã bake sẵn chữ nên
+ * `alt` phải chép lại đúng nội dung chữ trong ảnh cho screen reader.
+ */
+export type HeadbannerSlide = {
+  id: string
+  image: string
+  alt: string
+}

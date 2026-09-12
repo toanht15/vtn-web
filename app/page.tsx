@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Sparkles, Users, GraduationCap, Award } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -12,13 +11,14 @@ import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { Headbanner } from "@/components/site/headbanner"
+import { CourseSearchBar } from "@/components/site/course-search-bar"
 import { useConsultModal } from "@/components/site/consult-modal"
-import { useChatModal } from "@/components/site/chat-modal"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
 import { Markdown } from "@/components/site/markdown"
-import { searchCourses } from "@/lib/course-search"
-import { blogCategories, blogPosts, categories, courses, partnerBadges, universities } from "@/lib/site-data"
+import { blogCategories, blogPosts, categories, courses, homeHeadbannerSlides, universities } from "@/lib/site-data"
+import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
 import { cn } from "@/lib/utils"
 
 function formatDate(iso: string) {
@@ -28,24 +28,28 @@ function formatDate(iso: string) {
 
 const categoryLabel = (id: string) => blogCategories.find((c) => c.id === id)?.label ?? id
 
-const newsTabs: { id: string; label: string }[] = [
-  { id: "all", label: "Mới nhất" },
-  ...blogCategories,
-]
-
+// HOME-08 · Số liệu uy tín — icon lấy từ bộ asset bàn giao, cao 140px.
 const stats = [
-  { label: "Đối tác liên kết", value: 15, icon: Users },
-  { label: "Khoá học", value: 54, icon: GraduationCap },
-  { label: "Khoá học đã diễn ra", value: 500, icon: Award },
+  { label: "Đối tác liên kết", value: 15, icon: "/home/doitac-home08-icon.svg" },
+  { label: "Khoá học", value: 54, icon: "/home/khoahoc-home08-icon.svg" },
+  { label: "Khoá học đã diễn ra", value: 500, icon: "/home/khoacu-home08-icon.svg" },
 ]
 
+// HOME-09 · Quy trình đăng ký — 8 ảnh đã bake sẵn số thứ tự và chú thích,
+// nên alt phải chép đúng chữ trong ảnh (không có text overlay bằng HTML).
 const learningSteps = [
-  { seed: "step1", label: "Đăng ký trực tuyến", image: "/images/generated/blog-enrollment-offer.jpg" },
-  { seed: "step2", label: "Tư vấn lộ trình", image: "/images/generated/course-psychology-skills.jpg" },
-  { seed: "step3", label: "Nộp hồ sơ", image: "/images/generated/course-admin-office.jpg" },
-  { seed: "step4", label: "Nhận lịch học", image: "/images/generated/blog-education-news.jpg" },
-  { seed: "step5", label: "Tham gia học", image: "/images/generated/course-classroom.jpg" },
-  { seed: "step6", label: "Nhận chứng chỉ", image: "/images/generated/about-learner.jpg" },
+  { id: "buoc-1", image: "/home/buoc1-home09-hddangky.png", alt: "Bước 1: Tư vấn nhu cầu học viên" },
+  { id: "buoc-2", image: "/home/buoc2-home09-hddangky.png", alt: "Bước 2: Hướng dẫn đăng kí khoá học" },
+  { id: "buoc-3", image: "/home/buoc3-home09-hddangky.png", alt: "Bước 3: Hướng dẫn và hỗ trợ nộp hồ sơ" },
+  { id: "buoc-4", image: "/home/buoc4-home09-hddangky.png", alt: "Bước 4: Hướng dẫn đóng học phí" },
+  {
+    id: "buoc-5",
+    image: "/home/buoc5-home09-hddangky.png",
+    alt: "Bước 5: Hỗ trợ vào lớp và xử lí các vấn đề trong quá trình học đến khi lấy chứng chỉ",
+  },
+  { id: "buoc-6", image: "/home/buoc6-home09-hddangky.png", alt: "Bước 6: Gửi tài liệu và hỗ trợ thi cử" },
+  { id: "buoc-7", image: "/home/buoc7-home09-hddangky.png", alt: "Bước 7: Kiểm tra và nhắc nhở thi kết thúc khoá" },
+  { id: "buoc-8", image: "/home/buoc8-home09-hddangky.png", alt: "Bước 8: Cập nhật tình trạng và gửi chứng chỉ" },
 ]
 
 const ZERO_COUNTDOWN = { days: "00", hours: "00", minutes: "00", seconds: "00" }
@@ -109,38 +113,7 @@ function StatCounter({ value }: { value: number }) {
 
 export default function HomePage() {
   const { openModal } = useConsultModal()
-  const { openChat } = useChatModal()
-  const router = useRouter()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const [query, setQuery] = useState("")
-  const [searchOpen, setSearchOpen] = useState(false)
-  const searchRef = useRef<HTMLDivElement>(null)
-
-  const hasQuery = query.trim().length > 0
-  const searchResults = hasQuery
-    ? searchCourses(query, { courses, categories, universities })
-    : []
-  const dropdownOpen = searchOpen && hasQuery
-  const showResults = dropdownOpen && searchResults.length > 0
-  const showNoMatch = dropdownOpen && searchResults.length === 0
-
-  // Đóng dropdown khi click ra ngoài ô search.
-  useEffect(() => {
-    if (!dropdownOpen) return
-    function handlePointerDown(event: PointerEvent) {
-      if (!searchRef.current?.contains(event.target as Node)) {
-        setSearchOpen(false)
-      }
-    }
-    document.addEventListener("pointerdown", handlePointerDown)
-    return () => document.removeEventListener("pointerdown", handlePointerDown)
-  }, [dropdownOpen])
-
-  // Chọn một kết quả search → deep-link sang /khoa-hoc, trang đó pre-select (#69, ADR-0002).
-  function goToCourse(slug: string) {
-    setSearchOpen(false)
-    router.push(`/khoa-hoc?course=${encodeURIComponent(slug)}`)
-  }
   // Khoá mặc định = khoá có hạn đăng ký gần nhất còn ở tương lai.
   const [defaultCourse] = useState(() => {
     const now = Date.now()
@@ -168,6 +141,30 @@ export default function HomePage() {
   })
   const [newsTab, setNewsTab] = useState(0)
 
+  // HOME-09 · carousel 8 bước: cuộn ngang có scroll-snap, dots bám theo vị trí cuộn.
+  const stepsRef = useRef<HTMLUListElement>(null)
+  const [stepIndex, setStepIndex] = useState(0)
+
+  useEffect(() => {
+    const track = stepsRef.current
+    if (!track) return
+    const onScroll = () => {
+      const card = track.firstElementChild as HTMLElement | null
+      if (!card) return
+      const stride = card.offsetWidth + 24
+      setStepIndex(Math.round(track.scrollLeft / stride))
+    }
+    track.addEventListener("scroll", onScroll, { passive: true })
+    return () => track.removeEventListener("scroll", onScroll)
+  }, [])
+
+  function scrollToStep(index: number) {
+    const track = stepsRef.current
+    const card = track?.firstElementChild as HTMLElement | null
+    if (!track || !card) return
+    track.scrollTo({ left: index * (card.offsetWidth + 24), behavior: "smooth" })
+  }
+
   const selectedCategory = categories[sidebar]
   // Các khoá thuộc danh mục đang chọn, và các trường thực sự có khoá trong danh mục đó.
   const coursesInCategory = useMemo(
@@ -193,129 +190,34 @@ export default function HomePage() {
     setUniversity(0)
   }
 
-  const filteredNews = useMemo(() => {
-    const tab = newsTabs[newsTab]
-    return tab.id === "all" ? sortedPosts : sortedPosts.filter((post) => post.categoryId === tab.id)
-  }, [newsTab, sortedPosts])
+  const filteredNews = useMemo(
+    () => filterPostsForTab(HOME_NEWS_TABS[newsTab].id, blogPosts),
+    [newsTab],
+  )
 
   return (
-    <SitePageShell
-      headerInnerClassName="h-full"
-      heroScrollTargetId="partners"
-      heroVariant="home"
-      showHeroScrollCue
-      headerContent={
-        <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-          <div ref={searchRef} className="relative w-full max-w-[min(600px,calc(100vw-32px))]">
-            <div className="primary-panel flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 p-2 pl-3 shadow-[0_22px_48px_rgba(16,39,102,.28)]">
-              <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white sm:inline">
-                Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
-              </span>
-              <Input
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value)
-                  setSearchOpen(true)
-                }}
-                onFocus={() => setSearchOpen(true)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") setSearchOpen(false)
-                }}
-                aria-label="Tìm kiếm khoá học"
-                role="combobox"
-                aria-expanded={dropdownOpen}
-                aria-controls="home-course-search-listbox"
-                aria-autocomplete="list"
-                className="h-10 w-0 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-white shadow-none placeholder:text-white/65 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-                placeholder="Nhập thông tin bạn muốn tìm kiếm..."
-              />
-              <Button
-                size="icon"
-                className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-secondary text-vtn-ink hover:bg-vtn-secondary-deep"
-                onClick={() => openChat()}
-                aria-label="Mở tìm kiếm tư vấn"
-                title="Mở tìm kiếm tư vấn"
-                data-tooltip="Mở tìm kiếm tư vấn"
-              >
-                <Search className="h-5 w-5" />
-              </Button>
-            </div>
-            {showResults ? (
-              <ul
-                id="home-course-search-listbox"
-                role="listbox"
-                aria-label="Kết quả tìm kiếm khoá học"
-                className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 max-h-80 overflow-y-auto rounded-2xl p-1.5 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]"
-              >
-                {searchResults.map(({ course, university }) => (
-                  <li key={course.slug} role="option" aria-selected={false}>
-                    <button
-                      type="button"
-                      onClick={() => goToCourse(course.slug)}
-                      className="block w-full rounded-xl px-4 py-2.5 text-left transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-                    >
-                      <span className="block text-sm font-semibold text-vtn-ink">{course.title}</span>
-                      {university ? (
-                        <span className="block text-xs font-medium text-slate-600">
-                          {university.fullName}
-                        </span>
-                      ) : null}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {showNoMatch ? (
-              <div className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]">
-                <p className="text-sm font-semibold text-vtn-ink">Không tìm thấy khoá phù hợp</p>
-                <p className="mt-1 text-xs font-medium text-slate-600">
-                  Để Trợ lý tư vấn AI gợi ý khoá phù hợp cho bạn.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => openChat(query.trim())}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-secondary px-4 py-2 text-xs font-extrabold text-vtn-ink transition hover:bg-vtn-secondary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-                >
-                  Hỏi trợ lý AI
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-primary text-white">
-                    <Sparkles className="h-3 w-3" />
-                  </span>
-                </button>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      }
-    >
+    <SitePageShell>
+      <Headbanner
+        slides={homeHeadbannerSlides}
+        title="Kết nối học tập — Đồng hành phát triển nghề nghiệp"
+      />
+      <CourseSearchBar className="-mt-[38px]" />
+
+      {/* HOME-03 · Đối tác uy tín — dải logo chạy ngang, dừng khi hover/focus */}
       <section id="partners" className="overflow-hidden py-16 md:py-20">
         <h2 className="section-title">Đối tác uy tín</h2>
-        <div className="mt-8 overflow-hidden">
-          <div className="marquee-track flex w-max items-center gap-4 [animation:marquee_44s_linear_infinite] will-change-transform sm:gap-7">
-            {[...partnerBadges, ...partnerBadges, ...partnerBadges].map((partner, index) => {
-              const i = index % partnerBadges.length
-              return (
-                <div key={index} className="contents">
-                  <span
-                    className="shrink-0 rounded-full"
-                    style={{
-                      width: i % 2 ? 22 : 18,
-                      height: i % 2 ? 22 : 18,
-                      background: i % 3 === 0 ? "#c6e217" : i % 3 === 1 ? "#f24535" : "#5246f2",
-                    }}
-                  />
-                  <span
-                    className="partner-badge grid shrink-0 place-items-center whitespace-pre-line rounded-full border-[3px] border-white text-center font-extrabold leading-tight text-white shadow-[0_8px_20px_rgba(15,23,42,.14)]"
-                    style={{
-                      background: partner.background,
-                      "--partner-size": `${Math.round(partner.size * 1.25)}px`,
-                      "--partner-font": `${Math.round(partner.fontSize * 1.14)}px`,
-                    } as CSSProperties}
-                  >
-                    {partner.label}
-                  </span>
-                </div>
-              )
-            })}
+        <div className="partner-marquee mt-12" tabIndex={0} aria-label="Danh sách đối tác liên kết">
+          <div className="partner-marquee-track">
+            {[0, 1].map((copy) => (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={copy}
+                src="/home/dstruong-home03-doitac.png"
+                alt={copy === 0 ? "Các trường đại học, cao đẳng liên kết với Việt Tinh Nguyên" : ""}
+                aria-hidden={copy === 0 ? undefined : true}
+                className="partner-marquee-img"
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -468,13 +370,17 @@ export default function HomePage() {
           Tin tức tuyển sinh, kinh nghiệm ôn luyện và những câu chuyện học viên
           được cập nhật liên tục mỗi tuần
         </p>
-        <div className="no-scrollbar mt-8 flex justify-start gap-2 overflow-x-auto px-4 sm:justify-center">
-          {newsTabs.map((tab, index) => (
+        <div className="no-scrollbar mt-[70px] flex justify-start gap-3 overflow-x-auto px-4 sm:justify-center">
+          {HOME_NEWS_TABS.map((tab, index) => (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={newsTab === index}
               className={cn(
-                "rounded-full border border-vtn-primary/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-primary shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-primary/35 hover:bg-vtn-bg",
-                newsTab === index && "bg-vtn-primary text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-primary",
+                "shrink-0 rounded-full px-5 py-2.5 text-[18px] font-bold transition",
+                newsTab === index
+                  ? "bg-vtn-primary text-white"
+                  : "bg-white text-vtn-ink hover:bg-vtn-secondary",
               )}
               onClick={() => setNewsTab(index)}
             >
@@ -482,31 +388,31 @@ export default function HomePage() {
             </button>
           ))}
         </div>
-        <Container className="relative mt-8 max-w-5xl">
-          <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <Container className="relative mt-12">
+          <div className="grid min-w-0 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredNews.slice(0, 6).map((post) => (
-              <Card key={post.slug} className="group interactive-lift surface-card cursor-pointer overflow-hidden rounded-2xl" onClick={() => setSelectedPost(post)}>
-                <div className="h-44 w-full overflow-hidden">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <div className="min-w-0 bg-white/95 p-5 text-vtn-ink">
-                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-ink">{post.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500">{formatDate(post.publishedAt)}</span>
-                    <span className="rounded-full bg-vtn-secondary px-3 py-1 text-xs font-bold text-vtn-ink">
-                      {categoryLabel(post.categoryId)}
-                    </span>
+              <article key={post.slug} className="news-card interactive-lift">
+                <button
+                  type="button"
+                  className="block w-full text-left"
+                  onClick={() => setSelectedPost(post)}
+                  aria-label={`Đọc nhanh: ${post.title}`}
+                >
+                  <div className="news-card-media">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={post.image} alt="" aria-hidden="true" />
                   </div>
-                </div>
-              </Card>
+                  <div className="news-card-body">
+                    <span className="news-card-tag">{categoryLabel(post.categoryId)}</span>
+                    <h3 className="news-card-title">{post.title}</h3>
+                    <p className="news-card-excerpt">{post.excerpt}</p>
+                    <span className="news-card-meta">{formatDate(post.publishedAt)}</span>
+                  </div>
+                </button>
+              </article>
             ))}
           </div>
-          <div className="mt-8 text-center">
+          <div className="mt-10 text-center">
             <Button asChild className="btn-red h-auto">
               <Link href="/blog">Xem thêm</Link>
             </Button>
@@ -515,7 +421,7 @@ export default function HomePage() {
       </section>
 
       <section className="relative py-16 md:py-24">
-        <h2 className="section-title">Ưu đãi đang chạy</h2>
+        <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
         <p className="section-sub">
           Học phí ưu đãi và quà tặng có thời hạn — đăng ký sớm để giữ suất với
           mức tốt nhất
@@ -536,52 +442,69 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* HOME-07 · Banner — Chạm lộ trình nghề nghiệp */}
+      <section className="py-16 md:py-24" aria-label="Chạm lộ trình nghề nghiệp">
+        <Container>
+          <Link href="/khoa-hoc" className="career-banner interactive-lift">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/home/banner-home07-infobanner.jpg"
+              alt="Chạm lộ trình nghề nghiệp cùng Việt Tinh Nguyên — xem các khoá học"
+            />
+          </Link>
+        </Container>
+      </section>
+
       <section className="section-dark py-20 md:py-28">
-        <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
+        <h2 className="section-title">Số liệu uy tín</h2>
         <div className="mx-auto mt-14 grid w-[calc(100%-32px)] max-w-[1320px] gap-10 sm:grid-cols-3 sm:gap-14">
-          {stats.map((stat) => {
-            const Icon = stat.icon
-            return (
-              <div key={stat.label} className="text-center">
-                <div className="relative mx-auto grid h-24 w-24 place-items-center">
-                  <div className="absolute h-20 w-20 rounded-full bg-vtn-secondary/20" />
-                  <Icon className="relative h-14 w-14 text-vtn-secondary" strokeWidth={1.6} />
-                </div>
-                <div className="tabular mt-4 text-5xl font-extrabold text-white sm:text-6xl">
-                  <StatCounter value={stat.value} />
-                </div>
-                <div className="mt-2 text-base font-semibold text-white/70 sm:text-lg">{stat.label}</div>
+          {stats.map((stat) => (
+            <div key={stat.label} className="text-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={stat.icon} alt="" aria-hidden="true" className="mx-auto block h-[140px] w-auto" />
+              <div className="tabular mt-4 text-[84px] font-black leading-none text-white xl:text-[156px]">
+                <StatCounter value={stat.value} />
               </div>
-            )
-          })}
+              <div className="mt-2 text-[22px] font-bold text-white/80 xl:text-[31px]">{stat.label}</div>
+            </div>
+          ))}
         </div>
       </section>
 
+      {/* HOME-09 · Đăng ký dễ dàng, học tập an tâm */}
       <section className="overflow-hidden py-16 md:py-24">
         <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
         <p className="section-sub">
-          Sáu bước rõ ràng từ lúc đăng ký đến khi cầm chứng chỉ trên tay — bạn
+          Tám bước rõ ràng từ lúc tư vấn đến khi cầm chứng chỉ trên tay — bạn
           luôn biết mình đang ở đâu trên lộ trình
         </p>
-        <div className="mx-auto mt-12 w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {learningSteps.map((item, index) => (
-              <div key={item.seed} className="group interactive-lift surface-card relative h-[340px] min-w-0 overflow-hidden rounded-2xl">
-                <img
-                  src={item.image}
-                  alt={item.label}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-vtn-primary/90 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(15,23,42,.28)] ring-1 ring-white/30 backdrop-blur-sm">
-                  {index + 1}
-                </span>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 pt-12">
-                  <p className="text-sm font-bold text-white">{item.label}</p>
-                </div>
-              </div>
+        <Container className="mt-[70px]">
+          <ul
+            ref={stepsRef}
+            className="steps-track no-scrollbar"
+            aria-label="Quy trình đăng ký gồm 8 bước"
+          >
+            {learningSteps.map((step) => (
+              <li key={step.id} className="steps-item">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={step.image} alt={step.alt} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+          <div className="steps-dots" role="tablist" aria-label="Chọn bước">
+            {learningSteps.map((step, index) => (
+              <button
+                key={step.id}
+                type="button"
+                role="tab"
+                aria-selected={index === stepIndex}
+                aria-label={step.alt}
+                data-active={index === stepIndex ? "true" : undefined}
+                onClick={() => scrollToStep(index)}
+              />
             ))}
           </div>
-        </div>
+        </Container>
       </section>
       <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
     </SitePageShell>
