@@ -22,7 +22,7 @@ export default function ContactPage() {
         <Accordion type="single" collapsible className="relative z-20 mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, index) => (
             <AccordionItem key={faq.question} value={`item-${index}`} className="surface-card overflow-hidden rounded-2xl">
-              <AccordionTrigger className="primary-panel px-5 py-4 text-left text-sm font-extrabold text-white hover:no-underline data-[state=open]:bg-blue-800">
+              <AccordionTrigger className="primary-panel px-5 py-4 text-left text-sm font-extrabold text-white hover:no-underline data-[state=open]:bg-vtn-primary">
                 {faq.question}
               </AccordionTrigger>
               <AccordionContent className="bg-white px-5 py-4 text-[15px] leading-7 text-slate-700">
@@ -105,7 +105,7 @@ export default function ContactPage() {
         </button>
         <button
           type="button"
-          className="primary-panel flex min-h-11 min-w-[260px] items-center gap-2 rounded-full px-4 py-2 text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="primary-panel flex min-h-11 min-w-[260px] items-center gap-2 rounded-full px-4 py-2 text-white transition hover:bg-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => openChat()}
           aria-label="Tìm thông tin"
         >

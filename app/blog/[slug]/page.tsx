@@ -44,7 +44,7 @@ export default function BlogPostPage() {
         <Container className="hero-page-content relative">
           <Link
             href="/blog"
-            className="absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary sm:left-0 sm:top-4"
+            className="absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(47,37,158,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary sm:left-0 sm:top-4"
           >
             <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-secondary text-vtn-ink">
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export default function BlogPostPage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <article>
-              <div className="group h-[300px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80">
+              <div className="group h-[300px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(82,70,242,.12)] ring-1 ring-vtn-primary/10">
                 <img
                   src={post.image}
                   alt={post.title}
@@ -94,7 +94,7 @@ export default function BlogPostPage() {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-vtn-primary/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-primary shadow-[0_8px_20px_rgba(30,64,175,.08)]"
+                      className="rounded-full border border-vtn-primary/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-primary shadow-[0_8px_20px_rgba(82,70,242,.08)]"
                     >
                       {tag}
                     </span>
@@ -104,7 +104,7 @@ export default function BlogPostPage() {
                   <p className="text-xs font-bold text-vtn-ink/60">Đánh giá: 4.5/33</p>
                   <div className="mt-1 flex gap-0.5">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <span key={star} className={`text-base leading-none ${star <= 4 ? "text-yellow-400" : "text-gray-300"}`}>
+                      <span key={star} className={`text-base leading-none ${star <= 4 ? "text-vtn-primary" : "text-slate-300"}`}>
                         ★
                       </span>
                     ))}
@@ -184,7 +184,7 @@ export default function BlogPostPage() {
               ))}
             </div>
             <div className="mt-8 text-center">
-              <Button asChild className="btn-red h-auto">
+              <Button asChild className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep">
                 <Link href="/blog">Xem thêm</Link>
               </Button>
             </div>

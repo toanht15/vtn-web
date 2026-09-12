@@ -67,7 +67,7 @@ export default function BlogPage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <div>
               <Link href={`/blog/${featured.slug}`} className="group block">
-                <div className="h-[260px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80">
+                <div className="h-[260px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(82,70,242,.12)] ring-1 ring-vtn-primary/10">
                   <img
                     src={featured.image}
                     alt={featured.title}
@@ -115,7 +115,7 @@ export default function BlogPage() {
               </div>
 
               <div className="mt-8 text-center">
-                <Button asChild className="btn-red h-auto">
+                <Button asChild className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep">
                   <Link href="/blog">Xem thêm</Link>
                 </Button>
               </div>

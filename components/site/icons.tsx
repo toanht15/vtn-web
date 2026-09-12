@@ -18,7 +18,7 @@ export function LogoMark({ compact = false }: { compact?: boolean }) {
   return compact ? (
     <div className="logo-grid" aria-hidden="true">
       <span className="bg-vtn-primary" />
-      <span className="bg-blue-500" />
+      <span className="bg-vtn-bg0" />
       <span className="bg-vtn-accent" />
       <span className="bg-vtn-secondary" />
     </div>

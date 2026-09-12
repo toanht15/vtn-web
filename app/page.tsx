@@ -248,8 +248,8 @@ export default function HomePage() {
                     <button
                       key={category.id}
                       className={cn(
-                        "flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
-                        sidebar === globalIndex ? "bg-vtn-bg text-vtn-primary shadow-[inset_3px_0_0_#5246f2]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-ink",
+                        "flex min-h-[48px] w-full flex-1 items-center border-t border-vtn-primary/15/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
+                        sidebar === globalIndex ? "bg-vtn-bg text-vtn-primary shadow-[inset_3px_0_0_#5246f2]" : "text-slate-600 hover:bg-vtn-bg hover:text-vtn-ink",
                       )}
                       onClick={() => selectCategory(globalIndex)}
                     >
@@ -259,7 +259,7 @@ export default function HomePage() {
                 })}
               </div>
               <button
-                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
+                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-vtn-primary/15 p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.min(categories.length - SIDEBAR_VISIBLE, v + 1))}
                 disabled={sidebarOffset >= categories.length - SIDEBAR_VISIBLE}
                 aria-label="Xem nhóm khoá học phía dưới"
@@ -413,7 +413,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="mt-10 text-center">
-            <Button asChild className="btn-red h-auto">
+            <Button asChild className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep">
               <Link href="/blog">Xem thêm</Link>
             </Button>
           </div>

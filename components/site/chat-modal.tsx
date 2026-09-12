@@ -119,7 +119,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
           {messages.map((msg, i) => (
             <div key={i} className={cn("flex", msg.role === "bot" ? "justify-end" : "justify-start")}>
               {msg.role === "bot" ? (
-                <div className="max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 text-sm leading-6 text-vtn-ink shadow-sm shadow-[0_8px_22px_rgba(30,64,175,.08)]">
+                <div className="max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 text-sm leading-6 text-vtn-ink shadow-sm shadow-[0_8px_22px_rgba(82,70,242,.08)]">
                   <Markdown source={msg.text} className="space-y-2 [&_li]:leading-6 [&_ol]:space-y-1 [&_ul]:space-y-1" />
                 </div>
               ) : (
@@ -131,7 +131,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
           ))}
           {pending && (
             <div className="flex justify-end" aria-live="polite">
-              <p className="max-w-[72%] rounded-2xl bg-white/95 px-4 py-3 text-sm italic leading-6 text-vtn-ink/60 shadow-[0_8px_22px_rgba(30,64,175,.08)]">
+              <p className="max-w-[72%] rounded-2xl bg-white/95 px-4 py-3 text-sm italic leading-6 text-vtn-ink/60 shadow-[0_8px_22px_rgba(82,70,242,.08)]">
                 Đang trả lời…
               </p>
             </div>
@@ -150,7 +150,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               Để lại thông tin tư vấn
             </button>
           </p>
-          <div className="flex items-center gap-2 rounded-full border border-vtn-primary/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(30,64,175,.1)]">
+          <div className="flex items-center gap-2 rounded-full border border-vtn-primary/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(82,70,242,.1)]">
             <Input
               ref={inputRef}
               className="border-0 bg-transparent px-0 text-sm shadow-none placeholder:text-vtn-ink/45 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"

@@ -57,7 +57,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
         <div className="overflow-y-auto p-6 pt-4">
           <div className="flex items-center gap-3">
             {categoryLabel && (
-              <span className="rounded-full bg-vtn-primary px-3 py-1 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(30,64,175,.14)]">
+              <span className="rounded-full bg-vtn-primary px-3 py-1 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(82,70,242,.14)]">
                 {categoryLabel}
               </span>
             )}
@@ -69,7 +69,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
           <Markdown source={post.body} className="mt-4 text-sm leading-7 text-vtn-ink/80" />
 
           <div className="mt-6 text-right">
-            <Button asChild className="rounded-full bg-vtn-primary text-white hover:bg-blue-800">
+            <Button asChild className="rounded-full bg-vtn-primary text-white hover:bg-vtn-primary">
               <Link href={`/blog/${post.slug}`} onClick={onClose}>
                 Đọc thêm
               </Link>

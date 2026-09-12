@@ -287,19 +287,19 @@
     border-radius: 999px;
     background: #f24535;
     color: white;
-    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+    box-shadow: 0 14px 30px rgba(51,51,51, 0.28);
     transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
   }
 
   .shared-hero-cue:hover {
     background: #de3b2c;
-    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.34);
+    box-shadow: 0 18px 34px rgba(51,51,51, 0.34);
     transform: translateX(-50%) translateY(-1px);
   }
 
   .shared-hero-cue:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(198, 226, 23, 0.75), 0 18px 34px rgba(15, 23, 42, 0.34);
+    box-shadow: 0 0 0 3px rgba(198, 226, 23, 0.75), 0 18px 34px rgba(51,51,51, 0.34);
   }
 
   .hero-page-content {
@@ -330,7 +330,7 @@
     font-size: 15px;
     font-weight: 600;
     line-height: 1.75;
-    text-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    text-shadow: 0 10px 24px rgba(51,51,51, 0.28);
   }
 
   .shared-hero-article .hero-page-title {
@@ -505,9 +505,9 @@
     transform: translateX(-50%) translateY(4px);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 10px;
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(51,51,51, 0.94);
     color: white;
-    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 16px 34px rgba(51,51,51, 0.22);
     font-size: 11px;
     font-weight: 800;
     line-height: 1.35;
@@ -528,7 +528,7 @@
     height: 10px;
     width: 10px;
     transform: translateX(-50%) translateY(4px) rotate(45deg);
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(51,51,51, 0.94);
     opacity: 0;
     pointer-events: none;
     transition: opacity 140ms ease, transform 140ms ease;
@@ -1193,7 +1193,7 @@
     animation: slideInRight 220ms ease-out;
     background:
       radial-gradient(circle at 0% 0%, rgba(198, 226, 23, 0.08), transparent 18rem),
-      linear-gradient(180deg, #ffffff 0%, #f6faff 100%);
+      linear-gradient(180deg, #ffffff 0%, #f7f6ff 100%);
     box-shadow: -22px 0 52px rgba(47, 37, 158, 0.22);
   }
 
@@ -1226,7 +1226,7 @@
     border-radius: 9999px;
     font-weight: 700;
     font-size: 13px;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 12px 28px rgba(51,51,51, 0.22);
   }
 
   .about-experience {
@@ -1252,7 +1252,7 @@
     background:
       radial-gradient(circle at 78% 54%, rgba(198, 226, 23, 0.22), transparent 24rem),
       radial-gradient(circle at 8% 16%, rgba(82, 70, 242, 0.58), transparent 30rem),
-      linear-gradient(105deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.68) 50%, rgba(15, 23, 42, 0.34) 100%);
+      linear-gradient(105deg, rgba(51,51,51, 0.9) 0%, rgba(51,51,51, 0.68) 50%, rgba(51,51,51, 0.34) 100%);
   }
 
   .about-hero-inner {
@@ -1290,7 +1290,7 @@
     line-height: 0.92;
     letter-spacing: 0;
     text-wrap: balance;
-    text-shadow: 0 18px 44px rgba(15, 23, 42, 0.34);
+    text-shadow: 0 18px 44px rgba(51,51,51, 0.34);
   }
 
   .about-inline-image {
@@ -1303,7 +1303,7 @@
     background-position: center;
     background-size: cover;
     vertical-align: middle;
-    box-shadow: 0 16px 42px rgba(15, 23, 42, 0.28);
+    box-shadow: 0 16px 42px rgba(51,51,51, 0.28);
     filter: grayscale(1) contrast(1.18);
   }
 
@@ -1320,7 +1320,7 @@
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 42px;
     box-shadow:
-      0 32px 80px rgba(15, 23, 42, 0.42),
+      0 32px 80px rgba(51,51,51, 0.42),
       inset 0 1px 0 rgba(255, 255, 255, 0.16);
     transform: rotate(2deg);
   }
@@ -1331,7 +1331,7 @@
     inset: 0;
     background:
       radial-gradient(circle at 35% 18%, rgba(198, 226, 23, 0.22), transparent 18rem),
-      linear-gradient(180deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.42));
+      linear-gradient(180deg, rgba(51,51,51, 0.02), rgba(51,51,51, 0.42));
     pointer-events: none;
     mix-blend-mode: screen;
   }
@@ -1423,7 +1423,7 @@
   .about-momo-nav-links a {
     border-radius: 999px;
     padding: 10px 13px;
-    color: rgba(15, 23, 42, 0.7);
+    color: rgba(51,51,51, 0.7);
     font-size: 12px;
     font-weight: 700;
     line-height: 1.25;
@@ -1462,7 +1462,7 @@
       radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.96), transparent 17rem),
       radial-gradient(circle at 42% 9%, rgba(255, 255, 255, 0.72), transparent 24rem),
       radial-gradient(circle at 90% 25%, rgba(96, 165, 250, 0.34), transparent 24rem),
-      linear-gradient(180deg, #e3eeff 0%, #f0efff 58%, #f7f6ff 100%);
+      linear-gradient(180deg, #e6e3ff 0%, #f0efff 58%, #f7f6ff 100%);
   }
 
   .about-momo-sky::before,
@@ -1502,8 +1502,8 @@
     transform: rotate(-14deg);
     border: 18px solid #333333;
     border-radius: 86px;
-    background: linear-gradient(135deg, #e3eeff 0%, #f7f6ff 100%);
-    box-shadow: 0 38px 90px rgba(15, 23, 42, 0.26);
+    background: linear-gradient(135deg, #e6e3ff 0%, #f7f6ff 100%);
+    box-shadow: 0 38px 90px rgba(51,51,51, 0.26);
   }
 
   .about-momo-phone-screen {
@@ -1579,7 +1579,7 @@
   .about-momo-hero-sub {
     max-width: 610px;
     margin-top: 24px;
-    color: rgba(15, 23, 42, 0.72);
+    color: rgba(51,51,51, 0.72);
     font-size: 17px;
     font-weight: 600;
     line-height: 1.78;
@@ -1663,7 +1663,7 @@
     border-radius: 50%;
     background:
       radial-gradient(circle at 34% 30%, white 0 24%, transparent 25%),
-      conic-gradient(from 145deg, #5246f2, #c6e217, #60a5fa, #5246f2);
+      conic-gradient(from 145deg, #5246f2, #c6e217, #5246f2, #5246f2);
     color: white;
     box-shadow: 0 28px 72px -34px rgba(47, 37, 158, 0.58);
   }
@@ -1692,7 +1692,7 @@
     border: 10px solid rgba(255, 255, 255, 0.92);
     border-radius: 44px;
     background: white;
-    box-shadow: 0 36px 92px -40px rgba(15, 23, 42, 0.56);
+    box-shadow: 0 36px 92px -40px rgba(51,51,51, 0.56);
     transform: rotate(3deg);
   }
 
@@ -1789,7 +1789,7 @@
   .about-momo-feature-heading p,
   .about-momo-pin p,
   .about-momo-action-card p {
-    color: rgba(15, 23, 42, 0.68);
+    color: rgba(51,51,51, 0.68);
     font-size: 17px;
     font-weight: 600;
     line-height: 1.78;
@@ -1861,6 +1861,9 @@
     font-size: 12px;
     font-weight: 800;
     line-height: 1.25;
+    /* Nhãn luôn dùng màu chữ chuẩn: --person-color chỉ tô hình minh hoạ.
+       Lime (#c6e217) làm chữ trên nền sáng chỉ đạt 1.37:1 — xem AGENTS.md. */
+    color: var(--color-vtn-ink);
   }
 
   .about-momo-support-card {
@@ -1874,7 +1877,7 @@
     border-radius: 36px;
     background:
       radial-gradient(circle at 18% 14%, rgba(198, 226, 23, 0.24), transparent 18rem),
-      linear-gradient(135deg, #e3eeff 0%, #f7f6ff 100%);
+      linear-gradient(135deg, #e6e3ff 0%, #f7f6ff 100%);
     padding: clamp(34px, 5vw, 76px);
     box-shadow: 0 28px 90px -48px rgba(47, 37, 158, 0.46);
   }
@@ -1882,7 +1885,7 @@
   .about-momo-support-card p {
     max-width: 480px;
     margin-top: 20px;
-    color: rgba(15, 23, 42, 0.72);
+    color: rgba(51,51,51, 0.72);
     font-size: 16px;
     font-weight: 600;
     line-height: 1.82;
@@ -2091,7 +2094,7 @@
   }
 
   .about-momo-story-copy p {
-    color: rgba(15, 23, 42, 0.68);
+    color: rgba(51,51,51, 0.68);
     font-size: 16px;
     font-weight: 600;
     line-height: 1.8;
@@ -2148,7 +2151,7 @@
   .about-momo-footer p {
     max-width: 520px;
     margin-top: 14px;
-    color: rgba(15, 23, 42, 0.62);
+    color: rgba(51,51,51, 0.62);
     font-size: 13px;
     font-weight: 600;
     line-height: 1.75;
