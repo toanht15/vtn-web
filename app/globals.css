@@ -887,7 +887,6 @@
   .career-banner {
     display: block;
     overflow: hidden;
-    border-radius: 40px;
   }
 
   .career-banner img {
@@ -903,13 +902,16 @@
     gap: 24px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: 0;
+    /* Tràn viền: bắt đầu sát mép trái để card kế ló ra ở mép phải. */
+    padding-inline: 0;
   }
 
   .steps-item {
-    flex: 0 0 calc((100% - 24px) / 2);
+    /* Card 588px cố định — không co theo container, nên số card nhìn thấy
+       thay đổi theo bề rộng màn hình và luôn có card ló ra ở mép. */
+    flex: 0 0 min(588px, 82vw);
     scroll-snap-align: start;
-    border-radius: 40px;
+    border-radius: 25px;
     overflow: hidden;
   }
 
@@ -923,8 +925,10 @@
   .steps-dots {
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 12px;
     margin-top: 28px;
+    min-height: 22px;
   }
 
   .steps-dots button {
@@ -2649,10 +2653,6 @@
 }
 
 @media (max-width: 860px) {
-  .steps-item {
-    flex: 0 0 82%;
-  }
-
   .headbanner {
     height: 420px;
   }

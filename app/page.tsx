@@ -141,29 +141,34 @@ export default function HomePage() {
   })
   const [newsTab, setNewsTab] = useState(0)
 
-  // HOME-09 · carousel 8 bước: cuộn ngang có scroll-snap, dots bám theo vị trí cuộn.
+  // HOME-09 · carousel 8 bước: track tràn viền, cuộn ngang có scroll-snap.
+  // Dots phân trang theo bề rộng nhìn thấy được, nên số dots tự đổi theo màn hình.
   const stepsRef = useRef<HTMLUListElement>(null)
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepPage, setStepPage] = useState(0)
+  const [stepPages, setStepPages] = useState(1)
 
   useEffect(() => {
     const track = stepsRef.current
     if (!track) return
-    const onScroll = () => {
-      const card = track.firstElementChild as HTMLElement | null
-      if (!card) return
-      const stride = card.offsetWidth + 24
-      setStepIndex(Math.round(track.scrollLeft / stride))
+    const sync = () => {
+      setStepPages(Math.max(1, Math.ceil(track.scrollWidth / track.clientWidth)))
+      setStepPage(Math.round(track.scrollLeft / track.clientWidth))
     }
-    track.addEventListener("scroll", onScroll, { passive: true })
-    return () => track.removeEventListener("scroll", onScroll)
+    sync()
+    track.addEventListener("scroll", sync, { passive: true })
+    window.addEventListener("resize", sync)
+    return () => {
+      track.removeEventListener("scroll", sync)
+      window.removeEventListener("resize", sync)
+    }
   }, [])
 
-  function scrollToStep(index: number) {
+  function scrollToPage(page: number) {
     const track = stepsRef.current
-    const card = track?.firstElementChild as HTMLElement | null
-    if (!track || !card) return
-    track.scrollTo({ left: index * (card.offsetWidth + 24), behavior: "smooth" })
+    if (!track) return
+    track.scrollTo({ left: page * track.clientWidth, behavior: "smooth" })
   }
+
 
   const selectedCategory = categories[sidebar]
   // Các khoá thuộc danh mục đang chọn, và các trường thực sự có khoá trong danh mục đó.
@@ -442,33 +447,36 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* HOME-07 · Banner — Chạm lộ trình nghề nghiệp */}
+      {/* HOME-07 · Banner — Chạm lộ trình nghề nghiệp (tràn viền, safezone 1200px ở giữa) */}
       <section className="py-16 md:py-24" aria-label="Chạm lộ trình nghề nghiệp">
-        <Container>
-          <Link href="/khoa-hoc" className="career-banner interactive-lift">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/home/banner-home07-infobanner.jpg"
-              alt="Chạm lộ trình nghề nghiệp cùng Việt Tinh Nguyên — xem các khoá học"
-            />
-          </Link>
-        </Container>
+        <Link href="/khoa-hoc" className="career-banner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/home/banner-home07-infobanner.jpg"
+            alt="Đừng để thiếu chứng chỉ chậm lộ trình nghề nghiệp — xem các khoá học"
+          />
+        </Link>
       </section>
 
-      <section className="section-dark py-20 md:py-28">
-        <h2 className="section-title">Số liệu uy tín</h2>
-        <div className="mx-auto mt-14 grid w-[calc(100%-32px)] max-w-[1320px] gap-10 sm:grid-cols-3 sm:gap-14">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={stat.icon} alt="" aria-hidden="true" className="mx-auto block h-[140px] w-auto" />
-              <div className="tabular mt-4 text-[84px] font-black leading-none text-white xl:text-[156px]">
-                <StatCounter value={stat.value} />
+      {/* HOME-08 · Số liệu uy tín — nền sáng, icon bàn giao chỉ có tím + lime */}
+      <section className="py-16 md:py-24">
+        <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
+        <Container className="mt-[70px]">
+          <div className="grid gap-12 sm:grid-cols-3">
+            {stats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={stat.icon} alt="" aria-hidden="true" className="mx-auto block h-[140px] w-auto" />
+                <div className="tabular mt-5 text-[84px] font-black leading-none text-vtn-ink xl:text-[156px]">
+                  <StatCounter value={stat.value} />
+                </div>
+                <div className="mt-2 text-[16px] font-black uppercase tracking-wide text-vtn-ink xl:text-[20px]">
+                  {stat.label}
+                </div>
               </div>
-              <div className="mt-2 text-[22px] font-bold text-white/80 xl:text-[31px]">{stat.label}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </Container>
       </section>
 
       {/* HOME-09 · Đăng ký dễ dàng, học tập an tâm */}
@@ -478,7 +486,8 @@ export default function HomePage() {
           Tám bước rõ ràng từ lúc tư vấn đến khi cầm chứng chỉ trên tay — bạn
           luôn biết mình đang ở đâu trên lộ trình
         </p>
-        <Container className="mt-[70px]">
+        {/* Track tràn viền, card ló ra hai bên; dots phân trang theo bề rộng màn hình. */}
+        <div className="mt-[70px]">
           <ul
             ref={stepsRef}
             className="steps-track no-scrollbar"
@@ -491,20 +500,23 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-          <div className="steps-dots" role="tablist" aria-label="Chọn bước">
-            {learningSteps.map((step, index) => (
-              <button
-                key={step.id}
-                type="button"
-                role="tab"
-                aria-selected={index === stepIndex}
-                aria-label={step.alt}
-                data-active={index === stepIndex ? "true" : undefined}
-                onClick={() => scrollToStep(index)}
-              />
-            ))}
+          {/* Luôn giữ chỗ cho hàng dots để trang không giật khi số dots tính xong sau mount. */}
+          <div className="steps-dots" role="tablist" aria-label="Chọn trang">
+            {stepPages > 1
+              ? Array.from({ length: stepPages }, (_, page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    role="tab"
+                    aria-selected={page === stepPage}
+                    aria-label={`Trang ${page + 1} trên ${stepPages}`}
+                    data-active={page === stepPage ? "true" : undefined}
+                    onClick={() => scrollToPage(page)}
+                  />
+                ))
+              : null}
           </div>
-        </Container>
+        </div>
       </section>
       <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
     </SitePageShell>
