@@ -939,6 +939,46 @@
     background: var(--color-vtn-primary);
   }
 
+  /* ---- COURSE-03 · Bộ chọn 3 tầng ---- */
+  .selector-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .selector-bar-category {
+    min-height: 180px;
+    border-radius: 40px;
+    background: var(--color-vtn-secondary);
+  }
+
+  .selector-bar-university {
+    min-height: 99px;
+    border-radius: 30.5px;
+    background: var(--color-vtn-primary);
+  }
+
+  .selector-bar-cohort {
+    min-height: 99px;
+    border-radius: 30.5px;
+    background: var(--color-vtn-secondary);
+  }
+
+  .selector-arrow {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+  }
+
+  .selector-arrow img {
+    width: 24px;
+    height: 24px;
+  }
+
   .site-header {
     position: relative;
     z-index: 20;

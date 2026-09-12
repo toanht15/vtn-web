@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Search, Sparkles } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -11,10 +11,11 @@ import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { Headbanner } from "@/components/site/headbanner"
+import { CourseSearchBar } from "@/components/site/course-search-bar"
 import { useConsultModal } from "@/components/site/consult-modal"
-import { useChatModal } from "@/components/site/chat-modal"
-import { resolveCourseSelection, searchCourses } from "@/lib/course-search"
-import { categories, companyInfo, courses, universities } from "@/lib/site-data"
+import { resolveCourseSelection } from "@/lib/course-search"
+import { categories, companyInfo, courseHeadbannerSlides, courses, universities } from "@/lib/site-data"
 import type { Course } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -27,7 +28,6 @@ const defaultCourse = courses.find((c) => c.categoryId === "van-thu-luu-tru") ??
 
 export default function CoursesPage() {
   const { openModal } = useConsultModal()
-  const { openChat } = useChatModal()
   const [categoryId, setCategoryId] = useState(defaultCourse.categoryId)
   const [universityId, setUniversityId] = useState(defaultCourse.universityId)
   const [cohortCode, setCohortCode] = useState(defaultCourse.cohorts[0]?.code ?? "")
@@ -35,18 +35,7 @@ export default function CoursesPage() {
   const [openInfo, setOpenInfo] = useState(true)
   const [openSyllabus, setOpenSyllabus] = useState(true)
   const [status, setStatus] = useState("")
-  const [query, setQuery] = useState("")
-  const [searchOpen, setSearchOpen] = useState(false)
   const detailRef = useRef<HTMLElement>(null)
-  const searchRef = useRef<HTMLDivElement>(null)
-
-  const hasQuery = query.trim().length > 0
-  const searchResults = hasQuery
-    ? searchCourses(query, { courses, categories, universities })
-    : []
-  const dropdownOpen = searchOpen && hasQuery
-  const showResults = dropdownOpen && searchResults.length > 0
-  const showNoMatch = dropdownOpen && searchResults.length === 0
 
   // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002).
   // Dùng window.location thay vì useSearchParams để trang vẫn prerender static.
@@ -64,24 +53,10 @@ export default function CoursesPage() {
     })
   }, [])
 
-  // Đóng dropdown khi click ra ngoài ô search.
-  useEffect(() => {
-    if (!dropdownOpen) return
-    function handlePointerDown(event: PointerEvent) {
-      if (!searchRef.current?.contains(event.target as Node)) {
-        setSearchOpen(false)
-      }
-    }
-    document.addEventListener("pointerdown", handlePointerDown)
-    return () => document.removeEventListener("pointerdown", handlePointerDown)
-  }, [dropdownOpen])
-
   function selectCourse(course: Course) {
     setCategoryId(course.categoryId)
     setUniversityId(course.universityId)
     setCohortCode(course.cohorts[0]?.code ?? "")
-    setQuery("")
-    setSearchOpen(false)
     requestAnimationFrame(() => {
       detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
     })
@@ -129,95 +104,39 @@ export default function CoursesPage() {
   }
 
   return (
-    <SitePageShell
-      headerContent={
-        <Container className="hero-page-content flex-col gap-5">
-          <h1 className="hero-page-title">Danh mục khoá học</h1>
-          <div ref={searchRef} className="relative w-full max-w-md">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-vtn-primary" />
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setSearchOpen(true)
-              }}
-              onFocus={() => setSearchOpen(true)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") setSearchOpen(false)
-              }}
-              aria-label="Tìm kiếm khoá học"
-              role="combobox"
-              aria-expanded={dropdownOpen}
-              aria-controls="course-search-listbox"
-              aria-autocomplete="list"
-              placeholder="Tìm khoá học..."
-              className="h-12 rounded-full border-transparent bg-white pl-11 pr-4 text-sm font-semibold text-vtn-ink shadow-[0_14px_30px_rgba(30,64,175,.18)] placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-vtn-secondary"
-            />
-            {showResults ? (
-              <ul
-                id="course-search-listbox"
-                role="listbox"
-                aria-label="Kết quả tìm kiếm khoá học"
-                className="surface-card absolute left-0 right-0 top-[calc(100%+8px)] z-20 max-h-80 overflow-y-auto rounded-2xl p-1.5 text-left shadow-[0_18px_40px_rgba(30,64,175,.22)]"
-              >
-                {searchResults.map(({ course, university }) => (
-                  <li key={course.slug} role="option" aria-selected={false}>
-                    <button
-                      type="button"
-                      onClick={() => selectCourse(course)}
-                      className="block w-full rounded-xl px-4 py-2.5 text-left transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-                    >
-                      <span className="block text-sm font-semibold text-vtn-ink">{course.title}</span>
-                      {university ? (
-                        <span className="block text-xs font-medium text-slate-600">
-                          {university.fullName}
-                        </span>
-                      ) : null}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {showNoMatch ? (
-              <div className="surface-card absolute left-0 right-0 top-[calc(100%+8px)] z-20 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(30,64,175,.22)]">
-                <p className="text-sm font-semibold text-vtn-ink">Không tìm thấy khoá phù hợp</p>
-                <p className="mt-1 text-xs font-medium text-slate-600">
-                  Để Trợ lý tư vấn AI gợi ý khoá phù hợp cho bạn.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => openChat(query.trim())}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-secondary px-4 py-2 text-xs font-extrabold text-vtn-ink transition hover:bg-vtn-secondary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-                >
-                  Hỏi trợ lý AI
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-primary text-white">
-                    <Sparkles className="h-3 w-3" />
-                  </span>
-                </button>
-              </div>
-            ) : null}
-          </div>
-        </Container>
-      }
-    >
-      <section className="section-dark py-4">
-        <Container className="space-y-2">
-          <div className="flex items-center justify-between gap-4 px-1 text-xs font-extrabold text-white/80">
-            {/* <span id="course-category-filter">Danh mục khoá học</span> */}
-            {/* <span className="font-semibold text-white/45">Vuốt để xem thêm</span> */}
-          </div>
-          <div className="flex items-center gap-3 overflow-hidden">
-            <button className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary" onClick={() => rotateCategory(-1)} aria-label="Danh mục trước" title="Danh mục trước" data-tooltip="Danh mục trước">
-              <ChevronLeft className="h-6 w-6" />
+    <SitePageShell>
+      <Headbanner slides={courseHeadbannerSlides} title="Danh mục khoá học" />
+      <CourseSearchBar
+        className="-mt-[38px]"
+        onSelectCourse={(slug) => {
+          const course = courses.find((item) => item.slug === slug)
+          if (course) selectCourse(course)
+        }}
+      />
+
+      {/* COURSE-03 · Danh mục khoá học — bộ chọn 3 tầng */}
+      <section className="pt-16 md:pt-24">
+        <Container>
+          <h2 className="text-[25px] font-black text-vtn-primary">Danh mục khoá học</h2>
+
+          {/* Tầng 1 — danh mục: thanh lime 1200x180 */}
+          <div className="selector-bar selector-bar-category mt-8">
+            <button
+              className="selector-arrow"
+              onClick={() => rotateCategory(-1)}
+              aria-label="Danh mục trước"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" />
             </button>
-            <div className="no-scrollbar flex min-h-[64px] flex-1 items-center justify-start overflow-x-auto scroll-smooth" aria-labelledby="course-category-filter">
+            <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto scroll-smooth">
               {categories.map((item) => (
                 <button
                   key={item.id}
+                  aria-pressed={categoryId === item.id}
                   className={cn(
-                    "h-[56px] w-[124px] shrink-0 border-l border-white/15 px-3 text-xs font-semibold leading-tight text-white/64 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
-                    categoryId === item.id && "bg-white/8 font-bold text-vtn-secondary shadow-[inset_0_-3px_0_#c6e217]",
+                    "shrink-0 rounded-[25px] px-5 py-3 text-[18px] font-bold text-vtn-ink transition",
+                    categoryId === item.id ? "bg-white shadow-sm" : "hover:bg-white/45",
                   )}
                   onClick={() => setCategoryId(item.id)}
                 >
@@ -225,58 +144,68 @@ export default function CoursesPage() {
                 </button>
               ))}
             </div>
-            <button className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary" onClick={() => rotateCategory(1)} aria-label="Danh mục tiếp theo" title="Danh mục tiếp theo" data-tooltip="Danh mục tiếp theo">
-              <ChevronRight className="h-6 w-6" />
+            <button
+              className="selector-arrow"
+              onClick={() => rotateCategory(1)}
+              aria-label="Danh mục tiếp theo"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
             </button>
           </div>
-        </Container>
-      </section>
 
-      <section className="py-12">
-        <Container className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            {/* <div className="px-1 text-xs font-extrabold text-vtn-primary">Trường cấp chứng chỉ</div> */}
-            <div className="primary-panel no-scrollbar flex h-14 w-full items-center gap-1 overflow-x-auto rounded-full p-1 text-white">
-              <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10" onClick={() => rotateUniversity(-1)} aria-label="Trường trước" title="Trường trước" data-tooltip="Trường trước">
-                <ChevronLeft className="h-4 w-4" />
+          <div className="mt-6 grid gap-6 lg:grid-cols-[690fr_486fr]">
+            {/* Tầng 2 — trường: thanh tím 690x99 */}
+            <div className="selector-bar selector-bar-university">
+              <button className="selector-arrow" onClick={() => rotateUniversity(-1)} aria-label="Trường trước">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" />
               </button>
-              {universities.map((item) => (
-                <button
-                  key={item.id}
-                  className={cn(
-                    "h-full min-w-[120px] shrink-0 whitespace-pre-line rounded-full px-4 text-xs font-semibold leading-tight text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
-                    universityId === item.id && "bg-white/8 font-extrabold text-vtn-secondary",
-                  )}
-                  onClick={() => setUniversityId(item.id)}
-                >
-                  {item.shortName}
-                </button>
-              ))}
-              <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/10" onClick={() => rotateUniversity(1)} aria-label="Trường tiếp theo" title="Trường tiếp theo" data-tooltip="Trường tiếp theo">
-                <ChevronRight className="h-4 w-4" />
+              <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto">
+                {universities.map((item) => (
+                  <button
+                    key={item.id}
+                    aria-pressed={universityId === item.id}
+                    className={cn(
+                      "h-[75px] shrink-0 whitespace-pre-line rounded-[25px] px-4 text-[18px] leading-tight text-white transition",
+                      universityId === item.id ? "bg-white/20 font-black" : "font-medium hover:bg-white/10",
+                    )}
+                    onClick={() => setUniversityId(item.id)}
+                  >
+                    {item.shortName}
+                  </button>
+                ))}
+              </div>
+              <button className="selector-arrow" onClick={() => rotateUniversity(1)} aria-label="Trường tiếp theo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
               </button>
             </div>
-          </div>
-          <div className="space-y-2">
-            {/* <div className="px-1 text-xs font-extrabold text-vtn-primary">Khoá khai giảng</div> */}
-            <div className="no-scrollbar flex h-14 w-full items-center gap-2 overflow-x-auto rounded-full border border-lime-300/70 bg-vtn-secondary p-1 shadow-[0_12px_28px_rgba(30,64,175,.12)]">
-              <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10" onClick={() => rotateCohort(-1)} aria-label="Khoá trước" title="Khoá trước" data-tooltip="Khoá trước">
-                <ChevronLeft className="h-4 w-4" />
+
+            {/* Tầng 3 — khoá (cohort): thanh lime 486x99, khoá đang chọn in đậm */}
+            <div className="selector-bar selector-bar-cohort">
+              <button className="selector-arrow" onClick={() => rotateCohort(-1)} aria-label="Khoá trước">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" />
               </button>
-              {(selectedCourse?.cohorts ?? []).map((item) => (
-                <button
-                  key={item.code}
-                  className={cn(
-                    "h-full flex-1 shrink-0 rounded-full px-3 text-xs font-bold text-vtn-ink/60 transition hover:bg-black/5 hover:text-vtn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary",
-                    selectedCohort?.code === item.code && "bg-vtn-primary font-extrabold text-white shadow-[0_6px_16px_rgba(30,64,175,.38)]",
-                  )}
-                  onClick={() => setCohortCode(item.code)}
-                >
-                  {item.code}
-                </button>
-              ))}
-              <button className="has-tooltip grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/10" onClick={() => rotateCohort(1)} aria-label="Khoá tiếp theo" title="Khoá tiếp theo" data-tooltip="Khoá tiếp theo">
-                <ChevronRight className="h-4 w-4" />
+              <div className="no-scrollbar flex flex-1 items-center justify-around gap-1 overflow-x-auto">
+                {(selectedCourse?.cohorts ?? []).map((item) => (
+                  <button
+                    key={item.code}
+                    aria-pressed={selectedCohort?.code === item.code}
+                    className={cn(
+                      "shrink-0 rounded-[25px] px-4 py-2 text-[18px] text-vtn-ink transition",
+                      selectedCohort?.code === item.code ? "font-black" : "font-medium hover:bg-black/5",
+                    )}
+                    onClick={() => setCohortCode(item.code)}
+                  >
+                    {item.code}
+                  </button>
+                ))}
+              </div>
+              <button className="selector-arrow" onClick={() => rotateCohort(1)} aria-label="Khoá tiếp theo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
               </button>
             </div>
           </div>
@@ -285,21 +214,21 @@ export default function CoursesPage() {
 
       <section ref={detailRef} className="scroll-mt-24 pb-14">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-start">
             <article>
               {selectedCourse && selectedCohort ? (
                 <>
-                  <div className="group h-[300px] w-full overflow-hidden rounded-2xl shadow-[0_14px_34px_rgba(30,64,175,.12)] ring-1 ring-blue-100/80">
+                  <div className="group h-[384px] w-full overflow-hidden rounded-[40px]">
                     <img
                       src={selectedCourse.image}
                       alt={selectedCourse.title}
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </div>
-                  <h2 className="mt-7 break-words text-[24px] font-extrabold leading-tight text-vtn-primary [overflow-wrap:anywhere]">
+                  <h2 className="mt-7 break-words text-[25px] font-black leading-tight text-vtn-ink [overflow-wrap:anywhere]">
                     {selectedCourse.title} (Khóa {selectedCohort.code}) – Dự kiến khai giảng {formatDate(selectedCohort.startDate)}
                   </h2>
-                  <div className="mt-5 space-y-2 text-[15px] leading-7 text-slate-700">
+                  <div className="mt-5 space-y-2 text-[18px] leading-7 text-vtn-ink">
                     <Markdown source={selectedCourse.instructors} className="space-y-2" />
                     <p>
                       <strong>Thời gian học:</strong> {selectedCohort.schedule}
@@ -307,14 +236,14 @@ export default function CoursesPage() {
                   </div>
 
                   <button
-                    className="mt-6 rounded-full border border-vtn-primary/20 bg-white/90 px-5 py-2.5 text-xs font-extrabold text-vtn-primary shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-primary/35 hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-6 h-[50px] rounded-[16px] border border-vtn-primary bg-vtn-bg px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
                     aria-expanded={openInfo}
                     aria-controls="course-info"
                     onClick={() => setOpenInfo((value) => !value)}
                   >
                     Thông tin khoá học
                   </button>
-                  <div id="course-info" hidden={!openInfo} className="surface-card mt-4 space-y-3 rounded-2xl p-5 text-[15px] leading-7 text-slate-700">
+                  <div id="course-info" hidden={!openInfo} className="surface-card mt-4 space-y-3 rounded-[18px] p-5 text-[18px] leading-7 text-vtn-ink">
                     <Markdown source={selectedCourse.info} />
                     <div className="space-y-1 border-t border-blue-100 pt-3">
                       <p><strong>Mọi thông tin liên hệ:</strong></p>
@@ -326,14 +255,14 @@ export default function CoursesPage() {
                   </div>
 
                   <button
-                    className="mt-5 rounded-full border border-vtn-primary/20 bg-white/90 px-5 py-2.5 text-xs font-extrabold text-vtn-primary shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-primary/35 hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-5 h-[50px] rounded-[16px] border border-vtn-primary bg-vtn-bg px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
                     aria-expanded={openSyllabus}
                     aria-controls="course-syllabus"
                     onClick={() => setOpenSyllabus((value) => !value)}
                   >
                     Chương trình giảng dạy
                   </button>
-                  <div id="course-syllabus" hidden={!openSyllabus} className="surface-card mt-4 space-y-3 rounded-2xl p-5 text-[15px] leading-7 text-slate-700">
+                  <div id="course-syllabus" hidden={!openSyllabus} className="surface-card mt-4 space-y-3 rounded-[18px] p-5 text-[18px] leading-7 text-vtn-ink">
                     <Markdown source={selectedCourse.syllabus} />
                   </div>
                 </>
@@ -344,23 +273,23 @@ export default function CoursesPage() {
               )}
             </article>
 
-            <Card className="primary-panel h-fit rounded-2xl border border-blue-900/10 p-5 text-white">
-              <h2 className="text-center text-lg font-extrabold">Đăng ký khoá học</h2>
+            <Card className="primary-panel h-fit rounded-[40px] border-0 p-7 text-white lg:sticky lg:top-6">
+              <h2 className="text-center text-[25px] font-black uppercase">Đăng ký khoá học</h2>
               <p className="mt-2 text-center text-xs font-semibold leading-5 text-white/68">
                 Các trường có dấu bắt buộc giúp tư vấn viên xác nhận lộ trình nhanh hơn.
               </p>
               <form className="mt-5 space-y-4" onSubmit={submitForm} noValidate>
                 <div>
-                  <Label htmlFor="name" className="text-sm font-semibold text-white">Họ và tên *</Label>
-                  <Input id="name" name="name" required autoComplete="name" aria-invalid={isErrorStatus} className="mt-1.5 border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                  <Label htmlFor="name" className="text-[18px] font-medium text-white">Họ và tên *</Label>
+                  <Input id="name" name="name" required autoComplete="name" aria-invalid={isErrorStatus} className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="ethnicity" className="text-sm font-semibold text-white">Dân tộc</Label>
-                    <Input id="ethnicity" name="ethnicity" className="mt-1.5 border-white/30 bg-white/10 text-white focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                    <Label htmlFor="ethnicity" className="text-[18px] font-medium text-white">Dân tộc</Label>
+                    <Input id="ethnicity" name="ethnicity" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                   </div>
                   <div>
-                    <Label className="text-sm font-semibold text-white">Giới tính</Label>
+                    <Label className="text-[18px] font-medium text-white">Giới tính</Label>
                     <div
                       className="mt-1.5 grid grid-cols-2 rounded-full border border-white/35 p-1"
                       role="radiogroup"
@@ -383,29 +312,45 @@ export default function CoursesPage() {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="birthday" className="text-sm font-semibold text-white">Ngày tháng năm sinh</Label>
-                    <Input id="birthday" name="birthday" type="date" autoComplete="bday" className="mt-1.5 border-white/30 bg-white/10 text-white [color-scheme:dark] focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                    <Label htmlFor="birthday" className="text-[18px] font-medium text-white">Ngày tháng năm sinh</Label>
+                    <Input id="birthday" name="birthday" type="date" autoComplete="bday" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                   </div>
                   <div>
-                    <Label htmlFor="phone" className="text-sm font-semibold text-white">Số điện thoại *</Label>
-                    <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={isErrorStatus} className="mt-1.5 border-white/30 bg-white/10 text-white focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                    <Label htmlFor="phone" className="text-[18px] font-medium text-white">Số điện thoại *</Label>
+                    <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={isErrorStatus} className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                   </div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="id-card" className="text-sm font-semibold text-white">Căn cước công dân</Label>
-                    <Input id="id-card" name="id-card" inputMode="numeric" autoComplete="off" className="mt-1.5 border-white/30 bg-white/10 text-white focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                    <Label htmlFor="id-card" className="text-[18px] font-medium text-white">Căn cước công dân</Label>
+                    <Input id="id-card" name="id-card" inputMode="numeric" autoComplete="off" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                   </div>
                   <div>
-                    <Label htmlFor="issued-date" className="text-sm font-semibold text-white">Ngày cấp</Label>
-                    <Input id="issued-date" name="issued-date" type="date" className="mt-1.5 border-white/30 bg-white/10 text-white [color-scheme:dark] focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                    <Label htmlFor="issued-date" className="text-[18px] font-medium text-white">Ngày cấp</Label>
+                    <Input id="issued-date" name="issued-date" type="date" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="email" className="text-sm font-semibold text-white">Email *</Label>
-                  <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-1.5 border-white/30 bg-white/10 text-white focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+                  <Label htmlFor="email" className="text-[18px] font-medium text-white">Email *</Label>
+                  <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
                 </div>
-                <Button className="w-full rounded-full bg-vtn-secondary font-extrabold text-vtn-ink hover:bg-vtn-secondary-deep">GỬI ĐĂNG KÝ</Button>
+                <div>
+                  <Label htmlFor="interest" className="text-[18px] font-medium text-white">
+                    Khoá học quan tâm
+                  </Label>
+                  {/* Auto-fill theo khoá đang xem; người dùng vẫn sửa được. */}
+                  <Input
+                    id="interest"
+                    name="interest"
+                    key={selectedCourse?.slug}
+                    defaultValue={selectedCourse?.title ?? ""}
+                    placeholder="Ghi rõ nhu cầu của bạn"
+                    className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary"
+                  />
+                </div>
+                <Button className="h-[50px] w-full rounded-[26px] bg-vtn-secondary text-[18px] font-black text-vtn-ink hover:bg-vtn-secondary-deep">
+                  GỬI ĐĂNG KÝ
+                </Button>
                 {status ? (
                   <p
                     className={cn("status-message", isErrorStatus ? "status-message-error" : "status-message-success")}
@@ -422,7 +367,7 @@ export default function CoursesPage() {
       </section>
 
       <Container className="-mt-5">
-        <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-start">
           <div className="flex flex-wrap items-center justify-between gap-8">
             <Button className="btn-red h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
             <a className="inline-flex items-center gap-3 rounded-lg text-sm font-extrabold text-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#related">
@@ -441,11 +386,19 @@ export default function CoursesPage() {
           </p>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {relatedCourses.map((item) => (
-              <OfferCard key={item.slug} title={item.title} imageUrl={item.image} />
+              <OfferCard
+                key={item.slug}
+                title={item.title}
+                imageUrl={item.image}
+                iconSrc="/course/showmore-course06-button.svg"
+                tooltipTitle={`Xem khoá ${item.title}`}
+                aria-label={`Xem khoá ${item.title}`}
+                onClick={() => selectCourse(item)}
+              />
             ))}
           </div>
           <div className="mt-8 text-center">
-            <Button className="btn-red h-auto" onClick={openModal}>Khám phá thêm</Button>
+            <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={openModal}>Khám phá thêm</Button>
           </div>
         </Container>
       </section>
