@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import type { Category, Course, University } from "@/lib/types"
-import { normalizeVietnamese, resolveCourseSelection, searchCourses } from "@/lib/course-search"
+import {
+  normalizeVietnamese,
+  resolveCourseSelection,
+  resolveSubmitTarget,
+  searchCourses,
+} from "@/lib/course-search"
 
 function course(slug: string, overrides: Partial<Course> = {}): Course {
   return {
@@ -57,6 +62,10 @@ describe("searchCourses", () => {
     expect(searchCourses("   ", opts)).toEqual([])
   })
 
+  it("trả về rỗng khi query dưới 2 ký tự", () => {
+    expect(searchCourses("v", opts)).toEqual([])
+  })
+
   it("trả về rỗng khi không khớp khoá nào", () => {
     expect(searchCourses("xyz không tồn tại", opts)).toEqual([])
   })
@@ -87,6 +96,35 @@ describe("searchCourses", () => {
 
   it("khớp không phân biệt hoa/thường", () => {
     expect(searchCourses("VĂN THƯ", opts).map((r) => r.course.slug)).toEqual(["van-thu"])
+  })
+
+  it("giới hạn tối đa 8 kết quả trong dropdown", () => {
+    const many = Array.from({ length: 20 }, (_, i) =>
+      course(`khoa-${i}`, { title: `Khoá bồi dưỡng số ${i}` }),
+    )
+    expect(searchCourses("bồi dưỡng", { ...opts, courses: many })).toHaveLength(8)
+  })
+
+  it("xếp khoá khớp ở title lên trước khoá chỉ khớp ở summary", () => {
+    const ranked: Course[] = [
+      course("chi-summary", { title: "Tư vấn học đường", summary: "Khoá tâm lý cho giáo viên" }),
+      course("khop-title", { title: "Tâm lý học đường nâng cao" }),
+    ]
+    expect(searchCourses("tâm lý", { ...opts, courses: ranked }).map((r) => r.course.slug)).toEqual([
+      "khop-title",
+      "chi-summary",
+    ])
+  })
+
+  it("cùng khớp ở title thì khớp sớm hơn trong tên xếp trước", () => {
+    const ranked: Course[] = [
+      course("khop-muon", { title: "Nghiệp vụ Văn thư Lưu trữ" }),
+      course("khop-som", { title: "Văn thư cơ bản" }),
+    ]
+    expect(searchCourses("văn thư", { ...opts, courses: ranked }).map((r) => r.course.slug)).toEqual([
+      "khop-som",
+      "khop-muon",
+    ])
   })
 
   it("mỗi kết quả mang đúng University đã giải", () => {
@@ -130,5 +168,27 @@ describe("resolveCourseSelection", () => {
       universityId: "noi-vu",
       cohortCode: "",
     })
+  })
+})
+
+describe("resolveSubmitTarget", () => {
+  it("trả slug của khoá khớp nhất khi nhấn Enter", () => {
+    expect(resolveSubmitTarget("Văn thư", opts)).toBe("van-thu")
+  })
+
+  it("không khớp khoá nào → null để caller mở Trợ lý tư vấn AI", () => {
+    expect(resolveSubmitTarget("xyz không tồn tại", opts)).toBeNull()
+  })
+
+  it("query dưới 2 ký tự → null", () => {
+    expect(resolveSubmitTarget("v", opts)).toBeNull()
+  })
+
+  it("ưu tiên khoá khớp ở title khi nhấn Enter", () => {
+    const ranked: Course[] = [
+      course("chi-summary", { title: "Tư vấn học đường", summary: "Khoá tâm lý cho giáo viên" }),
+      course("khop-title", { title: "Tâm lý học đường nâng cao" }),
+    ]
+    expect(resolveSubmitTarget("tâm lý", { ...opts, courses: ranked })).toBe("khop-title")
   })
 })

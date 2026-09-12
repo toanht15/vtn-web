@@ -106,7 +106,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
         tabIndex={-1}
       >
         <button
-          className="has-tooltip absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-blue/25 bg-white/85 text-vtn-blue transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-primary/25 bg-white/85 text-vtn-primary transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onClose}
           aria-label="Đóng"
           title="Đóng chat"
@@ -119,11 +119,11 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
           {messages.map((msg, i) => (
             <div key={i} className={cn("flex", msg.role === "bot" ? "justify-end" : "justify-start")}>
               {msg.role === "bot" ? (
-                <div className="max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 text-sm leading-6 text-vtn-dark shadow-sm shadow-[0_8px_22px_rgba(30,64,175,.08)]">
+                <div className="max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 text-sm leading-6 text-vtn-ink shadow-sm shadow-[0_8px_22px_rgba(30,64,175,.08)]">
                   <Markdown source={msg.text} className="space-y-2 [&_li]:leading-6 [&_ol]:space-y-1 [&_ul]:space-y-1" />
                 </div>
               ) : (
-                <p className="blue-panel max-w-[72%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 text-white shadow-sm">
+                <p className="primary-panel max-w-[72%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 text-white shadow-sm">
                   {msg.text}
                 </p>
               )}
@@ -131,7 +131,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
           ))}
           {pending && (
             <div className="flex justify-end" aria-live="polite">
-              <p className="max-w-[72%] rounded-2xl bg-white/95 px-4 py-3 text-sm italic leading-6 text-vtn-dark/60 shadow-[0_8px_22px_rgba(30,64,175,.08)]">
+              <p className="max-w-[72%] rounded-2xl bg-white/95 px-4 py-3 text-sm italic leading-6 text-vtn-ink/60 shadow-[0_8px_22px_rgba(30,64,175,.08)]">
                 Đang trả lời…
               </p>
             </div>
@@ -140,27 +140,27 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
         </div>
 
         <div className="p-4 pt-0">
-          <p className="mb-2 px-2 text-center text-xs text-vtn-dark/60">
+          <p className="mb-2 px-2 text-center text-xs text-vtn-ink/60">
             Cần tư vấn viên gọi lại?{" "}
             <button
               type="button"
               onClick={openConsultForm}
-              className="font-semibold text-vtn-blue underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="font-semibold text-vtn-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Để lại thông tin tư vấn
             </button>
           </p>
-          <div className="flex items-center gap-2 rounded-full border border-vtn-blue/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(30,64,175,.1)]">
+          <div className="flex items-center gap-2 rounded-full border border-vtn-primary/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(30,64,175,.1)]">
             <Input
               ref={inputRef}
-              className="border-0 bg-transparent px-0 text-sm shadow-none placeholder:text-vtn-dark/45 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="border-0 bg-transparent px-0 text-sm shadow-none placeholder:text-vtn-ink/45 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
               placeholder="Nhập thông tin bạn muốn hỏi"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
               disabled={pending}
             />
-            <button onClick={send} disabled={pending} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-lime text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
+            <button onClick={send} disabled={pending} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-secondary text-vtn-ink transition hover:bg-vtn-secondary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
               <Send className="h-4 w-4" />
             </button>
           </div>

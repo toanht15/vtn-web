@@ -47,13 +47,13 @@ export default function BlogPage() {
       }
     >
       <section className="px-4 py-5">
-        <div className="blue-panel no-scrollbar mx-auto flex max-w-4xl items-center overflow-x-auto rounded-full p-2 text-white">
+        <div className="primary-panel no-scrollbar mx-auto flex max-w-4xl items-center overflow-x-auto rounded-full p-2 text-white">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               className={cn(
-                "flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime",
-                activeId === tab.id && "font-extrabold text-vtn-lime",
+                "flex min-h-10 flex-1 shrink-0 items-center justify-center gap-2 px-3 text-xs font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
+                activeId === tab.id && "font-extrabold text-vtn-secondary",
               )}
               onClick={() => setActiveId(tab.id)}
             >
@@ -75,10 +75,10 @@ export default function BlogPage() {
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 </div>
-                <div className="mt-4 text-sm font-semibold text-vtn-blue">
+                <div className="mt-4 text-sm font-semibold text-vtn-primary">
                   {formatDate(featured.publishedAt)} · {categoryLabel(featured.categoryId)}
                 </div>
-                <h2 className="mt-2 text-[23px] font-bold leading-tight text-vtn-dark transition-colors group-hover:text-vtn-blue">
+                <h2 className="mt-2 text-[23px] font-bold leading-tight text-vtn-ink transition-colors group-hover:text-vtn-primary">
                   {featured.title}
                 </h2>
               </Link>
@@ -94,17 +94,17 @@ export default function BlogPage() {
                           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>
-                      <div className="flex items-center gap-3 bg-white/95 p-4 text-vtn-dark">
+                      <div className="flex items-center gap-3 bg-white/95 p-4 text-vtn-ink">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
                             <span>{formatDate(post.publishedAt)}</span>
-                            <span className="h-1 w-1 rounded-full bg-vtn-lime-deep" />
-                            <span className="text-vtn-blue">{categoryLabel(post.categoryId)}</span>
+                            <span className="h-1 w-1 rounded-full bg-vtn-secondary-deep" />
+                            <span className="text-vtn-primary">{categoryLabel(post.categoryId)}</span>
                           </div>
-                          <h3 className="mt-1.5 text-sm font-bold leading-snug text-vtn-dark transition-colors group-hover:text-vtn-blue">{post.title}</h3>
+                          <h3 className="mt-1.5 text-sm font-bold leading-snug text-vtn-ink transition-colors group-hover:text-vtn-primary">{post.title}</h3>
                         </div>
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime transition group-hover:translate-x-0.5">
-                          <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-secondary transition group-hover:translate-x-0.5">
+                          <ChevronRight className="h-3.5 w-3.5 text-vtn-primary" strokeWidth={2.5} />
                         </span>
                       </div>
                     </Card>
@@ -123,7 +123,7 @@ export default function BlogPage() {
             </div>
 
             <aside>
-              <h2 className="text-[28px] font-extrabold text-vtn-blue">Ưu đãi hot</h2>
+              <h2 className="text-[28px] font-extrabold text-vtn-primary">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-6">
                 {hotOffers.map((offer) => (
                   <Link key={offer.slug} href={`/blog/${offer.slug}`}>
@@ -133,11 +133,11 @@ export default function BlogPage() {
               </div>
 
               <div className="mt-8 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-secondary text-vtn-ink">
                   <Bot className="h-5 w-5" />
                 </span>
                 <div
-                  className="blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
+                  className="primary-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
                   onClick={() => openChat()}
                   role="button"
                   tabIndex={0}

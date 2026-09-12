@@ -208,7 +208,7 @@ export default function HomePage() {
       headerContent={
         <div className="absolute left-0 right-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
           <div ref={searchRef} className="relative w-full max-w-[min(600px,calc(100vw-32px))]">
-            <div className="blue-panel flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 p-2 pl-3 shadow-[0_22px_48px_rgba(16,39,102,.28)]">
+            <div className="primary-panel flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-white/20 p-2 pl-3 shadow-[0_22px_48px_rgba(16,39,102,.28)]">
               <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white sm:inline">
                 Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
               </span>
@@ -232,7 +232,7 @@ export default function HomePage() {
               />
               <Button
                 size="icon"
-                className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-lime text-vtn-dark hover:bg-vtn-lime-deep"
+                className="has-tooltip tooltip-bottom h-10 w-10 shrink-0 rounded-full bg-vtn-secondary text-vtn-ink hover:bg-vtn-secondary-deep"
                 onClick={() => openChat()}
                 aria-label="Mở tìm kiếm tư vấn"
                 title="Mở tìm kiếm tư vấn"
@@ -253,9 +253,9 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => goToCourse(course.slug)}
-                      className="block w-full rounded-xl px-4 py-2.5 text-left transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
+                      className="block w-full rounded-xl px-4 py-2.5 text-left transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
                     >
-                      <span className="block text-sm font-semibold text-vtn-dark">{course.title}</span>
+                      <span className="block text-sm font-semibold text-vtn-ink">{course.title}</span>
                       {university ? (
                         <span className="block text-xs font-medium text-slate-600">
                           {university.fullName}
@@ -268,17 +268,17 @@ export default function HomePage() {
             ) : null}
             {showNoMatch ? (
               <div className="surface-card absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl p-4 text-left shadow-[0_18px_40px_rgba(16,39,102,.3)]">
-                <p className="text-sm font-semibold text-vtn-dark">Không tìm thấy khoá phù hợp</p>
+                <p className="text-sm font-semibold text-vtn-ink">Không tìm thấy khoá phù hợp</p>
                 <p className="mt-1 text-xs font-medium text-slate-600">
                   Để Trợ lý tư vấn AI gợi ý khoá phù hợp cho bạn.
                 </p>
                 <button
                   type="button"
                   onClick={() => openChat(query.trim())}
-                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-lime px-4 py-2 text-xs font-extrabold text-vtn-dark transition hover:bg-vtn-lime-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-blue"
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-vtn-secondary px-4 py-2 text-xs font-extrabold text-vtn-ink transition hover:bg-vtn-secondary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
                 >
                   Hỏi trợ lý AI
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-blue text-white">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-primary text-white">
                     <Sparkles className="h-3 w-3" />
                   </span>
                 </button>
@@ -301,7 +301,7 @@ export default function HomePage() {
                     style={{
                       width: i % 2 ? 22 : 18,
                       height: i % 2 ? 22 : 18,
-                      background: i % 3 === 0 ? "#c7dd3c" : i % 3 === 1 ? "#e5483d" : "#1e40af",
+                      background: i % 3 === 0 ? "#c6e217" : i % 3 === 1 ? "#f24535" : "#5246f2",
                     }}
                   />
                   <span
@@ -331,7 +331,7 @@ export default function HomePage() {
           <div className="grid items-stretch gap-5 lg:grid-cols-[196px_1fr]">
             <aside className="surface-card flex h-full flex-col self-stretch overflow-hidden rounded-2xl">
               <button
-                className="has-tooltip grid w-full shrink-0 place-items-center p-2.5 text-vtn-blue transition hover:bg-vtn-lavender disabled:opacity-30"
+                className="has-tooltip grid w-full shrink-0 place-items-center p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
                 disabled={sidebarOffset === 0}
                 aria-label="Xem nhóm khoá học phía trên"
@@ -348,7 +348,7 @@ export default function HomePage() {
                       key={category.id}
                       className={cn(
                         "flex min-h-[48px] w-full flex-1 items-center border-t border-blue-100/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
-                        sidebar === globalIndex ? "bg-vtn-lavender text-vtn-blue shadow-[inset_3px_0_0_#1e40af]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-dark",
+                        sidebar === globalIndex ? "bg-vtn-bg text-vtn-primary shadow-[inset_3px_0_0_#5246f2]" : "text-slate-600 hover:bg-blue-50/70 hover:text-vtn-ink",
                       )}
                       onClick={() => selectCategory(globalIndex)}
                     >
@@ -358,7 +358,7 @@ export default function HomePage() {
                 })}
               </div>
               <button
-                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-blue transition hover:bg-vtn-lavender disabled:opacity-30"
+                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-blue-100 p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
                 onClick={() => setSidebarOffset((v) => Math.min(categories.length - SIDEBAR_VISIBLE, v + 1))}
                 disabled={sidebarOffset >= categories.length - SIDEBAR_VISIBLE}
                 aria-label="Xem nhóm khoá học phía dưới"
@@ -370,9 +370,9 @@ export default function HomePage() {
             </aside>
 
             <Card className="surface-panel h-full min-w-0 overflow-hidden rounded-2xl">
-              <div className="blue-panel flex min-w-0 items-center gap-2 p-3">
+              <div className="primary-panel flex min-w-0 items-center gap-2 p-3">
                 <button
-                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-blue active:translate-y-px disabled:opacity-40"
+                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-primary active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.max(0, v - 1))}
                   disabled={universityIndex === 0}
                   aria-label="Trường đại học trước"
@@ -387,7 +387,7 @@ export default function HomePage() {
                       key={item.id}
                       className={cn(
                         "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
-                        universityIndex === index && "font-extrabold text-vtn-lime",
+                        universityIndex === index && "font-extrabold text-vtn-secondary",
                       )}
                       onClick={() => setUniversity(index)}
                     >
@@ -396,7 +396,7 @@ export default function HomePage() {
                   ))}
                 </div>
                 <button
-                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-blue active:translate-y-px disabled:opacity-40"
+                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-primary active:translate-y-px disabled:opacity-40"
                   onClick={() => setUniversity((v) => Math.min(availableUniversities.length - 1, v + 1))}
                   disabled={universityIndex >= availableUniversities.length - 1}
                   aria-label="Trường đại học tiếp theo"
@@ -406,7 +406,7 @@ export default function HomePage() {
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <div className="blue-panel grid min-w-0 gap-7 px-6 pb-7 pt-5 text-white md:grid-cols-[minmax(0,1fr)_260px] lg:px-7">
+              <div className="primary-panel grid min-w-0 gap-7 px-6 pb-7 pt-5 text-white md:grid-cols-[minmax(0,1fr)_260px] lg:px-7">
                 <div className="min-w-0">
                   <h3 className="break-words text-lg font-extrabold text-white">
                     {homeCourse.title}
@@ -440,7 +440,7 @@ export default function HomePage() {
                           { value: countdown.seconds, label: "giây" },
                         ].map((seg) => (
                           <div key={seg.label} className="flex flex-col items-center gap-1">
-                            <span className="tabular flex min-w-[2.75rem] items-center justify-center rounded-lg bg-vtn-red px-2 py-1.5 text-lg font-extrabold text-white shadow-[0_8px_18px_rgba(229,72,61,.24)]">
+                            <span className="tabular flex min-w-[2.75rem] items-center justify-center rounded-lg bg-vtn-accent px-2 py-1.5 text-lg font-extrabold text-white shadow-[0_8px_18px_rgba(229,72,61,.24)]">
                               {seg.value}
                             </span>
                             <span className="text-[0.65rem] font-semibold text-white/72">
@@ -474,8 +474,8 @@ export default function HomePage() {
             <button
               key={tab.id}
               className={cn(
-                "rounded-full border border-vtn-blue/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-blue shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-blue/35 hover:bg-vtn-lavender",
-                newsTab === index && "bg-vtn-blue text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-blue",
+                "rounded-full border border-vtn-primary/20 bg-white/90 px-4 py-2.5 text-xs font-semibold text-vtn-primary shadow-[0_8px_20px_rgba(30,64,175,.08)] transition hover:border-vtn-primary/35 hover:bg-vtn-bg",
+                newsTab === index && "bg-vtn-primary text-white shadow-[0_10px_24px_rgba(30,64,175,.18)] hover:bg-vtn-primary",
               )}
               onClick={() => setNewsTab(index)}
             >
@@ -494,12 +494,12 @@ export default function HomePage() {
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 </div>
-                <div className="min-w-0 bg-white/95 p-5 text-vtn-dark">
-                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-dark">{post.title}</h3>
+                <div className="min-w-0 bg-white/95 p-5 text-vtn-ink">
+                  <h3 className="min-h-[48px] overflow-hidden text-sm font-bold leading-snug text-vtn-ink">{post.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-500">{formatDate(post.publishedAt)}</span>
-                    <span className="rounded-full bg-vtn-lime px-3 py-1 text-xs font-bold text-vtn-dark">
+                    <span className="rounded-full bg-vtn-secondary px-3 py-1 text-xs font-bold text-vtn-ink">
                       {categoryLabel(post.categoryId)}
                     </span>
                   </div>
@@ -545,8 +545,8 @@ export default function HomePage() {
             return (
               <div key={stat.label} className="text-center">
                 <div className="relative mx-auto grid h-24 w-24 place-items-center">
-                  <div className="absolute h-20 w-20 rounded-full bg-vtn-lime/20" />
-                  <Icon className="relative h-14 w-14 text-vtn-lime" strokeWidth={1.6} />
+                  <div className="absolute h-20 w-20 rounded-full bg-vtn-secondary/20" />
+                  <Icon className="relative h-14 w-14 text-vtn-secondary" strokeWidth={1.6} />
                 </div>
                 <div className="tabular mt-4 text-5xl font-extrabold text-white sm:text-6xl">
                   <StatCounter value={stat.value} />
@@ -573,7 +573,7 @@ export default function HomePage() {
                   alt={item.label}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-vtn-blue/90 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(15,23,42,.28)] ring-1 ring-white/30 backdrop-blur-sm">
+                <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-vtn-primary/90 text-sm font-extrabold text-white shadow-[0_8px_18px_rgba(15,23,42,.28)] ring-1 ring-white/30 backdrop-blur-sm">
                   {index + 1}
                 </span>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 pt-12">

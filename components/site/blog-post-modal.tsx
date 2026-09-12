@@ -43,7 +43,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
       >
         <button
           ref={closeButtonRef}
-          className="has-tooltip absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-blue/25 bg-white/90 text-vtn-blue transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="has-tooltip absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-primary/25 bg-white/90 text-vtn-primary transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onClose}
           aria-label="Đóng"
           title="Đóng bài viết"
@@ -57,19 +57,19 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
         <div className="overflow-y-auto p-6 pt-4">
           <div className="flex items-center gap-3">
             {categoryLabel && (
-              <span className="rounded-full bg-vtn-blue px-3 py-1 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(30,64,175,.14)]">
+              <span className="rounded-full bg-vtn-primary px-3 py-1 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(30,64,175,.14)]">
                 {categoryLabel}
               </span>
             )}
-            <span className="text-xs font-bold text-vtn-dark/60">{formatDate(post.publishedAt)}</span>
+            <span className="text-xs font-bold text-vtn-ink/60">{formatDate(post.publishedAt)}</span>
           </div>
 
-          <h2 id="blog-preview-title" className="mt-3 text-xl font-extrabold leading-tight text-vtn-dark">{post.title}</h2>
+          <h2 id="blog-preview-title" className="mt-3 text-xl font-extrabold leading-tight text-vtn-ink">{post.title}</h2>
 
-          <Markdown source={post.body} className="mt-4 text-sm leading-7 text-vtn-dark/80" />
+          <Markdown source={post.body} className="mt-4 text-sm leading-7 text-vtn-ink/80" />
 
           <div className="mt-6 text-right">
-            <Button asChild className="rounded-full bg-vtn-blue text-white hover:bg-blue-800">
+            <Button asChild className="rounded-full bg-vtn-primary text-white hover:bg-blue-800">
               <Link href={`/blog/${post.slug}`} onClick={onClose}>
                 Đọc thêm
               </Link>

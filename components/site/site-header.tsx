@@ -33,11 +33,11 @@ export function SiteHeader({
         <Link className="logo-link rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="/">
           <LogoMark compact={logoVariant === "grid"} />
           <span>
-            <span className={cn("block text-sm font-extrabold", !isLight && "text-vtn-dark")}>
+            <span className={cn("block text-sm font-extrabold", !isLight && "text-vtn-ink")}>
               Việt Tinh Nguyên
             </span>
             {logoVariant === "mark" ? (
-              <span className={cn("block text-[10px] font-semibold", isLight ? "text-white/70" : "text-vtn-blue")}>Giáo dục &amp; Đào tạo</span>
+              <span className={cn("block text-[10px] font-semibold", isLight ? "text-white/70" : "text-vtn-primary")}>Giáo dục &amp; Đào tạo</span>
             ) : null}
           </span>
         </Link>
@@ -92,10 +92,10 @@ export function SiteHeader({
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
               <Link className="logo-link rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" href="/" onClick={() => setMenuOpen(false)}>
                 <LogoMark compact />
-                <span className="text-sm font-extrabold text-vtn-dark">Việt Tinh Nguyên</span>
+                <span className="text-sm font-extrabold text-vtn-ink">Việt Tinh Nguyên</span>
               </Link>
               <button
-                className="has-tooltip grid h-10 w-10 place-items-center rounded-full text-vtn-dark transition hover:bg-vtn-lavender hover:text-vtn-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="has-tooltip grid h-10 w-10 place-items-center rounded-full text-vtn-ink transition hover:bg-vtn-bg hover:text-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Đóng menu"
                 title="Đóng menu"
@@ -111,10 +111,10 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-vtn-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     pathname === item.href
-                      ? "bg-vtn-lavender text-vtn-blue shadow-sm"
-                      : "text-vtn-dark",
+                      ? "bg-vtn-bg text-vtn-primary shadow-sm"
+                      : "text-vtn-ink",
                   )}
                   onClick={() => setMenuOpen(false)}
                 >

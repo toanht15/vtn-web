@@ -1,22 +1,16 @@
 import type { Metadata } from "next"
-import { Be_Vietnam_Pro, Outfit } from "next/font/google"
+import { Roboto } from "next/font/google"
 
 import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
 import { ChatModalProvider } from "@/components/site/chat-modal"
 
-const beVietnamPro = Be_Vietnam_Pro({
+// Font theo Dev Handoff v1.0: Roboto — Black (900) cho heading, Regular (400) cho body.
+const roboto = Roboto({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "700", "900"],
   display: "swap",
-  variable: "--font-be-vietnam-pro",
-})
-
-const outfit = Outfit({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  display: "swap",
-  variable: "--font-outfit",
+  variable: "--font-roboto",
 })
 
 export const metadata: Metadata = {
@@ -40,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body className={`${beVietnamPro.className} ${beVietnamPro.variable} ${outfit.variable}`}>
+      <body className={`${roboto.className} ${roboto.variable}`}>
         <ConsultModalProvider>
           <ChatModalProvider>{children}</ChatModalProvider>
         </ConsultModalProvider>

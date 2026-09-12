@@ -45,16 +45,16 @@ export default function BlogPostPage() {
         <Container className="hero-page-content relative">
           <Link
             href="/blog"
-            className="absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-lime sm:left-0 sm:top-4"
+            className="absolute left-4 top-3 inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/12 px-3 py-2 text-xs font-extrabold text-white/86 shadow-[0_10px_24px_rgba(16,39,102,.18)] backdrop-blur-md transition hover:bg-white/18 hover:text-vtn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary sm:left-0 sm:top-4"
           >
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-lime text-vtn-dark">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-vtn-secondary text-vtn-ink">
               <ChevronLeft className="h-3.5 w-3.5" />
             </span>
             Trang trước
           </Link>
           <div className="mx-auto max-w-3xl pt-8 text-left sm:pt-0 sm:text-center">
             <div className="flex flex-wrap items-center justify-start gap-3 sm:justify-center">
-              <span className="rounded-full bg-vtn-lime px-3 py-1 text-xs font-bold text-vtn-dark">
+              <span className="rounded-full bg-vtn-secondary px-3 py-1 text-xs font-bold text-vtn-ink">
                 {categoryLabel(post.categoryId)}
               </span>
               <span className="text-xs font-bold text-white/75">{formatDate(post.publishedAt)}</span>
@@ -95,14 +95,14 @@ export default function BlogPostPage() {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-vtn-blue/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-blue shadow-[0_8px_20px_rgba(30,64,175,.08)]"
+                      className="rounded-full border border-vtn-primary/20 bg-white/90 px-3 py-1 text-xs font-bold text-vtn-primary shadow-[0_8px_20px_rgba(30,64,175,.08)]"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-bold text-vtn-dark/60">Đánh giá: 4.5/33</p>
+                  <p className="text-xs font-bold text-vtn-ink/60">Đánh giá: 4.5/33</p>
                   <div className="mt-1 flex gap-0.5">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <span key={star} className={`text-base leading-none ${star <= 4 ? "text-yellow-400" : "text-gray-300"}`}>
@@ -115,7 +115,7 @@ export default function BlogPostPage() {
             </article>
 
             <aside>
-              <h2 className="text-[28px] font-extrabold text-vtn-blue">Ưu đãi hot</h2>
+              <h2 className="text-[28px] font-extrabold text-vtn-primary">Ưu đãi hot</h2>
               <div className="mt-5 grid gap-5">
                 {hotOffers.map((offer) => (
                   <Link key={offer.slug} href={`/blog/${offer.slug}`}>
@@ -125,11 +125,11 @@ export default function BlogPostPage() {
               </div>
 
               <div className="mt-8 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-lime text-vtn-dark">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-vtn-secondary text-vtn-ink">
                   <Bot className="h-5 w-5" />
                 </span>
                 <div
-                  className="blue-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
+                  className="primary-panel flex min-h-11 flex-1 items-center gap-2 rounded-full px-4 py-2 text-white"
                   onClick={() => openChat()}
                   role="button"
                   tabIndex={0}
@@ -167,17 +167,17 @@ export default function BlogPostPage() {
                     <div className="h-[166px] w-full overflow-hidden">
                       <img src={related.image} alt={related.title} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                     </div>
-                    <div className="flex items-center gap-3 bg-white/95 p-4 text-vtn-dark">
+                    <div className="flex items-center gap-3 bg-white/95 p-4 text-vtn-ink">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
                           <span>{formatDate(related.publishedAt)}</span>
-                          <span className="h-1 w-1 rounded-full bg-vtn-lime-deep" />
-                          <span className="text-vtn-blue">{categoryLabel(related.categoryId)}</span>
+                          <span className="h-1 w-1 rounded-full bg-vtn-secondary-deep" />
+                          <span className="text-vtn-primary">{categoryLabel(related.categoryId)}</span>
                         </div>
-                        <h3 className="mt-1.5 text-sm font-bold leading-snug text-vtn-dark transition-colors group-hover:text-vtn-blue">{related.title}</h3>
+                        <h3 className="mt-1.5 text-sm font-bold leading-snug text-vtn-ink transition-colors group-hover:text-vtn-primary">{related.title}</h3>
                       </div>
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime transition group-hover:translate-x-0.5">
-                        <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-secondary transition group-hover:translate-x-0.5">
+                        <ChevronRight className="h-3.5 w-3.5 text-vtn-primary" strokeWidth={2.5} />
                       </span>
                     </div>
                   </Card>

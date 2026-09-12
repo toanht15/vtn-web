@@ -39,15 +39,15 @@ export function OfferCard({ title, imageUrl, tooltipTitle, className, onClick, o
             alt={title}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-vtn-blue/22 via-transparent to-transparent opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-vtn-primary/22 via-transparent to-transparent opacity-80" />
         </div>
       ) : (
         <div className="placeholder-block h-52 shrink-0" />
       )}
-      <div className="blue-panel flex flex-1 items-center gap-3 p-4 text-white">
+      <div className="primary-panel flex flex-1 items-center gap-3 p-4 text-white">
         <h3 className="line-clamp-3 min-h-[54px] flex-1 text-sm font-semibold leading-snug">{title}</h3>
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-lime transition group-hover:translate-x-0.5">
-          <ChevronRight className="h-3.5 w-3.5 text-vtn-blue" strokeWidth={2.5} />
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vtn-secondary transition group-hover:translate-x-0.5">
+          <ChevronRight className="h-3.5 w-3.5 text-vtn-primary" strokeWidth={2.5} />
         </span>
       </div>
     </Card>

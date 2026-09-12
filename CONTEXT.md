@@ -15,11 +15,23 @@ Một đợt mở lớp cụ thể của một **Course**, **lồng trực tiế
 - **Category** — danh mục khoá học (vd "Văn thư lưu trữ"). `Course.categoryId` → `Category.id`.
 - **University** — trường cấp chứng chỉ, có `shortName` (cho tab, có thể chứa `\n`) và `fullName`. `Course.universityId` → `University.id`.
 
+## Headbanner
+
+Ảnh banner lớn mở đầu trang (`HOME-01`, `COURSE-01`), cao 720px, tràn toàn khung. Headbanner là **một ảnh đã bake sẵn chữ** — headline, tagline và logo nằm trong pixel, không phải text HTML. Vì vậy mỗi trang có Headbanner phải kèm một `<h1>` **ẩn** (chỉ screen reader đọc được) mang đúng nội dung headline trong ảnh, để không mất SEO và không mất khả năng truy cập. Headbanner là một **carousel** (có thể nhiều slide); hiện mỗi trang mới chỉ có một slide nên không hiện dots/arrow.
+
+_Phân biệt_: Headbanner (ảnh mở đầu trang) khác **Banner nghề nghiệp** (`HOME-07`) — banner 1200×384 nằm giữa trang, dùng làm CTA cảm xúc.
+
 ## Tìm kiếm khoá học (Course Search)
 
-Ô tìm kiếm giúp người dùng tìm nhanh một **Course**. Gõ tới đâu lọc tới đó (live), khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`; kết quả hiện trong **dropdown** ngay dưới ô search (mỗi dòng: tên khoá + tên trường). Không khớp gì thì dropdown hiện thông báo trống kèm lối **chuyển thẳng nội dung đã gõ sang Trợ lý tư vấn AI**: bấm nút sẽ mở chat và **tự gửi đúng chuỗi đã gõ (verbatim)** làm câu hỏi đầu tiên để bot tư vấn ngay (không phải là "để lại lời nhắn cho Tư vấn viên" — bot tự trả lời, rồi mới escalate nếu cần). Course Search xuất hiện ở **hai chỗ**, khác nhau ở hành vi khi chọn kết quả:
+Ô tìm kiếm giúp người dùng tìm nhanh một **Course**. Gõ **từ 2 ký tự trở lên** thì lọc live tới đó, khớp **không phân biệt dấu và hoa thường** trên `title`, `summary`, nhãn `Category` và tên `University`; hiện tối đa **5–8 kết quả** trong **dropdown** ngay dưới ô search (mỗi dòng: tên khoá + tên trường).
+
+**Submit** (nhấn Enter hoặc bấm icon kính lúp) đưa thẳng tới **kết quả khớp nhất** — không có trang danh sách kết quả riêng, vì `Course` không có route detail (xem ADR-0001/0002). Icon kính lúp **chỉ để submit search**, không phải lối mở chat.
+
+Không khớp gì thì dropdown hiện thông báo trống kèm lối **chuyển thẳng nội dung đã gõ sang Trợ lý tư vấn AI**: bấm nút sẽ mở chat và **tự gửi đúng chuỗi đã gõ (verbatim)** làm câu hỏi đầu tiên để bot tư vấn ngay (không phải là "để lại lời nhắn cho Tư vấn viên" — bot tự trả lời, rồi mới escalate nếu cần). Đây là **lối vào Trợ lý tư vấn AI từ homepage**.
+
+Course Search xuất hiện ở **hai chỗ**, khác nhau ở hành vi khi chọn kết quả:
 - **Trên `/khoa-hoc`** — chọn kết quả **không điều hướng**, lái bộ chọn `categoryId + universityId` sẵn có để hiển thị khoá đó inline (xem **Course Detail View**).
-- **Ở hero homepage** — chọn kết quả **điều hướng sang `/khoa-hoc?course=<slug>`** (deep-link), trang đích pre-select đúng khoá. Nút lime trong pill hero vẫn là lối mở chat tư vấn, tách khỏi search.
+- **Ở homepage** — chọn kết quả **điều hướng sang `/khoa-hoc?course=<slug>`** (deep-link), trang đích pre-select đúng khoá. Ô search là **một section riêng nằm dưới Headbanner**, không nằm đè lên hero; khi cuộn thì nó dính lại (desktop: floating đầu trang · mobile: bottom sticky bar).
 
 _Tránh_: "filter", "bộ lọc" (đó là dãy tab Category/University/Cohort, khác với Course Search).
 
@@ -29,7 +41,7 @@ Khu nội dung đầy đủ của **một** `Course` trên `/khoa-hoc`: ảnh, g
 
 ## Countdown (Đếm ngược khai giảng)
 
-Mỗi `Course` có `registrationDeadline` (ISO `YYYY-MM-DD`). **Nếu deadline ở tương lai**, khoá được đưa lên homepage ở card "Khám phá khoá học" kèm đồng hồ đếm ngược tới hạn đó. Đây là một trong các chỗ dùng màu `vtn-red` (urgency) hợp lệ.
+Mỗi `Course` có `registrationDeadline` (ISO `YYYY-MM-DD`). **Nếu deadline ở tương lai**, khoá được đưa lên homepage ở card "Khám phá khoá học" kèm đồng hồ đếm ngược tới hạn đó. Đây là một trong các chỗ dùng màu `vtn-accent` (urgency) hợp lệ.
 
 ## BlogPost
 
@@ -45,7 +57,7 @@ Một bài viết tin tức, sự kiện, ưu đãi hoặc cộng đồng của 
 
 ## Ưu đãi (hotOffer)
 
-Bài blog thuộc category `uu-dai` được đánh dấu `hotOffer: true` sẽ xuất hiện ở khối "Ưu đãi đang chạy" (homepage) và "Ưu đãi hot" (trang blog). "Ưu đãi" là một tag/khái niệm urgency — được phép dùng màu `vtn-red`.
+Bài blog thuộc category `uu-dai` được đánh dấu `hotOffer: true` sẽ xuất hiện ở khối "Ưu đãi hot" trên cả homepage (`HOME-06`) lẫn trang blog. "Ưu đãi" là một tag/khái niệm urgency — được phép dùng màu `vtn-accent`.
 
 ## Blog Preview Popup
 
@@ -55,7 +67,9 @@ Modal hiển thị nội dung đầy đủ của một **BlogPost** ngay trên h
 
 Card hiển thị tóm tắt một **BlogPost**. Có hai biến thể:
 - **Homepage card** (nền lime): click → mở **Blog Preview Popup**
-- **Blog list card** (nền xanh dương — `.blue-panel`): click → navigate sang `/blog/[slug]` (blog detail page)
+- **Blog list card** (nền tím — `.primary-panel`): click → navigate sang `/blog/[slug]` (blog detail page)
+
+Khối "Hôm nay có gì mới?" trên homepage (`HOME-05`) chỉ có **4 tab**: Mới nhất · Sự kiện · Ưu đãi · Tin tức. **Cộng đồng tuy là một `BlogCategory` hợp lệ nhưng cố tình không có tab riêng ở homepage** (theo handoff v1.0); bài cộng đồng vẫn hiện trong tab "Mới nhất" và lọc được đầy đủ ở trang `/blog`. Vì vậy danh sách tab của homepage là **liệt kê tường minh**, không sinh tự động từ `blogCategories` — đừng "sửa" thành vòng lặp qua toàn bộ category.
 
 ## Trợ lý tư vấn AI (Chat tư vấn)
 
@@ -73,4 +87,6 @@ _Tránh_: gọi chung là "chat" hay "tư vấn" — đây là form, không ph�
 
 ## Bảng màu thương hiệu (Brand palette)
 
-Tông màu VTN: **xanh dương** `vtn-blue` (#1e40af, màu chính) · **lime** `vtn-lime` (#c7dd3c, accent/CTA) · **đỏ** `vtn-red` (#e5483d, chỉ dùng cho urgency: đếm ngược, ưu đãi, lỗi). Thương hiệu là xanh dương, **không phải tím** (token `vtn-purple` cũ đã đổi tên thành `vtn-blue`). Chi tiết quy ước styling xem `AGENTS.md`.
+Tông màu VTN lấy thẳng từ logo (`logo-nav.svg` chứa đúng ba màu này): **tím** `vtn-primary` (#5246F2 — màu chính: CTA chính, heading, active state) · **lime** `vtn-secondary` (#C6E217 — highlight, badge, nền icon, CTA phụ) · **đỏ cam** `vtn-accent` (#F24535 — chỉ dùng cho urgency: đếm ngược, ưu đãi, lỗi). Chữ nội dung là `vtn-ink` (#333333), nền trang `vtn-bg` (#f0efff), nền card phụ `vtn-surface` (#ECECF5).
+
+Thương hiệu là **tím**, không phải xanh dương. Bảng màu xanh dương `vtn-blue` (#1e40af) là của bản thiết kế cũ, đã bị thay bởi bộ nhận diện trong *VTN Home/Course Dev Handoff v1.0* — xem [docs/adr/0005-handoff-v1-brand-palette.md](docs/adr/0005-handoff-v1-brand-palette.md). Chi tiết quy ước styling xem `AGENTS.md`.
