@@ -777,76 +777,6 @@
   }
 
   /* ---- HOME-05 · News Card (nền lime, xem CONTEXT.md → News Card) ---- */
-  .news-card {
-    background: var(--color-vtn-secondary);
-    border-radius: 18px;
-    overflow: hidden;
-    aspect-ratio: 3 / 4;
-  }
-
-  .news-card-media {
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-  }
-
-  .news-card-media img {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    transition: transform 700ms var(--ease-soft);
-  }
-
-  .news-card:hover .news-card-media img {
-    transform: scale(1.05);
-  }
-
-  .news-card-body {
-    padding: 18px 20px 22px;
-    color: var(--color-vtn-ink);
-  }
-
-  .news-card-tag {
-    display: inline-grid;
-    place-items: center;
-    min-width: 62px;
-    height: 26px;
-    padding-inline: 10px;
-    border-radius: 999px;
-    background: var(--color-vtn-primary);
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .news-card-title {
-    margin-top: 10px;
-    font-size: 18px;
-    font-weight: 900;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .news-card-excerpt {
-    margin-top: 8px;
-    font-size: 18px;
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-line-clamp: 5;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .news-card-meta {
-    display: block;
-    margin-top: 12px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  /* ---- HOME-07 · Banner nghề nghiệp (safezone 1200x384) ---- */
   .career-banner {
     display: block;
     overflow: hidden;
@@ -2897,3 +2827,147 @@
 
 /* Tiêu đề cân dòng. */
 h1, h2, h3 { text-wrap: balance; }
+
+/* ---- Hàng thẻ / slider điện thoại (CardRail) ---- */
+.card-rail-track {
+  display: grid;
+  grid-template-columns: repeat(var(--rail-cols, 3), minmax(0, 1fr));
+  gap: 24px;
+}
+
+.card-rail-controls { display: none; }
+
+@media (max-width: 860px) {
+  .card-rail-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+
+  .card-rail-item { flex: 0 0 calc((100% - 16px) / 2); scroll-snap-align: start; }
+
+  .card-rail-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .card-rail-item { flex-basis: 100%; }
+}
+
+.card-rail-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--color-vtn-primary);
+  color: var(--color-vtn-primary);
+}
+
+.card-rail-arrow:disabled { opacity: 0.3; }
+.card-rail-dots { display: flex; align-items: center; gap: 10px; }
+.card-rail-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease, background-color 300ms ease; }
+.card-rail-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
+
+/* ---- HOME-05 · thẻ tin (News Card) ---- */
+.news-tabs { display: flex; justify-content: center; gap: 32px; overflow-x: auto; }
+.news-tab {
+  flex: 0 0 auto;
+  padding-bottom: 6px;
+  border-bottom: 3px solid transparent;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-vtn-ink);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.news-tab:hover { color: var(--color-vtn-primary); }
+.news-tab[aria-pressed="true"] { color: var(--color-vtn-primary); border-color: var(--color-vtn-primary); }
+
+.news-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--color-vtn-secondary);
+  color: var(--color-vtn-ink);
+  text-align: left;
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+.news-card:hover { transform: translateY(-8px); box-shadow: 0 18px 36px rgb(82 70 242 / 0.18); }
+.news-card:hover .news-card-title { color: var(--color-vtn-primary); }
+.news-card-media { aspect-ratio: 3 / 2; overflow: hidden; }
+.news-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.news-card-body { display: flex; flex: 1; flex-direction: column; padding: 18px 20px 20px; }
+.news-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.35;
+  transition: color 250ms ease;
+}
+.news-card-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.news-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; font-size: 13px; }
+.news-card-tag { border-radius: 999px; background: var(--color-vtn-primary); padding: 4px 12px; font-weight: 700; color: #fff; }
+
+/* ---- HOME-06 · thẻ ưu đãi vuông ---- */
+.offer-tile {
+  display: flex;
+  aspect-ratio: 1 / 1;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--color-vtn-primary);
+  color: #fff;
+  text-align: left;
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+.offer-tile:hover { transform: translateY(-8px); box-shadow: 0 18px 36px rgb(82 70 242 / 0.28); }
+.offer-tile-media { aspect-ratio: 3 / 2; overflow: hidden; }
+.offer-tile-media img { width: 100%; height: 100%; object-fit: cover; }
+.offer-tile-body { display: flex; flex: 1; align-items: center; gap: 12px; padding: 16px 20px; }
+.offer-tile-body h3 { flex: 1; font-size: 18px; font-weight: 900; line-height: 1.35; }
+.offer-tile-body img { width: 30px; height: 30px; transition: transform 250ms ease; }
+.offer-tile:hover .offer-tile-body img { transform: translateX(4px); }
+
+/* ---- Nội dung bài đọc thoáng (POPUP-BLOG, POST-03) ---- */
+.post-body { font-size: 18px; line-height: 1.75; color: var(--color-vtn-ink); }
+.post-body > * + * { margin-top: 22px; }
+.post-body h2,
+.post-body h3,
+.post-body h4 { padding-left: 14px; border-left: 4px solid var(--color-vtn-secondary); font-weight: 700; line-height: 1.35; }
+.post-body h2 { font-size: 24px; }
+.post-body h3 { font-size: 21px; }
+.post-body ul, .post-body ol { padding-left: 22px; list-style: revert; }
+
+@media (max-width: 860px) {
+  .post-body { font-size: 16px; line-height: 1.7; }
+}
+
+/* POPUP-BLOG: điện thoại là tấm trượt lên từ đáy. */
+@keyframes post-sheet-in { from { transform: translateY(100%); } }
+.post-modal-box { animation: consult-box-in 200ms ease-out; }
+@media (max-width: 860px) {
+  .post-modal-box { animation: post-sheet-in 300ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-modal-box, .news-card, .offer-tile { animation: none; transition: none; }
+}

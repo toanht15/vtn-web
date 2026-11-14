@@ -3,9 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 
-import { Button } from "@/components/ui/button"
 import { Container } from "@/components/site/container"
-import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
@@ -13,8 +11,8 @@ import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
 import { blogCategories, blogPosts, homeHeadbannerSlides } from "@/lib/site-data"
 import { CourseExplorer } from "@/components/site/course-explorer"
+import { CardRail } from "@/components/site/card-rail"
 import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
-import { cn } from "@/lib/utils"
 
 function formatDate(iso: string) {
   const [year, month, day] = iso.split("-")
@@ -154,81 +152,57 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* HOME-05 · Hôm nay có gì mới? */}
       <section className="vtn-section relative">
         <h2 className="section-title">Hôm nay có gì mới?</h2>
-        <p className="section-sub">
-          Tin tức tuyển sinh, kinh nghiệm ôn luyện và những câu chuyện học viên
-          được cập nhật liên tục mỗi tuần
-        </p>
-        <div className="no-scrollbar mt-[70px] flex justify-start gap-3 overflow-x-auto px-4 sm:justify-center">
+        <div className="news-tabs no-scrollbar mt-[70px] px-4" role="group" aria-label="Lọc tin">
           {HOME_NEWS_TABS.map((tab, index) => (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={newsTab === index}
-              className={cn(
-                "shrink-0 rounded-full px-5 py-2.5 text-[18px] font-bold transition",
-                newsTab === index
-                  ? "bg-vtn-primary text-white"
-                  : "bg-white text-vtn-ink hover:bg-vtn-secondary",
-              )}
-              onClick={() => setNewsTab(index)}
-            >
+            <button key={tab.id} type="button" aria-pressed={newsTab === index} className="news-tab" onClick={() => setNewsTab(index)}>
               {tab.label}
             </button>
           ))}
         </div>
-        <Container className="relative mt-12">
-          <div className="grid min-w-0 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Container className="mt-10">
+          <CardRail label="Tin mới">
             {filteredNews.slice(0, 6).map((post) => (
-              <article key={post.slug} className="news-card interactive-lift">
-                <button
-                  type="button"
-                  className="block w-full text-left"
-                  onClick={() => setSelectedPost(post)}
-                  aria-label={`Đọc nhanh: ${post.title}`}
-                >
-                  <div className="news-card-media">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={post.image} alt="" aria-hidden="true" />
-                  </div>
-                  <div className="news-card-body">
+              <button key={post.slug} type="button" className="news-card" onClick={() => setSelectedPost(post)} aria-label={`Đọc bài: ${post.title}`}>
+                <div className="news-card-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={post.image} alt="" aria-hidden="true" />
+                </div>
+                <div className="news-card-body">
+                  <h3 className="news-card-title">{post.title}</h3>
+                  <p className="news-card-excerpt">{post.excerpt}</p>
+                  <div className="news-card-foot">
+                    <span>{formatDate(post.publishedAt)}</span>
                     <span className="news-card-tag">{categoryLabel(post.categoryId)}</span>
-                    <h3 className="news-card-title">{post.title}</h3>
-                    <p className="news-card-excerpt">{post.excerpt}</p>
-                    <span className="news-card-meta">{formatDate(post.publishedAt)}</span>
                   </div>
-                </button>
-              </article>
+                </div>
+              </button>
             ))}
-          </div>
-          <div className="mt-10 text-center">
-            <Button asChild className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep">
-              <Link href="/blog">Xem thêm</Link>
-            </Button>
-          </div>
+          </CardRail>
         </Container>
       </section>
 
+      {/* HOME-06 · Ưu đãi hot, đăng ký ngay! */}
       <section className="vtn-section relative">
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
-        <p className="section-sub">
-          Học phí ưu đãi và quà tặng có thời hạn — đăng ký sớm để giữ suất với
-          mức tốt nhất
-        </p>
-        <Container className="mt-12 max-w-5xl">
-          <div className="grid auto-rows-fr gap-5 md:grid-cols-3">
+        <Container className="mt-[70px]">
+          <CardRail label="Ưu đãi hot">
             {hotOffers.slice(0, 3).map((offer) => (
-              <OfferCard
-                key={offer.slug}
-                title={offer.title}
-                imageUrl={offer.image}
-                className=""
-                aria-label={`Mở ưu đãi ${offer.title}`}
-                onClick={() => setSelectedPost(offer)}
-              />
+              <button key={offer.slug} type="button" className="offer-tile" onClick={() => setSelectedPost(offer)} aria-label={`Mở ưu đãi: ${offer.title}`}>
+                <div className="offer-tile-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={offer.image} alt="" aria-hidden="true" />
+                </div>
+                <div className="offer-tile-body">
+                  <h3>{offer.title}</h3>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/home/arrow-home06-button.svg" alt="" aria-hidden="true" />
+                </div>
+              </button>
             ))}
-          </div>
+          </CardRail>
         </Container>
       </section>
 
