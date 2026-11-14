@@ -67,8 +67,8 @@ bộ chọn đợt); đợt cũ vẫn giữ trong dữ liệu. Các quy tắc n�
 
 ## Blog — `lib/data/blog.ts`
 
-### `BlogCategory` — 4 mục cố định
-`su-kien` (Sự kiện) · `uu-dai` (Ưu đãi) · `tin-tuc` (Tin tức) · `cong-dong` (Cộng đồng)
+### `BlogCategory` — 5 mục cố định
+`tin-tuc` (Tin tức) · `su-kien` (Sự kiện) · `uu-dai` (Ưu đãi) · `cong-dong` (Cộng đồng) · `thu-vien` (Thư viện — tài liệu/biểu mẫu tham khảo)
 
 ### `BlogPost`
 | Field | Kiểu | Ghi chú |
@@ -81,6 +81,9 @@ bộ chọn đợt); đợt cũ vẫn giữ trong dữ liệu. Các quy tắc n�
 | `image` | string | URL ảnh |
 | `hotOffer?` | boolean | chỉ dùng cho bài `uu-dai`: hiển thị ở "Ưu đãi đang chạy" (home) + "Ưu đãi hot" (blog) |
 | `body` | **Markdown** | nội dung bài viết |
+| `hashtags?` | string[] | chủ đề gắn tay, không có `#` (vd `"nvsp"`); bấm → `/blog?tag=<tag>`; dùng để chọn Bài viết liên quan (`lib/blog.ts`) |
+
+> Lượt xem và đánh giá sao **cố tình chưa có field** — chỉ thêm khi có nơi đếm/lưu thật (CONTEXT.md → BlogPost).
 
 ## Dùng chung — `lib/data/site.ts`
 

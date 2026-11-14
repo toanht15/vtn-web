@@ -73,6 +73,8 @@ export type BlogPost = {
   hotOffer?: boolean
   /** Markdown — nội dung bài viết. */
   body: string
+  /** Chủ đề gắn tay, không có dấu # (vd "nvsp"). */
+  hashtags?: string[]
 }
 
 // ---- Dùng chung ----

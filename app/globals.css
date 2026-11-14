@@ -3012,3 +3012,68 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   .steps-track, .steps-card, .stats-item { transition: none; }
 }
+
+/* ---- BLOG-02 / POST-02 · dòng chuyên mục ---- */
+.blog-crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; padding-inline: 16px; font-size: 18px; font-weight: 700; color: var(--color-vtn-ink); }
+.blog-crumbs-path, .blog-crumbs-cats { display: flex; align-items: center; gap: 10px; }
+.blog-crumbs-home { display: inline-flex; align-items: center; gap: 6px; }
+.blog-crumbs-home-label { display: none; }
+.blog-crumbs-cats li { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+.blog-crumbs-bar { color: rgb(51 51 51 / 0.4); font-weight: 400; }
+.blog-crumbs-cat { display: inline-flex; align-items: center; gap: 6px; transition: color 150ms ease; }
+.blog-crumbs-cat img { width: 22px; height: 22px; transition: filter 150ms ease; }
+.blog-crumbs-cat:hover, .blog-crumbs-cat.is-active { color: var(--color-vtn-primary); }
+/* Icon chuyên mục đang xem chuyển tím. */
+.blog-crumbs-cat.is-active img { filter: brightness(0) saturate(100%) invert(27%) sepia(89%) saturate(4300%) hue-rotate(244deg) brightness(97%) contrast(95%); }
+.blog-crumbs a:focus-visible { outline: 2px solid var(--color-vtn-primary); outline-offset: 3px; border-radius: 6px; }
+
+@media (max-width: 860px) {
+  .blog-crumbs { flex-direction: column; align-items: stretch; font-size: 16px; }
+  .blog-crumbs-path { justify-content: center; }
+  .blog-crumbs-home-label { display: inline; }
+  .blog-crumbs-sep { display: none; }
+  .blog-crumbs-cats { overflow-x: auto; justify-content: flex-start; }
+}
+
+/* ---- BLOG-03 / POST-05 · thẻ bài ---- */
+.blog-card { display: flex; flex-direction: column; color: var(--color-vtn-ink); }
+.blog-card-media { aspect-ratio: 3 / 2; overflow: hidden; border-radius: 18px; }
+.blog-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 250ms ease, filter 250ms ease; }
+.blog-card:hover .blog-card-media img { transform: translateY(-4px) scale(1.02); filter: brightness(1.06); }
+.blog-card-meta { margin-top: 14px; font-size: 14px; color: rgb(51 51 51 / 0.75); }
+.blog-card-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 6px; }
+.blog-card-title { display: -webkit-box; flex: 1; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 18px; font-weight: 700; line-height: 1.35; transition: color 200ms ease; }
+.blog-card:hover .blog-card-title { color: var(--color-vtn-primary); }
+.blog-card-arrow { display: grid; flex: 0 0 auto; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--color-vtn-primary); color: #fff; transition: background-color 200ms ease, color 200ms ease, transform 200ms ease; }
+.blog-card:hover .blog-card-arrow { background: var(--color-vtn-secondary); color: var(--color-vtn-ink); transform: translateX(4px); }
+
+/* ---- BLOG-04 / POST-04 · cột Ưu đãi hot ghim 2 chiều ---- */
+.hot-offers { position: sticky; top: var(--sticky-top, 110px); align-self: start; }
+.hot-offers-title { margin: 0 0 28px !important; text-align: left !important; max-width: none !important; }
+.hot-offers-list { display: grid; gap: 28px; }
+.hot-offer { display: flex; aspect-ratio: 1 / 1; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--color-vtn-primary); color: #fff; transition: transform 250ms ease, box-shadow 250ms ease; }
+.hot-offer:hover { transform: translateY(-6px); box-shadow: 0 18px 36px rgb(82 70 242 / 0.28); }
+.hot-offer-media { height: 66%; overflow: hidden; }
+.hot-offer-media img { width: 100%; height: 100%; object-fit: cover; }
+.hot-offer-body { display: flex; flex: 1; align-items: center; gap: 12px; padding: 14px 20px; }
+.hot-offer-body h3 { display: -webkit-box; flex: 1; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 18px; font-weight: 900; line-height: 1.35; }
+.hot-offer-body img { width: 30px; height: 30px; transition: transform 250ms ease; }
+.hot-offer:hover .hot-offer-body img { transform: translateX(4px); }
+
+@media (max-width: 1024px) {
+  .hot-offers { position: static; }
+  .hot-offers-title { text-align: center !important; }
+  .hot-offers-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
+
+/* ---- BLOG-03 · bài nổi bật ---- */
+.blog-featured { color: var(--color-vtn-ink); }
+.blog-featured-media { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 25px; }
+.blog-featured-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms ease; }
+.blog-featured:hover .blog-featured-media img { transform: scale(1.03); }
+.blog-featured-title { display: -webkit-box; overflow: hidden; margin-top: 8px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 33px; font-weight: 700; line-height: 1.25; transition: color 200ms ease; }
+.blog-featured:hover .blog-featured-title { color: var(--color-vtn-primary); }
+@media (max-width: 860px) {
+  .blog-featured-media { aspect-ratio: 1 / 1; }
+  .blog-featured-title { font-size: 24px; }
+}

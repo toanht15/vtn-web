@@ -27,6 +27,16 @@ export const homeHeadbannerSlides: HeadbannerSlide[] = [
   },
 ]
 
+// Headbanner trang Blog và Bài viết (BLOG-01, POST-01).
+export const blogHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "blog",
+    image: "/blog/banner-blog01-headbanner.jpg",
+    mobileImage: "/blog/bannermobile-blog01-headbanner.jpg",
+    alt: "Blog Việt Tinh Nguyên — tin tức, sự kiện, ưu đãi và tài liệu.",
+  },
+]
+
 // Headbanner trang khoá học (COURSE-01).
 export const courseHeadbannerSlides: HeadbannerSlide[] = [
   {

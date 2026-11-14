@@ -13,9 +13,9 @@ type HeadbannerProps = {
   /**
    * Tiêu đề trang. Ảnh Headbanner đã bake sẵn chữ nên trang sẽ không có <h1>
    * dạng text — h1 này ẩn về mặt thị giác nhưng vẫn phục vụ SEO và screen
-   * reader (xem CONTEXT.md → Headbanner).
+   * reader (xem CONTEXT.md → Headbanner). Bỏ trống khi trang đã có <h1> thật.
    */
-  title: string
+  title?: string
   /** Tỉ lệ khung website/tablet, dạng CSS aspect-ratio. Mặc định 1920/720. */
   ratio?: string
   /** Tỉ lệ khung điện thoại (≤ 767px). Mặc định 1/1. */
@@ -69,7 +69,7 @@ export function Headbanner({ slides, title, ratio = "1920 / 720", mobileRatio = 
         if (Math.abs(delta) >= SWIPE_THRESHOLD) go(delta < 0 ? 1 : -1)
       }}
     >
-      <h1 className="sr-only">{title}</h1>
+      {title ? <h1 className="sr-only">{title}</h1> : null}
 
       <div className="headbanner-track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {slides.map((slide, slideIndex) => (
