@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { ChevronRight } from "lucide-react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ChevronDown } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/site/container"
@@ -36,8 +36,7 @@ export default function CoursesPage() {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(
     () => featuredCourse(defaultCategoryId, courses)?.slug ?? null,
   )
-  const [openInfo, setOpenInfo] = useState(true)
-  const [openSyllabus, setOpenSyllabus] = useState(true)
+  const [showMore, setShowMore] = useState(false)
   const detailRef = useRef<HTMLElement>(null)
 
   // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002, ADR-0006).
@@ -120,63 +119,83 @@ export default function CoursesPage() {
         </Container>
       </section>
 
-      <section ref={detailRef} className="scroll-mt-24 pb-14">
+      {/* COURSE-04 · Chi tiết khoá học + COURSE-05 · Form gọi lại */}
+      <section ref={detailRef} className="scroll-mt-24 pb-14 pt-[60px]">
         <Container>
-          <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-start">
-            <article>
+          {selectedCourse ? (
+            <div className="aspect-[3/1] w-full overflow-hidden rounded-[25px] max-[600px]:aspect-[4/3]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={selectedCourse.image} alt={selectedCourse.title} className="h-full w-full object-cover" />
+            </div>
+          ) : null}
+          <div className="mt-10 grid gap-10 lg:grid-cols-[6fr_5fr] lg:items-start">
+            <article className="min-w-0 text-[18px] leading-[1.6] text-vtn-ink">
               {selectedCourse ? (
                 <>
-                  <div className="group h-[384px] w-full overflow-hidden rounded-[40px]">
-                    <img
-                      src={selectedCourse.image}
-                      alt={selectedCourse.title}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <h2 className="mt-7 break-words text-[25px] font-black leading-tight text-vtn-ink [overflow-wrap:anywhere]">
+                  <h2 className="break-words text-[25px] font-bold leading-tight [overflow-wrap:anywhere]">
                     {courseDisplayTitle(selectedCourse, today)}
                     {selectedCohort ? ` – Dự kiến khai giảng ${formatDate(selectedCohort.startDate)}` : null}
                   </h2>
-                  <div className="mt-5 space-y-2 text-[18px] leading-7 text-vtn-ink">
-                    <Markdown source={selectedCourse.instructors} className="space-y-2" />
+                  <div className="mt-5 space-y-1">
+                    <Markdown source={selectedCourse.instructors} className="space-y-1" />
                     {selectedCohort ? (
-                      <p>
-                        <strong>Thời gian học:</strong> {selectedCohort.schedule}
-                      </p>
+                      <>
+                        <p><strong>Số buổi học:</strong> {selectedCohort.sessionCount} buổi</p>
+                        <p><strong>Thời gian học:</strong> {selectedCohort.schedule}</p>
+                      </>
                     ) : null}
                   </div>
 
-                  <button
-                    className="mt-6 h-[50px] rounded-[16px] border border-vtn-primary bg-vtn-bg px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-                    aria-expanded={openInfo}
-                    aria-controls="course-info"
-                    onClick={() => setOpenInfo((value) => !value)}
-                  >
-                    Thông tin khoá học
-                  </button>
-                  <div id="course-info" hidden={!openInfo} className="surface-card mt-4 space-y-3 rounded-[18px] p-5 text-[18px] leading-7 text-vtn-ink">
-                    {selectedCourse.audience ? <p><strong>Đối tượng học:</strong> {selectedCourse.audience}</p> : null}
+                  <CourseSection title="Thông tin khoá học" id="course-info">
                     {selectedCourse.certificate ? <p><strong>Chứng chỉ:</strong> {selectedCourse.certificate}</p> : null}
-                    <Markdown source={selectedCourse.info} />
-                    <div className="space-y-1 border-t border-vtn-primary/15 pt-3">
-                      <p><strong>Mọi thông tin liên hệ:</strong></p>
-                      <p>{companyInfo.name}</p>
-                      <p>{companyInfo.address}</p>
-                      <p>Website: {companyInfo.website}</p>
-                      <p>Hotline: {companyInfo.hotline}</p>
-                    </div>
-                  </div>
+                    <Markdown source={selectedCourse.info} className="space-y-1" />
+                    <p className="pt-2">
+                      <strong>Mọi thông tin liên hệ:</strong>
+                      <br />
+                      {companyInfo.name}
+                      <br />
+                      {companyInfo.address}
+                      <br />
+                      Website: {companyInfo.website}
+                      <br />
+                      Hotline: {companyInfo.hotline}
+                    </p>
+                  </CourseSection>
 
-                  <button
-                    className="mt-5 h-[50px] rounded-[16px] border border-vtn-primary bg-vtn-bg px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-                    aria-expanded={openSyllabus}
-                    aria-controls="course-syllabus"
-                    onClick={() => setOpenSyllabus((value) => !value)}
-                  >
-                    Chương trình giảng dạy
-                  </button>
-                  <div id="course-syllabus" hidden={!openSyllabus} className="surface-card mt-4 space-y-3 rounded-[18px] p-5 text-[18px] leading-7 text-vtn-ink">
-                    <Markdown source={selectedCourse.syllabus} />
+                  <CourseSection title="Chương trình giảng dạy" id="course-syllabus">
+                    <Markdown source={selectedCourse.syllabus} className="space-y-1" />
+                  </CourseSection>
+
+                  <Collapse open={showMore} id="course-more">
+                    <div className="space-y-1 pt-6">
+                      {selectedCourse.audience ? <p><strong>Đối tượng học:</strong> {selectedCourse.audience}</p> : null}
+                      <p>{selectedCourse.summary}</p>
+                    </div>
+                  </Collapse>
+
+                  <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-3 text-[18px] font-bold text-vtn-primary"
+                      aria-expanded={showMore}
+                      aria-controls="course-more"
+                      onClick={() => setShowMore((value) => !value)}
+                    >
+                      {showMore ? "Thu gọn" : "Tìm hiểu thêm"}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/course/showmore-course04-button-01.svg"
+                        alt=""
+                        aria-hidden="true"
+                        className={cn("h-7 w-7 transition-transform duration-300", showMore && "rotate-180")}
+                      />
+                    </button>
+                    <Button
+                      className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep max-sm:w-full"
+                      onClick={() => openModal({ course: courseDisplayTitle(selectedCourse, today), position: "Chi tiết khoá học", item: selectedCourse.slug })}
+                    >
+                      NHẬN TƯ VẤN NGAY
+                    </Button>
                   </div>
                 </>
               ) : (
@@ -200,17 +219,6 @@ export default function CoursesPage() {
           </div>
         </Container>
       </section>
-
-      <Container className="-mt-5">
-        <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-start">
-          <div className="flex flex-wrap items-center justify-between gap-8">
-            <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={() => openModal({ course: selectedCourse ? courseDisplayTitle(selectedCourse, today) : undefined, position: "Chi tiết khoá học", item: selectedCourse?.slug })}>NHẬN TƯ VẤN NGAY</Button>
-            <a className="inline-flex items-center gap-3 rounded-lg text-sm font-extrabold text-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#related">
-              Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-secondary"><ChevronRight className="h-4 w-4" /></span>
-            </a>
-          </div>
-        </div>
-      </Container>
 
       <section id="related" className="py-16 md:py-24">
         <Container>
@@ -238,5 +246,40 @@ export default function CoursesPage() {
         </Container>
       </section>
     </SitePageShell>
+  )
+}
+
+/** Khối nội dung thu/mở được, chuyển động chiều cao 400ms (grid-rows trick). */
+function Collapse({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
+  return (
+    <div
+      id={id}
+      className={cn("grid transition-[grid-template-rows] duration-[400ms] ease-out motion-reduce:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
+      inert={!open}
+    >
+      <div className="overflow-hidden">{children}</div>
+    </div>
+  )
+}
+
+/** Nhãn "Thông tin khoá học" / "Chương trình giảng dạy" có mũi tên ⌄, bấm để thu/mở. */
+function CourseSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div className="mt-8">
+      <button
+        type="button"
+        className="inline-flex h-[50px] items-center gap-3 rounded-[16px] border border-vtn-primary px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {title}
+        <ChevronDown className={cn("h-5 w-5 transition-transform duration-[400ms]", open && "rotate-180")} aria-hidden="true" />
+      </button>
+      <Collapse open={open} id={id}>
+        <div className="space-y-1 pt-4">{children}</div>
+      </Collapse>
+    </div>
   )
 }
