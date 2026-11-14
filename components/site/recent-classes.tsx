@@ -26,7 +26,10 @@ export function RecentClasses() {
     if (!track) return
     const next = wrapIndex(index, entries.length)
     const item = track.children[next] as HTMLElement | undefined
-    if (item) track.scrollTo({ left: item.offsetLeft - (track.clientWidth - item.clientWidth) / 2, behavior: "smooth" })
+    if (!item) return
+    // Điện thoại (1 ảnh 72%): canh giữa. Tablet (2 ảnh/lượt): canh mép trái.
+    const centered = item.clientWidth > track.clientWidth * 0.6
+    track.scrollTo({ left: centered ? item.offsetLeft - (track.clientWidth - item.clientWidth) / 2 : item.offsetLeft - (track.children[0] as HTMLElement).offsetLeft, behavior: "smooth" })
   }
 
   useEffect(() => {

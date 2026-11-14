@@ -1729,7 +1729,7 @@ h1, h2, h3 { text-wrap: balance; }
 .hot-offer-body img { width: 30px; height: 30px; transition: transform 250ms ease; }
 .hot-offer:hover .hot-offer-body img { transform: translateX(4px); }
 
-@media (max-width: 1024px) {
+@media (max-width: 860px) {
   .hot-offers { position: static; }
   .hot-offers-title { text-align: center !important; }
   .hot-offers-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }}
@@ -1944,7 +1944,7 @@ h1, h2, h3 { text-wrap: balance; }
 .class-profile { display: none; }
 .class-compact { display: none; }
 
-@media (max-width: 1024px) {
+@media (max-width: 860px) {
   .class-layout { grid-template-columns: 1fr; }
   .class-sidebar { display: none; }
   .class-profile { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; padding: 24px; border-radius: 25px; background: #fff; text-align: center; }
@@ -2198,7 +2198,7 @@ h1, h2, h3 { text-wrap: balance; }
 .post-hashtag { display: inline-flex; height: 40px; align-items: center; padding: 0 17px; border: 2px solid var(--color-vtn-primary); border-radius: 14px; font-size: 18px; color: var(--color-vtn-ink); transition: background-color 150ms ease, color 150ms ease; }
 .post-hashtag:hover { background: var(--color-vtn-primary); color: #fff; }
 @media (max-width: 1240px) { .blog-layout, .article-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; } .blog-featured-media { height: auto; aspect-ratio: 3 / 2; } }
-@media (max-width: 1024px) { .blog-layout, .article-layout { grid-template-columns: 1fr; gap: 48px; } }
+@media (max-width: 860px) { .blog-layout, .article-layout { grid-template-columns: 1fr; gap: 48px; } }
 @media (max-width: 860px) { .blog-list .card-rail-track { display: flex; gap: 16px; } .blog-featured-media { aspect-ratio: 1 / 1; } .blog-card-title { max-width: none; } }
 
 /* CONTACT theo bản dựng */
@@ -2279,7 +2279,7 @@ h1, h2, h3 { text-wrap: balance; }
 .class-courses li + li { border-top: 1px solid #eeedf7; }
 .class-courses button { width: 100%; padding: 10px 0; text-align: left; font-size: 15px; font-weight: 700; color: var(--color-vtn-ink); }
 .class-courses button:hover { color: var(--color-vtn-primary); }
-@media (max-width: 1024px) { .class-layout { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .class-layout { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .class-tabs { top: 0; } .class-tab { font-size: 15px; } }
 
 /* ---- /gioi-thieu theo bản dựng (đối chiếu CSS v0.3) ---- */
@@ -2347,7 +2347,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* ==== Điện thoại — chỉnh theo bản dựng v0.3 (đối chiếu 390px) ==== */
 
 /* Chống tràn ngang: cột lưới phải co được (1fr mặc định giữ bề rộng tối thiểu của nội dung) */
-@media (max-width: 1024px) { .class-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .class-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .course-explorer, .course-explorer-card { grid-template-columns: minmax(0, 1fr); }
   .course-explorer-cat { white-space: pre-line; }
@@ -2368,7 +2368,6 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Cột Ưu đãi hot: website xếp dọc, điện thoại thành slider */
 .hot-offers-rail .card-rail-track { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-@media (max-width: 1024px) and (min-width: 861px) { .hot-offers-rail .card-rail-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
 @media (max-width: 860px) {
   .hot-offers-rail .card-rail-track { gap: 16px; }
   .hot-offers-title { margin-bottom: 28px !important; }
@@ -2413,7 +2412,7 @@ h1, h2, h3 { text-wrap: balance; }
 .journal-suggest-head b { display: block; font-size: 17px; }
 .journal-suggest-head p { margin-top: 2px; font-size: 14px; color: rgb(255 255 255 / 0.9); }
 .journal-suggest > button { display: flex; width: 100%; height: 44px; align-items: center; justify-content: center; margin-top: 14px; border-radius: 22px; background: var(--color-vtn-secondary); font-size: 16px; font-weight: 900; color: var(--color-vtn-ink); }
-@media (max-width: 1024px) {
+@media (max-width: 860px) {
   .class-profile { display: block; padding: 18px; border-radius: 20px; text-align: left; }
   .class-profile-top { display: flex; align-items: center; gap: 16px; }
   .class-avatar { display: grid; width: 76px; height: 76px; flex: none; margin: 0; padding: 8px; place-items: center; border: 3px solid var(--color-vtn-secondary); border-radius: 50%; background: #fff; }
@@ -2450,4 +2449,19 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 860px) {
   .footer-grid > .footer-col:first-child .footer-links { flex-direction: row; }
   .footer-grid > .footer-col:first-child .footer-links a { margin-bottom: 8px; }
+}
+
+/* ==== Tablet (861–1240px) — theo bản dựng: vẫn giữ bố cục 2 cột, chỉ gập ở ≤ 860px ==== */
+@media (max-width: 1240px) and (min-width: 861px) {
+  .blog-layout, .article-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; }
+  .class-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
+  .course-detail-meta { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; }
+  .about-hero h1, .about-story-text h2 { font-size: 40px; }
+}
+@media (max-width: 1240px) {
+  /* Thẻ tin HOME-05 gọn lại, không cao cố định */
+  .news-card { height: auto; }
+  .news-card-body { padding: 20px 24px 16px; }
+  .news-card-excerpt { -webkit-line-clamp: 4; }
+  .stats-item img { height: 80px; }
 }
