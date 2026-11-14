@@ -9,7 +9,8 @@ import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
-import { blogCategories, blogPosts, homeHeadbannerSlides } from "@/lib/site-data"
+import { blogCategories, blogPosts, careerBanner, homeHeadbannerSlides } from "@/lib/site-data"
+import { CareerBanner } from "@/components/site/career-banner"
 import { CourseExplorer } from "@/components/site/course-explorer"
 import { CardRail } from "@/components/site/card-rail"
 import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
@@ -206,15 +207,9 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* HOME-07 · Banner — Chạm lộ trình nghề nghiệp (tràn viền, safezone 1200px ở giữa) */}
+      {/* HOME-07 · Banner nghề nghiệp — tràn hết bề ngang */}
       <section className="vtn-section" aria-label="Chạm lộ trình nghề nghiệp">
-        <Link href="/khoa-hoc" className="career-banner">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/home/banner-home07-infobanner.jpg"
-            alt="Đừng để thiếu chứng chỉ chậm lộ trình nghề nghiệp — xem các khoá học"
-          />
-        </Link>
+        <CareerBanner banner={careerBanner} />
       </section>
 
       {/* HOME-08 · Số liệu uy tín — nền sáng, icon bàn giao chỉ có tím + lime */}

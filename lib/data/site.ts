@@ -1,3 +1,4 @@
+import type { CareerBanner } from "@/lib/career-banner"
 import type { CompanyInfo, FaqItem, HeadbannerSlide, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
 
 export const navItems: NavItem[] = [
@@ -108,3 +109,14 @@ export const faqs: FaqItem[] = [
       "Có hỗ trợ cấp lại chứng chỉ bản sao. Học viên liên hệ phòng đào tạo để được hướng dẫn thủ tục.",
   },
 ]
+
+// HOME-07 · Banner nghề nghiệp — chế độ "Hình + chữ" (mặc định). Đổi sang { mode: "image", alt, … }
+// khi muốn đăng ảnh đã thiết kế sẵn chữ (xem CONTEXT.md → Banner nghề nghiệp).
+export const careerBanner: CareerBanner = {
+  mode: "text",
+  href: "/khoa-hoc",
+  image: "/home/banner-home07-bg.jpg",
+  mobileImage: "/home/banner-home07-bg-mobile.jpg",
+  label: "Đừng để thiếu chứng chỉ",
+  title: "Chậm lộ trình\nnghề nghiệp",
+}

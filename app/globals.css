@@ -777,17 +777,6 @@
   }
 
   /* ---- HOME-05 · News Card (nền lime, xem CONTEXT.md → News Card) ---- */
-  .career-banner {
-    display: block;
-    overflow: hidden;
-  }
-
-  .career-banner img {
-    display: block;
-    width: 100%;
-    height: 384px;
-    object-fit: cover;
-  }
 
   /* ---- HOME-09 · Carousel quy trình đăng ký ---- */
   .steps-track {
@@ -2970,4 +2959,59 @@ h1, h2, h3 { text-wrap: balance; }
 }
 @media (prefers-reduced-motion: reduce) {
   .post-modal-box, .news-card, .offer-tile { animation: none; transition: none; }
+}
+
+/* ---- HOME-07 · Banner nghề nghiệp ---- */
+.career {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1920 / 384;
+  overflow: hidden;
+  background: var(--color-vtn-secondary);
+  color: var(--color-vtn-ink);
+  container-type: inline-size;
+}
+.career-media, .career-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.career-media img { object-fit: cover; transition: transform 600ms ease; }
+.career:hover .career-media img { transform: scale(1.02); }
+.career-shape { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; fill: var(--color-vtn-secondary); pointer-events: none; }
+.career-dome { display: none; }
+/* Vùng an toàn chữ: x 360–1000 của khung 1920 (cách trái 18,75%, rộng 33,33%). */
+.career-text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 18.75cqw;
+  z-index: 2;
+  display: flex;
+  width: 33.33cqw;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9cqw;
+  text-align: center;
+}
+.career-tag {
+  padding: 0.55em 1.2em;
+  border-radius: 0.7em;
+  background: var(--color-vtn-primary);
+  color: #fff;
+  font-size: calc(1.85cqw * var(--tag-k, 1) * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.career-title { font-size: calc(5cqw * var(--title-k, 1) * var(--fit, 1)); font-weight: 900; line-height: 1.04; letter-spacing: -0.015em; }
+
+@media (max-width: 767px) {
+  .career { aspect-ratio: 1 / 1; }
+  .career-dome { display: block; }
+  .career-blob { display: none; }
+  .career-text { top: auto; bottom: 5cqw; left: 0; right: 0; width: auto; height: 40cqw; justify-content: flex-end; gap: 2cqw; padding: 0 7cqw; }
+  .career-tag { font-size: calc(4.25cqw * var(--tag-k, 1) * var(--fit, 1)); padding: 0.45em 1.1em; }
+  .career-title { font-size: calc(10.3cqw * var(--title-k, 1) * var(--fit, 1)); line-height: 1.03; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-media img { transition: none; }
 }
