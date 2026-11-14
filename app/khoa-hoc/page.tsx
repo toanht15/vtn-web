@@ -200,7 +200,7 @@ export default function CoursesPage() {
                     Danh mục {selectedCategory?.label ?? ""} chưa có khoá học đang mở.
                   </p>
                   <p className="text-[18px] text-vtn-ink">Để lại thông tin, tư vấn viên sẽ báo bạn khi có lớp mới.</p>
-                  <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={openModal}>
+                  <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={() => openModal({ position: "Danh mục trống", item: selectedCategory?.label })}>
                     NHẬN TƯ VẤN NGAY
                   </Button>
                 </div>
@@ -303,7 +303,7 @@ export default function CoursesPage() {
       <Container className="-mt-5">
         <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-start">
           <div className="flex flex-wrap items-center justify-between gap-8">
-            <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+            <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={() => openModal({ course: selectedCourse ? courseDisplayTitle(selectedCourse, today) : undefined, position: "Chi tiết khoá học", item: selectedCourse?.slug })}>NHẬN TƯ VẤN NGAY</Button>
             <a className="inline-flex items-center gap-3 rounded-lg text-sm font-extrabold text-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="#related">
               Tìm hiểu thêm <span className="grid h-8 w-8 place-items-center rounded-full bg-vtn-secondary"><ChevronRight className="h-4 w-4" /></span>
             </a>

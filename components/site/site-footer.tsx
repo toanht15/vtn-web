@@ -70,7 +70,7 @@ export function SiteFooter() {
                 Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
                 của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton className="mt-4 h-[50px] rounded-[26px] bg-vtn-secondary px-6 text-[18px] font-black text-vtn-ink hover:bg-vtn-secondary-deep">
+              <ConsultButton consult={{ position: "Chân trang" }} className="mt-4 h-[50px] rounded-[26px] bg-vtn-secondary px-6 text-[18px] font-black text-vtn-ink hover:bg-vtn-secondary-deep">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>

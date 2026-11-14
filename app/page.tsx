@@ -273,7 +273,7 @@ export default function HomePage() {
                   <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
                     <Button
                       className="btn-lime h-auto justify-self-start"
-                      onClick={openModal}
+                      onClick={() => openModal({ course: courseDisplayTitle(homeCourse, today), position: "Khám phá các khoá học", item: homeCourse.slug })}
                     >
                       NHẬN TƯ VẤN NGAY
                     </Button>
@@ -312,7 +312,7 @@ export default function HomePage() {
               ) : (
                 <div className="primary-panel grid min-h-[320px] place-items-center gap-4 px-6 py-10 text-center text-white">
                   <p className="text-[18px] font-bold">Danh mục {selectedCategory?.label ?? ""} chưa có khoá học đang mở.</p>
-                  <Button className="btn-lime h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+                  <Button className="btn-lime h-auto" onClick={() => openModal({ position: "Khám phá các khoá học", item: selectedCategory?.label })}>NHẬN TƯ VẤN NGAY</Button>
                 </div>
               )}
             </Card>

@@ -1,0 +1,33 @@
+import { submitLead, type LeadPayload } from "@/lib/lead-service"
+
+// Route Handler nhận Lead từ mọi form tư vấn (ADR-0007).
+// Contract: POST Lead (JSON) -> 200 { ok: true } | 400 { ok: false, error: "invalid", errors }
+//           | 503 not-configured | 502 upstream. Logic nằm ở lib/lead-service để test được.
+
+export const runtime = "nodejs"
+
+const STATUS = { invalid: 400, "not-configured": 503, upstream: 502 } as const
+
+/** Gửi Lead sang Apps Script web app; Apps Script trả { ok: true } khi đã ghi dòng mới. */
+async function postToAppsScript(url: string, payload: LeadPayload): Promise<boolean> {
+  const response = await fetch(url, {
+    method: "POST",
+    // text/plain để Apps Script nhận body nguyên vẹn (e.postData.contents).
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    redirect: "follow",
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!response.ok) return false
+  const data = (await response.json().catch(() => null)) as { ok?: boolean } | null
+  return data?.ok === true
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const body = await request.json().catch(() => null)
+  const result = await submitLead(body, {
+    endpoint: process.env.LEAD_SHEET_WEBHOOK_URL,
+    post: postToAppsScript,
+  })
+  return Response.json(result, { status: result.ok ? 200 : STATUS[result.error] })
+}
