@@ -67,7 +67,7 @@ export default function BlogPostPage() {
         </Container>
       }
     >
-      <section className="relative py-16 md:py-20">
+      <section className="vtn-section relative">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <article>
@@ -153,7 +153,7 @@ export default function BlogPostPage() {
       </section>
 
       {relatedPosts.length > 0 && (
-        <section className="py-16 md:py-24">
+        <section className="vtn-section">
           <h2 className="section-title">Bài viết liên quan</h2>
           <p className="section-sub">
             Cùng chủ đề bạn đang đọc — tiếp tục khám phá để nắm trọn thông tin

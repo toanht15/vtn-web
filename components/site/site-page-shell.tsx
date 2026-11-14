@@ -17,6 +17,8 @@ type SitePageShellProps = {
   heroVariant?: "home" | "page" | "article"
   mainClassName?: string
   showHeroScrollCue?: boolean
+  /** Trang chủ hay trang con — khoảng cách khối trên điện thoại khác nhau (70 / 48px). */
+  page?: "home" | "sub"
 }
 
 export function SitePageShell({
@@ -29,6 +31,7 @@ export function SitePageShell({
   heroVariant = "page",
   mainClassName,
   showHeroScrollCue = false,
+  page = "sub",
 }: SitePageShellProps) {
   return (
     <>
@@ -37,7 +40,7 @@ export function SitePageShell({
       </a>
       {/* Navigation là thanh riêng trên nền sáng (140px), không còn đè lên hero. */}
       <SiteHeader />
-      <main className={mainClassName} id="main-content">
+      <main className={mainClassName} id="main-content" data-page={page}>
         {headerContent ? (
           <SharedHero
             className={headerClassName}

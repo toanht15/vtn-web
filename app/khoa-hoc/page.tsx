@@ -17,6 +17,7 @@ import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listed
 import { PagedSlider } from "@/components/site/paged-slider"
 import { categories, companyInfo, courseHeadbannerSlides, courses } from "@/lib/site-data"
 import { useToday } from "@/lib/use-today"
+import { vnNoBreak } from "@/lib/vn-text"
 import type { Course } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -97,7 +98,7 @@ export default function CoursesPage() {
       />
 
       {/* COURSE-03 · Danh mục khoá học — một thanh danh mục (Feedback v1) */}
-      <section className="pt-16 md:pt-24">
+      <section className="vtn-section-lead">
         <Container>
           <h2 className="section-title text-center">Danh mục khoá học</h2>
 
@@ -143,8 +144,10 @@ export default function CoursesPage() {
               {selectedCourse ? (
                 <>
                   <h2 className="break-words text-[25px] font-bold leading-tight [overflow-wrap:anywhere]">
-                    {courseDisplayTitle(selectedCourse, today)}
-                    {selectedCohort ? ` – Dự kiến khai giảng ${formatDate(selectedCohort.startDate)}` : null}
+                    {vnNoBreak(
+                      courseDisplayTitle(selectedCourse, today) +
+                        (selectedCohort ? ` – Dự kiến khai giảng ${formatDate(selectedCohort.startDate)}` : ""),
+                    )}
                   </h2>
                   <div className="mt-5 space-y-1">
                     <Markdown source={selectedCourse.instructors} className="space-y-1" />
@@ -231,7 +234,7 @@ export default function CoursesPage() {
       </section>
 
       {/* COURSE-06 · Khoá học liên quan — trượt theo trang tại chỗ */}
-      <section id="related" className="py-16 md:py-24">
+      <section id="related" className="vtn-section">
         <Container>
           <h2 className="section-title !mx-0 !text-left max-sm:!mx-auto max-sm:!text-center">Khoá học liên quan</h2>
           <div className="-mx-3 mt-12">

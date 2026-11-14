@@ -16,6 +16,7 @@ import {
 } from "@/lib/course-catalog"
 import { categories, courses } from "@/lib/site-data"
 import { useToday } from "@/lib/use-today"
+import { vnNoBreak } from "@/lib/vn-text"
 
 // HOME-04 · Khám phá các khoá học — cột danh mục + thẻ tím khoá đại diện (CONTEXT.md → Khoá đại diện).
 
@@ -103,7 +104,7 @@ export function CourseExplorer() {
       {course ? (
         <article className="course-explorer-card" aria-live="polite">
           <div className="course-explorer-body">
-            <h3 className="text-[25px] font-black leading-tight">{courseDisplayTitle(course, today)}</h3>
+            <h3 className="text-[25px] font-black leading-tight">{vnNoBreak(courseDisplayTitle(course, today))}</h3>
             <div className="mt-5 space-y-2 text-[18px] leading-[1.5] text-white/90">
               <Markdown source={course.instructors} className="space-y-1" />
               {cohort ? (

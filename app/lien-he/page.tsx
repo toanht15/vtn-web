@@ -33,7 +33,7 @@ export default function ContactPage() {
         </Accordion>
       </section>
 
-      <section className="py-16 md:py-24">
+      <section className="vtn-section">
         <h2 className="section-title">Thông tin liên hệ</h2>
         <p className="section-sub">
           Ghé văn phòng tuyển sinh hoặc gọi hotline — đội ngũ tư vấn luôn sẵn

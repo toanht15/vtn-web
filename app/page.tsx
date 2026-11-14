@@ -120,7 +120,7 @@ export default function HomePage() {
   )
 
   return (
-    <SitePageShell>
+    <SitePageShell page="home">
       <Headbanner
         slides={homeHeadbannerSlides}
         title="Kết nối học tập — Đồng hành phát triển nghề nghiệp"
@@ -128,7 +128,7 @@ export default function HomePage() {
       <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
 
       {/* HOME-03 · Đối tác uy tín — dải logo chạy ngang, dừng khi hover/focus */}
-      <section id="partners" className="overflow-hidden py-16 md:py-20">
+      <section id="partners" className="vtn-section-lead overflow-hidden">
         <h2 className="section-title">Đối tác uy tín</h2>
         <div className="partner-marquee mt-12" tabIndex={0} aria-label="Danh sách đối tác liên kết">
           <div className="partner-marquee-track">
@@ -147,14 +147,14 @@ export default function HomePage() {
       </section>
 
       {/* HOME-04 · Khám phá các khoá học */}
-      <section className="relative py-16 md:py-24">
+      <section className="vtn-section relative">
         <h2 className="section-title">Khám phá các khoá học</h2>
         <Container className="mt-12">
           <CourseExplorer />
         </Container>
       </section>
 
-      <section className="relative py-16 md:py-24">
+      <section className="vtn-section relative">
         <h2 className="section-title">Hôm nay có gì mới?</h2>
         <p className="section-sub">
           Tin tức tuyển sinh, kinh nghiệm ôn luyện và những câu chuyện học viên
@@ -210,7 +210,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="relative py-16 md:py-24">
+      <section className="vtn-section relative">
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
         <p className="section-sub">
           Học phí ưu đãi và quà tặng có thời hạn — đăng ký sớm để giữ suất với
@@ -233,7 +233,7 @@ export default function HomePage() {
       </section>
 
       {/* HOME-07 · Banner — Chạm lộ trình nghề nghiệp (tràn viền, safezone 1200px ở giữa) */}
-      <section className="py-16 md:py-24" aria-label="Chạm lộ trình nghề nghiệp">
+      <section className="vtn-section" aria-label="Chạm lộ trình nghề nghiệp">
         <Link href="/khoa-hoc" className="career-banner">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -244,7 +244,7 @@ export default function HomePage() {
       </section>
 
       {/* HOME-08 · Số liệu uy tín — nền sáng, icon bàn giao chỉ có tím + lime */}
-      <section className="py-16 md:py-24">
+      <section className="vtn-section">
         <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
         <Container className="mt-[70px]">
           <div className="grid gap-12 sm:grid-cols-3">
@@ -265,7 +265,7 @@ export default function HomePage() {
       </section>
 
       {/* HOME-09 · Đăng ký dễ dàng, học tập an tâm */}
-      <section className="overflow-hidden py-16 md:py-24">
+      <section className="vtn-section overflow-hidden">
         <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
         <p className="section-sub">
           Tám bước rõ ràng từ lúc tư vấn đến khi cầm chứng chỉ trên tay — bạn

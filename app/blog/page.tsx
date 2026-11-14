@@ -62,7 +62,7 @@ export default function BlogPage() {
         </div>
       </section>
 
-      <section className="relative py-16 md:py-24">
+      <section className="vtn-section relative">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1fr_310px]">
             <div>
