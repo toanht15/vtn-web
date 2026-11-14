@@ -16,3 +16,12 @@ export function pageInfo(page: number, size: number, total: number): PageInfo {
   const to = Math.min(total, (current + 1) * size)
   return { from, to, total, pageCount, isLast: current === pageCount - 1 }
 }
+
+/**
+ * translateX của track để thẻ `index` (hoặc cặp index, index+1 khi visible = 2) nằm giữa khung.
+ * Các thẻ hai bên lộ một phần.
+ */
+export function centeredOffset(o: { index: number; card: number; gap: number; viewport: number; visible: 1 | 2 }): number {
+  const group = o.visible * o.card + (o.visible - 1) * o.gap
+  return (o.viewport - group) / 2 - o.index * (o.card + o.gap)
+}

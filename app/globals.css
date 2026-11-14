@@ -760,7 +760,7 @@
   .partner-marquee-track {
     display: flex;
     width: max-content;
-    animation: partner-marquee 48s linear infinite;
+    animation: partner-marquee 60s linear infinite;
     will-change: transform;
   }
 
@@ -779,51 +779,6 @@
   /* ---- HOME-05 · News Card (nền lime, xem CONTEXT.md → News Card) ---- */
 
   /* ---- HOME-09 · Carousel quy trình đăng ký ---- */
-  .steps-track {
-    display: flex;
-    gap: 24px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    /* Tràn viền: bắt đầu sát mép trái để card kế ló ra ở mép phải. */
-    padding-inline: 0;
-  }
-
-  .steps-item {
-    /* Card 588px cố định — không co theo container, nên số card nhìn thấy
-       thay đổi theo bề rộng màn hình và luôn có card ló ra ở mép. */
-    flex: 0 0 min(588px, 82vw);
-    scroll-snap-align: start;
-    border-radius: 25px;
-    overflow: hidden;
-  }
-
-  .steps-item img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-  }
-
-  .steps-dots {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    margin-top: 28px;
-    min-height: 22px;
-  }
-
-  .steps-dots button {
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    background: #c9c5f9;
-    transition: background-color 200ms var(--ease-soft);
-  }
-
-  .steps-dots button[data-active="true"] {
-    background: var(--color-vtn-primary);
-  }
 
   /* ---- COURSE-03 · Bộ chọn 3 tầng ---- */
   .selector-bar {
@@ -3014,4 +2969,46 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) {
   .career-media img { transition: none; }
+}
+
+/* ---- HOME-03 · dải logo đối tác: cao 432px (điện thoại 220px), 60s/vòng, dừng khi rê chuột ---- */
+.partner-marquee { height: 432px; }
+.partner-marquee-img { height: 432px; }
+.partner-marquee-track { animation-duration: 60s !important; }
+@media (max-width: 860px) {
+  .partner-marquee, .partner-marquee-img { height: 220px; }
+}
+
+/* ---- HOME-08 · Số liệu ---- */
+.stats-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.stats-item { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--color-vtn-ink); }
+.stats-item img { height: 105px; width: auto; }
+.stats-item strong { margin-top: 16px; font-size: 112px; font-weight: 900; line-height: 1; }
+.stats-item span { margin-top: 8px; max-width: 100%; font-size: 23px; font-weight: 700; line-height: 1.2; }
+.stats-dots { display: none; }
+@media (max-width: 1240px) { .stats-item strong { font-size: 86px; } }
+@media (max-width: 600px) {
+  .stats-list { display: grid; grid-template-columns: 1fr; }
+  .stats-item { grid-area: 1 / 1; opacity: 0; transition: opacity 500ms ease; }
+  .stats-item[data-active="true"] { opacity: 1; }
+  .stats-item strong { font-size: 69px; }
+  .stats-dots { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+  .stats-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease; }
+  .stats-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
+}
+
+/* ---- HOME-09 · Quy trình 8 bước ---- */
+.steps-viewport { overflow: hidden; padding-block: 24px; }
+.steps-track { display: flex; transition: transform 600ms var(--ease-soft); }
+.steps-card { flex: 0 0 auto; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 25px; transition: transform 300ms ease, filter 300ms ease, box-shadow 300ms ease; }
+.steps-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.steps-track:has(.steps-card:hover) .steps-card { filter: brightness(0.82); }
+.steps-track .steps-card:hover { transform: scale(1.06); filter: brightness(1.06); box-shadow: 0 22px 40px rgb(51 51 51 / 0.28); }
+.steps-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
+.steps-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--color-vtn-primary); color: var(--color-vtn-primary); }
+.steps-dots { display: flex; align-items: center; gap: 10px; }
+.steps-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease, background-color 300ms ease; }
+.steps-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .steps-track, .steps-card, .stats-item { transition: none; }
 }
