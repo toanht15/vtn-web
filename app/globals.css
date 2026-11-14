@@ -1895,3 +1895,12 @@ h1, h2, h3 { text-wrap: balance; }
   .journal-card { padding: 18px; }
   .journal-facts { grid-template-columns: 1fr; }
 }
+
+/* ---- Trang riêng Nhật ký lớp học ---- */
+.journal-table { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 17px; }
+.journal-table th, .journal-table td { padding: 12px 0; border-bottom: 1px solid rgb(82 70 242 / 0.15); text-align: left; vertical-align: top; }
+.journal-table th { width: 38%; font-weight: 400; color: rgb(51 51 51 / 0.75); }
+.journal-table td { font-weight: 700; }
+.journal-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+.journal-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+@media (max-width: 600px) { .journal-gallery { grid-template-columns: 1fr; } }

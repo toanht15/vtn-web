@@ -15,3 +15,34 @@ export function journalCourseFilters(entries: ClassJournalEntry[]): { courseSlug
   for (const item of journalFeed(entries)) counts.set(item.courseSlug, (counts.get(item.courseSlug) ?? 0) + 1)
   return [...counts].map(([courseSlug, count]) => ({ courseSlug, count }))
 }
+
+/** 2 bài liên quan: cùng khoá trước, rồi bài mới nhất. */
+export function relatedJournal(entry: ClassJournalEntry, entries: ClassJournalEntry[], limit = 2): ClassJournalEntry[] {
+  const others = journalFeed(entries).filter((item) => item.slug !== entry.slug)
+  return [
+    ...others.filter((item) => item.courseSlug === entry.courseSlug),
+    ...others.filter((item) => item.courseSlug !== entry.courseSlug),
+  ].slice(0, limit)
+}
+
+/** Dữ liệu schema.org Event (JSON-LD) cho trang riêng của một Nhật ký lớp học. */
+export function journalEventSchema(entry: ClassJournalEntry, context: { courseTitle: string; siteUrl: string }) {
+  const online = /trực tuyến|online/i.test(entry.mode)
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: entry.title,
+    description: entry.body.split("\n\n")[0],
+    startDate: entry.date,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: online
+      ? "https://schema.org/OnlineEventAttendanceMode"
+      : "https://schema.org/OfflineEventAttendanceMode",
+    location: online
+      ? { "@type": "VirtualLocation", url: `${context.siteUrl}/lop-hoc-thuc-te/${entry.slug}` }
+      : { "@type": "Place", name: entry.place, address: entry.place },
+    image: entry.photos.map((src) => `${context.siteUrl}${src}`),
+    organizer: { "@type": "Organization", name: "Việt Tinh Nguyên", url: context.siteUrl },
+    about: context.courseTitle,
+  }
+}
