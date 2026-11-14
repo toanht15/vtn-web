@@ -647,44 +647,107 @@
   }
 
   /* ---- HOME-01 / COURSE-01 · Headbanner ---- */
+  /* ---- Headbanner (HOME-01, COURSE-01 …) — xem CONTEXT.md → Headbanner ----
+     Khung giữ đúng tỉ lệ ảnh (--hb-ratio, mặc định 1920/720); ≤ 767px dùng ảnh
+     riêng cho điện thoại với tỉ lệ --hb-ratio-mobile (mặc định 1/1). */
   .headbanner {
     position: relative;
     width: 100%;
-    height: 720px;
-    max-height: 78vh;
+    aspect-ratio: var(--hb-ratio, 1920 / 720);
     overflow: hidden;
-    background: var(--color-vtn-bg);
+    background: #3f37c9;
+  }
+
+  .headbanner-track {
+    display: flex;
+    height: 100%;
+    transition: transform 700ms var(--ease-soft);
+    touch-action: pan-y;
   }
 
   .headbanner-slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 600ms var(--ease-soft);
+    flex: 0 0 100%;
+    height: 100%;
   }
 
-  .headbanner-slide[data-active="true"] {
+  .headbanner-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .headbanner-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+    color: var(--color-vtn-ink);
+    box-shadow: 0 6px 18px rgb(33 30 70 / 0.25);
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 200ms ease, background-color 150ms ease, transform 150ms ease;
+  }
+
+  .headbanner-arrow[data-dir="prev"] { left: 24px; }
+  .headbanner-arrow[data-dir="next"] { right: 24px; }
+
+  .headbanner:hover .headbanner-arrow,
+  .headbanner-arrow:focus-visible {
     opacity: 1;
+  }
+
+  .headbanner-arrow:hover {
+    background: var(--color-vtn-secondary);
+    transform: translateY(-50%) scale(1.08);
   }
 
   .headbanner-dots {
     position: absolute;
     left: 50%;
     bottom: 24px;
-    transform: translateX(-50%);
+    z-index: 2;
     display: flex;
-    gap: 12px;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(-50%);
   }
 
   .headbanner-dots button {
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    background: #c9c5f9;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.6);
+    transition: width 300ms var(--ease-soft), background-color 300ms var(--ease-soft);
   }
 
   .headbanner-dots button[data-active="true"] {
-    background: var(--color-vtn-primary);
+    width: 28px;
+    background: var(--color-vtn-secondary);
+  }
+
+  @media (max-width: 767px) {
+    .headbanner {
+      aspect-ratio: var(--hb-ratio-mobile, 1 / 1);
+    }
+
+    .headbanner-arrow {
+      width: 36px;
+      height: 36px;
+      opacity: 1;
+    }
+
+    .headbanner-arrow[data-dir="prev"] { left: 12px; }
+    .headbanner-arrow[data-dir="next"] { right: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .headbanner-track { transition: none; }
   }
 
   /* ---- HOME-02 / COURSE-02 · Course Search ---- */
@@ -2641,10 +2704,6 @@
 }
 
 @media (max-width: 860px) {
-  .headbanner {
-    height: 420px;
-  }
-
   .course-search-wrap.is-stuck {
     top: auto;
     bottom: 12px;

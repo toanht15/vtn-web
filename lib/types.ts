@@ -121,6 +121,10 @@ export type SocialLink = {
  */
 export type HeadbannerSlide = {
   id: string
+  /** Ảnh website/tablet. */
   image: string
+  /** Ảnh riêng cho điện thoại (≤ 767px) — không cắt từ ảnh ngang. */
+  mobileImage?: string
+  /** Phải khớp chữ đã bake trong ảnh. */
   alt: string
 }

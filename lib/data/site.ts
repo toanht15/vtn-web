@@ -21,6 +21,7 @@ export const homeHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "ket-noi-hoc-tap",
     image: "/home/banner-home01-headbanner.jpg",
+    mobileImage: "/home/bannermobile-home01-headbanner.jpg",
     alt: "Kết nối học tập — Đồng hành phát triển nghề nghiệp. Hỗ trợ từ đăng ký đến hoàn thành khóa học.",
   },
 ]
@@ -30,6 +31,7 @@ export const courseHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "danh-muc-khoa-hoc",
     image: "/course/banner-course01-headbanner.jpg",
+    mobileImage: "/course/bannermobile-course01-headbanner.jpg",
     alt: "Danh mục khoá học Việt Tinh Nguyên.",
   },
 ]
