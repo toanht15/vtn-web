@@ -1,15 +1,28 @@
 "use client"
 
 import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from "react"
-import { X } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { Check, X } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { cn } from "@/lib/utils"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
+import { leadSource, validateLead, type LeadField } from "@/lib/lead"
+import { cn } from "@/lib/utils"
 
-type ConsultModalContextType = { openModal: () => void }
+// POPUP-FORM · Popup "Nhận tư vấn ngay" — một cách thu Lead (CONTEXT.md → Lead, ADR-0007).
+
+export type ConsultOptions = {
+  /** Khoá điền sẵn theo nút đã bấm. */
+  course?: string
+  /** Vị trí nút, ghép vào Nguồn của Lead (vd "Chân trang"). */
+  position?: string
+  /** Bài/khoá đang xem, ghép vào Nguồn. */
+  item?: string
+}
+
+type ConsultModalContextType = {
+  /** Gọi trực tiếp làm onClick cũng được — sự kiện click bị bỏ qua. */
+  openModal: (options?: ConsultOptions | unknown) => void
+}
 
 const ConsultModalContext = createContext<ConsultModalContextType>({ openModal: () => {} })
 
@@ -17,125 +30,236 @@ export function useConsultModal() {
   return useContext(ConsultModalContext)
 }
 
+function toOptions(value: unknown): ConsultOptions {
+  if (!value || typeof value !== "object" || "nativeEvent" in value || "preventDefault" in value) return {}
+  return value as ConsultOptions
+}
+
 export function ConsultModalProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+  const [options, setOptions] = useState<ConsultOptions | null>(null)
 
   return (
-    <ConsultModalContext.Provider value={{ openModal: () => setOpen(true) }}>
+    <ConsultModalContext.Provider value={{ openModal: (value) => setOptions(toOptions(value)) }}>
       {children}
-      {open && <ConsultModalUI onClose={() => setOpen(false)} />}
+      {options && <ConsultModalUI options={options} onClose={() => setOptions(null)} />}
     </ConsultModalContext.Provider>
   )
 }
 
-function ConsultModalUI({ onClose }: { onClose: () => void }) {
-  const [gender, setGender] = useState("Nam")
-  const [status, setStatus] = useState("")
+type Status = "idle" | "submitting" | "success" | "failed"
+
+/** Gửi Lead tới /api/lead; true khi máy chủ báo đã ghi. */
+export async function sendLead(lead: Record<string, string>): Promise<boolean> {
+  try {
+    const response = await fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lead),
+    })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+const inputClass =
+  "mt-2 h-[50px] w-full rounded-[15px] border border-white bg-transparent px-[18px] text-[18px] text-white outline-none transition placeholder:text-white/50 hover:bg-white/[0.06] focus-visible:ring-[3px] focus-visible:ring-vtn-secondary aria-[invalid=true]:border-vtn-accent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-vtn-accent"
+
+function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose: () => void }) {
+  const pathname = usePathname()
+  const [gender, setGender] = useState("")
+  const [status, setStatus] = useState<Status>("idle")
+  const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({})
+  const formRef = useRef<HTMLFormElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: nameInputRef })
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = new FormData(e.currentTarget)
-    if (!form.get("name") || !form.get("phone") || !form.get("email")) {
-      setStatus("Vui lòng nhập họ tên, số điện thoại và email.")
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (status === "submitting") return
+    const form = new FormData(event.currentTarget)
+    const field = (name: string) => String(form.get(name) ?? "")
+    const validation = validateLead({
+      name: field("name"),
+      phone: field("phone"),
+      birthday: field("birthday"),
+      gender,
+      email: field("email"),
+      course: field("course"),
+      source: leadSource(pathname ?? "/", options.position ?? "Nút Nhận tư vấn ngay", options.item),
+    })
+    if (!validation.ok) {
+      setErrors(validation.errors)
+      // Con trỏ nhảy vào ô sai đầu tiên; dữ liệu đã gõ được giữ nguyên.
+      const first = (["name", "phone", "email"] as const).find((key) => validation.errors[key])
+      formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
       return
     }
-    e.currentTarget.reset()
-    setStatus("Đã ghi nhận. Tư vấn viên sẽ liên hệ sớm nhất.")
+    setErrors({})
+    setStatus("submitting")
+    const saved = await sendLead(validation.lead)
+    setStatus(saved ? "success" : "failed")
   }
 
-  const isErrorStatus = status.startsWith("Vui lòng")
+  // Sửa đúng rồi rời ô → dòng nhắc tự mất.
+  function revalidate(name: LeadField, value: string) {
+    if (!errors[name]) return
+    const probe = validateLead({ name: "Hợp lệ", phone: "0900000000", source: "-", [name]: value })
+    if (probe.ok || !probe.errors[name]) setErrors((current) => ({ ...current, [name]: undefined }))
+  }
+
+  const errorText = (name: LeadField) =>
+    errors[name] ? (
+      <p id={`cm-${name}-error`} className="mt-1.5 text-[14px] text-[#ffd2cc]">
+        {errors[name]}
+      </p>
+    ) : null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" onClick={onClose} />
+    <div className="consult-modal fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="consult-modal-backdrop absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="primary-panel relative w-full max-w-md rounded-2xl border border-white/15 p-7 text-white shadow-2xl sm:p-8"
+        className="consult-modal-box relative max-h-[calc(100dvh-32px)] w-full max-w-[642px] overflow-y-auto rounded-[28px] bg-vtn-primary px-6 py-10 text-white shadow-2xl sm:rounded-[40px] sm:px-10 sm:py-14"
         role="dialog"
         aria-modal="true"
         aria-labelledby="consult-modal-title"
         tabIndex={-1}
       >
         <button
-          className="has-tooltip absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/25 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
+          type="button"
+          className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/40 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
           onClick={onClose}
           aria-label="Đóng"
-          title="Đóng form tư vấn"
-          data-tooltip="Đóng form"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <h2 id="consult-modal-title" className="text-center text-2xl font-extrabold tracking-normal">Đăng ký khoá học</h2>
+        <h2 id="consult-modal-title" className="text-center text-[22px] font-black uppercase sm:text-[25px]">
+          Nhận tư vấn ngay
+        </h2>
 
-        <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
-          <div>
-            <Label htmlFor="cm-name" className="text-sm font-semibold text-white">Họ và tên</Label>
-            <Input ref={nameInputRef} id="cm-name" name="name" required autoComplete="name" aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+        {status === "success" ? (
+          <div className="consult-modal-done mt-8 flex flex-col items-center gap-3 text-center" role="status" aria-live="polite">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-vtn-secondary">
+              <Check className="h-7 w-7 text-vtn-primary" strokeWidth={4} aria-hidden="true" />
+            </span>
+            <p className="text-[20px] font-bold text-vtn-secondary">Đã nhận!</p>
+            <p className="text-[17px]">Việt Tinh Nguyên sẽ gọi bạn sớm.</p>
+            <button
+              type="button"
+              className="mt-4 h-[50px] rounded-[26px] bg-vtn-secondary px-8 text-[18px] font-black text-vtn-ink transition hover:-translate-y-0.5 hover:brightness-[.92]"
+              onClick={onClose}
+            >
+              ĐÓNG
+            </button>
           </div>
-
-          <div className="grid grid-cols-2 gap-4">
+        ) : (
+          <form ref={formRef} className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
             <div>
-              <Label htmlFor="cm-birthday" className="text-sm font-semibold text-white">Ngày tháng năm sinh</Label>
-              <Input id="cm-birthday" name="birthday" type="date" autoComplete="bday" className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white [color-scheme:dark] placeholder:text-white/40 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
+              <label htmlFor="cm-name" className="text-[18px] font-bold">Họ và tên</label>
+              <input
+                ref={nameInputRef}
+                id="cm-name"
+                name="name"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "cm-name-error" : undefined}
+                onBlur={(event) => revalidate("name", event.currentTarget.value)}
+                className={inputClass}
+              />
+              {errorText("name")}
             </div>
-            <div>
-              <Label className="text-sm font-semibold text-white">Giới tính</Label>
-              <div
-                className="mt-2 grid h-12 grid-cols-2 rounded-xl border border-white/30 p-1"
-                role="radiogroup"
-                aria-label="Giới tính"
-              >
-                {["Nam", "Nữ"].map((item) => (
-                  <button
-                    type="button"
-                    key={item}
-                    role="radio"
-                    aria-checked={gender === item}
-                    className={cn(
-                      "rounded-lg text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
-                      gender === item ? "bg-vtn-secondary text-vtn-ink" : "text-white/70 hover:text-white",
-                    )}
-                    onClick={() => setGender(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="cm-birthday" className="text-[18px] font-bold">Ngày tháng năm sinh</label>
+                <input id="cm-birthday" name="birthday" type="date" autoComplete="bday" className={cn(inputClass, "[color-scheme:dark]")} />
+              </div>
+              <div>
+                <span id="cm-gender-label" className="text-[18px] font-bold">Giới tính</span>
+                <div className="mt-2 grid h-[50px] grid-cols-2 rounded-[15px] border border-white p-1" role="radiogroup" aria-labelledby="cm-gender-label">
+                  {["Nam", "Nữ"].map((item) => (
+                    <button
+                      type="button"
+                      key={item}
+                      role="radio"
+                      aria-checked={gender === item}
+                      className={cn(
+                        "rounded-[11px] text-[16px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
+                        gender === item ? "bg-vtn-secondary text-vtn-ink" : "text-white/80 hover:text-white",
+                      )}
+                      onClick={() => setGender((current) => (current === item ? "" : item))}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div>
-            <Label htmlFor="cm-phone" className="text-sm font-semibold text-white">Số điện thoại</Label>
-            <Input id="cm-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
-          </div>
+            <div>
+              <label htmlFor="cm-phone" className="text-[18px] font-bold">Số điện thoại</label>
+              <input
+                id="cm-phone"
+                name="phone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? "cm-phone-error" : undefined}
+                // Ô SĐT chỉ nhận chữ số.
+                onInput={(event) => {
+                  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "")
+                }}
+                onBlur={(event) => revalidate("phone", event.currentTarget.value)}
+                className={inputClass}
+              />
+              {errorText("phone")}
+            </div>
 
-          <div>
-            <Label htmlFor="cm-course" className="text-sm font-semibold text-white">Khoá học đăng ký</Label>
-            <Input id="cm-course" name="course" className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
-          </div>
+            <div>
+              <label htmlFor="cm-course" className="text-[18px] font-bold">Khoá học đăng ký</label>
+              <input id="cm-course" name="course" defaultValue={options.course ?? ""} className={inputClass} />
+            </div>
 
-          <div>
-            <Label htmlFor="cm-email" className="text-sm font-semibold text-white">Email</Label>
-            <Input id="cm-email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-2 h-12 rounded-xl border-white/30 bg-white/10 text-white placeholder:text-white/50 focus-visible:bg-white/10 focus-visible:ring-vtn-secondary" />
-          </div>
+            <div>
+              <label htmlFor="cm-email" className="text-[18px] font-bold">Email</label>
+              <input
+                id="cm-email"
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "cm-email-error" : undefined}
+                onBlur={(event) => revalidate("email", event.currentTarget.value)}
+                className={inputClass}
+              />
+              {errorText("email")}
+            </div>
 
-          {status && (
-            <p
-              className={cn("status-message", isErrorStatus ? "status-message-error" : "status-message-success")}
-              role="status"
-              aria-live="polite"
+            <button
+              type="submit"
+              disabled={status === "submitting"}
+              className="!mt-7 flex h-[50px] w-full items-center justify-center gap-2 rounded-[26px] bg-vtn-secondary text-[18px] font-black text-vtn-ink transition hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(82,70,242,.28)] hover:brightness-[.92] active:brightness-[.86] disabled:translate-y-0 disabled:opacity-70"
             >
-              {status}
-            </p>
-          )}
-
-          <Button className="mt-2 h-12 w-full rounded-full bg-vtn-secondary font-extrabold text-vtn-ink hover:bg-vtn-secondary-deep">
-            NHẬN TƯ VẤN NGAY
-          </Button>
-        </form>
+              {status === "submitting" ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-vtn-ink/30 border-t-vtn-ink" aria-hidden="true" />
+                  ĐANG GỬI…
+                </>
+              ) : (
+                "NHẬN TƯ VẤN NGAY"
+              )}
+            </button>
+            {status === "failed" ? (
+              <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
+                Gửi chưa được, vui lòng thử lại.
+              </p>
+            ) : null}
+          </form>
+        )}
       </div>
     </div>
   )

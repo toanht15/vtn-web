@@ -21,12 +21,15 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Key directories
 
-- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`.
-- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (HOME-01/COURSE-01 — full-bleed banner carousel plus the visually-hidden `<h1>`), `CourseSearchBar` (HOME-02/COURSE-02 — shared by both pages, differing only in what selecting a result does), feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
+- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`; Route Handlers `/api/chat`, `/api/lead`.
+- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutPage` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
 - `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
-- `lib/course-search.ts` — Course Search as pure functions: `searchCourses` (≥ 2 chars, max 8 results, title matches ranked first) and `resolveSubmitTarget` (Enter / magnifier → best match, or `null` so the caller opens the AI assistant).
+- `lib/course-catalog.ts` — Course/Cohort rules as pure functions (ADR-0006): `currentCohort` (đợt đang tuyển), `courseDisplayTitle`, `registrationDeadline`, `featuredCourse`, `defaultCategoryId`, `courseBySlug`, `listedCategories`. Pages pass `useToday()` (`lib/use-today.ts`).
+- `lib/site-search.ts` — Ô tìm kiếm as pure functions: `searchSite` (courses ≤ 5 by title only, posts ≤ 3; syllable-level matching, question words dropped, NVSP/CDNN/KTT/TLHD expanded) and `resolveSubmit` (exact course title → course, otherwise ask the AI assistant).
+- `lib/class-journal.ts` — Nhật ký lớp học (Lớp học thực tế) rules: `journalFeed`, `journalCourseFilters`, `relatedJournal`, `photoAlbums`, `publishedReviews`, `journalEventSchema` (schema.org Event). Data in `lib/data/class-journal.ts`; every entry must point at a real course + cohort (tested).
+- `lib/lead.ts` / `lib/lead-service.ts` — Lead validation + `leadSource`, and `submitLead` behind `/api/lead` (ADR-0007, setup in `docs/ops/lead-google-sheet.md`).
 - `lib/news-tabs.ts` — `HOME_NEWS_TABS` + `filterPostsForTab` for HOME-05. The tab list is written out explicitly on purpose — see `CONTEXT.md` → News Card.
 - `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
 - `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.
@@ -39,7 +42,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Page shell pattern
 
-Every page uses `SitePageShell` from `components/site/site-page-shell.tsx`. It renders `SiteHeader` **above** the page, then an optional hero section (`headerBackground`, `headerContent`, `headerClassName`), then page content, then `SiteFooter`.
+Every page **except `/gioi-thieu`** uses `SitePageShell` from `components/site/site-page-shell.tsx`. The About page deliberately has no shared nav/footer (Feedback v1, bản dựng v0.3): a centred logo linking home, a round "Trang trước" button (falls back to `/` when there is no history), and its own minimal closing block (social icons + NHẬN TƯ VẤN NGAY). Don't "fix" it by wrapping it in the shell. It renders `SiteHeader` **above** the page, then an optional hero section (`headerBackground`, `headerContent`, `headerClassName`), then page content, then `SiteFooter`.
 
 The nav is its own 140px bar on the light page background — it no longer floats over the hero, which is why `SiteHeader` takes no variant/light props. Home and `/khoa-hoc` leave `headerContent` empty and open with a `Headbanner` instead.
 
@@ -61,7 +64,7 @@ Tailwind CSS v4 with CSS-variable-based theming defined in `app/globals.css`. Br
 
 ### Typography
 
-Font family is **Roboto** (`next/font/google`, subsets `latin` + `vietnamese`) — Black (900) for headings, Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
+Font family is **Roboto** (`next/font/google`, subsets `latin` + `vietnamese`) — Black (900) for section titles, card titles and button labels; **Bold (700) for long-form titles** — the course name in the Course Detail View and blog post titles (POST-03, BLOG-03 featured), per bản dựng v0.3; Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
 
 ### Layout metrics
 
@@ -70,7 +73,7 @@ Container max 1200px centered, gutter ≥ 24px (`.vtn-container` already impleme
 ### Palette discipline
 
 - **Purple is primary**, **lime is the single accent**, **red is reserved for urgency** (countdowns, hot offers, destructive/error states) — do not use red for plain decoration.
-- Keep the palette tight: purple + lime + red + neutrals. Avoid introducing off-palette hues (pink, teal, amber, sky-blue). The `/gioi-thieu` (About) page is re-skinned onto these tokens — keep it consistent.
+- Keep the palette tight: purple + lime + red + neutrals. Avoid introducing off-palette hues (pink, teal, amber, sky-blue). The `/gioi-thieu` (About) page uses these tokens too — keep it consistent.
 - Ambient glows/gradients use purple (`rgba(82, 70, 242, …)`) and lime (`rgba(198, 226, 23, …)`) tints only.
 
 ### Accessibility (WCAG AA)
@@ -91,7 +94,7 @@ Two standing rules follow: **lime is only ever text on `#333333`-class darks** (
 
 ### Reusable CSS classes
 
-Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub`, `.section-dark`, `.btn-lime`, `.btn-red`, `.surface-card`, `.surface-panel`, `.primary-panel`, `.interactive-lift`, `.placeholder-block`, `.deco-bar`, `.dark-divider`, `.no-scrollbar`, and the `.about-momo-*` family for the About page.
+Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub`, `.section-dark`, `.btn-lime`, `.btn-red`, `.surface-card`, `.surface-panel`, `.primary-panel`, `.interactive-lift`, `.placeholder-block`, `.deco-bar`, `.dark-divider`, `.no-scrollbar`, `.vtn-section` / `.vtn-section-lead` (section spacing), and the `.about-*` family for the About page.
 
 > `.primary-panel` was called `.blue-panel` before the palette change. `.btn-lime` and `.btn-red` keep their names — lime and red are still lime and red, only their hex shifted.
 

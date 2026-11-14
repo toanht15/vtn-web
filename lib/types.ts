@@ -8,6 +8,8 @@ export type NavItem = {
 export type Category = {
   id: string
   label: string
+  /** false = không hiện trên thanh danh mục (khoá vẫn tìm được qua Ô tìm kiếm). */
+  listed?: boolean
 }
 
 export type University = {
@@ -16,10 +18,17 @@ export type University = {
   fullName: string
 }
 
-/** Một đợt khai giảng của khoá học. schedule là free text. startDate là ISO (YYYY-MM-DD). */
+/**
+ * Một đợt khai giảng của khoá học (xem CONTEXT.md → Cohort, Đợt đang tuyển).
+ * startDate / registrationDeadline là ISO (YYYY-MM-DD); schedule là free text.
+ */
 export type Cohort = {
   code: string
   startDate: string
+  /** Hạn đăng ký của đợt. Còn hạn (và là đợt đang tuyển) → khoá lên homepage kèm countdown. */
+  registrationDeadline?: string
+  /** Số buổi học của đợt. */
+  sessionCount: number
   schedule: string
 }
 
@@ -28,13 +37,17 @@ export type Course = {
   title: string
   categoryId: string
   universityId: string
+  /** Khoá đại diện của danh mục — hiện khi bấm danh mục (tối đa 1 khoá / danh mục). */
+  featured?: boolean
   summary: string
   image: string
-  /** ISO (YYYY-MM-DD). Nếu ở tương lai, khoá được hiển thị ở homepage kèm countdown. */
-  registrationDeadline: string
+  /** Văn bản thuần — Đối tượng học. */
+  audience: string
+  /** Văn bản thuần — Chứng chỉ (viết tay, không suy từ University). */
+  certificate: string
   /** Markdown — danh sách giảng viên. */
   instructors: string
-  /** Markdown — Thông tin khoá học (đối tượng, chứng chỉ, hình thức, học phí). */
+  /** Markdown — Thông tin khoá học (hình thức, học phí). */
   info: string
   /** Markdown — Chương trình giảng dạy. */
   syllabus: string
@@ -60,6 +73,44 @@ export type BlogPost = {
   hotOffer?: boolean
   /** Markdown — nội dung bài viết. */
   body: string
+  /** Chủ đề gắn tay, không có dấu # (vd "nvsp"). */
+  hashtags?: string[]
+}
+
+// ---- Lớp học thực tế (CONTEXT.md → Nhật ký lớp học) ----
+
+export type ClassJournalType = "Khai giảng" | "Bế giảng" | "Trao chứng chỉ" | "Buổi học"
+
+export type ClassJournalEntry = {
+  slug: string
+  type: ClassJournalType
+  /** → Course.slug */
+  courseSlug: string
+  /** → Cohort.code của khoá đó (kể cả đợt đã qua). */
+  cohortCode: string
+  /** ISO YYYY-MM-DD */
+  date: string
+  place: string
+  /** Hình thức học, vd "Trực tuyến qua Google Meet". */
+  mode: string
+  students: number
+  certificate: string
+  title: string
+  /** Markdown */
+  body: string
+  photos: string[]
+}
+
+/** Cảm nhận học viên — chỉ hiển thị khi học viên đã đồng ý (consent). */
+export type StudentReview = {
+  /** Tên viết tắt, vd "Chị N.T.H" */
+  name: string
+  job: string
+  courseSlug: string
+  cohortCode: string
+  date: string
+  text: string
+  consent: boolean
 }
 
 // ---- Dùng chung ----
@@ -108,6 +159,10 @@ export type SocialLink = {
  */
 export type HeadbannerSlide = {
   id: string
+  /** Ảnh website/tablet. */
   image: string
+  /** Ảnh riêng cho điện thoại (≤ 767px) — không cắt từ ảnh ngang. */
+  mobileImage?: string
+  /** Phải khớp chữ đã bake trong ảnh. */
   alt: string
 }

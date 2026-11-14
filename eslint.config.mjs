@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Bản dựng tham chiếu (HTML/JS tĩnh của khách), không phải mã của site.
+    "html/**",
   ]),
 ])
 

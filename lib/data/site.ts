@@ -1,9 +1,11 @@
+import type { CareerBanner } from "@/lib/career-banner"
 import type { CompanyInfo, FaqItem, HeadbannerSlide, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
 
 export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/" },
   { label: "Khoá học", href: "/khoa-hoc" },
   { label: "Blog", href: "/blog" },
+  { label: "Lớp học thực tế", href: "/lop-hoc-thuc-te" },
   { label: "Liên hệ", href: "/lien-he" },
   { label: "Giới thiệu", href: "/gioi-thieu" },
 ]
@@ -21,7 +23,38 @@ export const homeHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "ket-noi-hoc-tap",
     image: "/home/banner-home01-headbanner.jpg",
+    mobileImage: "/home/bannermobile-home01-headbanner.jpg",
     alt: "Kết nối học tập — Đồng hành phát triển nghề nghiệp. Hỗ trợ từ đăng ký đến hoàn thành khóa học.",
+  },
+]
+
+// Headbanner trang Blog và Bài viết (BLOG-01, POST-01).
+export const blogHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "blog",
+    image: "/blog/banner-blog01-headbanner.jpg",
+    mobileImage: "/blog/bannermobile-blog01-headbanner.jpg",
+    alt: "Blog Việt Tinh Nguyên — tin tức, sự kiện, ưu đãi và tài liệu.",
+  },
+]
+
+// Headbanner trang Liên hệ (CONTACT-01) — ảnh đã phủ tím sẵn.
+export const contactHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "lien-he",
+    image: "/contact/banner-contact01-headbanner.jpg",
+    mobileImage: "/contact/bannermobile-contact01-headbanner.jpg",
+    alt: "",
+  },
+]
+
+// Headbanner trang Lớp học thực tế (CLASS-01).
+export const classHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "lop-hoc-thuc-te",
+    image: "/class/banner-libary01-headbanner.jpg",
+    mobileImage: "/class/bannermobile-libary01-headbanner.jpg",
+    alt: "",
   },
 ]
 
@@ -30,6 +63,7 @@ export const courseHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "danh-muc-khoa-hoc",
     image: "/course/banner-course01-headbanner.jpg",
+    mobileImage: "/course/bannermobile-course01-headbanner.jpg",
     alt: "Danh mục khoá học Việt Tinh Nguyên.",
   },
 ]
@@ -106,3 +140,14 @@ export const faqs: FaqItem[] = [
       "Có hỗ trợ cấp lại chứng chỉ bản sao. Học viên liên hệ phòng đào tạo để được hướng dẫn thủ tục.",
   },
 ]
+
+// HOME-07 · Banner nghề nghiệp — chế độ "Hình + chữ" (mặc định). Đổi sang { mode: "image", alt, … }
+// khi muốn đăng ảnh đã thiết kế sẵn chữ (xem CONTEXT.md → Banner nghề nghiệp).
+export const careerBanner: CareerBanner = {
+  mode: "text",
+  href: "/khoa-hoc",
+  image: "/home/banner-home07-bg.jpg",
+  mobileImage: "/home/banner-home07-bg-mobile.jpg",
+  label: "Đừng để thiếu chứng chỉ",
+  title: "Chậm lộ trình\nnghề nghiệp",
+}

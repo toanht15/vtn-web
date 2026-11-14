@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
 
-import { AboutExperience } from "@/components/site/about-experience"
+import { AboutPage } from "@/components/site/about-page"
 
 export const metadata: Metadata = {
   title: "Giới thiệu",
-  description: "Giới thiệu về Việt Tinh Nguyên và cộng đồng học tập.",
+  description: "Việt Tinh Nguyên là bạn đồng hành phát triển công việc của bạn.",
 }
 
-export default function AboutPage() {
-  return <AboutExperience />
+export default function Page() {
+  return <AboutPage />
 }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bài viết · Việt Tinh Nguyên</title>
+<link rel="icon" href="assets/img/asset-logo-02.svg">
+<link rel="stylesheet" href="assets/css/vtn.css">
+</head>
+<body data-page="post">
+<main id="main">
+  <!-- POST-01 Headbanner -->
+  <section class="hero hero--carousel" data-sec="POST-01 · Headbanner" aria-roledescription="carousel" aria-label="Banner" tabindex="0">
+    <!-- [Chốt 22/10] Banner 1920×720 giống Home/Khoá học · cùng hiệu ứng chuyển slide HOME-01 · chỉ 1 banner → đứng yên -->
+    <div class="hero__track">
+      <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 / 3"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-blog01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-blog01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên trao đổi, học tập" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="2 / 3" data-temp="Slide 2 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-blog01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-blog01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên trao đổi, học tập" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="3 / 3" data-temp="Slide 3 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-blog01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-blog01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên trao đổi, học tập" width="1920" height="720"></picture></div>
+    </div>
+    <button class="hero__arrow hero__arrow--prev" aria-label="Banner trước"></button>
+    <button class="hero__arrow hero__arrow--next" aria-label="Banner sau"></button>
+    <div class="hero__dots"></div>
+  </section>
+  <!-- POST-01 Search — đặt như Home/Khoá học: giữa thanh nằm trên mép dưới banner -->
+  <div class="search-wrap search-wrap--overlap" data-sec="POST-01 · Search"><div data-search></div></div>
+
+  <div class="container">
+    <!-- POST-02 Chuyên mục -->
+    <div class="crumbs-slot" data-sec="POST-02 · Chuyên mục (breadcrumb)"></div>
+
+    <div class="article-layout">
+      <!-- POST-03 Nội dung bài -->
+      <article class="article" data-sec="POST-03 · Nội dung bài viết"><div class="article-content"></div></article>
+      <!-- POST-04 Ưu đãi hot -->
+      <aside class="article-side" data-sec="POST-04 · Ưu đãi hot (sidebar ghim)">
+        <h2 class="section-title">Ưu đãi hot</h2>
+        <div class="side-list"></div>
+      </aside>
+    </div>
+
+    <!-- POST-05 Bài viết liên quan -->
+    <section class="section reveal" data-sec="POST-05 · Bài viết liên quan">
+      <h2 class="section-title left">Bài viết liên quan</h2>
+      <!-- [Chốt 24/10] Cách trình bày giống COURSE-06: 1 hàng cố định 3 bài (mobile 1, 601–860px 2) · mũi tên / kéo / "Khám phá thêm" trượt sang nhóm kế tiếp tại chỗ.
+           Số bài KHÔNG giới hạn 3 — lấy mọi bài có liên quan, xếp theo điểm (xem relatedPosts trong app.js). Trang cuối: nút đổi thành "Xem tất cả bài viết" → blog.html?cat= -->
+      <div class="rel rel--posts" style="margin-top:62px">
+        <button class="rel__nav rel__nav--prev" type="button" aria-label="Bài liên quan trước"><img src="assets/img/right-arrow.svg" alt=""></button>
+        <div class="rel__viewport"><div class="rel__track related-posts"></div></div>
+        <button class="rel__nav rel__nav--next" type="button" aria-label="Bài liên quan tiếp theo"><img src="assets/img/right-arrow.svg" alt=""></button>
+      </div>
+      <div class="center related-foot">
+        <div class="rel__pager"><span class="rel__count" aria-hidden="true"></span><span class="rel__bar"><i></i></span></div>
+        <button class="btn btn--primary btn--sm related-more" type="button">Khám phá thêm</button>
+        <p class="related-note sr-only" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/inspect/data.js"></script><script src="assets/inspect/inspect.js"></script></body>
+</html>

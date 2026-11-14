@@ -1,7 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import type { CSSProperties } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
+import { wrapIndex } from "@/lib/carousel"
 import type { HeadbannerSlide } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -10,67 +13,109 @@ type HeadbannerProps = {
   /**
    * Tiêu đề trang. Ảnh Headbanner đã bake sẵn chữ nên trang sẽ không có <h1>
    * dạng text — h1 này ẩn về mặt thị giác nhưng vẫn phục vụ SEO và screen
-   * reader (xem CONTEXT.md → Headbanner).
+   * reader (xem CONTEXT.md → Headbanner). Bỏ trống khi trang đã có <h1> thật.
    */
-  title: string
+  title?: string
+  /** Tỉ lệ khung website/tablet, dạng CSS aspect-ratio. Mặc định 1920/720. */
+  ratio?: string
+  /** Tỉ lệ khung điện thoại (≤ 767px). Mặc định 1/1. */
+  mobileRatio?: string
   className?: string
 }
 
-const AUTOPLAY_MS = 6000
+const AUTOPLAY_MS = 5000
+const SWIPE_THRESHOLD = 40
 
-export function Headbanner({ slides, title, className }: HeadbannerProps) {
+export function Headbanner({ slides, title, ratio = "1920 / 720", mobileRatio = "1 / 1", className }: HeadbannerProps) {
   const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const touchStartX = useRef<number | null>(null)
   const hasCarousel = slides.length > 1
 
   useEffect(() => {
-    if (!hasCarousel) return
+    if (!hasCarousel || paused) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % slides.length),
-      AUTOPLAY_MS,
-    )
+    const timer = window.setInterval(() => setIndex((current) => wrapIndex(current + 1, slides.length)), AUTOPLAY_MS)
     return () => window.clearInterval(timer)
-  }, [hasCarousel, slides.length])
+  }, [hasCarousel, paused, slides.length])
 
   if (slides.length === 0) return null
 
+  const go = (delta: number) => setIndex((current) => wrapIndex(current + delta, slides.length))
+
   return (
-    <section className={cn("headbanner", className)} aria-label="Banner giới thiệu">
-      <h1 className="sr-only">{title}</h1>
+    <section
+      className={cn("headbanner", className)}
+      style={{ "--hb-ratio": ratio, "--hb-ratio-mobile": mobileRatio } as CSSProperties}
+      aria-label="Banner giới thiệu"
+      aria-roledescription={hasCarousel ? "carousel" : undefined}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onKeyDown={(event) => {
+        if (!hasCarousel) return
+        if (event.key === "ArrowLeft") go(-1)
+        if (event.key === "ArrowRight") go(1)
+      }}
+      onTouchStart={(event) => {
+        touchStartX.current = event.touches[0]?.clientX ?? null
+      }}
+      onTouchEnd={(event) => {
+        const start = touchStartX.current
+        touchStartX.current = null
+        if (!hasCarousel || start === null) return
+        const delta = (event.changedTouches[0]?.clientX ?? start) - start
+        if (Math.abs(delta) >= SWIPE_THRESHOLD) go(delta < 0 ? 1 : -1)
+      }}
+    >
+      {title ? <h1 className="sr-only">{title}</h1> : null}
 
-      {slides.map((slide, slideIndex) => (
-        <div
-          key={slide.id}
-          className="headbanner-slide"
-          data-active={slideIndex === index ? "true" : undefined}
-          aria-hidden={slideIndex === index ? undefined : true}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={slide.image}
-            alt={slide.alt}
-            className="h-full w-full object-cover"
-            loading={slideIndex === 0 ? "eager" : "lazy"}
-            fetchPriority={slideIndex === 0 ? "high" : undefined}
-          />
-        </div>
-      ))}
+      <div className="headbanner-track" style={{ transform: `translateX(-${index * 100}%)` }}>
+        {slides.map((slide, slideIndex) => (
+          <div
+            key={slide.id}
+            className="headbanner-slide"
+            aria-hidden={slideIndex === index ? undefined : true}
+            aria-roledescription={hasCarousel ? "slide" : undefined}
+          >
+            <picture>
+              {slide.mobileImage ? <source media="(max-width: 767px)" srcSet={slide.mobileImage} /> : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={slide.image}
+                alt={slide.alt}
+                loading={slideIndex === 0 ? "eager" : "lazy"}
+                fetchPriority={slideIndex === 0 ? "high" : undefined}
+              />
+            </picture>
+          </div>
+        ))}
+      </div>
 
-      {/* Dots chỉ xuất hiện khi thực sự có nhiều hơn một slide. */}
+      {/* Chấm và mũi tên chỉ xuất hiện khi thực sự có nhiều hơn một slide. */}
       {hasCarousel ? (
-        <div className="headbanner-dots" role="tablist" aria-label="Chọn banner">
-          {slides.map((slide, slideIndex) => (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={slideIndex === index}
-              aria-label={`Banner ${slideIndex + 1}`}
-              data-active={slideIndex === index ? "true" : undefined}
-              onClick={() => setIndex(slideIndex)}
-            />
-          ))}
-        </div>
+        <>
+          <button type="button" className="headbanner-arrow" data-dir="prev" aria-label="Banner trước" onClick={() => go(-1)}>
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button type="button" className="headbanner-arrow" data-dir="next" aria-label="Banner tiếp theo" onClick={() => go(1)}>
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <div className="headbanner-dots" role="tablist" aria-label="Chọn banner">
+            {slides.map((slide, slideIndex) => (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={slideIndex === index}
+                aria-label={`Banner ${slideIndex + 1}`}
+                data-active={slideIndex === index ? "true" : undefined}
+                onClick={() => setIndex(slideIndex)}
+              />
+            ))}
+          </div>
+        </>
       ) : null}
     </section>
   )

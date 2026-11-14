@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Trang chủ · Việt Tinh Nguyên</title>
+<link rel="icon" href="assets/img/asset-logo-02.svg">
+<link rel="stylesheet" href="assets/css/vtn.css">
+</head>
+<body data-page="index">
+<main id="main">
+  <h1 class="sr-only">Việt Tinh Nguyên — Kết nối học tập, đồng hành phát triển nghề nghiệp</h1>
+
+  <!-- HOME-01 Headbanner (carousel) -->
+  <section class="hero hero--carousel" data-sec="HOME-01 · Headbanner" aria-roledescription="carousel" aria-label="Banner" tabindex="0">
+    <!-- [Chốt 24/10] Mobile (≤767px): khung 1:1. Mỗi slide có ảnh mobile vuông riêng (≥1080×1080, đang dùng 1200×1200) —
+         <picture><source media="(max-width:767px)" srcset="bannermobile-…-headbanner.jpg"><img src="banner-…-headbanner.jpg"></picture>. CMS: mỗi banner có 2 ô ảnh (desktop + mobile).
+         Chưa có ảnh mobile → tự cắt khung 1:1 quanh điểm lấy nét style="--fx:50%;--fy:50%" trên <img>.
+         Ảnh desktop 1920×720: đặt chữ/logo trong vùng giữa 720×720 (x 600–1320) để bản cắt mobile không mất chữ. -->
+    <div class="hero__track">
+      <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 / 3"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-home01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-home01-headbanner.jpg" alt="Kết nối học tập — Đồng hành phát triển nghề nghiệp" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="2 / 3" data-temp="Slide 2 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-home01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-home01-headbanner.jpg" alt="Kết nối học tập — Đồng hành phát triển nghề nghiệp" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="3 / 3" data-temp="Slide 3 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-home01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-home01-headbanner.jpg" alt="Kết nối học tập — Đồng hành phát triển nghề nghiệp" width="1920" height="720"></picture></div>
+    </div>
+    <button class="hero__arrow hero__arrow--prev" aria-label="Banner trước"></button>
+    <button class="hero__arrow hero__arrow--next" aria-label="Banner sau"></button>
+    <div class="hero__dots"></div>
+  </section>
+
+  <!-- HOME-02 Search bar -->
+  <div class="search-wrap search-wrap--overlap" data-sec="HOME-02 · Search bar"><div data-search></div></div>
+
+  <!-- HOME-03 Đối tác uy tín -->
+  <section class="section" data-sec="HOME-03 · Đối tác uy tín" style="padding-top:calc(var(--section-gap) + 73px)"><!-- [Chốt 22/10] cách mép dưới thanh tìm kiếm = khoảng cách section 120px (bằng HOME-04) -->
+    <h2 class="section-title">Đối tác uy tín</h2>
+    <div class="partners__window" tabindex="0" aria-label="Logo các trường đối tác — rê chuột để dừng">
+      <div class="partners__track">
+        <img src="assets/img/dstruong-home03-doitac.png" alt="Logo các trường Đại học, Cao đẳng, Học viện đối tác" width="2904" height="432">
+        <img src="assets/img/dstruong-home03-doitac.png" alt="" width="2904" height="432" aria-hidden="true">
+      </div>
+    </div>
+  </section>
+
+  <!-- HOME-04 Khám phá các khoá học -->
+  <section class="container section reveal" data-sec="HOME-04 · Khám phá khoá học">
+    <h2 class="section-title">Khám phá các khoá học</h2>
+    <p class="section-intro">Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ ngắn hạn<br>được cung cấp từ nhiều trường đại học, cao đẳng uy tín</p>
+    <div class="explore" style="margin-top:56px">
+      <div class="catlist" role="tablist" aria-orientation="vertical" aria-label="Danh mục khoá học">
+        <button class="catlist__arrow catlist__arrow--up" aria-label="Danh mục trước"><img src="assets/img/arrow-home04-scroll.svg" alt=""></button>
+        <div class="catlist__viewport"><div class="catlist__track"></div></div>
+        <button class="catlist__arrow catlist__arrow--down" aria-label="Danh mục tiếp theo"><img src="assets/img/arrow-home04-scroll.svg" alt=""></button>
+      </div>
+      <article class="course-card" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <!-- HOME-05 Hôm nay có gì mới? -->
+  <section class="container section reveal" data-sec="HOME-05 · Hôm nay có gì mới?">
+    <h2 class="section-title">Hôm nay có gì mới?</h2>
+    <div class="tabs" role="tablist" aria-label="Lọc bài viết">
+      <button role="tab" aria-selected="true" data-tab="moi-nhat">Mới nhất</button>
+      <button role="tab" aria-selected="false" data-tab="su-kien">Sự kiện</button>
+      <button role="tab" aria-selected="false" data-tab="uu-dai">Ưu đãi</button>
+      <button role="tab" aria-selected="false" data-tab="tin-tuc">Tin tức</button>
+    </div>
+    <div class="grid3 news-grid" style="margin-top:54px;row-gap:48px"></div>
+    <div class="center"><a class="btn btn--primary btn--sm" href="blog.html" style="margin-top:50px">Xem thêm</a></div>
+  </section>
+
+  <!-- HOME-06 Ưu đãi hot -->
+  <section class="container section reveal" data-sec="HOME-06 · Ưu đãi hot">
+    <h2 class="section-title">Ưu đãi hot, đăng ký ngay!</h2>
+    <div class="grid3 offer-grid title-gap" style="margin-top:62px"></div>
+  </section>
+
+  <!-- HOME-07 Banner nghề nghiệp -->
+  <a class="career" href="khoa-hoc.html" data-mode="text" style="--tag-k:1;--title-k:1"
+     data-art-desktop="assets/img/banner-home07-infobanner.jpg" data-art-mobile="assets/img/banner-home07-mobile.jpg" data-art-alt="Đừng để thiếu chứng chỉ — Chậm lộ trình nghề nghiệp"
+     data-sec="HOME-07 · Banner nghề nghiệp (2 chế độ: hình + chữ / chỉ hình)">
+    <!-- [Chốt 24/10] BANNER HOME-07 — dữ liệu CMS cho mỗi banner:
+           • Chế độ (data-mode): "text" = ảnh nền + chữ HTML (mặc định, tốt cho SEO) · "image" = chỉ dùng hình đã thiết kế sẵn chữ (bắt buộc nhập alt)
+           • Chế độ "text": ảnh nền desktop/tablet 1920×384 (chủ thể ở ~45% bên phải; nửa trái bị mảng tròn #c6e217 che) + ảnh nền mobile 1080×1080 (chủ thể ở nửa trên; nửa dưới bị mảng vòm che)
+             Mảng #c6e217 (desktop/tablet: khối tròn bên trái · mobile: vòm phía dưới) do code vẽ (SVG) → mọi banner cùng hình dạng; chữ luôn giữ vùng an toàn trong mảng.
+                            nhãn · tiêu đề (≤2 dòng) · cỡ nhãn % (--tag-k) · cỡ tiêu đề % (--title-k) · link
+           • Chế độ "image": hình desktop 1920×384 + hình mobile 1080×1080 có chữ sẵn · alt · link
+         File khung vùng chữ: Source\HOME07\HOME07-…-safezone.png -->
+    <picture class="career__media">
+      <source media="(max-width:767px)" srcset="assets/img/banner-home07-bg-mobile.jpg">
+      <img src="assets/img/banner-home07-bg.jpg" alt="" width="1920" height="384">
+    </picture>
+    <svg class="career__shape career__blob" viewBox="0 0 1920 384" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L1070 0 L1071 8 L1073 16 L1075 24 L1077 32 L1078 40 L1079 48 L1081 56 L1082 64 L1083 72 L1084 80 L1085 88 L1086 96 L1086 104 L1087 112 L1087 120 L1087 128 L1087 136 L1087 144 L1087 152 L1087 160 L1087 168 L1086 176 L1085 184 L1084 192 L1083 200 L1081 208 L1080 216 L1078 224 L1076 232 L1074 240 L1071 248 L1069 256 L1066 264 L1063 272 L1059 280 L1055 288 L1051 296 L1046 304 L1041 312 L1036 320 L1029 328 L1024 336 L1017 344 L1009 352 L1001 360 L1000 368 L983 376 L975 384 L342 384 L330 376 L317 368 L305 360 L293 352 L280 344 L269 336 L258 328 L247 320 L237 312 L227 304 L217 296 L208 288 L197 280 L188 272 L178 264 L170 256 L161 248 L152 240 L143 232 L135 224 L126 216 L118 208 L110 200 L102 192 L95 184 L86 176 L79 168 L71 160 L64 152 L56 144 L49 136 L41 128 L34 120 L27 112 L20 104 L13 96 L5 88 L0 80 L0 72 L0 64 L0 56 L0 48 L0 40 L0 32 L0 24 L0 16 L0 8 L0 0Z"/></svg>
+    <svg class="career__shape career__dome" viewBox="0 0 1200 1200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 887C150 780 380 646 640 646C900 646 1080 730 1200 884V1200H0Z"/></svg>
+    <div class="career__text">
+      <span class="career__tag">Đừng để thiếu chứng chỉ</span>
+      <h2 class="career__title">Chậm lộ trình<br>nghề nghiệp</h2>
+    </div>
+  </a>
+
+  <!-- HOME-08 Số liệu -->
+  <section class="container section reveal" data-sec="HOME-08 · Số liệu">
+    <h2 class="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
+    <div class="stats">
+      <div class="stat"><img src="assets/img/doitac-home08-icon.svg" alt=""><strong data-to="15">+15</strong><span>ĐỐI TÁC LIÊN KẾT</span></div>
+      <div class="stat"><img src="assets/img/khoahoc-home08-icon.svg" alt=""><strong data-to="54">+54</strong><span>KHOÁ HỌC</span></div>
+      <div class="stat"><img src="assets/img/khoacu-home08-icon.svg" alt=""><strong data-to="500">+500</strong><span>KHOÁ HỌC ĐÃ DIỄN RA</span></div>
+    </div>
+    <!-- [Chốt 25/10] Lớp học gần đây — 4 bài mới nhất của trang "Lớp học thực tế": bằng chứng thật cho các con số + lối vào trang -->
+    <div class="class-strip">
+      <div class="class-strip__head"><h3>Lớp học gần đây</h3><p>Hình ảnh thật từ các lớp khai giảng, bế giảng và trao chứng chỉ.</p><a class="btn btn--primary btn--sm" href="lop-hoc-thuc-te.html">XEM LỚP HỌC THỰC TẾ</a></div>
+      <div class="class-strip__list"></div>
+    </div>
+  </section>
+
+  <!-- HOME-09 Quy trình đăng ký -->
+  <section class="section" data-sec="HOME-09 · Quy trình đăng ký">
+    <h2 class="section-title container">Đăng ký dễ dàng, học tập an tâm</h2>
+    <div class="steps">
+      <button class="steps__nav steps__nav--prev" aria-label="Bước trước"><img src="assets/img/right-arrow.svg" alt=""></button>
+      <div class="steps__track">
+        <img src="assets/img/buoc1-home09-hddangky.png" alt="Bước 1: Tư vấn nhu cầu học viên" width="588" height="882">
+        <img src="assets/img/buoc2-home09-hddangky.png" alt="Bước 2: Hướng dẫn đăng kí khoá học" width="588" height="882">
+        <img src="assets/img/buoc3-home09-hddangky.png" alt="Bước 3: Hướng dẫn và hỗ trợ nộp hồ sơ" width="588" height="882">
+        <img src="assets/img/buoc4-home09-hddangky.png" alt="Bước 4: Hướng dẫn đóng học phí" width="588" height="882">
+        <img src="assets/img/buoc5-home09-hddangky.png" alt="Bước 5: Hỗ trợ vào lớp" width="588" height="882">
+        <img src="assets/img/buoc6-home09-hddangky.png" alt="Bước 6: Gửi tài liệu và hỗ trợ thi" width="588" height="882">
+        <img src="assets/img/buoc7-home09-hddangky.png" alt="Bước 7: Nhắc thi kết thúc khoá" width="588" height="882">
+        <img src="assets/img/buoc8-home09-hddangky.png" alt="Bước 8: Gửi chứng chỉ" width="588" height="882">
+      </div>
+      <button class="steps__nav steps__nav--next" aria-label="Bước sau"><img src="assets/img/right-arrow.svg" alt=""></button>
+    </div>
+    <div class="dots steps-dots"></div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/inspect/data.js"></script><script src="assets/inspect/inspect.js"></script></body>
+</html>

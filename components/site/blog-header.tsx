@@ -1,0 +1,74 @@
+"use client"
+
+import Link from "next/link"
+import { ChevronRight } from "lucide-react"
+
+import { Headbanner } from "@/components/site/headbanner"
+import { SiteSearch } from "@/components/site/site-search"
+import { blogCategories, blogHeadbannerSlides } from "@/lib/site-data"
+import { cn } from "@/lib/utils"
+
+// BLOG-01/02 · POST-01/02 — banner ảnh + Ô tìm kiếm + dòng chuyên mục (breadcrumb).
+
+const CATEGORY_ICONS: Record<string, string> = {
+  "tin-tuc": "/blog/paper.svg",
+  "su-kien": "/blog/megaphone.svg",
+  "uu-dai": "/blog/fire.svg",
+  "cong-dong": "/blog/world-humanitarian-day.svg",
+  "thu-vien": "/blog/files.svg",
+}
+
+const ORDER = ["tin-tuc", "su-kien", "uu-dai", "cong-dong", "thu-vien"]
+const ordered = ORDER.map((id) => blogCategories.find((item) => item.id === id)).filter((item) => item !== undefined)
+
+type BlogHeaderProps = {
+  /** Chuyên mục đang xem (tô tím). */
+  activeCategoryId?: string
+  /** <h1> ẩn cho trang không có tiêu đề hiển thị trong banner. */
+  title?: string
+  onSelectCategory?: (id: string) => void
+}
+
+export function BlogHeader({ activeCategoryId, title, onSelectCategory }: BlogHeaderProps) {
+  return (
+    <>
+      <Headbanner slides={blogHeadbannerSlides} title={title} />
+      <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
+      <nav className="blog-crumbs vtn-section-lead" aria-label="Chuyên mục blog">
+        <div className="blog-crumbs-path">
+          <Link href="/" aria-label="Trang chủ" className="blog-crumbs-home">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor" />
+            </svg>
+            <span className="blog-crumbs-home-label">Trang chủ</span>
+          </Link>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          <Link href="/blog" onClick={() => onSelectCategory?.("all")}>Blog</Link>
+          <ChevronRight className="blog-crumbs-sep h-4 w-4" aria-hidden="true" />
+        </div>
+        <ul className="blog-crumbs-cats no-scrollbar">
+          {ordered.map((category, index) => (
+            <li key={category.id}>
+              {index > 0 ? <span className="blog-crumbs-bar" aria-hidden="true">|</span> : null}
+              <Link
+                href={`/blog?cat=${category.id}`}
+                aria-current={activeCategoryId === category.id ? "page" : undefined}
+                className={cn("blog-crumbs-cat", activeCategoryId === category.id && "is-active")}
+                onClick={(event) => {
+                  if (!onSelectCategory) return
+                  event.preventDefault()
+                  onSelectCategory(category.id)
+                  window.history.replaceState(null, "", `/blog?cat=${category.id}`)
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={CATEGORY_ICONS[category.id]} alt="" aria-hidden="true" />
+                {category.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  )
+}

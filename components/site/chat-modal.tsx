@@ -3,12 +3,13 @@
 import { createContext, useContext, useRef, useEffect, useState, type ReactNode, type KeyboardEvent } from "react"
 import { Send, X } from "lucide-react"
 
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
+import Link from "next/link"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
 import { FALLBACK_TEXT, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
+import { courses } from "@/lib/site-data"
+import { searchSite } from "@/lib/site-search"
 
 type Message = ChatMessage
 
@@ -38,12 +39,21 @@ export function ChatModalProvider({ children }: { children: ReactNode }) {
   )
 }
 
+const SUGGESTED_QUESTIONS = [
+  "Học phí khoá Văn thư lưu trữ bao nhiêu?",
+  "Khoá NVSP có học online được không?",
+  "Chứng chỉ do trường nào cấp, có giá trị toàn quốc không?",
+  "Khi nào khai giảng đợt tới?",
+]
+
+const SEARCH_DATA = { courses, posts: [], blogCategories: [] }
+
 function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onClose: () => void }) {
   const { openModal: openConsultForm } = useConsultModal()
-  const [messages, setMessages] = useState<Message[]>([WELCOME])
+  const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [pending, setPending] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const pendingRef = useRef(false)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
@@ -51,6 +61,14 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, pending])
+
+  // Ô nhập tự cao theo nội dung (tối đa ~6 dòng).
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = "auto"
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+  }, [input])
 
   async function sendText(raw: string) {
     const text = raw.trim()
@@ -64,7 +82,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: [WELCOME, ...history] }),
       })
       const data = (await res.json()) as { reply?: string }
       setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? FALLBACK_TEXT }])
@@ -76,7 +94,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
     }
   }
 
-  // Course Search không-khớp chuyển thẳng chuỗi đã gõ sang đây: tự gửi 1 lần khi mở.
+  // Ô tìm kiếm chuyển thẳng chuỗi đã gõ sang đây: tự gửi 1 lần khi mở.
   const seededRef = useRef(false)
   useEffect(() => {
     if (initialMessage && !seededRef.current) {
@@ -86,86 +104,144 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialMessage])
 
-  function send() {
-    void sendText(input)
+  function handleKey(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter gửi · Shift+Enter xuống dòng · bỏ qua khi đang gõ bộ gõ tiếng Việt (IME).
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      void sendText(input)
+    }
   }
 
-  function handleKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") send()
-  }
+  /** Câu hỏi người dùng ngay trước câu trả lời thứ `index` — để gợi ý khoá liên quan. */
+  const questionBefore = (index: number) => [...messages.slice(0, index)].reverse().find((msg) => msg.role === "user")?.text ?? ""
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-[600px]:p-2">
+      <div className="consult-modal-backdrop absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="surface-panel relative flex h-[520px] w-full max-w-2xl flex-col overflow-hidden rounded-2xl"
+        className="consult-modal-box relative flex h-[min(720px,calc(100dvh-32px))] w-full max-w-[940px] flex-col overflow-hidden rounded-[25px] bg-white max-[600px]:h-[calc(100dvh-16px)]"
         role="dialog"
         aria-modal="true"
-        aria-label="Chat tư vấn"
+        aria-labelledby="chat-title"
         tabIndex={-1}
       >
-        <button
-          className="has-tooltip absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full border border-vtn-primary/25 bg-white/85 text-vtn-primary transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={onClose}
-          aria-label="Đóng"
-          title="Đóng chat"
-          data-tooltip="Đóng chat"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <header className="flex items-center gap-3 border-b border-vtn-primary/10 px-5 py-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/common/bot.svg" alt="" aria-hidden="true" className="h-8 w-8" />
+          <h2 id="chat-title" className="flex-1 text-[18px] font-bold text-vtn-ink">
+            Trợ lý Việt Tinh Nguyên · <span className="text-vtn-primary">AI</span>
+          </h2>
+          <button
+            className="grid h-10 w-10 place-items-center rounded-full text-vtn-ink transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+            onClick={onClose}
+            aria-label="Đóng"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-6 pt-14">
-          {messages.map((msg, i) => (
-            <div key={i} className={cn("flex", msg.role === "bot" ? "justify-end" : "justify-start")}>
-              {msg.role === "bot" ? (
-                <div className="max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 text-sm leading-6 text-vtn-ink shadow-sm shadow-[0_8px_22px_rgba(82,70,242,.08)]">
-                  <Markdown source={msg.text} className="space-y-2 [&_li]:leading-6 [&_ol]:space-y-1 [&_ul]:space-y-1" />
-                </div>
-              ) : (
-                <p className="primary-panel max-w-[72%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 text-white shadow-sm">
-                  {msg.text}
-                </p>
-              )}
-            </div>
-          ))}
-          {pending && (
-            <div className="flex justify-end" aria-live="polite">
-              <p className="max-w-[72%] rounded-2xl bg-white/95 px-4 py-3 text-sm italic leading-6 text-vtn-ink/60 shadow-[0_8px_22px_rgba(82,70,242,.08)]">
-                Đang trả lời…
+        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-10" aria-live="polite">
+          {messages.length === 0 && !pending ? (
+            <div className="mx-auto flex h-full max-w-[640px] flex-col justify-center">
+              <p className="text-[28px] font-bold leading-tight text-vtn-ink sm:text-[34px]">
+                Xin chào! <span className="text-vtn-primary">Mình có thể giúp gì cho bạn?</span>
               </p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {SUGGESTED_QUESTIONS.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    className="rounded-[18px] bg-vtn-bg px-4 py-3 text-left text-[16px] text-vtn-ink transition hover:bg-vtn-primary/10"
+                    onClick={() => void sendText(question)}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-[760px] space-y-6">
+              {messages.map((msg, index) =>
+                msg.role === "user" ? (
+                  <div key={index} className="flex justify-end">
+                    <p className="max-w-[80%] whitespace-pre-wrap rounded-[20px] bg-vtn-bg px-4 py-3 text-[16px] leading-6 text-vtn-ink">{msg.text}</p>
+                  </div>
+                ) : (
+                  <div key={index} className="flex gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/common/bot.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0" />
+                    <div className="min-w-0 flex-1 text-[16px] leading-7 text-vtn-ink">
+                      <Markdown source={msg.text} className="space-y-2 [&_ol]:space-y-1 [&_ul]:space-y-1" />
+                      <BotActions question={questionBefore(index)} onConsult={(course) => openConsultForm({ course, position: "Trợ lý AI" })} />
+                    </div>
+                  </div>
+                ),
+              )}
+              {pending ? (
+                <div className="flex gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/common/bot.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0" />
+                  <p className="text-[16px] italic text-vtn-ink/60">Đang trả lời…</p>
+                </div>
+              ) : null}
+              <div ref={bottomRef} />
             </div>
           )}
-          <div ref={bottomRef} />
         </div>
 
-        <div className="p-4 pt-0">
-          <p className="mb-2 px-2 text-center text-xs text-vtn-ink/60">
-            Cần tư vấn viên gọi lại?{" "}
+        <div className="px-4 pb-3 sm:px-10">
+          <div className="mx-auto flex max-w-[760px] items-end gap-2 rounded-[20px] border border-vtn-primary/20 bg-white px-4 py-2 shadow-[0_10px_28px_rgba(82,70,242,.1)] focus-within:border-vtn-primary">
+            <textarea
+              ref={inputRef}
+              rows={1}
+              className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[16px] text-vtn-ink outline-none placeholder:text-vtn-ink/45"
+              placeholder="Hỏi trợ lý Việt Tinh Nguyên"
+              aria-label="Nhập câu hỏi"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={handleKey}
+            />
             <button
               type="button"
-              onClick={openConsultForm}
-              className="font-semibold text-vtn-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => void sendText(input)}
+              disabled={pending || !input.trim()}
+              className="mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-vtn-primary text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-vtn-ink/20"
+              aria-label="Gửi"
             >
-              Để lại thông tin tư vấn
-            </button>
-          </p>
-          <div className="flex items-center gap-2 rounded-full border border-vtn-primary/20 bg-white/95 px-4 py-2 shadow-[0_10px_28px_rgba(82,70,242,.1)]">
-            <Input
-              ref={inputRef}
-              className="border-0 bg-transparent px-0 text-sm shadow-none placeholder:text-vtn-ink/45 focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-              placeholder="Nhập thông tin bạn muốn hỏi"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKey}
-              disabled={pending}
-            />
-            <button onClick={send} disabled={pending} className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-vtn-secondary text-vtn-ink transition hover:bg-vtn-secondary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" data-tooltip="Gửi tin nhắn">
               <Send className="h-4 w-4" />
             </button>
           </div>
+          <p className="mt-2 text-center text-[12px] text-vtn-ink/60">
+            Trợ lý AI có thể nhầm lẫn. Vui lòng kiểm tra lại thông tin quan trọng với tư vấn viên.
+          </p>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Dưới mỗi câu trả lời: khoá liên quan tới câu hỏi + nút NHẬN TƯ VẤN NGAY. */
+function BotActions({ question, onConsult }: { question: string; onConsult: (course?: string) => void }) {
+  const suggestions = question ? searchSite(question, SEARCH_DATA).courses.slice(0, 3) : []
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      {suggestions.map((course) => (
+        <Link
+          key={course.slug}
+          href={`/khoa-hoc?course=${course.slug}`}
+          className="rounded-full border border-vtn-primary/30 px-3 py-1.5 text-[14px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white"
+        >
+          {course.title}
+        </Link>
+      ))}
+      <button
+        type="button"
+        className="rounded-full bg-vtn-secondary px-4 py-1.5 text-[14px] font-black text-vtn-ink transition hover:brightness-[.92]"
+        onClick={() => onConsult(suggestions[0]?.title)}
+      >
+        NHẬN TƯ VẤN NGAY
+      </button>
     </div>
   )
 }
