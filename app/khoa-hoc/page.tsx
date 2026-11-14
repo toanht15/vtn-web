@@ -13,7 +13,8 @@ import { SiteSearch } from "@/components/site/site-search"
 import { CallbackForm } from "@/components/site/callback-form"
 import { leadSource } from "@/lib/lead"
 import { useConsultModal } from "@/components/site/consult-modal"
-import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listedCategories } from "@/lib/course-catalog"
+import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listedCategories, relatedCourses } from "@/lib/course-catalog"
+import { PagedSlider } from "@/components/site/paged-slider"
 import { categories, companyInfo, courseHeadbannerSlides, courses } from "@/lib/site-data"
 import { useToday } from "@/lib/use-today"
 import type { Course } from "@/lib/types"
@@ -38,6 +39,7 @@ export default function CoursesPage() {
   )
   const [showMore, setShowMore] = useState(false)
   const detailRef = useRef<HTMLElement>(null)
+  const categoryBarRef = useRef<HTMLDivElement>(null)
 
   // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002, ADR-0006).
   // Dùng window.location thay vì useSearchParams để trang vẫn prerender static.
@@ -67,8 +69,7 @@ export default function CoursesPage() {
   const selectedCourse = courseBySlug(selectedSlug ?? "", courses)
   const selectedCohort = selectedCourse ? currentCohort(selectedCourse, today) : null
 
-  const related = courses.filter((c) => c.categoryId === categoryId && c.slug !== selectedCourse?.slug)
-  const relatedCourses = (related.length ? related : courses.filter((c) => c.slug !== selectedCourse?.slug)).slice(0, 3)
+  const related = selectedCourse ? relatedCourses(selectedCourse.slug, courses) : courses
 
   function rotateCategory(dir: number) {
     const next = (Math.max(0, categoryIndex) + dir + barCategories.length) % barCategories.length
@@ -91,7 +92,7 @@ export default function CoursesPage() {
         <Container>
           <h2 className="section-title text-center">Danh mục khoá học</h2>
 
-          <div className="selector-bar selector-bar-category mt-8">
+          <div ref={categoryBarRef} className="selector-bar selector-bar-category mt-8">
             <button className="selector-arrow" onClick={() => rotateCategory(-1)} aria-label="Danh mục trước">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
@@ -220,28 +221,29 @@ export default function CoursesPage() {
         </Container>
       </section>
 
+      {/* COURSE-06 · Khoá học liên quan — trượt theo trang tại chỗ */}
       <section id="related" className="py-16 md:py-24">
         <Container>
-          <h2 className="section-title">Khoá học liên quan</h2>
-          <p className="section-sub">
-            Những khoá cùng nhóm chứng chỉ bạn có thể quan tâm — so sánh nhanh để
-            chọn lộ trình phù hợp nhất
-          </p>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {relatedCourses.map((item) => (
-              <OfferCard
-                key={item.slug}
-                title={item.title}
-                imageUrl={item.image}
-                iconSrc="/course/showmore-course06-button.svg"
-                tooltipTitle={`Xem khoá ${item.title}`}
-                aria-label={`Xem khoá ${item.title}`}
-                onClick={() => selectCourse(item)}
-              />
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={openModal}>Khám phá thêm</Button>
+          <h2 className="section-title !mx-0 !text-left max-sm:!mx-auto max-sm:!text-center">Khoá học liên quan</h2>
+          <div className="-mx-3 mt-12">
+            <PagedSlider
+              key={selectedCourse?.slug ?? categoryId}
+              items={related}
+              itemKey={(item) => item.slug}
+              unit="khoá"
+              lastLabel="Chọn khoá học khác"
+              onLast={() => categoryBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+              renderItem={(item) => (
+                <OfferCard
+                  title={item.title}
+                  imageUrl={item.image}
+                  iconSrc="/course/showmore-course06-button.svg"
+                  tooltipTitle={`Xem khoá ${item.title}`}
+                  aria-label={`Xem khoá ${item.title}`}
+                  onClick={() => selectCourse(item)}
+                />
+              )}
+            />
           </div>
         </Container>
       </section>

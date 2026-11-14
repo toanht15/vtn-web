@@ -63,3 +63,14 @@ export function courseBySlug(slug: string, courses: Course[]): Course | null {
 export function listedCategories(categories: Category[]): Category[] {
   return categories.filter((item) => item.listed !== false)
 }
+
+/** Khoá học liên quan: mọi khoá khác, khoá cùng danh mục xếp trước. */
+export function relatedCourses(slug: string, courses: Course[]): Course[] {
+  const current = courseBySlug(slug, courses)
+  const others = courses.filter((item) => item.slug !== slug)
+  if (!current) return others
+  return [
+    ...others.filter((item) => item.categoryId === current.categoryId),
+    ...others.filter((item) => item.categoryId !== current.categoryId),
+  ]
+}

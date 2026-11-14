@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { Cohort, Course } from "@/lib/types"
-import { courseBySlug, courseDisplayTitle, currentCohort, defaultCategoryId, featuredCourse, registrationDeadline } from "@/lib/course-catalog"
+import { courseBySlug, courseDisplayTitle, currentCohort, relatedCourses, defaultCategoryId, featuredCourse, registrationDeadline } from "@/lib/course-catalog"
 
 function cohort(code: string, startDate: string, overrides: Partial<Cohort> = {}): Cohort {
   return { code, startDate, schedule: "", sessionCount: 14, ...overrides }
@@ -139,5 +139,18 @@ describe("courseBySlug — deep-link ?course=<slug>", () => {
   it("slug rỗng hoặc không tồn tại → null (giữ lựa chọn mặc định)", () => {
     expect(courseBySlug("", catalog)).toBeNull()
     expect(courseBySlug("khong-co", catalog)).toBeNull()
+  })
+})
+
+describe("relatedCourses — Khoá học liên quan (COURSE-06)", () => {
+  const catalog = [
+    course("a", { categoryId: "van-thu" }),
+    course("b", { categoryId: "tam-ly" }),
+    course("c", { categoryId: "van-thu" }),
+    course("d", { categoryId: "kns" }),
+  ]
+
+  it("mọi khoá khác, khoá cùng danh mục xếp trước", () => {
+    expect(relatedCourses("a", catalog).map((item) => item.slug)).toEqual(["c", "b", "d"])
   })
 })
