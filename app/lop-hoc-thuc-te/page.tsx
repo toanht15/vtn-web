@@ -1,8 +1,10 @@
 "use client"
 
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useCallback, useEffect, useState } from "react"
 
 import { ConsultSuggestionCard, JournalCard } from "@/components/site/class-journal-feed"
+import { ClassProfile, ClassSidebar } from "@/components/site/class-aside"
+import { ClassConsultProvider } from "@/components/site/class-consult"
 import { PhotoLibrary, ReviewList } from "@/components/site/class-library"
 import { Container } from "@/components/site/container"
 import { PageBanner } from "@/components/site/page-banner"
@@ -47,73 +49,91 @@ export default function ClassJournalPage() {
     window.history.replaceState(null, "", `/lop-hoc-thuc-te${params.size ? `?${params}` : ""}`)
   }
 
+  const [albumCourse, setAlbumCourse] = useState<string | undefined>(undefined)
+  const onAlbumCourse = useCallback((slug: string | undefined) => setAlbumCourse(slug), [])
+  // Khoá tự điền vào form tư vấn: đang lọc 1 khoá hoặc đang xem album theo khoá.
+  const contextCourse = courses.find((item) => item.slug === (tab === "photos" ? albumCourse : courseSlug))?.title
+
   const feed = journalFeed(classJournal, courseSlug)
   const filters = journalCourseFilters(classJournal)
 
   return (
-    <SitePageShell>
-      <PageBanner slides={classHeadbannerSlides} title="Lớp học thực tế" />
+    <ClassConsultProvider defaultCourse={contextCourse}>
+      <SitePageShell>
+        <PageBanner slides={classHeadbannerSlides} title="Lớp học thực tế" />
 
-      <Container className="class-intro">
-        <p className="font-bold">Nhật ký các lớp học của Việt Tinh Nguyên:</p>
-        <p>Hình ảnh buổi học, lễ khai giảng - bế giảng, trao chứng chỉ và cảm nhận thật của học viên</p>
-      </Container>
-
-      <div className="class-tabs" role="tablist" aria-label="Lớp học thực tế">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={cn("class-tab", tab === item.id && "is-active")}
-            onClick={() => update({ tab: item.id })}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <section className="vtn-section">
-        <Container>
-          {tab === "feed" ? (
-            <div className="class-feed">
-              <div className="class-filters no-scrollbar" role="group" aria-label="Lọc theo khoá">
-                <button type="button" aria-pressed={!courseSlug} className="class-filter" onClick={() => update({ khoa: undefined })}>
-                  Tất cả
-                </button>
-                {filters.map((filter) => {
-                  const course = courses.find((item) => item.slug === filter.courseSlug)
-                  return (
-                    <button
-                      key={filter.courseSlug}
-                      type="button"
-                      aria-pressed={courseSlug === filter.courseSlug}
-                      className="class-filter"
-                      onClick={() => update({ khoa: filter.courseSlug })}
-                    >
-                      {course?.title ?? filter.courseSlug} ({filter.count})
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="class-feed-list">
-                {feed.map((entry, index) => (
-                  <Fragment key={entry.slug}>
-                    <JournalCard entry={entry} />
-                    {index === 2 ? <ConsultSuggestionCard /> : null}
-                  </Fragment>
-                ))}
-                {feed.length === 0 ? <p className="text-center text-[18px]">Chưa có nhật ký cho khoá này.</p> : null}
-              </div>
-            </div>
-          ) : tab === "photos" ? (
-            <PhotoLibrary />
-          ) : (
-            <ReviewList />
-          )}
+        <Container className="class-intro">
+          <p className="font-bold">Nhật ký các lớp học của Việt Tinh Nguyên:</p>
+          <p>Hình ảnh buổi học, lễ khai giảng - bế giảng, trao chứng chỉ và cảm nhận thật của học viên</p>
         </Container>
-      </section>
-    </SitePageShell>
+
+        <div className="class-tabs" role="tablist" aria-label="Lớp học thực tế">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              className={cn("class-tab", tab === item.id && "is-active")}
+              onClick={() => update({ tab: item.id })}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <section className="vtn-section">
+          <Container className="class-layout">
+            <ClassProfile onOpenAlbum={() => update({ tab: "photos" })} />
+            <div className="min-w-0">
+              {tab === "feed" ? (
+                <div className="class-feed">
+                  <div className="class-filters no-scrollbar" role="group" aria-label="Lọc theo khoá">
+                    <button
+                      type="button"
+                      aria-pressed={!courseSlug}
+                      className="class-filter"
+                      onClick={() => update({ khoa: undefined })}
+                    >
+                      Tất cả
+                    </button>
+                    {filters.map((filter) => {
+                      const course = courses.find((item) => item.slug === filter.courseSlug)
+                      return (
+                        <button
+                          key={filter.courseSlug}
+                          type="button"
+                          aria-pressed={courseSlug === filter.courseSlug}
+                          className="class-filter"
+                          onClick={() => update({ khoa: filter.courseSlug })}
+                        >
+                          {course?.title ?? filter.courseSlug} ({filter.count})
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <div className="class-feed-list">
+                    {feed.map((entry, index) => (
+                      <Fragment key={entry.slug}>
+                        <JournalCard entry={entry} />
+                        {index === 2 ? <ConsultSuggestionCard /> : null}
+                      </Fragment>
+                    ))}
+                    {feed.length === 0 ? (
+                      <p className="text-center text-[18px]">Chưa có nhật ký cho khoá này.</p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : tab === "photos" ? (
+                <PhotoLibrary onAlbumCourse={onAlbumCourse} />
+              ) : (
+                <ReviewList />
+              )}
+            </div>
+            <ClassSidebar onFilterCourse={(slug) => update({ tab: "feed", khoa: slug })} />
+          </Container>
+        </section>
+      </SitePageShell>
+    </ClassConsultProvider>
   )
 }

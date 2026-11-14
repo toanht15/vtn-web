@@ -54,12 +54,17 @@ function Lightbox({ photos, start, onClose }: { photos: string[]; start: number;
   )
 }
 
-export function PhotoLibrary() {
+export function PhotoLibrary({ onAlbumCourse }: { onAlbumCourse?: (courseSlug: string | undefined) => void }) {
   const [by, setBy] = useState<"course" | "month">("course")
   const [openAlbum, setOpenAlbum] = useState<string | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)
   const albums = photoAlbums(classJournal, by)
   const album = albums.find((item) => item.key === openAlbum)
+
+  // Album theo khoá đang mở → form tư vấn tự điền khoá đó.
+  useEffect(() => {
+    onAlbumCourse?.(album && by === "course" ? album.key : undefined)
+  }, [album, by, onAlbumCourse])
 
   return (
     <div>

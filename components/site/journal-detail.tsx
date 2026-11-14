@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 
-import { JournalCard, formatJournalDate, journalCourseLabel, useClassConsult, courseOf } from "@/components/site/class-journal-feed"
+import { ClassConsultProvider, useClassConsult } from "@/components/site/class-consult"
+import { JournalCard, formatJournalDate, journalCourseLabel, courseOf } from "@/components/site/class-journal-feed"
 import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { SitePageShell } from "@/components/site/site-page-shell"
@@ -11,6 +12,14 @@ import { relatedJournal } from "@/lib/class-journal"
 import { classJournal } from "@/lib/site-data"
 
 export function JournalDetail({ slug }: { slug: string }) {
+  return (
+    <ClassConsultProvider>
+      <JournalDetailBody slug={slug} />
+    </ClassConsultProvider>
+  )
+}
+
+function JournalDetailBody({ slug }: { slug: string }) {
   const consult = useClassConsult()
   const entry = classJournal.find((item) => item.slug === slug)
   if (!entry) return null

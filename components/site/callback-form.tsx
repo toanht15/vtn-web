@@ -21,13 +21,20 @@ type CallbackFormProps = {
   courseLabel?: string
   /** Nguồn của Lead, vd "Khoá học · Form gọi lại · <slug>". */
   source: string
+  /** Tiêu đề khung (mặc định "Đăng ký khoá học"). */
+  title?: string
+  /**
+   * Form Lớp học thực tế: "Khoá học đăng ký" là ô nhập thường (tự điền, khách xoá/gõ tay được)
+   * thay cho nhãn "Khoá: …" cố định.
+   */
+  editableCourse?: boolean
   className?: string
 }
 
 const inputClass =
   "mt-2 h-[50px] w-full rounded-[15px] border border-white bg-transparent px-[18px] text-[18px] text-white outline-none transition hover:bg-white/[0.06] focus-visible:ring-[3px] focus-visible:ring-vtn-secondary aria-[invalid=true]:border-vtn-accent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-vtn-accent"
 
-export function CallbackForm({ courseLabel, source, className }: CallbackFormProps) {
+export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá học", editableCourse = false, className }: CallbackFormProps) {
   const [status, setStatus] = useState<Status>("idle")
   const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({})
   const [handheld, setHandheld] = useState(false)
@@ -41,15 +48,16 @@ export function CallbackForm({ courseLabel, source, className }: CallbackFormPro
     return () => window.clearTimeout(timer)
   }, [status, handheld])
 
-  function check(name: string, phone: string) {
-    return validateLead({ name, phone, course: courseLabel, source })
+  function check(name: string, phone: string, course = courseLabel) {
+    return validateLead({ name, phone, course, source })
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status === "submitting") return
     const form = new FormData(event.currentTarget)
-    const validation = check(String(form.get("name") ?? ""), String(form.get("phone") ?? ""))
+    const course = editableCourse ? String(form.get("course") ?? "") : courseLabel
+    const validation = check(String(form.get("name") ?? ""), String(form.get("phone") ?? ""), course)
     if (!validation.ok) {
       setErrors(validation.errors)
       const first = validation.errors.name ? "name" : "phone"
@@ -80,7 +88,7 @@ export function CallbackForm({ courseLabel, source, className }: CallbackFormPro
 
   return (
     <div className={cn("callback-form rounded-[28px] bg-vtn-primary px-6 py-10 text-white sm:rounded-[40px] sm:px-10 sm:py-14 lg:sticky lg:top-[120px]", className)}>
-      <h2 className="text-center text-[22px] font-black uppercase sm:text-[25px]">Đăng ký khoá học</h2>
+      <h2 className="text-center text-[22px] font-black uppercase sm:text-[25px]">{title}</h2>
 
       {status === "success" ? (
         <div className="consult-modal-done mt-8 flex flex-col items-center gap-3 text-center" role="status" aria-live="polite">
@@ -108,7 +116,7 @@ export function CallbackForm({ courseLabel, source, className }: CallbackFormPro
             Để lại số điện thoại, tư vấn viên gọi lại cho bạn sớm nhất{" "}
             <span className="whitespace-nowrap">(trong giờ hành chính)</span>
           </p>
-          {courseLabel ? (
+          {courseLabel && !editableCourse ? (
             <p className="mx-auto w-fit max-w-full rounded-2xl bg-white/[0.14] px-3.5 py-1.5 text-center text-[14px]">
               Khoá: <strong className="text-vtn-secondary">{courseLabel}</strong>
             </p>
@@ -145,6 +153,12 @@ export function CallbackForm({ courseLabel, source, className }: CallbackFormPro
             />
             {errors.phone ? <p id="cb-phone-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.phone}</p> : null}
           </div>
+          {editableCourse ? (
+            <div>
+              <label htmlFor="cb-course" className="text-[18px] font-bold">Khoá học đăng ký</label>
+              <input id="cb-course" name="course" defaultValue={courseLabel ?? ""} className={inputClass} />
+            </div>
+          ) : null}
           <button
             type="submit"
             disabled={status === "submitting"}

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import { useConsultModal } from "@/components/site/consult-modal"
+import { useClassConsult } from "@/components/site/class-consult"
 import { cohortLabel } from "@/lib/course-catalog"
 import { courses } from "@/lib/site-data"
 import type { ClassJournalEntry } from "@/lib/types"
@@ -22,12 +22,6 @@ export function courseOf(entry: ClassJournalEntry) {
 /** "Văn thư – Lưu trữ · Khóa 37" */
 export function journalCourseLabel(entry: ClassJournalEntry) {
   return `${courseOf(entry)?.title ?? entry.courseSlug} · ${cohortLabel(entry.cohortCode)}`
-}
-
-/** Mở form tư vấn cho một nút trên trang (form riêng của trang ở #109; tạm dùng popup Lead). */
-export function useClassConsult() {
-  const { openModal } = useConsultModal()
-  return (position: string, item?: string, course?: string) => openModal({ course, position, item })
 }
 
 function PhotoGrid({ photos, title }: { photos: string[]; title: string }) {

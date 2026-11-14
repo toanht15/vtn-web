@@ -1927,3 +1927,51 @@ h1, h2, h3 { text-wrap: balance; }
 .review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
 .review-card { padding: 28px; border-radius: 25px; background: #fff; box-shadow: 0 10px 30px rgb(82 70 242 / 0.08); }
 .review-card blockquote { font-size: 18px; line-height: 1.6; }
+
+/* ---- CLASS-03 · cột phải (website) / khối giới thiệu (điện thoại) ---- */
+.class-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 40px; }
+.class-layout .class-feed { margin-inline: 0; }
+.class-sidebar { position: sticky; display: grid; gap: 20px; }
+.class-box { display: grid; gap: 16px; padding: 22px; border-radius: 25px; background: #fff; box-shadow: 0 10px 30px rgb(82 70 242 / 0.08); }
+.class-box-title { font-size: 20px; font-weight: 700; }
+.class-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.class-stats dt { order: 2; font-size: 13px; color: rgb(51 51 51 / 0.7); }
+.class-stats div { display: flex; flex-direction: column; }
+.class-stats dd { font-size: 24px; font-weight: 900; color: var(--color-vtn-primary); }
+.class-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.class-photos img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; }
+.class-profile { display: none; }
+.class-compact { display: none; }
+
+@media (max-width: 1024px) {
+  .class-layout { grid-template-columns: 1fr; }
+  .class-sidebar { display: none; }
+  .class-profile { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; padding: 24px; border-radius: 25px; background: #fff; text-align: center; }
+  .class-avatar { width: 88px; height: 88px; margin-bottom: 14px; padding: 6px; border: 4px solid var(--color-vtn-secondary); border-radius: 999px; background: #fff; }
+  .class-profile .class-stats { width: 100%; }
+  .class-album-row { display: flex; gap: 14px; width: 100%; margin-top: 18px; overflow-x: auto; }
+  .class-album-row button { display: flex; width: 76px; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; }
+  .class-album-row img { width: 64px; height: 64px; border: 2px solid var(--color-vtn-primary); border-radius: 999px; object-fit: cover; }
+  .class-album-row span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .class-compact {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgb(82 70 242 / 0.15);
+    transform: translateY(-110%);
+    transition: transform 250ms ease;
+  }
+  .class-compact img { width: 36px; height: 36px; }
+  .class-compact.is-visible { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .class-compact { transition: none; }
+}
