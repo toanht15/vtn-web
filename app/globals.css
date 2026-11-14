@@ -960,17 +960,33 @@
 
 
 
+  /* NAV · mục menu 44px cao, bo 22px, đệm ngang 24px, 18px Bold; rê chuột nền lime 150ms. */
   .site-nav a {
+    display: inline-flex;
+    align-items: center;
     flex: 0 0 auto;
-    border-radius: 999px;
-    padding: 10px 16px;
+    height: 44px;
+    border-radius: 22px;
+    padding: 0 24px;
     font-size: 18px;
     font-weight: 700;
+    line-height: 1.2;
     color: var(--color-vtn-ink);
     transition:
-      color 260ms var(--ease-soft),
-      background-color 260ms var(--ease-soft),
-      transform 260ms var(--ease-spring);
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  /* 6 mục vẫn nằm 1 hàng ở màn 861–1180px. */
+  @media (min-width: 861px) and (max-width: 1180px) {
+    .site-nav { gap: 6px; }
+    .site-nav a { padding: 0 16px; font-size: 16px; }
+  }
+
+  /* NAV · điện thoại: thanh menu cao 84px (website giữ 140px). */
+  @media (max-width: 860px) {
+    .site-header { height: 84px; }
   }
 
   /* Hover và active dùng chung một hình thức: hộp lime, chữ #333 (spec Navigation). */
@@ -1130,10 +1146,10 @@
   /* Hamburger button — hidden on desktop, visible on mobile */
   .hamburger-btn {
     display: none;
-    height: 40px;
-    width: 40px;
+    height: 44px;
+    width: 44px;
     place-items: center;
-    border-radius: 9999px;
+    border-radius: 12px;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
