@@ -1,0 +1,171 @@
+"use client"
+
+import { useEffect, useRef, useState, type FormEvent } from "react"
+import { Check } from "lucide-react"
+
+import { sendLead } from "@/components/site/consult-modal"
+import { isPhoneOrTablet } from "@/lib/device"
+import { validateLead, type LeadField } from "@/lib/lead"
+import { cn } from "@/lib/utils"
+
+// Form "Gọi lại cho tôi" (COURSE-05) — một cách thu Lead (CONTEXT.md → Lead).
+// Bảng trạng thái ①–⑥ trong docs/feedback-v1.md → COURSE-05 · Sau khi bấm.
+
+const ZALO_URL = "https://zalo.me/0382602840"
+const ZALO_REDIRECT_MS = 1200
+
+type Status = "idle" | "submitting" | "success" | "failed"
+
+type CallbackFormProps = {
+  /** Tên khoá đang xem — hiện trên nhãn "Khoá: …" và ghi vào Lead. */
+  courseLabel?: string
+  /** Nguồn của Lead, vd "Khoá học · Form gọi lại · <slug>". */
+  source: string
+  className?: string
+}
+
+const inputClass =
+  "mt-2 h-[50px] w-full rounded-[15px] border border-white bg-transparent px-[18px] text-[18px] text-white outline-none transition hover:bg-white/[0.06] focus-visible:ring-[3px] focus-visible:ring-vtn-secondary aria-[invalid=true]:border-vtn-accent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-vtn-accent"
+
+export function CallbackForm({ courseLabel, source, className }: CallbackFormProps) {
+  const [status, setStatus] = useState<Status>("idle")
+  const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({})
+  const [handheld, setHandheld] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+
+  // ⑤ Điện thoại & máy tính bảng: tự mở Zalo sau ~1,2 giây.
+  useEffect(() => {
+    if (status !== "success" || !handheld) return
+    const timer = window.setTimeout(() => window.location.assign(ZALO_URL), ZALO_REDIRECT_MS)
+    return () => window.clearTimeout(timer)
+  }, [status, handheld])
+
+  function check(name: string, phone: string) {
+    return validateLead({ name, phone, course: courseLabel, source })
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (status === "submitting") return
+    const form = new FormData(event.currentTarget)
+    const validation = check(String(form.get("name") ?? ""), String(form.get("phone") ?? ""))
+    if (!validation.ok) {
+      setErrors(validation.errors)
+      const first = validation.errors.name ? "name" : "phone"
+      formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
+      return
+    }
+    setErrors({})
+    setStatus("submitting")
+    const saved = await sendLead(validation.lead)
+    if (saved) {
+      setHandheld(isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints ?? 0))
+      formRef.current?.reset()
+    }
+    setStatus(saved ? "success" : "failed")
+  }
+
+  // Rời một ô đã gõ → kiểm tra lại ô đó (dòng nhắc tự mất khi đã đúng).
+  function revalidate(field: LeadField, value: string) {
+    const probe = field === "name" ? check(value, "0900000000") : check("Hợp lệ", value)
+    const message = probe.ok ? undefined : probe.errors[field]
+    if (value || errors[field]) setErrors((current) => ({ ...current, [field]: message }))
+  }
+
+  function again() {
+    setStatus("idle")
+    requestAnimationFrame(() => nameRef.current?.focus())
+  }
+
+  return (
+    <div className={cn("callback-form rounded-[28px] bg-vtn-primary px-6 py-10 text-white sm:rounded-[40px] sm:px-10 sm:py-14 lg:sticky lg:top-[120px]", className)}>
+      <h2 className="text-center text-[22px] font-black uppercase sm:text-[25px]">Đăng ký khoá học</h2>
+
+      {status === "success" ? (
+        <div className="consult-modal-done mt-8 flex flex-col items-center gap-3 text-center" role="status" aria-live="polite">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-vtn-secondary">
+            <Check className="h-7 w-7 text-vtn-primary" strokeWidth={4} aria-hidden="true" />
+          </span>
+          <p className="text-[20px] font-bold text-vtn-secondary">Đã nhận!</p>
+          <p className="text-[17px]">Việt Tinh Nguyên sẽ gọi bạn sớm.</p>
+          {handheld ? <p className="text-[14px] text-white/85">Đang mở Zalo để bạn kết nối với tư vấn viên…</p> : null}
+          <a
+            href={ZALO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex h-[50px] items-center rounded-[26px] bg-vtn-secondary px-7 text-[18px] font-black text-vtn-ink transition hover:-translate-y-0.5 hover:brightness-[.92]"
+          >
+            MỞ ZALO TƯ VẤN
+          </a>
+          <button type="button" className="text-[14px] text-white/85 underline underline-offset-4" onClick={again}>
+            Gửi số khác
+          </button>
+        </div>
+      ) : (
+        <form ref={formRef} className="mt-4 space-y-4" onSubmit={handleSubmit} noValidate>
+          <p className="text-center text-[15px] leading-[1.45] sm:text-[16px]">
+            Để lại số điện thoại, tư vấn viên gọi lại cho bạn sớm nhất{" "}
+            <span className="whitespace-nowrap">(trong giờ hành chính)</span>
+          </p>
+          {courseLabel ? (
+            <p className="mx-auto w-fit max-w-full rounded-2xl bg-white/[0.14] px-3.5 py-1.5 text-center text-[14px]">
+              Khoá: <strong className="text-vtn-secondary">{courseLabel}</strong>
+            </p>
+          ) : null}
+          <div>
+            <label htmlFor="cb-name" className="text-[18px] font-bold">Họ và tên</label>
+            <input
+              ref={nameRef}
+              id="cb-name"
+              name="name"
+              autoComplete="name"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "cb-name-error" : undefined}
+              onBlur={(event) => revalidate("name", event.currentTarget.value)}
+              className={inputClass}
+            />
+            {errors.name ? <p id="cb-name-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.name}</p> : null}
+          </div>
+          <div>
+            <label htmlFor="cb-phone" className="text-[18px] font-bold">Số điện thoại</label>
+            <input
+              id="cb-phone"
+              name="phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? "cb-phone-error" : undefined}
+              onInput={(event) => {
+                event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "")
+              }}
+              onBlur={(event) => revalidate("phone", event.currentTarget.value)}
+              className={inputClass}
+            />
+            {errors.phone ? <p id="cb-phone-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.phone}</p> : null}
+          </div>
+          <button
+            type="submit"
+            disabled={status === "submitting"}
+            className="!mt-7 flex h-[50px] w-full items-center justify-center gap-2 rounded-[26px] bg-vtn-secondary text-[18px] font-black text-vtn-ink transition hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(82,70,242,.28)] hover:brightness-[.92] active:brightness-[.86] disabled:translate-y-0 disabled:opacity-70"
+          >
+            {status === "submitting" ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-vtn-ink/30 border-t-vtn-ink" aria-hidden="true" />
+                ĐANG GỬI…
+              </>
+            ) : (
+              "GỌI LẠI CHO TÔI"
+            )}
+          </button>
+          {status === "failed" ? (
+            <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
+              Gửi chưa được, vui lòng thử lại.
+            </p>
+          ) : null}
+        </form>
+      )}
+    </div>
+  )
+}

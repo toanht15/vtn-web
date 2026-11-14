@@ -1,18 +1,17 @@
 "use client"
 
-import { FormEvent, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
+import { CallbackForm } from "@/components/site/callback-form"
+import { leadSource } from "@/lib/lead"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listedCategories } from "@/lib/course-catalog"
 import { categories, companyInfo, courseHeadbannerSlides, courses } from "@/lib/site-data"
@@ -37,10 +36,8 @@ export default function CoursesPage() {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(
     () => featuredCourse(defaultCategoryId, courses)?.slug ?? null,
   )
-  const [gender, setGender] = useState("Nam")
   const [openInfo, setOpenInfo] = useState(true)
   const [openSyllabus, setOpenSyllabus] = useState(true)
-  const [status, setStatus] = useState("")
   const detailRef = useRef<HTMLElement>(null)
 
   // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002, ADR-0006).
@@ -73,22 +70,10 @@ export default function CoursesPage() {
 
   const related = courses.filter((c) => c.categoryId === categoryId && c.slug !== selectedCourse?.slug)
   const relatedCourses = (related.length ? related : courses.filter((c) => c.slug !== selectedCourse?.slug)).slice(0, 3)
-  const isErrorStatus = status.startsWith("Vui lòng")
 
   function rotateCategory(dir: number) {
     const next = (Math.max(0, categoryIndex) + dir + barCategories.length) % barCategories.length
     selectCategory(barCategories[next].id)
-  }
-
-  function submitForm(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    if (!form.get("name") || !form.get("phone") || !form.get("email")) {
-      setStatus("Vui lòng nhập họ tên, số điện thoại và email.")
-      return
-    }
-    event.currentTarget.reset()
-    setStatus("Đã ghi nhận đăng ký demo. Tư vấn viên sẽ liên hệ trong bản tích hợp thật.")
   }
 
   return (
@@ -207,95 +192,11 @@ export default function CoursesPage() {
               )}
             </article>
 
-            <Card className="primary-panel h-fit rounded-[40px] border-0 p-7 text-white lg:sticky lg:top-6">
-              <h2 className="text-center text-[25px] font-black uppercase">Đăng ký khoá học</h2>
-              <p className="mt-2 text-center text-xs font-semibold leading-5 text-white/68">
-                Các trường có dấu bắt buộc giúp tư vấn viên xác nhận lộ trình nhanh hơn.
-              </p>
-              <form className="mt-5 space-y-4" onSubmit={submitForm} noValidate>
-                <div>
-                  <Label htmlFor="name" className="text-[18px] font-medium text-white">Họ và tên *</Label>
-                  <Input id="name" name="name" required autoComplete="name" aria-invalid={isErrorStatus} className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="ethnicity" className="text-[18px] font-medium text-white">Dân tộc</Label>
-                    <Input id="ethnicity" name="ethnicity" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                  </div>
-                  <div>
-                    <Label className="text-[18px] font-medium text-white">Giới tính</Label>
-                    <div
-                      className="mt-1.5 grid grid-cols-2 rounded-full border border-white/35 p-1"
-                      role="radiogroup"
-                      aria-label="Giới tính"
-                    >
-                      {["Nam", "Nữ"].map((item) => (
-                        <button
-                          type="button"
-                          key={item}
-                          role="radio"
-                          aria-checked={gender === item}
-                          className={cn("rounded-full py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary", gender === item && "bg-vtn-secondary text-vtn-ink")}
-                          onClick={() => setGender(item)}
-                        >
-                          {item}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="birthday" className="text-[18px] font-medium text-white">Ngày tháng năm sinh</Label>
-                    <Input id="birthday" name="birthday" type="date" autoComplete="bday" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                  </div>
-                  <div>
-                    <Label htmlFor="phone" className="text-[18px] font-medium text-white">Số điện thoại *</Label>
-                    <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={isErrorStatus} className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                  </div>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="id-card" className="text-[18px] font-medium text-white">Căn cước công dân</Label>
-                    <Input id="id-card" name="id-card" inputMode="numeric" autoComplete="off" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                  </div>
-                  <div>
-                    <Label htmlFor="issued-date" className="text-[18px] font-medium text-white">Ngày cấp</Label>
-                    <Input id="issued-date" name="issued-date" type="date" className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="email" className="text-[18px] font-medium text-white">Email *</Label>
-                  <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" required aria-invalid={isErrorStatus} className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary" />
-                </div>
-                <div>
-                  <Label htmlFor="interest" className="text-[18px] font-medium text-white">
-                    Khoá học quan tâm
-                  </Label>
-                  {/* Auto-fill theo khoá đang xem; người dùng vẫn sửa được. */}
-                  <Input
-                    id="interest"
-                    name="interest"
-                    key={selectedCourse?.slug}
-                    defaultValue={selectedCourse?.title ?? ""}
-                    placeholder="Ghi rõ nhu cầu của bạn"
-                    className="mt-1.5 h-[50px] rounded-[15px] border-transparent bg-white text-vtn-ink placeholder:text-vtn-ink/50 focus-visible:ring-2 focus-visible:ring-vtn-secondary"
-                  />
-                </div>
-                <Button className="h-[50px] w-full rounded-[26px] bg-vtn-secondary text-[18px] font-black text-vtn-ink hover:bg-vtn-secondary-deep">
-                  GỬI ĐĂNG KÝ
-                </Button>
-                {status ? (
-                  <p
-                    className={cn("status-message", isErrorStatus ? "status-message-error" : "status-message-success")}
-                    role="status"
-                    aria-live="polite"
-                  >
-                    {status}
-                  </p>
-                ) : null}
-              </form>
-            </Card>
+            <CallbackForm
+              key={selectedCourse?.slug ?? categoryId}
+              courseLabel={selectedCourse ? courseDisplayTitle(selectedCourse, today) : undefined}
+              source={leadSource("/khoa-hoc", "Form gọi lại", selectedCourse?.slug)}
+            />
           </div>
         </Container>
       </section>
