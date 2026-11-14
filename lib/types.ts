@@ -77,6 +77,42 @@ export type BlogPost = {
   hashtags?: string[]
 }
 
+// ---- Lớp học thực tế (CONTEXT.md → Nhật ký lớp học) ----
+
+export type ClassJournalType = "Khai giảng" | "Bế giảng" | "Trao chứng chỉ" | "Buổi học"
+
+export type ClassJournalEntry = {
+  slug: string
+  type: ClassJournalType
+  /** → Course.slug */
+  courseSlug: string
+  /** → Cohort.code của khoá đó (kể cả đợt đã qua). */
+  cohortCode: string
+  /** ISO YYYY-MM-DD */
+  date: string
+  place: string
+  /** Hình thức học, vd "Trực tuyến qua Google Meet". */
+  mode: string
+  students: number
+  certificate: string
+  title: string
+  /** Markdown */
+  body: string
+  photos: string[]
+}
+
+/** Cảm nhận học viên — chỉ hiển thị khi học viên đã đồng ý (consent). */
+export type StudentReview = {
+  /** Tên viết tắt, vd "Chị N.T.H" */
+  name: string
+  job: string
+  courseSlug: string
+  cohortCode: string
+  date: string
+  text: string
+  consent: boolean
+}
+
 // ---- Dùng chung ----
 
 export type CompanyInfo = {

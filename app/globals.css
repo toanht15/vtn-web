@@ -1849,3 +1849,49 @@ h1, h2, h3 { text-wrap: balance; }
   .about-story-track { flex-direction: column; transform: none; }
   .about-story-frame { flex-basis: auto; width: 100%; max-width: 560px; }
 }
+
+/* ---- CLASS-01 / CLASS-02 · Lớp học thực tế ---- */
+.class-intro { padding-top: 64px; text-align: center; font-size: 18px; line-height: 1.5; }
+/* Ghim dưới Ô tìm kiếm đang nổi ở đầu trang (16 + 73 + 12px); điện thoại thanh tìm kiếm ở đáy. */
+.class-tabs { position: sticky; top: 101px; z-index: 25; display: flex; justify-content: center; gap: 8px; margin-top: 40px; padding: 10px 16px; background: rgb(240 239 255 / 0.94); backdrop-filter: blur(8px); overflow-x: auto; }
+.class-tab { flex: 0 0 auto; height: 44px; padding: 0 22px; border-radius: 22px; font-size: 18px; font-weight: 700; color: var(--color-vtn-ink); transition: background-color 150ms ease, color 150ms ease; }
+.class-tab:hover { color: var(--color-vtn-primary); }
+.class-tab.is-active { background: var(--color-vtn-primary); color: #fff; }
+.class-feed { max-width: 760px; margin-inline: auto; }
+.class-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.class-filter { flex: 0 0 auto; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--color-vtn-primary); font-size: 15px; font-weight: 700; color: var(--color-vtn-primary); }
+.class-filter[aria-pressed="true"] { background: var(--color-vtn-primary); color: #fff; }
+.class-feed-list { display: grid; gap: 24px; margin-top: 24px; }
+
+.journal-card { padding: 24px; border-radius: 25px; background: #fff; box-shadow: 0 10px 30px rgb(82 70 242 / 0.08); }
+.journal-card-head { display: flex; align-items: center; gap: 12px; }
+.journal-card-head img { width: 44px; height: 44px; }
+.journal-type { font-weight: 700; color: var(--color-vtn-primary); }
+.journal-card-title { margin-top: 16px; font-size: 22px; font-weight: 700; line-height: 1.3; }
+.journal-card-title a:hover { color: var(--color-vtn-primary); }
+.journal-card-excerpt { margin-top: 8px; font-size: 17px; line-height: 1.6; }
+.journal-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; font-size: 15px; }
+.journal-facts dt { font-size: 13px; color: rgb(51 51 51 / 0.7); }
+.journal-facts dd { font-weight: 700; }
+.journal-photos { display: grid; gap: 6px; margin-top: 16px; overflow: hidden; border-radius: 18px; }
+.journal-photos-1 { grid-template-columns: 1fr; }
+.journal-photos-2 { grid-template-columns: 1fr 1fr; }
+.journal-photos-3, .journal-photos-4 { grid-template-columns: 1fr 1fr; }
+.journal-photos-3 .journal-photo:first-child { grid-row: span 2; }
+.journal-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.journal-photos-3 .journal-photo:first-child { aspect-ratio: auto; }
+.journal-photo img { width: 100%; height: 100%; object-fit: cover; }
+.journal-photo span { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.45); font-size: 28px; font-weight: 700; color: #fff; }
+.journal-card-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.journal-btn { display: inline-flex; height: 44px; align-items: center; justify-content: center; padding: 0 20px; border-radius: 22px; background: var(--color-vtn-primary); font-size: 16px; font-weight: 700; color: #fff; transition: transform 150ms ease, filter 150ms ease; }
+.journal-btn:hover { transform: translateY(-2px); filter: brightness(0.92); }
+.journal-btn-ghost { border: 1px solid var(--color-vtn-primary); background: transparent; color: var(--color-vtn-primary); }
+.journal-suggest { padding: 28px; border-radius: 25px; background: var(--color-vtn-secondary); color: var(--color-vtn-ink); text-align: center; }
+
+@media (max-width: 860px) {
+  .class-intro { padding-top: 48px; font-size: 15px; }
+  .class-tabs { top: 0; justify-content: flex-start; }
+  .class-tab { font-size: 16px; padding: 0 16px; }
+  .journal-card { padding: 18px; }
+  .journal-facts { grid-template-columns: 1fr; }
+}

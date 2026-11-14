@@ -5,6 +5,7 @@ export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/" },
   { label: "Khoá học", href: "/khoa-hoc" },
   { label: "Blog", href: "/blog" },
+  { label: "Lớp học thực tế", href: "/lop-hoc-thuc-te" },
   { label: "Liên hệ", href: "/lien-he" },
   { label: "Giới thiệu", href: "/gioi-thieu" },
 ]
@@ -43,6 +44,16 @@ export const contactHeadbannerSlides: HeadbannerSlide[] = [
     id: "lien-he",
     image: "/contact/banner-contact01-headbanner.jpg",
     mobileImage: "/contact/bannermobile-contact01-headbanner.jpg",
+    alt: "",
+  },
+]
+
+// Headbanner trang Lớp học thực tế (CLASS-01).
+export const classHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "lop-hoc-thuc-te",
+    image: "/class/banner-libary01-headbanner.jpg",
+    mobileImage: "/class/bannermobile-libary01-headbanner.jpg",
     alt: "",
   },
 ]

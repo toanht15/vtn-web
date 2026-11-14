@@ -4,3 +4,4 @@
 export * from "@/lib/data/courses"
 export * from "@/lib/data/blog"
 export * from "@/lib/data/site"
+export * from "@/lib/data/class-journal"

@@ -1,0 +1,116 @@
+"use client"
+
+import { Fragment, useEffect, useState } from "react"
+
+import { ConsultSuggestionCard, JournalCard } from "@/components/site/class-journal-feed"
+import { Container } from "@/components/site/container"
+import { PageBanner } from "@/components/site/page-banner"
+import { SitePageShell } from "@/components/site/site-page-shell"
+import { journalCourseFilters, journalFeed } from "@/lib/class-journal"
+import { classHeadbannerSlides, classJournal, courses } from "@/lib/site-data"
+import { cn } from "@/lib/utils"
+
+// /lop-hoc-thuc-te — CLASS-01, CLASS-02 (Bảng tin). Tab Thư viện ảnh / Cảm nhận: #108.
+
+type Tab = "feed" | "photos" | "reviews"
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "feed", label: "Bảng tin" },
+  { id: "photos", label: "Thư viện ảnh" },
+  { id: "reviews", label: "Cảm nhận học viên" },
+]
+
+export default function ClassJournalPage() {
+  const [tab, setTab] = useState<Tab>("feed")
+  const [courseSlug, setCourseSlug] = useState<string | undefined>(undefined)
+
+  // Trạng thái tab/bộ lọc đọc từ URL (?tab=…&khoa=…) để chia sẻ được.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const fromUrl = params.get("tab") as Tab | null
+    const khoa = params.get("khoa") ?? undefined
+    requestAnimationFrame(() => {
+      if (fromUrl && TABS.some((item) => item.id === fromUrl)) setTab(fromUrl)
+      if (khoa) setCourseSlug(khoa)
+    })
+  }, [])
+
+  function update(next: { tab?: Tab; khoa?: string }) {
+    const nextTab = next.tab ?? tab
+    const nextCourse = "khoa" in next ? next.khoa : courseSlug
+    setTab(nextTab)
+    setCourseSlug(nextCourse)
+    const params = new URLSearchParams()
+    if (nextTab !== "feed") params.set("tab", nextTab)
+    if (nextCourse) params.set("khoa", nextCourse)
+    window.history.replaceState(null, "", `/lop-hoc-thuc-te${params.size ? `?${params}` : ""}`)
+  }
+
+  const feed = journalFeed(classJournal, courseSlug)
+  const filters = journalCourseFilters(classJournal)
+
+  return (
+    <SitePageShell>
+      <PageBanner slides={classHeadbannerSlides} title="Lớp học thực tế" />
+
+      <Container className="class-intro">
+        <p className="font-bold">Nhật ký các lớp học của Việt Tinh Nguyên:</p>
+        <p>Hình ảnh buổi học, lễ khai giảng - bế giảng, trao chứng chỉ và cảm nhận thật của học viên</p>
+      </Container>
+
+      <div className="class-tabs" role="tablist" aria-label="Lớp học thực tế">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            className={cn("class-tab", tab === item.id && "is-active")}
+            onClick={() => update({ tab: item.id })}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <section className="vtn-section">
+        <Container>
+          {tab === "feed" ? (
+            <div className="class-feed">
+              <div className="class-filters no-scrollbar" role="group" aria-label="Lọc theo khoá">
+                <button type="button" aria-pressed={!courseSlug} className="class-filter" onClick={() => update({ khoa: undefined })}>
+                  Tất cả
+                </button>
+                {filters.map((filter) => {
+                  const course = courses.find((item) => item.slug === filter.courseSlug)
+                  return (
+                    <button
+                      key={filter.courseSlug}
+                      type="button"
+                      aria-pressed={courseSlug === filter.courseSlug}
+                      className="class-filter"
+                      onClick={() => update({ khoa: filter.courseSlug })}
+                    >
+                      {course?.title ?? filter.courseSlug} ({filter.count})
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="class-feed-list">
+                {feed.map((entry, index) => (
+                  <Fragment key={entry.slug}>
+                    <JournalCard entry={entry} />
+                    {index === 2 ? <ConsultSuggestionCard /> : null}
+                  </Fragment>
+                ))}
+                {feed.length === 0 ? <p className="text-center text-[18px]">Chưa có nhật ký cho khoá này.</p> : null}
+              </div>
+            </div>
+          ) : (
+            <p className="py-10 text-center text-[18px] text-vtn-ink/70">Nội dung đang được cập nhật.</p>
+          )}
+        </Container>
+      </section>
+    </SitePageShell>
+  )
+}
