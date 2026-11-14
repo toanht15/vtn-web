@@ -91,7 +91,7 @@ export function CourseExplorer() {
               className="course-explorer-cat"
               onClick={() => setPickedCategoryId(item.id)}
             >
-              {item.label}
+              <span>{item.shortLabel ?? item.label}</span>
             </button>
           ))}
         </div>
@@ -105,7 +105,7 @@ export function CourseExplorer() {
         <article className="course-explorer-card" aria-live="polite">
           <div className="course-explorer-body">
             <h3 className="text-[25px] font-black leading-tight">{vnNoBreak(courseDisplayTitle(course, today))}</h3>
-            <div className="mt-5 space-y-2 text-[18px] leading-[1.5] text-white/90">
+            <div className="course-explorer-info">
               <Markdown source={course.instructors} className="space-y-1" />
               {cohort ? (
                 <p>

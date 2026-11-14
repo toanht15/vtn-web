@@ -21,7 +21,7 @@ export default function ContactPage() {
       <section className="vtn-section-lead">
         <h2 className="section-title">Câu hỏi thường gặp</h2>
         <Container className="mt-[70px]">
-          <Accordion type="single" collapsible className="mx-auto max-w-[780px] space-y-4">
+          <Accordion type="single" collapsible className="faq-list mx-auto flex max-w-[786px] flex-col">
             {faqs.map((faq, index) => (
               <AccordionItem key={faq.question} value={`item-${index}`} className="faq-item">
                 <AccordionTrigger className="faq-trigger">
@@ -37,7 +37,7 @@ export default function ContactPage() {
       {/* CONTACT-03 · Thông tin liên hệ */}
       <section className="vtn-section">
         <h2 className="section-title">Thông tin liên hệ</h2>
-        <Container className="mt-[70px]">
+        <Container className="mt-[60px]">
           <div className="contact-box">
             <iframe
               src={MAP_SRC}
@@ -47,16 +47,28 @@ export default function ContactPage() {
               referrerPolicy="no-referrer-when-downgrade"
             />
             <div className="contact-info">
-              <h3 className="text-center text-[36px] font-bold leading-tight max-[860px]:text-[28px]">Tại TP. HCM</h3>
+              <h3>Tại TP. HCM</h3>
               <p>
-                <strong>Trụ sở chính:</strong> {HEAD_OFFICE}
+                <strong>Trụ sở chính:</strong>
+                <br />
+                {HEAD_OFFICE}
               </p>
-              <p>
-                <strong>Nhận hồ sơ online:</strong> Block B - Tầng 16, Luxcity, 528 Huỳnh Tấn Phát, Phường Tân Thuận,
-                TP. Hồ Chí Minh
+              <p className="mt-[10px]">
+                Thời gian làm việc: từ thứ 2 đến thứ 6 (trừ thứ 7, Chủ nhật và các ngày lễ) | Từ 9:00 - 12:00 sáng đến
+                13:30 - 17:30
               </p>
-              <p className="text-white/85">Lưu ý: nộp hồ sơ trực tiếp tại Trụ sở chính.</p>
-              <p>
+              <small>
+                Lưu ý: Khi đến trực tiếp Trụ sở chính vui lòng mặc trang phục lịch sự và gọi trước tư vấn viên hỗ trợ.
+              </small>
+              <p className="mt-10">
+                <strong>Nhận hồ sơ online:</strong>
+                <br />
+                Block B - Tầng 16, Luxcity, 528 Huỳnh Tấn Phát, Phường Tân Thuận, TP. Hồ Chí Minh
+              </p>
+              <small>
+                Lưu ý: Nộp hồ sơ trực tiếp vui lòng đến Trụ sở chính, không nhận hồ sơ trực tiếp tại địa chỉ này.
+              </small>
+              <p className="mt-10">
                 <strong>Hotline:</strong> <a href="tel:0382602840">038.260.2840</a> (Phòng Đào tạo)
               </p>
             </div>

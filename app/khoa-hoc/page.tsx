@@ -102,27 +102,19 @@ export default function CoursesPage() {
         <Container>
           <h2 className="section-title text-center">Danh mục khoá học</h2>
 
-          <div ref={categoryBarRef} className="selector-bar selector-bar-category mt-8">
-            <button className="selector-arrow" onClick={() => rotateCategory(-1)} aria-label="Danh mục trước">
+          <div ref={categoryBarRef} className="catbar">
+            <button className="catbar-arrow" onClick={() => rotateCategory(-1)} aria-label="Danh mục trước">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
             </button>
-            <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto scroll-smooth">
+            <div className="catbar-viewport no-scrollbar">
               {barCategories.map((item) => (
-                <button
-                  key={item.id}
-                  aria-pressed={categoryId === item.id}
-                  className={cn(
-                    "shrink-0 rounded-[25px] px-5 py-3 text-[18px] font-bold transition-colors duration-150 hover:text-vtn-secondary",
-                    categoryId === item.id ? "text-vtn-secondary" : "text-white",
-                  )}
-                  onClick={() => selectCategory(item.id)}
-                >
-                  {item.label}
+                <button key={item.id} aria-pressed={categoryId === item.id} className="catbar-item" onClick={() => selectCategory(item.id)}>
+                  <span>{item.shortLabel ?? item.label}</span>
                 </button>
               ))}
             </div>
-            <button className="selector-arrow" onClick={() => rotateCategory(1)} aria-label="Danh mục tiếp theo">
+            <button className="catbar-arrow" onClick={() => rotateCategory(1)} aria-label="Danh mục tiếp theo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" />
             </button>
@@ -131,31 +123,30 @@ export default function CoursesPage() {
       </section>
 
       {/* COURSE-04 · Chi tiết khoá học + COURSE-05 · Form gọi lại */}
-      <section ref={detailRef} className="scroll-mt-24 pb-14 pt-[60px]">
+      <section ref={detailRef} className="scroll-mt-24 pb-14">
         <Container>
           {selectedCourse ? (
-            <div className="aspect-[3/1] w-full overflow-hidden rounded-[25px] max-[600px]:aspect-[4/3]">
+            <div className="aspect-[3/1] w-full overflow-hidden max-[600px]:aspect-[2/1]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={selectedCourse.image} alt={selectedCourse.title} className="h-full w-full object-cover" />
             </div>
           ) : null}
-          <div className="mt-10 grid gap-10 lg:grid-cols-[6fr_5fr] lg:items-start">
+          <div className="course-detail-grid">
             <article className="min-w-0 text-[18px] leading-[1.6] text-vtn-ink">
               {selectedCourse ? (
                 <>
-                  <h2 className="break-words text-[25px] font-bold leading-tight [overflow-wrap:anywhere]">
+                  <h2 className="line-clamp-3 break-words text-[25px] font-bold leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere]">
                     {vnNoBreak(
                       courseDisplayTitle(selectedCourse, today) +
                         (selectedCohort ? ` – Dự kiến khai giảng ${formatDate(selectedCohort.startDate)}` : ""),
                     )}
                   </h2>
-                  <div className="mt-5 space-y-1">
-                    <Markdown source={selectedCourse.instructors} className="space-y-1" />
+                  <div className="course-detail-meta">
+                    <Markdown source={selectedCourse.instructors} />
                     {selectedCohort ? (
-                      <>
-                        <p><strong>Số buổi học:</strong> {selectedCohort.sessionCount} buổi</p>
-                        <p><strong>Thời gian học:</strong> {selectedCohort.schedule}</p>
-                      </>
+                      <p>
+                        <strong>Số buổi học:</strong> {selectedCohort.sessionCount} buổi
+                      </p>
                     ) : null}
                   </div>
 
@@ -283,7 +274,7 @@ function CourseSection({ title, id, children }: { title: string; id: string; chi
     <div className="mt-8">
       <button
         type="button"
-        className="inline-flex h-[50px] items-center gap-3 rounded-[16px] border border-vtn-primary px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+        className="course-pill inline-flex h-[50px] items-center gap-3 rounded-[16px] border-2 border-vtn-primary px-[18px] text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}

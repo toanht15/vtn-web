@@ -37,13 +37,20 @@ export function BlogHeader({ activeCategoryId, title, onSelectCategory }: BlogHe
       <nav className="blog-crumbs vtn-section-lead" aria-label="Chuyên mục blog">
         <div className="blog-crumbs-path">
           <Link href="/" aria-label="Trang chủ" className="blog-crumbs-home">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor" />
-            </svg>
-            <span className="blog-crumbs-home-label">Trang chủ</span>
+            <span className="blog-crumbs-ic">
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+                <path d="M4 11.5 12 4.5l8 7V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+            </span>
           </Link>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          <Link href="/blog" onClick={() => onSelectCategory?.("all")}>Blog</Link>
+          <Link href="/blog" className={cn("blog-crumbs-cat", !activeCategoryId || activeCategoryId === "all" ? "is-active" : undefined)} onClick={() => onSelectCategory?.("all")}>
+            <span className="blog-crumbs-ic">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/blog/paper.svg" alt="" aria-hidden="true" />
+            </span>
+            Blog
+          </Link>
           <ChevronRight className="blog-crumbs-sep h-4 w-4" aria-hidden="true" />
         </div>
         <ul className="blog-crumbs-cats no-scrollbar">
@@ -61,8 +68,10 @@ export function BlogHeader({ activeCategoryId, title, onSelectCategory }: BlogHe
                   window.history.replaceState(null, "", `/blog?cat=${category.id}`)
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={CATEGORY_ICONS[category.id]} alt="" aria-hidden="true" />
+                <span className="blog-crumbs-ic">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={CATEGORY_ICONS[category.id]} alt="" aria-hidden="true" />
+                </span>
                 {category.label}
               </Link>
             </li>

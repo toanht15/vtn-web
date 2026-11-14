@@ -54,7 +54,7 @@ export default function BlogPage() {
 
       <section className="vtn-section">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_386px] lg:items-start">
+          <div className="blog-layout">
             <div className="min-w-0">
               <h1 className="section-title !mx-0 !max-w-none !text-left max-sm:!text-center">Blog</h1>
               {tag ? (
@@ -69,7 +69,7 @@ export default function BlogPage() {
               ) : null}
 
               {featured ? (
-                <Link href={`/blog/${featured.slug}`} className="blog-featured mt-[70px] block">
+                <Link href={`/blog/${featured.slug}`} className="blog-featured block">
                   <div className="blog-featured-media">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={featured.image} alt="" aria-hidden="true" />
@@ -82,7 +82,7 @@ export default function BlogPage() {
               )}
 
               {listed.length ? (
-                <CardRail label="Danh sách bài viết" className="blog-list mt-12 [--rail-cols:2] md:[--rail-cols:3]">
+                <CardRail label="Danh sách bài viết" className="blog-list">
                   {listed.map((post) => (
                     <BlogCard key={post.slug} post={post} />
                   ))}
@@ -90,7 +90,7 @@ export default function BlogPage() {
               ) : null}
 
               {canLoadMore ? (
-                <div className="mt-10 text-center max-[860px]:hidden">
+                <div className="mt-10 text-center">
                   <button
                     type="button"
                     className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white transition hover:-translate-y-0.5 hover:brightness-[.92]"

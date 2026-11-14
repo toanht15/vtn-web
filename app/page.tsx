@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import Link from "next/link"
 
 import { Container } from "@/components/site/container"
 import { SitePageShell } from "@/components/site/site-page-shell"
@@ -93,7 +94,12 @@ export default function HomePage() {
       {/* HOME-04 · Khám phá các khoá học */}
       <section className="vtn-section relative">
         <h2 className="section-title">Khám phá các khoá học</h2>
-        <Container className="mt-12">
+        <p className="section-intro">
+          Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ ngắn hạn
+          <br />
+          được cung cấp từ nhiều trường đại học, cao đẳng uy tín
+        </p>
+        <Container className="mt-14">
           <CourseExplorer />
         </Container>
       </section>
@@ -101,15 +107,15 @@ export default function HomePage() {
       {/* HOME-05 · Hôm nay có gì mới? */}
       <section className="vtn-section relative">
         <h2 className="section-title">Hôm nay có gì mới?</h2>
-        <div className="news-tabs no-scrollbar mt-[70px] px-4" role="group" aria-label="Lọc tin">
+        <div className="news-tabs no-scrollbar px-4" role="group" aria-label="Lọc tin">
           {HOME_NEWS_TABS.map((tab, index) => (
             <button key={tab.id} type="button" aria-pressed={newsTab === index} className="news-tab" onClick={() => setNewsTab(index)}>
               {tab.label}
             </button>
           ))}
         </div>
-        <Container className="mt-10">
-          <CardRail label="Tin mới">
+        <Container className="mt-[54px]">
+          <CardRail label="Tin mới" className="news-rail">
             {filteredNews.slice(0, 6).map((post) => (
               <button key={post.slug} type="button" className="news-card" onClick={() => setSelectedPost(post)} aria-label={`Đọc bài: ${post.title}`}>
                 <div className="news-card-media">
@@ -127,13 +133,18 @@ export default function HomePage() {
               </button>
             ))}
           </CardRail>
+          <div className="mt-[50px] text-center">
+            <Link href="/blog" className="inline-flex h-[44px] items-center rounded-[22px] bg-vtn-primary px-7 text-[16px] font-black text-white transition hover:-translate-y-0.5 hover:brightness-[.92]">
+              Xem thêm
+            </Link>
+          </div>
         </Container>
       </section>
 
       {/* HOME-06 · Ưu đãi hot, đăng ký ngay! */}
       <section className="vtn-section relative">
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
-        <Container className="mt-[70px]">
+        <Container className="mt-[62px]">
           <CardRail label="Ưu đãi hot">
             {hotOffers.slice(0, 3).map((offer) => (
               <button key={offer.slug} type="button" className="offer-tile" onClick={() => setSelectedPost(offer)} aria-label={`Mở ưu đãi: ${offer.title}`}>
@@ -163,7 +174,7 @@ export default function HomePage() {
         <Container className="mt-[70px]">
           <StatsBand stats={stats} />
         </Container>
-        <Container className="mt-[120px] max-[1240px]:mt-[90px] max-[860px]:mt-[70px]">
+        <Container className="mt-[72px]">
           <RecentClasses />
         </Container>
       </section>
@@ -171,10 +182,6 @@ export default function HomePage() {
       {/* HOME-09 · Đăng ký dễ dàng, học tập an tâm */}
       <section className="vtn-section overflow-hidden">
         <h2 className="section-title">Đăng ký dễ dàng, học tập an tâm</h2>
-        <p className="section-sub">
-          Tám bước rõ ràng từ lúc tư vấn đến khi cầm chứng chỉ trên tay — bạn
-          luôn biết mình đang ở đâu trên lộ trình
-        </p>
         <div className="mt-[70px]">
           <StepsCarousel steps={learningSteps} />
         </div>

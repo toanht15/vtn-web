@@ -13,21 +13,23 @@ import { cn } from "@/lib/utils"
 
 /** Số liệu chờ VTN cung cấp (#97) — hiển thị giá trị tạm có đánh dấu, không bịa số. */
 const STATS = [
-  { label: "Lớp đã mở", value: null },
-  { label: "Học viên", value: null },
-  { label: "Chứng chỉ đã trao", value: null },
+  { label: "lớp đã tổ chức", short: "lớp" },
+  { label: "học viên", short: "học viên" },
+  { label: "khoá học", short: "khoá học" },
 ] as const
 
-function Stats() {
+const BIO = "Đơn vị tuyển sinh & tổ chức các khoá bồi dưỡng, cấp chứng chỉ nghề nghiệp cùng các trường đại học, học viện đối tác."
+
+function Stats({ short = false }: { short?: boolean }) {
   return (
-    <dl className="class-stats">
+    <ul className="class-stats">
       {STATS.map((stat) => (
-        <div key={stat.label}>
-          <dt>{stat.label}</dt>
-          <dd title="Số liệu đang chờ Việt Tinh Nguyên cập nhật">{stat.value ?? "…"}</dd>
-        </div>
+        <li key={stat.label}>
+          <b title="Số liệu đang chờ Việt Tinh Nguyên cập nhật">[số]</b>
+          <span>{short ? stat.short : stat.label}</span>
+        </li>
       ))}
-    </dl>
+    </ul>
   )
 }
 
@@ -53,7 +55,7 @@ function useTwoWayTop<T extends HTMLElement>() {
 }
 
 /** Cột phải (website). */
-export function ClassSidebar({ onFilterCourse }: { onFilterCourse: (slug: string) => void }) {
+export function ClassSidebar({ onFilterCourse, onOpenLibrary }: { onFilterCourse: (slug: string) => void; onOpenLibrary: () => void }) {
   const consult = useClassConsult()
   const { ref, top } = useTwoWayTop<HTMLElement>()
   const feed = journalFeed(classJournal)
@@ -63,19 +65,17 @@ export function ClassSidebar({ onFilterCourse }: { onFilterCourse: (slug: string
   return (
     <aside ref={ref} className="class-sidebar" style={{ top }} aria-label="Giới thiệu Việt Tinh Nguyên">
       <div className="class-box">
-        <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" className="h-12 w-12" />
-          <p className="text-[18px] font-bold">Việt Tinh Nguyên</p>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/navigation/logo-nav.svg" alt="Việt Tinh Nguyên" width={175} height={32} className="h-8 w-auto self-start" />
+        <p className="class-box-bio">{BIO}</p>
         <Stats />
-        <button type="button" className="journal-btn w-full" onClick={() => consult("Cột phải", "Giới thiệu VTN")}>
+        <button type="button" className="class-box-cta" onClick={() => consult("Cột phải", "Giới thiệu VTN")}>
           NHẬN TƯ VẤN NGAY
         </button>
       </div>
 
       <div className="class-box">
-        <h2 className="class-box-title">Ảnh mới</h2>
+        <h3 className="class-box-title">Ảnh mới</h3>
         <ul className="class-photos">
           {recentPhotos.map((photo, index) => (
             <li key={photo.src + index}>
@@ -86,14 +86,17 @@ export function ClassSidebar({ onFilterCourse }: { onFilterCourse: (slug: string
             </li>
           ))}
         </ul>
+        <button type="button" className="class-box-link" onClick={onOpenLibrary}>
+          Xem thư viện ảnh ›
+        </button>
       </div>
 
       <div className="class-box">
-        <h2 className="class-box-title">Khoá học có lớp gần đây</h2>
-        <ul className="grid gap-2">
+        <h3 className="class-box-title">Khoá học có lớp gần đây</h3>
+        <ul className="class-courses">
           {recentCourses.map((slug) => (
             <li key={slug}>
-              <button type="button" className="text-left text-[16px] font-bold text-vtn-primary hover:underline" onClick={() => onFilterCourse(slug)}>
+              <button type="button" onClick={() => onFilterCourse(slug)}>
                 {courseTitle(slug)}
               </button>
             </li>
@@ -128,17 +131,21 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
   return (
     <>
       <div ref={ref} className="class-profile">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" className="class-avatar" />
-        <Stats />
-        <p className="mt-3 text-[20px] font-bold">Việt Tinh Nguyên</p>
-        <p className="text-[15px] text-vtn-ink/80">Nhật ký các lớp học: khai giảng, bế giảng, trao chứng chỉ và cảm nhận học viên.</p>
-        <div className="mt-4 flex gap-3">
-          <button type="button" className="journal-btn flex-1" onClick={() => consult("Khối giới thiệu (điện thoại)", "Giới thiệu VTN")}>
-            Nhận tư vấn
+        <div className="class-profile-top">
+          <span className="class-avatar">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
+          </span>
+          <Stats short />
+        </div>
+        <b className="class-profile-name">Việt Tinh Nguyên</b>
+        <p className="class-profile-bio">{BIO.replace("Đơn vị tuyển sinh", "Tuyển sinh")}</p>
+        <div className="class-profile-btns">
+          <button type="button" className="class-profile-btn" onClick={() => consult("Khối giới thiệu đầu trang (mobile)", "Giới thiệu VTN")}>
+            NHẬN TƯ VẤN
           </button>
-          <Link href="/khoa-hoc" className="journal-btn journal-btn-ghost flex-1">
-            Xem khoá học
+          <Link href="/khoa-hoc" className="class-profile-btn is-lime">
+            XEM KHOÁ HỌC
           </Link>
         </div>
         <ul className="class-album-row no-scrollbar">
@@ -155,7 +162,7 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
       </div>
       <div className={cn("class-compact", compact && "is-visible")} aria-hidden={!compact}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" />
+        <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
         <span className="flex-1 font-bold">Việt Tinh Nguyên</span>
         <button type="button" className="journal-btn h-9 px-4 text-[14px]" tabIndex={compact ? 0 : -1} onClick={() => consult("Thanh thu gọn", "Giới thiệu VTN")}>
           NHẬN TƯ VẤN

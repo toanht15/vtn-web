@@ -8,6 +8,8 @@ export type NavItem = {
 export type Category = {
   id: string
   label: string
+  /** Tên ngắn chia dòng sẵn ("\n") cho thanh/cột danh mục, vd "Văn thư\nlưu trữ". */
+  shortLabel?: string
   /** false = không hiện trên thanh danh mục (khoá vẫn tìm được qua Ô tìm kiếm). */
   listed?: boolean
 }

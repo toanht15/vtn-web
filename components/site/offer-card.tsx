@@ -15,7 +15,7 @@ export function OfferCard({ title, imageUrl, tooltipTitle, iconSrc = "/home/arro
   return (
     <Card
       className={cn(
-        "group flex h-full min-h-[316px] flex-col overflow-hidden rounded-[18px] border-vtn-primary/10 bg-white/95 transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-vtn-primary/30 hover:shadow-[0_14px_32px_rgba(82,70,242,.14)]",
+        "group flex aspect-square h-full flex-col overflow-hidden rounded-[18px] border-0 bg-vtn-primary transition-[box-shadow,transform] duration-200 hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(82,70,242,.35)]",
         onClick && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className,
       )}
@@ -45,14 +45,14 @@ export function OfferCard({ title, imageUrl, tooltipTitle, iconSrc = "/home/arro
       ) : (
         <div className="placeholder-block h-52 shrink-0" />
       )}
-      <div className="primary-panel flex flex-1 items-center gap-3 p-4 text-white">
-        <h3 className="line-clamp-3 min-h-[54px] flex-1 text-[18px] font-bold leading-snug">{title}</h3>
+      <div className="flex flex-1 flex-col bg-vtn-primary px-[26px] pb-[14px] pl-[30px] pt-[22px] text-white">
+        <h3 className="line-clamp-2 text-[18px] font-black leading-[1.2]">{title}</h3>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={iconSrc}
           alt=""
           aria-hidden="true"
-          className="h-[30px] w-[30px] shrink-0 transition group-hover:translate-x-0.5"
+          className="mt-auto h-[30px] w-[30px] self-end transition group-hover:translate-x-1"
         />
       </div>
     </Card>
