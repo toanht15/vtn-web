@@ -90,7 +90,7 @@ export default function BlogPage() {
               ) : null}
 
               {canLoadMore ? (
-                <div className="mt-10 text-center max-[860px]:hidden">
+                <div className="mt-10 text-center">
                   <button
                     type="button"
                     className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white transition hover:-translate-y-0.5 hover:brightness-[.92]"

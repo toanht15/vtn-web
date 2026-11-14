@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 
+import { CardRail } from "@/components/site/card-rail"
 import type { BlogPost } from "@/lib/types"
 
 // Thẻ bài (BLOG-03, POST-05) và cột "Ưu đãi hot" (BLOG-04, POST-04).
@@ -59,23 +60,21 @@ export function HotOffersColumn({ offers }: { offers: BlogPost[] }) {
       <h2 id="hot-offers-title" className="section-title hot-offers-title">
         Ưu đãi hot
       </h2>
-      <ul className="hot-offers-list">
+      <CardRail label="Ưu đãi hot" className="hot-offers-rail">
         {offers.slice(0, 3).map((offer) => (
-          <li key={offer.slug}>
-            <Link href={`/blog/${offer.slug}`} className="hot-offer">
-              <div className="hot-offer-media">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={offer.image} alt="" aria-hidden="true" loading="lazy" />
-              </div>
-              <div className="hot-offer-body">
-                <h3>{offer.title}</h3>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/home/arrow-home06-button.svg" alt="" aria-hidden="true" />
-              </div>
-            </Link>
-          </li>
+          <Link key={offer.slug} href={`/blog/${offer.slug}`} className="hot-offer">
+            <div className="hot-offer-media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={offer.image} alt="" aria-hidden="true" loading="lazy" />
+            </div>
+            <div className="hot-offer-body">
+              <h3>{offer.title}</h3>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/arrow-home06-button.svg" alt="" aria-hidden="true" />
+            </div>
+          </Link>
         ))}
-      </ul>
+      </CardRail>
     </aside>
   )
 }

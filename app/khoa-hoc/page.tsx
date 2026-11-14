@@ -126,7 +126,7 @@ export default function CoursesPage() {
       <section ref={detailRef} className="scroll-mt-24 pb-14">
         <Container>
           {selectedCourse ? (
-            <div className="aspect-[3/1] w-full overflow-hidden max-[600px]:aspect-[4/3]">
+            <div className="aspect-[3/1] w-full overflow-hidden max-[600px]:aspect-[2/1]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={selectedCourse.image} alt={selectedCourse.title} className="h-full w-full object-cover" />
             </div>
@@ -274,7 +274,7 @@ function CourseSection({ title, id, children }: { title: string; id: string; chi
     <div className="mt-8">
       <button
         type="button"
-        className="inline-flex h-[50px] items-center gap-3 rounded-[16px] border border-vtn-primary px-6 text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+        className="course-pill inline-flex h-[50px] items-center gap-3 rounded-[16px] border-2 border-vtn-primary px-[18px] text-[18px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}

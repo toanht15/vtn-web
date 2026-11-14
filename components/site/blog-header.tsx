@@ -42,7 +42,6 @@ export function BlogHeader({ activeCategoryId, title, onSelectCategory }: BlogHe
                 <path d="M4 11.5 12 4.5l8 7V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
               </svg>
             </span>
-            <span className="blog-crumbs-home-label">Trang chủ</span>
           </Link>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
           <Link href="/blog" className={cn("blog-crumbs-cat", !activeCategoryId || activeCategoryId === "all" ? "is-active" : undefined)} onClick={() => onSelectCategory?.("all")}>

@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils"
 
 type Tab = "feed" | "photos" | "reviews"
 
-const TABS: { id: Tab; label: string }[] = [
+const TABS: { id: Tab; label: string; extra?: string }[] = [
   { id: "feed", label: "Bảng tin" },
   { id: "photos", label: "Thư viện ảnh" },
-  { id: "reviews", label: "Cảm nhận học viên" },
+  { id: "reviews", label: "Cảm nhận", extra: " học viên" },
 ]
 
 export default function ClassJournalPage() {
@@ -82,6 +82,7 @@ export default function ClassJournalPage() {
                     onClick={() => update({ tab: item.id })}
                   >
                     {item.label}
+                    {item.extra ? <span className="max-[600px]:hidden">{item.extra}</span> : null}
                   </button>
                 ))}
               </div>

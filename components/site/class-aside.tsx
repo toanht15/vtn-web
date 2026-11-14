@@ -131,17 +131,21 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
   return (
     <>
       <div ref={ref} className="class-profile">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" className="class-avatar" />
-        <Stats short />
-        <p className="mt-3 text-[20px] font-bold">Việt Tinh Nguyên</p>
-        <p className="text-[15px] text-vtn-ink/80">{BIO}</p>
-        <div className="mt-4 flex gap-3">
-          <button type="button" className="journal-btn flex-1" onClick={() => consult("Khối giới thiệu (điện thoại)", "Giới thiệu VTN")}>
-            Nhận tư vấn
+        <div className="class-profile-top">
+          <span className="class-avatar">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
+          </span>
+          <Stats short />
+        </div>
+        <b className="class-profile-name">Việt Tinh Nguyên</b>
+        <p className="class-profile-bio">{BIO.replace("Đơn vị tuyển sinh", "Tuyển sinh")}</p>
+        <div className="class-profile-btns">
+          <button type="button" className="class-profile-btn" onClick={() => consult("Khối giới thiệu đầu trang (mobile)", "Giới thiệu VTN")}>
+            NHẬN TƯ VẤN
           </button>
-          <Link href="/khoa-hoc" className="journal-btn journal-btn-ghost flex-1">
-            Xem khoá học
+          <Link href="/khoa-hoc" className="class-profile-btn is-lime">
+            XEM KHOÁ HỌC
           </Link>
         </div>
         <ul className="class-album-row no-scrollbar">
@@ -158,7 +162,7 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
       </div>
       <div className={cn("class-compact", compact && "is-visible")} aria-hidden={!compact}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" />
+        <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
         <span className="flex-1 font-bold">Việt Tinh Nguyên</span>
         <button type="button" className="journal-btn h-9 px-4 text-[14px]" tabIndex={compact ? 0 : -1} onClick={() => consult("Thanh thu gọn", "Giới thiệu VTN")}>
           NHẬN TƯ VẤN

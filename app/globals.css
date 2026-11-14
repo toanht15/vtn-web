@@ -2343,3 +2343,111 @@ h1, h2, h3 { text-wrap: balance; }
 
 .faq-trigger > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .faq-trigger[data-state="open"] > span { white-space: normal; }
+
+/* ==== Điện thoại — chỉnh theo bản dựng v0.3 (đối chiếu 390px) ==== */
+
+/* Chống tràn ngang: cột lưới phải co được (1fr mặc định giữ bề rộng tối thiểu của nội dung) */
+@media (max-width: 1024px) { .class-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .course-explorer, .course-explorer-card { grid-template-columns: minmax(0, 1fr); }
+  .course-explorer-cat { white-space: pre-line; }
+  .course-explorer-actions { flex-wrap: wrap; gap: 14px 20px; }
+}
+
+/* Slider (CardRail): mũi tên tròn trắng đè lên 2 bên thẻ, hàng chấm ở dưới */
+@media (max-width: 860px) {
+  .card-rail { position: relative; }
+  .card-rail-controls { margin-top: 18px; }
+  .card-rail-arrow { position: absolute; top: 96px; z-index: 2; width: 36px; height: 36px; border: 0; background: rgb(255 255 255 / 0.9); color: var(--color-vtn-ink); box-shadow: 0 6px 18px rgb(33 30 70 / 0.25); }
+  .card-rail-arrow:first-child { left: 8px; }
+  .card-rail-arrow:last-child { right: 8px; }
+  .card-rail-arrow:disabled { opacity: 0; pointer-events: none; }
+  .news-card { height: auto; }
+  .news-card-excerpt { -webkit-line-clamp: 4; }
+}
+
+/* Cột Ưu đãi hot: website xếp dọc, điện thoại thành slider */
+.hot-offers-rail .card-rail-track { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+@media (max-width: 1024px) and (min-width: 861px) { .hot-offers-rail .card-rail-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@media (max-width: 860px) {
+  .hot-offers-rail .card-rail-track { gap: 16px; }
+  .hot-offers-title { margin-bottom: 28px !important; }
+  .hot-offer { aspect-ratio: auto; }
+}
+
+/* Ô tìm kiếm điện thoại: nhãn canh giữa, được xuống dòng */
+@media (max-width: 860px) {
+  .site-search-label { text-align: center; white-space: normal; }
+  .site-search-bar { padding: 14px 18px 16px; }
+}
+
+/* HOME-08 / Lớp học gần đây trên điện thoại */
+@media (max-width: 600px) {
+  .stats-item img { height: 76px; }
+  .recent-class { flex-basis: 100%; }
+  .recent-classes-media { position: relative; }
+}
+
+/* Khoá học trên điện thoại: 2 nút mục rộng hết khung, mũi tên bên phải */
+@media (max-width: 600px) {
+  .course-pill { display: flex; width: 100%; justify-content: space-between; }
+}
+
+/* Footer điện thoại theo bản dựng */
+.footer-cta-box { display: contents; }
+@media (max-width: 860px) {
+  .footer-grid > .footer-col:first-child .footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .footer-grid > .footer-col + .footer-col, .footer-partner { border-top: 1px solid rgb(255 255 255 / 0.25); padding-top: 22px; }
+  .footer-partner .footer-col-contact { border-top: 0; padding-top: 0; }
+  .footer-col-contact h3, .footer-col-contact h3 button { margin-bottom: 0; }
+  .footer-cta-box { display: block; margin-top: 22px; padding: 20px 14px 16px; border-radius: 18px; background: rgb(255 255 255 / 0.12); text-align: center; }
+  .footer-cta-box .footer-help { margin: 0 0 14px; font-size: 13px; line-height: 1.35; }
+  .footer-legal-x:not([data-open="true"]) { display: none; }
+  .footer-legal-toggle { color: var(--color-vtn-secondary); text-decoration: none; }
+  .footer-legal { margin-top: 10px; font-size: 12.5px; }
+}
+
+/* Lớp học thực tế trên điện thoại */
+.journal-suggest { padding: 18px; border-radius: 20px; background: var(--color-vtn-primary); color: #fff; text-align: left; }
+.journal-suggest-head { display: flex; align-items: center; gap: 12px; }
+.journal-suggest-head b { display: block; font-size: 17px; }
+.journal-suggest-head p { margin-top: 2px; font-size: 14px; color: rgb(255 255 255 / 0.9); }
+.journal-suggest > button { display: flex; width: 100%; height: 44px; align-items: center; justify-content: center; margin-top: 14px; border-radius: 22px; background: var(--color-vtn-secondary); font-size: 16px; font-weight: 900; color: var(--color-vtn-ink); }
+@media (max-width: 1024px) {
+  .class-profile { display: block; padding: 18px; border-radius: 20px; text-align: left; }
+  .class-profile-top { display: flex; align-items: center; gap: 16px; }
+  .class-avatar { display: grid; width: 76px; height: 76px; flex: none; margin: 0; padding: 8px; place-items: center; border: 3px solid var(--color-vtn-secondary); border-radius: 50%; background: #fff; }
+  .class-avatar img { width: 100%; height: 100%; }
+  .class-profile .class-stats { flex: 1; margin-top: 0; }
+  .class-profile-name { display: block; margin-top: 12px; font-size: 18px; }
+  .class-profile-bio { margin-top: 4px; font-size: 14px; line-height: 1.5; color: #5d5b72; }
+  .class-profile-btns { display: flex; gap: 10px; margin-top: 14px; }
+  .class-profile-btn { display: flex; flex: 1; height: 44px; align-items: center; justify-content: center; border-radius: 22px; background: var(--color-vtn-primary); font-size: 15px; font-weight: 900; color: #fff; }
+  .class-profile-btn.is-lime { background: var(--color-vtn-secondary); color: var(--color-vtn-ink); }
+  .class-album-row { gap: 10px; margin-top: 16px; }
+  .class-album-row img { padding: 2px; border-color: var(--color-vtn-secondary); }
+}
+
+/* Liên hệ trên điện thoại: câu hỏi được xuống dòng, canh trái */
+@media (max-width: 860px) {
+  .faq-trigger { min-height: 74px; padding-block: 12px !important; text-align: left; }
+  .faq-trigger > span { min-width: 0; white-space: normal; text-align: left; }
+  .faq-answer { text-align: left; }
+}
+
+/* Giới thiệu trên điện thoại */
+@media (max-width: 860px) {
+  .about-hero-line { display: none; }
+  .about-fields ul { gap: 10px; }
+  .about-chip { height: 28px; padding: 0 12px; font-size: 13px; }
+  .about-partner img { width: 150px; }
+  .about-partner p { font-size: 14px; }
+  .about-quote p { font-size: 15px; }
+  .about-foot { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 70px 16px 48px; }
+}
+.recent-classes-title { max-width: none; margin-inline: 0; text-align: left; }
+@media (max-width: 600px) { .recent-classes-title, .recent-classes-text { text-align: center; } }
+@media (max-width: 860px) {
+  .footer-grid > .footer-col:first-child .footer-links { flex-direction: row; }
+  .footer-grid > .footer-col:first-child .footer-links a { margin-bottom: 8px; }
+}

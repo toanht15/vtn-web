@@ -88,7 +88,7 @@ export function PagedSlider<T>({ items, itemKey, renderItem, unit, lastLabel, on
       <div className="paged-foot">
         <div className="paged-pager">
           <span className="tabular" aria-live="polite">
-            {info.from}–{info.to} / {info.total} {unit}
+            {info.from === info.to ? info.from : `${info.from}–${info.to}`} / {info.total} {unit}
           </span>
           <span className="paged-bar" aria-hidden="true">
             <i style={{ width: `${((current + 1) / info.pageCount) * 100}%` }} />

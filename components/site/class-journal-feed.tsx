@@ -94,10 +94,18 @@ export function ConsultSuggestionCard() {
   const consult = useClassConsult()
   return (
     <aside className="journal-suggest">
-      <p className="text-[22px] font-bold">Bạn cũng muốn có chứng chỉ như các học viên này?</p>
-      <p className="mt-2">Để lại số điện thoại, tư vấn viên sẽ gợi ý lớp gần nhất phù hợp với bạn.</p>
-      <button type="button" className="journal-btn mt-5" onClick={() => consult("Bảng tin · Thẻ gợi ý")}>
-        NHẬN TƯ VẤN NGAY
+      <div className="journal-suggest-head">
+        <span className="journal-ava">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
+        </span>
+        <div>
+          <b>Bạn đang tìm khoá học phù hợp?</b>
+          <p>Để lại số điện thoại, tư vấn viên gọi lại sớm nhất.</p>
+        </div>
+      </div>
+      <button type="button" onClick={() => consult("Bảng tin · Thẻ gợi ý")}>
+        NHẬN TƯ VẤN
       </button>
     </aside>
   )

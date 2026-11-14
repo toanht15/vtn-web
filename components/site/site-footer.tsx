@@ -109,13 +109,15 @@ export function SiteFooter() {
                 <a href="tel:0785427056">Liên hệ: 0785.427.056</a>
                 <a href="mailto:doitac.ctv@viettinhnguyen.com">Email: doitac.ctv@viettinhnguyen.com</a>
               </ContactColumn>
-              <p className="footer-help">
-                Bạn có bất cứ thắc mắc gì và cần được tư vấn. Hãy để lại số điện thoại của bạn. Chúng tôi sẽ liên hệ với
-                bạn ngay để kịp thời hỗ trợ bạn.
-              </p>
-              <ConsultButton consult={{ position: "Chân trang" }} className="footer-cta">
-                NHẬN TƯ VẤN NGAY
-              </ConsultButton>
+              <div className="footer-cta-box">
+                <p className="footer-help">
+                  Bạn có bất cứ thắc mắc gì và cần được tư vấn. Hãy để lại số điện thoại của bạn. Chúng tôi sẽ liên hệ với
+                  bạn ngay để kịp thời hỗ trợ bạn.
+                </p>
+                <ConsultButton consult={{ position: "Chân trang" }} className="footer-cta">
+                  NHẬN TƯ VẤN NGAY
+                </ConsultButton>
+              </div>
             </div>
           </div>
         </Container>
@@ -131,14 +133,17 @@ export function SiteFooter() {
                 <p>
                   Công ty TNHH Giáo dục Việt Tinh Nguyên
                   <br />
-                  Mã số thuế: 0318813550
-                  <br />
-                  Trụ sở chính: 243/4/25 Hoàng Diệu, Phường
-                  <br />
-                  Khánh Hội, TP. Hồ Chí Minh
-                  <br />
-                  Tên thương hiệu: Việt Tinh Nguyên
-                  <br />© Copyright Việt Tinh Nguyên 2026
+                  <span className="footer-legal-x" data-open={legalOpen ? "true" : undefined}>
+                    Mã số thuế: 0318813550
+                    <br />
+                    Trụ sở chính: 243/4/25 Hoàng Diệu, Phường
+                    <br />
+                    Khánh Hội, TP. Hồ Chí Minh
+                    <br />
+                    Tên thương hiệu: Việt Tinh Nguyên
+                    <br />
+                  </span>
+                  © Copyright Việt Tinh Nguyên 2026
                 </p>
                 {/* Điện thoại: phần "Thông tin doanh nghiệp" bấm để mở; website luôn hiện ở cột phải. */}
                 <button
