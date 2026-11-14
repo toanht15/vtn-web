@@ -3077,3 +3077,27 @@ h1, h2, h3 { text-wrap: balance; }
   .blog-featured-media { aspect-ratio: 1 / 1; }
   .blog-featured-title { font-size: 24px; }
 }
+
+/* ---- CONTACT-02 · Câu hỏi thường gặp ---- */
+.faq-item { border: 2px solid var(--color-vtn-primary) !important; border-radius: 22px; overflow: hidden; }
+.faq-trigger { min-height: 74px; gap: 16px; padding: 0 24px !important; font-size: 18px; font-weight: 500; color: var(--color-vtn-ink); }
+.faq-trigger:hover { text-decoration: none !important; color: var(--color-vtn-primary); }
+.faq-trigger[data-state="open"] { color: var(--color-vtn-primary); font-weight: 700; }
+.faq-trigger > svg { width: 20px; height: 20px; color: var(--color-vtn-primary); transition: transform 300ms ease; }
+.faq-answer { padding: 0 24px; font-size: 18px; line-height: 1.6; color: var(--color-vtn-ink); }
+
+/* ---- CONTACT-03 · Thông tin liên hệ ---- */
+.contact-box { display: grid; grid-template-columns: 772px minmax(0, 1fr); min-height: 650px; overflow: hidden; border-radius: 25px; background: var(--color-vtn-ink); color: #fff; }
+.contact-map { width: 100%; height: 100%; min-height: 360px; border: 0; background: #ddd; }
+.contact-info { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 40px; font-size: 18px; line-height: 1.5; }
+.contact-info a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1240px) { .contact-box { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) {
+  .contact-box { grid-template-columns: 1fr; min-height: 0; }
+  .contact-info { padding: 28px 24px; font-size: 16px; }
+}
+
+/* ---- CONTACT-04 · Hỗ trợ thêm ---- */
+.contact-social { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 999px; background: var(--color-vtn-primary); transition: transform 150ms ease; }
+.contact-social:hover { transform: translateY(-3px); }
+.contact-social img { width: 36px; height: 36px; }

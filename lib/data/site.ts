@@ -37,6 +37,16 @@ export const blogHeadbannerSlides: HeadbannerSlide[] = [
   },
 ]
 
+// Headbanner trang Liên hệ (CONTACT-01) — ảnh đã phủ tím sẵn.
+export const contactHeadbannerSlides: HeadbannerSlide[] = [
+  {
+    id: "lien-he",
+    image: "/contact/banner-contact01-headbanner.jpg",
+    mobileImage: "/contact/bannermobile-contact01-headbanner.jpg",
+    alt: "",
+  },
+]
+
 // Headbanner trang khoá học (COURSE-01).
 export const courseHeadbannerSlides: HeadbannerSlide[] = [
   {
