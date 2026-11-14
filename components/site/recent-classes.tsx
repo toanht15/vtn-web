@@ -61,7 +61,7 @@ export function RecentClasses() {
     <div className="recent-classes" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="recent-classes-text">
         <h2 className="section-title !mx-0 !max-w-none !text-left">Lớp học gần đây</h2>
-        <p>Hình ảnh khai giảng, bế giảng, trao chứng chỉ và những buổi học thật của học viên Việt Tinh Nguyên.</p>
+        <p>Hình ảnh thật từ các lớp khai giảng, bế giảng và trao chứng chỉ.</p>
         <Link href="/lop-hoc-thuc-te" className="recent-classes-cta">
           XEM LỚP HỌC THỰC TẾ
         </Link>

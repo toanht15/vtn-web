@@ -155,6 +155,7 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
             <label className="site-search-label" htmlFor={`${listboxId}-input`}>
               Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
             </label>
+            <div className="site-search-field">
             <input
               id={`${listboxId}-input`}
               value={query}
@@ -186,6 +187,7 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/home/search-home02-icon.svg" alt="" aria-hidden="true" />
             </button>
+            </div>
           </form>
 
           {dropdownOpen ? (

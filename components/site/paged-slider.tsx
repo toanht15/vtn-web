@@ -4,7 +4,6 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { pageInfo } from "@/lib/carousel"
-import { cn } from "@/lib/utils"
 
 // Slider trượt theo trang tại chỗ (COURSE-06, POST-05): "1–3 / N khoá" + thanh tiến độ,
 // "Khám phá thêm" / mũi tên / vuốt sang trang kế; trang cuối đổi nút thành `lastLabel`.
@@ -48,7 +47,7 @@ export function PagedSlider<T>({ items, itemKey, renderItem, unit, lastLabel, on
   const go = (delta: number) => setPage(Math.min(Math.max(0, current + delta), info.pageCount - 1))
 
   return (
-    <div>
+    <div className="paged">
       <div
         className="overflow-hidden"
         onTouchStart={(event) => {
@@ -79,41 +78,25 @@ export function PagedSlider<T>({ items, itemKey, renderItem, unit, lastLabel, on
         </ul>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 px-3">
-        <p className="tabular text-[18px] font-bold text-vtn-ink" aria-live="polite">
-          {info.from}–{info.to} / {info.total} {unit}
-        </p>
-        <div className="h-1 min-w-[120px] flex-1 overflow-hidden rounded-full bg-vtn-primary/15" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-vtn-primary transition-[width] duration-500"
-            style={{ width: `${((current + 1) / info.pageCount) * 100}%` }}
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="grid h-11 w-11 place-items-center rounded-full border border-vtn-primary text-vtn-primary transition hover:bg-vtn-primary hover:text-white disabled:opacity-30"
-            onClick={() => go(-1)}
-            disabled={current === 0}
-            aria-label={`Trang ${unit} trước`}
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="grid h-11 w-11 place-items-center rounded-full border border-vtn-primary text-vtn-primary transition hover:bg-vtn-primary hover:text-white disabled:opacity-30"
-            onClick={() => go(1)}
-            disabled={info.isLast}
-            aria-label={`Trang ${unit} tiếp theo`}
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
+      <button type="button" className="paged-nav" data-dir="prev" onClick={() => go(-1)} disabled={current === 0} aria-label={`Trang ${unit} trước`}>
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <button type="button" className="paged-nav" data-dir="next" onClick={() => go(1)} disabled={info.isLast} aria-label={`Trang ${unit} tiếp theo`}>
+        <ChevronRight className="h-5 w-5" aria-hidden="true" />
+      </button>
+
+      <div className="paged-foot">
+        <div className="paged-pager">
+          <span className="tabular" aria-live="polite">
+            {info.from}–{info.to} / {info.total} {unit}
+          </span>
+          <span className="paged-bar" aria-hidden="true">
+            <i style={{ width: `${((current + 1) / info.pageCount) * 100}%` }} />
+          </span>
         </div>
         <button
           type="button"
-          className={cn(
-            "h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white transition hover:-translate-y-0.5 hover:brightness-[.92] max-sm:w-full",
-          )}
+          className="h-[44px] rounded-[22px] bg-vtn-primary px-7 text-[16px] font-black text-white transition hover:-translate-y-0.5 hover:brightness-[.92]"
           onClick={() => (info.isLast ? onLast() : go(1))}
         >
           {info.isLast ? lastLabel : "Khám phá thêm"}

@@ -27,6 +27,8 @@ function NavLogo({ onClick }: { onClick?: () => void }) {
 export function SiteHeader() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  // Trang con (vd /blog/<bài>) vẫn tô sáng mục cha trên menu.
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`))
   const menuDialogRef = useDialogFocus<HTMLDivElement>(menuOpen, () => setMenuOpen(false))
 
   // Khoá scroll body khi drawer mở (spec Navigation → Menu mobile).
@@ -50,8 +52,8 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
-              className={cn(pathname === item.href && "active")}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className={cn(isActive(item.href) && "active")}
             >
               {item.label}
             </Link>
@@ -108,10 +110,10 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  aria-current={isActive(item.href) ? "page" : undefined}
                   className={cn(
                     "rounded-xl px-4 py-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary",
-                    pathname === item.href
+                    isActive(item.href)
                       ? "bg-vtn-secondary text-vtn-ink"
                       : "text-vtn-ink hover:bg-vtn-bg",
                   )}

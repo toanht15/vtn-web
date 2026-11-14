@@ -98,10 +98,14 @@ export function StepsCarousel({ steps }: { steps: Step[] }) {
         </ul>
       </div>
 
+      <button type="button" className="steps-nav" data-dir="prev" onClick={() => go(-1)} aria-label="Bước trước" style={{ visibility: step === 0 ? "hidden" : undefined }}>
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <button type="button" className="steps-nav" data-dir="next" onClick={() => go(1)} aria-label="Bước sau">
+        <ChevronRight className="h-5 w-5" aria-hidden="true" />
+      </button>
+
       <div className="steps-controls">
-        <button type="button" className="steps-arrow" onClick={() => go(-1)} aria-label="Bước trước" style={{ visibility: step === 0 ? "hidden" : undefined }}>
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-        </button>
         <div className="steps-dots" role="tablist" aria-label="Chọn bước">
           {steps.map((item, index) => (
             <button
@@ -118,9 +122,6 @@ export function StepsCarousel({ steps }: { steps: Step[] }) {
             />
           ))}
         </div>
-        <button type="button" className="steps-arrow" onClick={() => go(1)} aria-label="Bước tiếp theo">
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        </button>
       </div>
     </div>
   )

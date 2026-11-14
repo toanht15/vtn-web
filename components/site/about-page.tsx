@@ -99,7 +99,7 @@ function StorySection() {
                 role="tab"
                 aria-selected={index === current}
                 aria-label={`Khung ${index + 1}`}
-                data-active={index <= current ? "true" : undefined}
+                data-active={index === current ? "true" : undefined}
                 onClick={() => {
                   const rail = railRef.current
                   if (rail && getComputedStyle(rail).overflowX === "auto") rail.scrollTo({ left: index * rail.clientWidth, behavior: "smooth" })

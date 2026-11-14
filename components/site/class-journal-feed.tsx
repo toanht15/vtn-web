@@ -24,17 +24,17 @@ export function journalCourseLabel(entry: ClassJournalEntry) {
   return `${courseOf(entry)?.title ?? entry.courseSlug} · ${cohortLabel(entry.cohortCode)}`
 }
 
-function PhotoGrid({ photos, title }: { photos: string[]; title: string }) {
+function PhotoGrid({ photos, title, href }: { photos: string[]; title: string; href: string }) {
   const shown = photos.slice(0, 4)
   const extra = photos.length - shown.length
   return (
     <div className={cn("journal-photos", `journal-photos-${shown.length}`)}>
       {shown.map((src, index) => (
-        <div key={src + index} className="journal-photo">
+        <Link key={src + index} href={href} className="journal-photo" tabIndex={index === 0 ? 0 : -1} aria-hidden={index === 0 ? undefined : true}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={index === 0 ? title : ""} loading="lazy" />
           {index === shown.length - 1 && extra > 0 ? <span>+{extra}</span> : null}
-        </div>
+        </Link>
       ))}
     </div>
   )
@@ -44,42 +44,44 @@ export function JournalCard({ entry }: { entry: ClassJournalEntry }) {
   const consult = useClassConsult()
   const course = courseOf(entry)
   const excerpt = entry.body.split("\n\n")[0]
+  const href = `/lop-hoc-thuc-te/${entry.slug}`
   return (
     <article className="journal-card">
       <header className="journal-card-head">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" />
+        <span className="journal-ava">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
+        </span>
         <div>
-          <p className="font-bold">Việt Tinh Nguyên</p>
-          <p className="text-[14px] text-vtn-ink/70">
+          <b>Việt Tinh Nguyên</b>
+          <small>
             {formatJournalDate(entry.date)} · <span className="journal-type">{entry.type}</span>
-          </p>
+          </small>
         </div>
       </header>
       <h3 className="journal-card-title">
-        <Link href={`/lop-hoc-thuc-te/${entry.slug}`}>{entry.title}</Link>
+        <Link href={href}>{entry.title}</Link>
       </h3>
       <p className="journal-card-excerpt">{excerpt}</p>
-      <dl className="journal-facts">
-        <div>
-          <dt>Khoá</dt>
-          <dd>{journalCourseLabel(entry)}</dd>
-        </div>
-        <div>
-          <dt>Học viên</dt>
-          <dd>{entry.students}</dd>
-        </div>
-        <div>
-          <dt>Chứng chỉ</dt>
-          <dd>{entry.certificate}</dd>
-        </div>
-      </dl>
-      <PhotoGrid photos={entry.photos} title={entry.title} />
-      <footer className="journal-card-actions">
-        <Link href={`/lop-hoc-thuc-te/${entry.slug}`} className="journal-btn journal-btn-ghost">
-          Xem chi tiết
-        </Link>
-        <button type="button" className="journal-btn" onClick={() => consult("Bảng tin", entry.slug, course?.title)}>
+      <ul className="journal-facts">
+        <li>
+          <span>Khoá</span>
+          {journalCourseLabel(entry)}
+        </li>
+        <li>
+          <span>Học viên</span>
+          {entry.students}
+        </li>
+        <li>
+          <span>Chứng chỉ</span>
+          {entry.certificate}
+        </li>
+      </ul>
+      <PhotoGrid photos={entry.photos} title={entry.title} href={href} />
+      <footer className="journal-card-foot">
+        <Link href={href}>Xem chi tiết</Link>
+        {course ? <Link href={`/khoa-hoc?course=${course.slug}`}>Khoá học này</Link> : null}
+        <button type="button" onClick={() => consult("Bảng tin", entry.slug, course?.title)}>
           Nhận tư vấn
         </button>
       </footer>

@@ -67,25 +67,25 @@ export default function ClassJournalPage() {
           <p>Hình ảnh buổi học, lễ khai giảng - bế giảng, trao chứng chỉ và cảm nhận thật của học viên</p>
         </Container>
 
-        <div className="class-tabs" role="tablist" aria-label="Lớp học thực tế">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              className={cn("class-tab", tab === item.id && "is-active")}
-              onClick={() => update({ tab: item.id })}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <section className="vtn-section">
+        <section className="class-section">
           <Container className="class-layout">
             <ClassProfile onOpenAlbum={() => update({ tab: "photos" })} />
             <div className="min-w-0">
+              <div className="class-tabs" role="tablist" aria-label="Lớp học thực tế">
+                {TABS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === item.id}
+                    className={cn("class-tab", tab === item.id && "is-active")}
+                    onClick={() => update({ tab: item.id })}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
               {tab === "feed" ? (
                 <div className="class-feed">
                   <div className="class-filters no-scrollbar" role="group" aria-label="Lọc theo khoá">
@@ -130,7 +130,7 @@ export default function ClassJournalPage() {
                 <ReviewList />
               )}
             </div>
-            <ClassSidebar onFilterCourse={(slug) => update({ tab: "feed", khoa: slug })} />
+            <ClassSidebar onFilterCourse={(slug) => update({ tab: "feed", khoa: slug })} onOpenLibrary={() => update({ tab: "photos" })} />
           </Container>
         </section>
       </SitePageShell>

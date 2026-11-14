@@ -42,7 +42,7 @@ export default function BlogPostPage() {
 
       <section className="vtn-section">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_386px] lg:items-start">
+          <div className="article-layout">
             <article className="min-w-0">
               <div className="aspect-[16/9] overflow-hidden rounded-[25px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -51,15 +51,14 @@ export default function BlogPostPage() {
 
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-vtn-ink/80">
                 {category ? (
-                  <Link href={`/blog?cat=${category.id}`} className="rounded-full bg-vtn-primary px-3 py-1 font-bold text-white">
+                  <Link href={`/blog?cat=${category.id}`} className="news-card-tag">
                     {category.label}
                   </Link>
                 ) : null}
                 <span>{formatDate(post.publishedAt)}</span>
-                <button type="button" className="ml-auto inline-flex items-center gap-2 font-bold text-vtn-primary" onClick={share}>
+                <button type="button" className="post-share ml-auto" onClick={share} aria-label="Chia sẻ: sao chép đường dẫn bài viết">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/blog/share.svg" alt="" aria-hidden="true" className="h-5 w-5" />
-                  Chia sẻ
+                  <img src="/blog/share.svg" alt="" aria-hidden="true" />
                 </button>
                 <span role="status" aria-live="polite" className="w-full text-right text-[14px] text-vtn-primary">
                   {copied ? "Đã sao chép đường dẫn bài viết" : ""}
@@ -85,12 +84,12 @@ export default function BlogPostPage() {
               </div>
 
               {post.hashtags?.length ? (
-                <ul className="mt-8 flex flex-wrap gap-2" aria-label="Chủ đề">
+                <ul className="mt-8 flex max-w-[470px] flex-wrap gap-[10px]" aria-label="Chủ đề">
                   {post.hashtags.map((tag) => (
                     <li key={tag}>
                       <Link
                         href={`/blog?tag=${encodeURIComponent(tag)}`}
-                        className="inline-block rounded-full border border-vtn-primary/30 px-3 py-1 text-[15px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white"
+                        className="post-hashtag"
                       >
                         #{tag}
                       </Link>

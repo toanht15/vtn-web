@@ -124,43 +124,48 @@ export function SiteFooter() {
       <div className="footer-bottom">
         <Container>
           <div className="footer-bottom-inner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/footer/logo-home10-footer.svg" alt="Việt Tinh Nguyên" className="footer-logo" />
-            <div>
-              <p>
-                Công ty TNHH Giáo dục Việt Tinh Nguyên
-                <br />
-                Mã số thuế: 0318813550
-                <br />
-                Trụ sở chính: 243/4/25 Hoàng Diệu, Phường Khánh Hội, TP. Hồ Chí Minh
-                <br />
-                Tên thương hiệu: Việt Tinh Nguyên
-                <br />© Copyright Việt Tinh Nguyên 2026
-              </p>
-              <button
-                type="button"
-                className="footer-legal-toggle"
-                aria-expanded={legalOpen}
-                aria-controls="footer-legal-more"
-                onClick={() => setLegalOpen((value) => !value)}
-              >
-                Thông tin doanh nghiệp
-                <ChevronDown className={cn("h-4 w-4 transition-transform", legalOpen && "rotate-180")} aria-hidden="true" />
-              </button>
-              <div id="footer-legal-more" hidden={!legalOpen} className="footer-legal-more">
+            <div className="footer-company">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/footer/logo-home10-footer.svg" alt="Việt Tinh Nguyên" className="footer-logo" />
+              <div>
                 <p>
-                  Đơn vị tư vấn tuyển sinh và hỗ trợ hồ sơ, kết nối học viên toàn quốc với các chương trình bồi dưỡng
-                  nghiệp vụ ngắn hạn do Trường Đại học, Học viện và Viện đối tác tổ chức:
-                  <br />- Ngạch công chức và Quản lý nhà nước
-                  <br />- Nghiệp vụ sư phạm và Chức danh nghề nghiệp
-                  <br />- Văn thư – Lưu trữ, Kế toán, Tâm lý, Kỹ năng và Đào tạo nghề
+                  Công ty TNHH Giáo dục Việt Tinh Nguyên
+                  <br />
+                  Mã số thuế: 0318813550
+                  <br />
+                  Trụ sở chính: 243/4/25 Hoàng Diệu, Phường
+                  <br />
+                  Khánh Hội, TP. Hồ Chí Minh
+                  <br />
+                  Tên thương hiệu: Việt Tinh Nguyên
+                  <br />© Copyright Việt Tinh Nguyên 2026
                 </p>
-                <p>Chứng chỉ do Trường/Viện đối tác cấp theo đúng quy định.</p>
+                {/* Điện thoại: phần "Thông tin doanh nghiệp" bấm để mở; website luôn hiện ở cột phải. */}
+                <button
+                  type="button"
+                  className="footer-legal-toggle"
+                  aria-expanded={legalOpen}
+                  aria-controls="footer-legal-more"
+                  onClick={() => setLegalOpen((value) => !value)}
+                >
+                  Thông tin doanh nghiệp
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", legalOpen && "rotate-180")} aria-hidden="true" />
+                </button>
+                <div className="footer-legal">
+                  <Link href="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
+                  <Link href="/dieu-khoan-su-dung">Điều khoản sử dụng</Link>
+                </div>
               </div>
-              <div className="footer-legal">
-                <Link href="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
-                <Link href="/dieu-khoan-su-dung">Điều khoản sử dụng</Link>
-              </div>
+            </div>
+            <div id="footer-legal-more" data-open={legalOpen ? "true" : undefined} className="footer-legal-more">
+              <p>
+                Đơn vị tư vấn tuyển sinh và hỗ trợ hồ sơ, kết nối học viên toàn quốc với các chương trình bồi dưỡng nghiệp
+                vụ ngắn hạn do Trường Đại học, Học viện và Viện đối tác tổ chức:
+                <br />- Ngạch công chức và Quản lý nhà nước
+                <br />- Nghiệp vụ sư phạm và Chức danh nghề nghiệp
+                <br />- Văn thư – Lưu trữ, Kế toán, Tâm lý, Kỹ năng và Đào tạo nghề
+              </p>
+              <p>Chứng chỉ do Trường/Viện đối tác cấp theo đúng quy định.</p>
             </div>
           </div>
         </Container>

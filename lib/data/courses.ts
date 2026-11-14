@@ -14,16 +14,16 @@ const courseImages = {
 } as const
 
 export const categories: Category[] = [
-  { id: "van-thu-luu-tru", label: "Văn thư lưu trữ" },
-  { id: "ke-toan-truong-hoc", label: "Kế toán trưởng Hành chính sự nghiệp" },
+  { id: "van-thu-luu-tru", label: "Văn thư lưu trữ", shortLabel: "Văn thư\nlưu trữ" },
+  { id: "ke-toan-truong-hoc", label: "Kế toán trưởng Hành chính sự nghiệp", shortLabel: "Kế toán trưởng\nHành chính\nsự nghiệp" },
   { id: "bao-chi", label: "Báo chí" },
-  { id: "tam-ly-hoc-duong", label: "Tâm lý học đường" },
-  { id: "ky-nang-song", label: "Kỹ năng sống" },
+  { id: "tam-ly-hoc-duong", label: "Tâm lý học đường", shortLabel: "Tâm lý\nhọc đường" },
+  { id: "ky-nang-song", label: "Kỹ năng sống", shortLabel: "Kỹ năng\nsống" },
   { id: "chuyen-vien", label: "Chuyên viên" },
-  { id: "chuyen-vien-chinh", label: "Chuyên viên chính" },
-  { id: "nghiep-vu-su-pham", label: "NVSP các cấp" },
-  { id: "cdnn-giao-vien", label: "CDNN Giáo viên" },
-  { id: "tieng-anh-chung-chi", label: "Tiếng Anh (A1 - B2)" },
+  { id: "chuyen-vien-chinh", label: "Chuyên viên chính", shortLabel: "Chuyên viên\nchính" },
+  { id: "nghiep-vu-su-pham", label: "NVSP các cấp", shortLabel: "NVSP\ncác cấp" },
+  { id: "cdnn-giao-vien", label: "CDNN Giáo viên", shortLabel: "CDNN\nGiáo viên" },
+  { id: "tieng-anh-chung-chi", label: "Tiếng Anh (A1 - B2)", shortLabel: "Tiếng Anh\n(A1 - B2)" },
   { id: "tin-hoc", label: "Tin học" },
   { id: "ke-toan", label: "Kế toán" },
   // Chưa có trong bản dựng v0.3 — chờ VTN xác nhận chuyển khoá sang đâu (issue #97).
