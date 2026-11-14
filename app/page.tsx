@@ -1,32 +1,18 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import type { CSSProperties } from "react"
-import { ChevronDown, ChevronUp } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
-import { useConsultModal } from "@/components/site/consult-modal"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
-import { Markdown } from "@/components/site/markdown"
-import { blogCategories, blogPosts, categories, courses, homeHeadbannerSlides } from "@/lib/site-data"
-import {
-  courseDisplayTitle,
-  currentCohort,
-  defaultCategoryId,
-  featuredCourse,
-  listedCategories,
-  registrationDeadline,
-} from "@/lib/course-catalog"
-import { useToday } from "@/lib/use-today"
+import { blogCategories, blogPosts, homeHeadbannerSlides } from "@/lib/site-data"
+import { CourseExplorer } from "@/components/site/course-explorer"
 import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
 import { cn } from "@/lib/utils"
 
@@ -61,35 +47,6 @@ const learningSteps = [
   { id: "buoc-8", image: "/home/buoc8-home09-hddangky.png", alt: "Bước 8: Cập nhật tình trạng và gửi chứng chỉ" },
 ]
 
-const ZERO_COUNTDOWN = { days: "00", hours: "00", minutes: "00", seconds: "00" }
-
-function useCountdown(targetDate: string | null) {
-  const [value, setValue] = useState(ZERO_COUNTDOWN)
-
-  useEffect(() => {
-    if (!targetDate) return
-    // Hạn đăng ký tính hết ngày (23:59:59 giờ người xem).
-    const target = new Date(`${targetDate}T23:59:59`).getTime()
-    const tick = () => {
-      const diff = Math.max(0, target - Date.now())
-      const d = Math.floor(diff / 86400000)
-      const h = Math.floor((diff % 86400000) / 3600000)
-      const m = Math.floor((diff % 3600000) / 60000)
-      const s = Math.floor((diff % 60000) / 1000)
-      setValue({
-        days: String(d).padStart(2, "0"),
-        hours: String(h).padStart(2, "0"),
-        minutes: String(m).padStart(2, "0"),
-        seconds: String(s).padStart(2, "0"),
-      })
-    }
-    tick()
-    const interval = window.setInterval(tick, 1000)
-    return () => window.clearInterval(interval)
-  }, [targetDate])
-
-  return value
-}
 
 function StatCounter({ value }: { value: number }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -122,22 +79,9 @@ function StatCounter({ value }: { value: number }) {
   return <div ref={ref}>+{shown}</div>
 }
 
-const barCategories = listedCategories(categories)
-
 export default function HomePage() {
-  const { openModal } = useConsultModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const sortedPosts = useMemo(
-    () => [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
-    [],
-  )
   const hotOffers = useMemo(() => blogPosts.filter((p) => p.hotOffer), [])
-  const [sidebarOffset, setSidebarOffset] = useState(0)
-  const SIDEBAR_VISIBLE = 6
-  // HOME-04 · danh mục đang chọn. Chưa bấm gì → danh mục có khoá đại diện sắp hết hạn đăng ký nhất.
-  const today = useToday()
-  const [pickedCategoryId, setPickedCategoryId] = useState<string | null>(null)
-  const selectedCategoryId = pickedCategoryId ?? defaultCategoryId(barCategories, courses, today)
   const [newsTab, setNewsTab] = useState(0)
 
   // HOME-09 · carousel 8 bước: track tràn viền, cuộn ngang có scroll-snap.
@@ -169,11 +113,6 @@ export default function HomePage() {
   }
 
 
-  const homeCourse = featuredCourse(selectedCategoryId, courses)
-  const homeCohort = homeCourse ? currentCohort(homeCourse, today) : null
-  const homeDeadline = homeCourse ? registrationDeadline(homeCourse, today) : null
-  const countdown = useCountdown(homeDeadline)
-  const selectedCategory = categories.find((c) => c.id === selectedCategoryId)
 
   const filteredNews = useMemo(
     () => filterPostsForTab(HOME_NEWS_TABS[newsTab].id, blogPosts),
@@ -207,116 +146,11 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* HOME-04 · Khám phá các khoá học */}
       <section className="relative py-16 md:py-24">
         <h2 className="section-title">Khám phá các khoá học</h2>
-        <p className="section-sub">
-          Cập nhật thông tin các khoá học mới nhất của những lớp bồi dưỡng chứng chỉ
-          ngôn ngữ được cung cấp từ nhiều trường Đại học, cao đẳng uy tín
-        </p>
-        <Container className="mt-12 max-w-5xl">
-          <div className="grid items-stretch gap-5 lg:grid-cols-[196px_1fr]">
-            <aside className="surface-card flex h-full flex-col self-stretch overflow-hidden rounded-2xl">
-              <button
-                className="has-tooltip grid w-full shrink-0 place-items-center p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
-                onClick={() => setSidebarOffset((v) => Math.max(0, v - 1))}
-                disabled={sidebarOffset === 0}
-                aria-label="Xem nhóm khoá học phía trên"
-                title="Xem nhóm khoá học phía trên"
-                data-tooltip="Nhóm khoá học phía trên"
-              >
-                <ChevronUp className="h-5 w-5" />
-              </button>
-              <div className="flex flex-1 flex-col">
-                {barCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category) => {
-                  return (
-                    <button
-                      key={category.id}
-                      className={cn(
-                        "flex min-h-[48px] w-full flex-1 items-center border-t border-vtn-primary/15/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
-                        selectedCategoryId === category.id ? "bg-vtn-bg text-vtn-primary shadow-[inset_3px_0_0_#5246f2]" : "text-slate-600 hover:bg-vtn-bg hover:text-vtn-ink",
-                      )}
-                      onClick={() => setPickedCategoryId(category.id)}
-                    >
-                      {category.label}
-                    </button>
-                  )
-                })}
-              </div>
-              <button
-                className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-vtn-primary/15 p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
-                onClick={() => setSidebarOffset((v) => Math.min(barCategories.length - SIDEBAR_VISIBLE, v + 1))}
-                disabled={sidebarOffset >= barCategories.length - SIDEBAR_VISIBLE}
-                aria-label="Xem nhóm khoá học phía dưới"
-                title="Xem nhóm khoá học phía dưới"
-                data-tooltip="Nhóm khoá học phía dưới"
-              >
-                <ChevronDown className="h-5 w-5" />
-              </button>
-            </aside>
-
-            <Card className="surface-panel h-full min-w-0 overflow-hidden rounded-2xl">
-              {homeCourse ? (
-              <div className="primary-panel grid min-w-0 gap-7 px-6 pb-7 pt-5 text-white md:grid-cols-[minmax(0,1fr)_260px] lg:px-7">
-                <div className="min-w-0">
-                  <h3 className="break-words text-lg font-extrabold text-white">
-                    {courseDisplayTitle(homeCourse, today)}
-                  </h3>
-                  <div className="mt-4 text-sm leading-7 text-white/86">
-                    <Markdown source={homeCourse.instructors} className="space-y-1" />
-                    {homeCohort ? (
-                      <p className="mt-2">
-                        <strong>Thời gian:</strong> {homeCohort.schedule}
-                      </p>
-                    ) : null}
-                    <p className="mt-2">{homeCourse.summary}</p>
-                  </div>
-                  <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-                    <Button
-                      className="btn-lime h-auto justify-self-start"
-                      onClick={() => openModal({ course: courseDisplayTitle(homeCourse, today), position: "Khám phá các khoá học", item: homeCourse.slug })}
-                    >
-                      NHẬN TƯ VẤN NGAY
-                    </Button>
-                    {homeDeadline ? (
-                    <div className="min-w-0">
-                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-white/72">
-                        Còn lại
-                      </p>
-                      <div className="flex items-start gap-2">
-                        {[
-                          { value: countdown.days, label: "ngày" },
-                          { value: countdown.hours, label: "giờ" },
-                          { value: countdown.minutes, label: "phút" },
-                          { value: countdown.seconds, label: "giây" },
-                        ].map((seg) => (
-                          <div key={seg.label} className="flex flex-col items-center gap-1">
-                            <span className="tabular flex min-w-[2.75rem] items-center justify-center rounded-lg bg-vtn-accent px-2 py-1.5 text-lg font-extrabold text-white shadow-[0_8px_18px_rgba(229,72,61,.24)]">
-                              {seg.value}
-                            </span>
-                            <span className="text-[0.65rem] font-semibold text-white/72">
-                              {seg.label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    ) : null}
-                  </div>
-                </div>
-                <img
-                  src={homeCourse.image}
-                  alt={homeCourse.title}
-                  className="min-h-[210px] w-full rounded-xl object-cover"
-                />
-              </div>
-              ) : (
-                <div className="primary-panel grid min-h-[320px] place-items-center gap-4 px-6 py-10 text-center text-white">
-                  <p className="text-[18px] font-bold">Danh mục {selectedCategory?.label ?? ""} chưa có khoá học đang mở.</p>
-                  <Button className="btn-lime h-auto" onClick={() => openModal({ position: "Khám phá các khoá học", item: selectedCategory?.label })}>NHẬN TƯ VẤN NGAY</Button>
-                </div>
-              )}
-            </Card>
-          </div>
+        <Container className="mt-12">
+          <CourseExplorer />
         </Container>
       </section>
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { Cohort, Course } from "@/lib/types"
-import { courseBySlug, courseDisplayTitle, currentCohort, relatedCourses, defaultCategoryId, featuredCourse, registrationDeadline } from "@/lib/course-catalog"
+import { courseBySlug, courseDisplayTitle, currentCohort, formatCountdown, relatedCourses, defaultCategoryId, featuredCourse, registrationDeadline } from "@/lib/course-catalog"
 
 function cohort(code: string, startDate: string, overrides: Partial<Cohort> = {}): Cohort {
   return { code, startDate, schedule: "", sessionCount: 14, ...overrides }
@@ -152,5 +152,22 @@ describe("relatedCourses — Khoá học liên quan (COURSE-06)", () => {
 
   it("mọi khoá khác, khoá cùng danh mục xếp trước", () => {
     expect(relatedCourses("a", catalog).map((item) => item.slug)).toEqual(["c", "b", "d"])
+  })
+})
+
+describe("formatCountdown — \"Thời gian đăng ký còn lại\"", () => {
+  const second = 1000
+  const day = 86_400 * second
+
+  it("ngày + giờ:phút:giây có số 0 đứng trước", () => {
+    expect(formatCountdown(5 * day + 4 * 3600 * second + 59 * 60 * second + 55 * second)).toBe("5 ngày 04:59:55")
+  })
+
+  it("dưới một ngày thì bỏ phần ngày", () => {
+    expect(formatCountdown(3 * 60 * second + 7 * second)).toBe("00:03:07")
+  })
+
+  it("hết giờ hoặc âm → 00:00:00", () => {
+    expect(formatCountdown(-5 * second)).toBe("00:00:00")
   })
 })

@@ -74,3 +74,12 @@ export function relatedCourses(slug: string, courses: Course[]): Course[] {
     ...others.filter((item) => item.categoryId !== current.categoryId),
   ]
 }
+
+/** Thời gian còn lại dạng "5 ngày 04:59:55" (dưới 1 ngày: "04:59:55"). */
+export function formatCountdown(remainingMs: number): string {
+  const total = Math.max(0, Math.floor(remainingMs / 1000))
+  const days = Math.floor(total / 86_400)
+  const pad = (value: number) => String(value).padStart(2, "0")
+  const clock = `${pad(Math.floor((total % 86_400) / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+  return days > 0 ? `${days} ngày ${clock}` : clock
+}
