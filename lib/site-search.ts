@@ -1,4 +1,4 @@
-import type { BlogCategory, BlogPost, Course } from "@/lib/types"
+import type { BlogCategory, BlogPost, ClassJournalEntry, Course } from "@/lib/types"
 
 // Ô tìm kiếm (Site Search) — xem CONTEXT.md → Ô tìm kiếm.
 // Luật khớp theo bản dựng v0.3 (chốt 25/10/2026). Hàm thuần, không phụ thuộc React/DOM.
@@ -18,11 +18,23 @@ export type SiteSearchData = {
   courses: Course[]
   posts: BlogPost[]
   blogCategories: BlogCategory[]
+  /** Nhật ký lớp học (Lớp học thực tế) — chung nhóm "Bài viết & lớp học". */
+  journal?: ClassJournalEntry[]
+}
+
+/** Một dòng trong nhóm "Bài viết & lớp học". */
+export type SearchArticle = {
+  kind: "post" | "journal"
+  slug: string
+  title: string
+  /** Nhãn nhỏ: tên chuyên mục blog, hoặc "Lớp học thực tế". */
+  label: string
+  href: string
 }
 
 export type SiteSearchResults = {
   courses: Course[]
-  posts: BlogPost[]
+  posts: SearchArticle[]
 }
 
 export const MAX_COURSE_RESULTS = 5
@@ -96,10 +108,10 @@ function scoreCourse(course: Course, query: Query) {
   return { score, hits }
 }
 
-/** Bài viết: cả cụm trong tiêu đề +10 · mỗi từ khớp tiêu đề +2 · khớp tên chuyên mục +1. */
-function scorePost(post: BlogPost, category: string, query: Query) {
-  const titleTokens = tokens(normalizeVietnamese(post.title))
-  const categoryTokens = tokens(normalizeVietnamese(category))
+/** Bài viết / nhật ký: cả cụm trong tiêu đề +10 · mỗi từ khớp tiêu đề +2 · khớp nhãn +1. */
+function scoreArticle(article: SearchArticle, query: Query) {
+  const titleTokens = tokens(normalizeVietnamese(article.title))
+  const categoryTokens = tokens(normalizeVietnamese(article.label))
   let score = containsPhrase(titleTokens, query.phrase) ? 10 : 0
   let hits = 0
   for (const word of query.words) {
@@ -112,17 +124,31 @@ function scorePost(post: BlogPost, category: string, query: Query) {
   return { score, hits }
 }
 
+function articlesOf(data: SiteSearchData): SearchArticle[] {
+  return [
+    ...data.posts.map<SearchArticle>((post) => ({
+      kind: "post",
+      slug: post.slug,
+      title: post.title,
+      label: data.blogCategories.find((item) => item.id === post.categoryId)?.label ?? "",
+      href: `/blog/${post.slug}`,
+    })),
+    ...(data.journal ?? []).map<SearchArticle>((entry) => ({
+      kind: "journal",
+      slug: entry.slug,
+      title: entry.title,
+      label: "Lớp học thực tế",
+      href: `/lop-hoc-thuc-te/${entry.slug}`,
+    })),
+  ]
+}
+
 export function searchSite(query: string, data: SiteSearchData): SiteSearchResults {
   const parsed = parseQuery(query)
   if (!parsed) return { courses: [], posts: [] }
   return {
     courses: rank(data.courses, (course) => scoreCourse(course, parsed), parsed, MAX_COURSE_RESULTS),
-    posts: rank(
-      data.posts,
-      (post) => scorePost(post, data.blogCategories.find((item) => item.id === post.categoryId)?.label ?? "", parsed),
-      parsed,
-      MAX_POST_RESULTS,
-    ),
+    posts: rank(articlesOf(data), (article) => scoreArticle(article, parsed), parsed, MAX_POST_RESULTS),
   }
 }
 

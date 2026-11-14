@@ -1975,3 +1975,35 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   .class-compact { transition: none; }
 }
+
+/* ---- HOME-08 · Lớp học gần đây ---- */
+.recent-classes { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; gap: 32px; }
+.recent-classes-text p { margin-top: 16px; font-size: 18px; line-height: 1.5; }
+.recent-classes-cta { display: inline-flex; width: 100%; height: 50px; align-items: center; justify-content: center; margin-top: 24px; border-radius: 26px; background: var(--color-vtn-primary); font-size: 16px; font-weight: 900; color: #fff; transition: transform 150ms ease, filter 150ms ease; }
+.recent-classes-cta:hover { transform: translateY(-2px); filter: brightness(0.92); }
+.recent-classes-media { min-width: 0; }
+.recent-classes-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.recent-class a { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 18px; }
+.recent-class img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms ease; }
+.recent-class a:hover img { transform: scale(1.04); }
+.recent-class-label { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; gap: 2px; padding: 40px 14px 14px; background: linear-gradient(transparent, rgb(20 16 60 / 0.82)); font-size: 13px; color: #fff; }
+.recent-class-label strong { font-size: 14px; }
+.recent-classes-controls { display: none; }
+
+@media (max-width: 1240px) {
+  .recent-classes { grid-template-columns: minmax(280px, 0.4fr) minmax(0, 1fr); }
+  .recent-classes-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .recent-class { flex: 0 0 calc((100% - 16px) / 2); scroll-snap-align: start; }
+  .recent-classes-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px; }
+}
+
+@media (max-width: 860px) {
+  .recent-classes { grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .recent-classes { grid-template-columns: 1fr; text-align: center; }
+  .recent-classes-text .section-title { text-align: center !important; }
+  .recent-classes-track { padding-inline: 14%; scroll-padding-inline: 14%; }
+  .recent-class { flex-basis: 72%; scroll-snap-align: center; }
+}

@@ -13,6 +13,7 @@ import { CareerBanner } from "@/components/site/career-banner"
 import { CourseExplorer } from "@/components/site/course-explorer"
 import { CardRail } from "@/components/site/card-rail"
 import { StatsBand } from "@/components/site/stats-band"
+import { RecentClasses } from "@/components/site/recent-classes"
 import { StepsCarousel } from "@/components/site/steps-carousel"
 import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
 
@@ -161,6 +162,9 @@ export default function HomePage() {
         <h2 className="section-title">500+ học viên chọn Việt Tinh Nguyên</h2>
         <Container className="mt-[70px]">
           <StatsBand stats={stats} />
+        </Container>
+        <Container className="mt-[120px] max-[1240px]:mt-[90px] max-[860px]:mt-[70px]">
+          <RecentClasses />
         </Container>
       </section>
 

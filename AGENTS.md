@@ -21,13 +21,14 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Key directories
 
-- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`.
+- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`; Route Handlers `/api/chat`, `/api/lead`.
 - `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutPage` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
 - `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
 - `lib/course-catalog.ts` — Course/Cohort rules as pure functions (ADR-0006): `currentCohort` (đợt đang tuyển), `courseDisplayTitle`, `registrationDeadline`, `featuredCourse`, `defaultCategoryId`, `courseBySlug`, `listedCategories`. Pages pass `useToday()` (`lib/use-today.ts`).
 - `lib/site-search.ts` — Ô tìm kiếm as pure functions: `searchSite` (courses ≤ 5 by title only, posts ≤ 3; syllable-level matching, question words dropped, NVSP/CDNN/KTT/TLHD expanded) and `resolveSubmit` (exact course title → course, otherwise ask the AI assistant).
+- `lib/class-journal.ts` — Nhật ký lớp học (Lớp học thực tế) rules: `journalFeed`, `journalCourseFilters`, `relatedJournal`, `photoAlbums`, `publishedReviews`, `journalEventSchema` (schema.org Event). Data in `lib/data/class-journal.ts`; every entry must point at a real course + cohort (tested).
 - `lib/lead.ts` / `lib/lead-service.ts` — Lead validation + `leadSource`, and `submitLead` behind `/api/lead` (ADR-0007, setup in `docs/ops/lead-google-sheet.md`).
 - `lib/news-tabs.ts` — `HOME_NEWS_TABS` + `filterPostsForTab` for HOME-05. The tab list is written out explicitly on purpose — see `CONTEXT.md` → News Card.
 - `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.

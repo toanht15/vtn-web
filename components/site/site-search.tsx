@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 
 import { useChatModal } from "@/components/site/chat-modal"
 import { wrapIndex } from "@/lib/carousel"
-import { blogCategories, blogPosts, courses } from "@/lib/site-data"
+import { blogCategories, blogPosts, classJournal, courses } from "@/lib/site-data"
 import { normalizeVietnamese, resolveSubmit, searchSite } from "@/lib/site-search"
 import { cn } from "@/lib/utils"
 
@@ -20,7 +20,7 @@ type SiteSearchProps = {
   className?: string
 }
 
-const SEARCH_DATA = { courses, posts: blogPosts, blogCategories }
+const SEARCH_DATA = { courses, posts: blogPosts, blogCategories, journal: classJournal }
 const SUGGEST_DELAY_MS = 150
 
 type Option = { key: string; label: string; note?: string; group: "course" | "post" | "ask"; run: () => void }
@@ -77,7 +77,6 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
     openChat(question)
   }
 
-  const categoryLabel = (id: string) => blogCategories.find((item) => item.id === id)?.label
   const options: Option[] = [
     ...results.courses.map<Option>((course) => ({
       key: `course-${course.slug}`,
@@ -85,14 +84,14 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
       group: "course",
       run: () => selectCourse(course.slug),
     })),
-    ...results.posts.map<Option>((post) => ({
-      key: `post-${post.slug}`,
-      label: post.title,
-      note: categoryLabel(post.categoryId),
+    ...results.posts.map<Option>((article) => ({
+      key: `${article.kind}-${article.slug}`,
+      label: article.title,
+      note: article.label,
       group: "post",
       run: () => {
         close()
-        router.push(`/blog/${post.slug}`)
+        router.push(article.href)
       },
     })),
     { key: "ask", label: "Hỏi trợ lý Việt Tinh Nguyên", group: "ask", run: () => ask(query.trim()) },

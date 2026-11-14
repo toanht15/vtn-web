@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { BlogPost, Course } from "@/lib/types"
+import type { BlogPost, ClassJournalEntry, Course } from "@/lib/types"
 import { normalizeVietnamese, resolveSubmit, searchSite } from "@/lib/site-search"
 
 function course(slug: string, title: string, overrides: Partial<Course> = {}): Course {
@@ -122,5 +122,39 @@ describe("resolveSubmit — Enter / kính lúp (CONTEXT.md → Ô tìm kiếm)",
 describe("normalizeVietnamese", () => {
   it("bỏ dấu, đổi đ thành d, lowercase, trim", () => {
     expect(normalizeVietnamese("  Đường Văn Thư  ")).toBe("duong van thu")
+  })
+})
+
+describe("searchSite — Nhật ký lớp học trong nhóm \"Bài viết & lớp học\"", () => {
+  const journal: ClassJournalEntry[] = [
+    {
+      slug: "be-giang-van-thu-k37",
+      type: "Bế giảng",
+      courseSlug: "van-thu",
+      cohortCode: "K37",
+      date: "2026-10-18",
+      place: "",
+      mode: "",
+      students: 46,
+      certificate: "",
+      title: "Bế giảng lớp Văn thư khoá 37",
+      body: "",
+      photos: [],
+    },
+  ]
+  const posts = [post("lich-thi", "Lịch thi chứng chỉ văn thư tháng 12")]
+
+  it("bài nhật ký có nhãn nhỏ \"Lớp học thực tế\" và dẫn tới trang riêng của bài", () => {
+    const found = searchSite("be giang", { ...data, posts, journal }).posts
+    expect(found).toEqual([
+      expect.objectContaining({ kind: "journal", slug: "be-giang-van-thu-k37", label: "Lớp học thực tế", href: "/lop-hoc-thuc-te/be-giang-van-thu-k37" }),
+    ])
+  })
+
+  it("bài blog và nhật ký chung một nhóm, tối đa 3", () => {
+    const many = Array.from({ length: 3 }, (_, i) => ({ ...journal[0], slug: `j${i}`, title: `Văn thư buổi ${i}` }))
+    const found = searchSite("van thu", { ...data, posts, journal: many }).posts
+    expect(found).toHaveLength(3)
+    expect(found.map((item) => item.kind)).toContain("post")
   })
 })
