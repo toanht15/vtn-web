@@ -44,10 +44,19 @@ export default function CoursesPage() {
   // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002, ADR-0006).
   // Dùng window.location thay vì useSearchParams để trang vẫn prerender static.
   // Áp lựa chọn sau frame đầu (rAF) để tránh setState đồng bộ trong effect.
+  // ?cat=<categoryId> (link "Khoá học nổi bật" ở chân trang) → chọn sẵn danh mục đó.
   useEffect(() => {
-    const course = courseBySlug(new URLSearchParams(window.location.search).get("course") ?? "", courses)
-    if (!course) return
-    requestAnimationFrame(() => selectCourse(course))
+    const params = new URLSearchParams(window.location.search)
+    const course = courseBySlug(params.get("course") ?? "", courses)
+    const cat = barCategories.find((item) => item.id === params.get("cat"))
+    if (!course && !cat) return
+    requestAnimationFrame(() => {
+      if (course) selectCourse(course)
+      else if (cat) {
+        selectCategory(cat.id)
+        categoryBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+      }
+    })
   }, [])
 
   function selectCourse(course: Course) {

@@ -1,76 +1,119 @@
+"use client"
+
+import { useState, type ReactNode } from "react"
 import Link from "next/link"
+import { ChevronDown } from "lucide-react"
 
 import { Container } from "@/components/site/container"
 import { ConsultButton } from "@/components/site/consult-button"
-import { navItems, socialLinks } from "@/lib/site-data"
+import { socialLinks } from "@/lib/site-data"
+import { cn } from "@/lib/utils"
+
+// FOOTER · Chân trang (Feedback v1). Link khoá học nổi bật mở /khoa-hoc với danh mục chọn sẵn.
+
+const PAGE_LINKS = [
+  { label: "Giới thiệu", href: "/gioi-thieu" },
+  { label: "Khóa học", href: "/khoa-hoc" },
+  { label: "Blog", href: "/blog" },
+  { label: "Lớp học thực tế", href: "/lop-hoc-thuc-te" },
+  { label: "Liên hệ", href: "/lien-he" },
+]
+
+const FEATURED_CATEGORIES = [
+  { label: "CDNN Giáo viên", id: "cdnn-giao-vien" },
+  { label: "NVSP các cấp", id: "nghiep-vu-su-pham" },
+  { label: "Văn thư lưu trữ", id: "van-thu-luu-tru" },
+  { label: "Tiếng anh (A1 - B2)", id: "tieng-anh-chung-chi" },
+  { label: "Tin học", id: "tin-hoc" },
+  { label: "Kế toán", id: "ke-toan" },
+]
+
+/** Cột liên hệ: website luôn mở; điện thoại thành mục bấm để mở/thu (mặc định thu). */
+function ContactColumn({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="footer-col footer-col-contact" data-open={open ? "true" : undefined}>
+      <h3>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          {title}
+          <ChevronDown className="footer-col-chevron h-4 w-4" aria-hidden="true" />
+        </button>
+      </h3>
+      <div className="footer-col-body">{children}</div>
+    </div>
+  )
+}
 
 export function SiteFooter() {
+  const [legalOpen, setLegalOpen] = useState(false)
+
   return (
     <footer className="site-footer">
       <div className="footer-top">
         <Container>
           <div className="footer-grid">
             <div className="footer-col">
-              <h4>Về chúng tôi</h4>
-              <p>
-                Việt Tinh Nguyên chuyên các khóa ngắn hạn thiết kế phục vụ cho nhu cầu
-                của các bạn học viên trên toàn quốc. Học Online vẫn tốt như Offline, có
-                Chứng chỉ chuẩn Bộ, hỗ trợ tận tâm suốt khóa học, đảm bảo đầu ra, liên
-                tục mở lớp.
-              </p>
+              <h3>Về chúng tôi</h3>
+              <nav className="footer-links" aria-label="Trang">
+                {PAGE_LINKS.map((item) => (
+                  <Link key={item.href} href={item.href}>
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
               <div className="footer-social">
                 {socialLinks
                   .filter((social) => social.href)
                   .map((social) => (
                     <a
                       key={social.id}
-                      className="social-btn flex items-center justify-center"
                       href={social.href}
                       // Link tạm trỏ nội bộ thì mở ngay tại tab hiện tại; chỉ link
-                      // mạng xã hội thật mới mở tab mới.
+                      // mạng xã hội thật mới mở tab mới (chờ VTN gửi link — #97).
                       target={social.isPlaceholder ? undefined : "_blank"}
                       rel={social.isPlaceholder ? undefined : "noopener noreferrer"}
                       aria-label={social.label}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={social.icon} alt="" aria-hidden="true" className="block h-6 w-6" />
+                      <img src={social.icon} alt="" aria-hidden="true" />
                     </a>
                   ))}
               </div>
             </div>
 
             <div className="footer-col">
-              <h4>Thông tin</h4>
-              {navItems.slice(1).map((item) => (
-                <Link key={item.href} href={item.href}>
-                  {item.label}
-                </Link>
-              ))}
+              <h3>Khoá học nổi bật</h3>
+              <nav className="footer-links" aria-label="Khoá học nổi bật">
+                {FEATURED_CATEGORIES.map((item) => (
+                  <Link key={item.id} href={`/khoa-hoc?cat=${item.id}`}>
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
             </div>
 
-            <div className="footer-col">
-              <h4>Tư vấn hỗ trợ</h4>
-              <address>
-                Phòng Đào tạo: <strong className="text-white">0382.602.840</strong>
-                <br />
-                Email: hotro247@vietinhnguyen.com
-                <br />
-                Địa chỉ: 154/30 Phạm Văn Hai, Phường Tân Sơn Hòa, TP. Hồ Chí Minh
-              </address>
-            </div>
-
-            <div className="footer-col">
-              <h4>Hợp tác tuyển sinh</h4>
+            <ContactColumn title="Tư vấn hỗ trợ">
+              <a href="tel:0382602840">Phòng Đào tạo: 0382.602.840</a>
+              <a href="mailto:hotro247@viettinhnguyen.com">Email: hotro247@viettinhnguyen.com</a>
               <p>
-                Liên hệ: <strong className="text-white">0785.427.056</strong>
+                Địa chỉ: Block B - Tầng 16, Luxcity
                 <br />
-                Email: doitac.ctv@vietinhnguyen.com
+                528 Huỳnh Tấn Phát,
+                <br />
+                Phường Tân Thuận, TP. Hồ Chí Minh
               </p>
-              <p className="mt-3">
-                Bạn có bất cứ thắc mắc gì cần được tư vấn. Hãy để lại số điện thoại
-                của bạn. Chúng tôi sẽ liên hệ ngay để kịp thời hỗ trợ bạn.
+            </ContactColumn>
+
+            <div className="footer-partner">
+              <ContactColumn title="Hợp tác tuyển sinh">
+                <a href="tel:0785427056">Liên hệ: 0785.427.056</a>
+                <a href="mailto:doitac.ctv@viettinhnguyen.com">Email: doitac.ctv@viettinhnguyen.com</a>
+              </ContactColumn>
+              <p className="footer-help">
+                Bạn có bất cứ thắc mắc gì và cần được tư vấn. Hãy để lại số điện thoại của bạn. Chúng tôi sẽ liên hệ với
+                bạn ngay để kịp thời hỗ trợ bạn.
               </p>
-              <ConsultButton consult={{ position: "Chân trang" }} className="mt-4 h-[50px] rounded-[26px] bg-vtn-secondary px-6 text-[18px] font-black text-vtn-ink hover:bg-vtn-secondary-deep">
+              <ConsultButton consult={{ position: "Chân trang" }} className="footer-cta">
                 NHẬN TƯ VẤN NGAY
               </ConsultButton>
             </div>
@@ -81,31 +124,42 @@ export function SiteFooter() {
       <div className="footer-bottom">
         <Container>
           <div className="footer-bottom-inner">
-            <div className="footer-brand">
-              <div className="footer-logo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/footer/logo-home10-footer.svg" alt="" aria-hidden="true" className="block h-6 w-6" />
-              </div>
-              <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/footer/logo-home10-footer.svg" alt="Việt Tinh Nguyên" className="footer-logo" />
+            <div>
+              <p>
                 Công ty TNHH Giáo dục Việt Tinh Nguyên
                 <br />
-                Trụ sở chính: 115/41/64 Lê Văn Sỹ,
+                Mã số thuế: 0318813550
                 <br />
-                Phường Phú Nhuận, Thành phố Hồ Chí Minh
+                Trụ sở chính: 243/4/25 Hoàng Diệu, Phường Khánh Hội, TP. Hồ Chí Minh
                 <br />
                 Tên thương hiệu: Việt Tinh Nguyên
-              </div>
-            </div>
-            <div>
-              <p className="footer-note">
-                Thông tin khóa học được cập nhật thường xuyên theo lịch khai giảng và
-                kế hoạch tuyển sinh. Đội ngũ tư vấn luôn sẵn sàng hỗ trợ học viên hoàn
-                thiện hồ sơ, lựa chọn khóa học phù hợp và theo dõi tiến độ chứng chỉ.
+                <br />© Copyright Việt Tinh Nguyên 2026
               </p>
+              <button
+                type="button"
+                className="footer-legal-toggle"
+                aria-expanded={legalOpen}
+                aria-controls="footer-legal-more"
+                onClick={() => setLegalOpen((value) => !value)}
+              >
+                Thông tin doanh nghiệp
+                <ChevronDown className={cn("h-4 w-4 transition-transform", legalOpen && "rotate-180")} aria-hidden="true" />
+              </button>
+              <div id="footer-legal-more" hidden={!legalOpen} className="footer-legal-more">
+                <p>
+                  Đơn vị tư vấn tuyển sinh và hỗ trợ hồ sơ, kết nối học viên toàn quốc với các chương trình bồi dưỡng
+                  nghiệp vụ ngắn hạn do Trường Đại học, Học viện và Viện đối tác tổ chức:
+                  <br />- Ngạch công chức và Quản lý nhà nước
+                  <br />- Nghiệp vụ sư phạm và Chức danh nghề nghiệp
+                  <br />- Văn thư – Lưu trữ, Kế toán, Tâm lý, Kỹ năng và Đào tạo nghề
+                </p>
+                <p>Chứng chỉ do Trường/Viện đối tác cấp theo đúng quy định.</p>
+              </div>
               <div className="footer-legal">
                 <Link href="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
                 <Link href="/dieu-khoan-su-dung">Điều khoản sử dụng</Link>
-                <span>© 2026 Việt Tinh Nguyên</span>
               </div>
             </div>
           </div>
