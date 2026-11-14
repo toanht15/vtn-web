@@ -22,11 +22,13 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 ### Key directories
 
 - `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`.
-- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (HOME-01/COURSE-01 — full-bleed banner carousel plus the visually-hidden `<h1>`), `CourseSearchBar` (HOME-02/COURSE-02 — shared by both pages, differing only in what selecting a result does), feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
+- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
 - `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
-- `lib/course-search.ts` — Course Search as pure functions: `searchCourses` (≥ 2 chars, max 8 results, title matches ranked first) and `resolveSubmitTarget` (Enter / magnifier → best match, or `null` so the caller opens the AI assistant).
+- `lib/course-catalog.ts` — Course/Cohort rules as pure functions (ADR-0006): `currentCohort` (đợt đang tuyển), `courseDisplayTitle`, `registrationDeadline`, `featuredCourse`, `defaultCategoryId`, `courseBySlug`, `listedCategories`. Pages pass `useToday()` (`lib/use-today.ts`).
+- `lib/site-search.ts` — Ô tìm kiếm as pure functions: `searchSite` (courses ≤ 5 by title only, posts ≤ 3; syllable-level matching, question words dropped, NVSP/CDNN/KTT/TLHD expanded) and `resolveSubmit` (exact course title → course, otherwise ask the AI assistant).
+- `lib/lead.ts` / `lib/lead-service.ts` — Lead validation + `leadSource`, and `submitLead` behind `/api/lead` (ADR-0007, setup in `docs/ops/lead-google-sheet.md`).
 - `lib/news-tabs.ts` — `HOME_NEWS_TABS` + `filterPostsForTab` for HOME-05. The tab list is written out explicitly on purpose — see `CONTEXT.md` → News Card.
 - `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
 - `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.

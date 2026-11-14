@@ -12,7 +12,7 @@ import { Markdown } from "@/components/site/markdown"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
-import { CourseSearchBar } from "@/components/site/course-search-bar"
+import { SiteSearch } from "@/components/site/site-search"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listedCategories } from "@/lib/course-catalog"
 import { categories, companyInfo, courseHeadbannerSlides, courses } from "@/lib/site-data"
@@ -94,8 +94,8 @@ export default function CoursesPage() {
   return (
     <SitePageShell>
       <Headbanner slides={courseHeadbannerSlides} title="Danh mục khoá học" />
-      <CourseSearchBar
-        className="-mt-[38px]"
+      <SiteSearch
+        className="-mt-[37px] max-[860px]:-mt-[48px]"
         onSelectCourse={(slug) => {
           const course = courses.find((item) => item.slug === slug)
           if (course) selectCourse(course)

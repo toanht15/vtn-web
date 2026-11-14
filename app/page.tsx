@@ -12,7 +12,7 @@ import { Container } from "@/components/site/container"
 import { OfferCard } from "@/components/site/offer-card"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
-import { CourseSearchBar } from "@/components/site/course-search-bar"
+import { SiteSearch } from "@/components/site/site-search"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
@@ -186,7 +186,7 @@ export default function HomePage() {
         slides={homeHeadbannerSlides}
         title="Kết nối học tập — Đồng hành phát triển nghề nghiệp"
       />
-      <CourseSearchBar className="-mt-[38px]" />
+      <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
 
       {/* HOME-03 · Đối tác uy tín — dải logo chạy ngang, dừng khi hover/focus */}
       <section id="partners" className="overflow-hidden py-16 md:py-20">
