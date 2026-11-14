@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState } from "react"
 
 import { ConsultSuggestionCard, JournalCard } from "@/components/site/class-journal-feed"
+import { PhotoLibrary, ReviewList } from "@/components/site/class-library"
 import { Container } from "@/components/site/container"
 import { PageBanner } from "@/components/site/page-banner"
 import { SitePageShell } from "@/components/site/site-page-shell"
@@ -10,7 +11,7 @@ import { journalCourseFilters, journalFeed } from "@/lib/class-journal"
 import { classHeadbannerSlides, classJournal, courses } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
-// /lop-hoc-thuc-te — CLASS-01, CLASS-02 (Bảng tin). Tab Thư viện ảnh / Cảm nhận: #108.
+// /lop-hoc-thuc-te — CLASS-01, CLASS-02 (Bảng tin · Thư viện ảnh · Cảm nhận học viên).
 
 type Tab = "feed" | "photos" | "reviews"
 
@@ -106,8 +107,10 @@ export default function ClassJournalPage() {
                 {feed.length === 0 ? <p className="text-center text-[18px]">Chưa có nhật ký cho khoá này.</p> : null}
               </div>
             </div>
+          ) : tab === "photos" ? (
+            <PhotoLibrary />
           ) : (
-            <p className="py-10 text-center text-[18px] text-vtn-ink/70">Nội dung đang được cập nhật.</p>
+            <ReviewList />
           )}
         </Container>
       </section>

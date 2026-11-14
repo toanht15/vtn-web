@@ -1,4 +1,4 @@
-import type { ClassJournalEntry } from "@/lib/types"
+import type { ClassJournalEntry, StudentReview } from "@/lib/types"
 
 // Quy tắc Lớp học thực tế (CONTEXT.md → Nhật ký lớp học). Hàm thuần.
 
@@ -45,4 +45,21 @@ export function journalEventSchema(entry: ClassJournalEntry, context: { courseTi
     organizer: { "@type": "Organization", name: "Việt Tinh Nguyên", url: context.siteUrl },
     about: context.courseTitle,
   }
+}
+
+export type PhotoAlbum = { key: string; photos: string[] }
+
+/** Thư viện ảnh: nhóm ảnh của các nhật ký theo khoá (courseSlug) hoặc theo tháng (YYYY-MM). */
+export function photoAlbums(entries: ClassJournalEntry[], by: "course" | "month"): PhotoAlbum[] {
+  const albums = new Map<string, string[]>()
+  for (const entry of journalFeed(entries)) {
+    const key = by === "course" ? entry.courseSlug : entry.date.slice(0, 7)
+    albums.set(key, [...(albums.get(key) ?? []), ...entry.photos])
+  }
+  return [...albums].map(([key, photos]) => ({ key, photos }))
+}
+
+/** Cảm nhận học viên được phép đăng (đã đồng ý), mới nhất trước. */
+export function publishedReviews(reviews: StudentReview[]): StudentReview[] {
+  return reviews.filter((item) => item.consent).sort((a, b) => b.date.localeCompare(a.date))
 }

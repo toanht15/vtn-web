@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import type { ClassJournalEntry } from "@/lib/types"
-import { journalCourseFilters, journalEventSchema, journalFeed, relatedJournal } from "@/lib/class-journal"
+import type { ClassJournalEntry, StudentReview } from "@/lib/types"
+import { journalCourseFilters, journalEventSchema, journalFeed, photoAlbums, publishedReviews, relatedJournal } from "@/lib/class-journal"
 
 function entry(slug: string, courseSlug: string, date: string): ClassJournalEntry {
   return {
@@ -70,5 +70,36 @@ describe("journalEventSchema — schema.org Event cho Google", () => {
     const schema = journalEventSchema({ ...entries[0], mode: "Trực tuyến qua Google Meet" }, { courseTitle: "", siteUrl: "https://x.vn" })
     expect(schema.eventAttendanceMode).toBe("https://schema.org/OnlineEventAttendanceMode")
     expect(schema.location).toMatchObject({ "@type": "VirtualLocation" })
+  })
+})
+
+describe("photoAlbums — Thư viện ảnh là cách nhóm ảnh của các nhật ký", () => {
+  const withPhotos = [
+    { ...entries[0], photos: ["/1.jpg", "/2.jpg"] },
+    { ...entries[1], photos: ["/3.jpg"] },
+    { ...entries[2], photos: ["/4.jpg"] },
+  ]
+
+  it("theo khoá: gom ảnh mọi bài của khoá, khoá có bài mới nhất trước", () => {
+    expect(photoAlbums(withPhotos, "course")).toEqual([
+      { key: "van-thu", photos: ["/4.jpg", "/1.jpg", "/2.jpg"] },
+      { key: "nvsp", photos: ["/3.jpg"] },
+    ])
+  })
+
+  it("theo tháng: khoá album là YYYY-MM, tháng mới nhất trước", () => {
+    expect(photoAlbums(withPhotos, "month").map((album) => [album.key, album.photos.length])).toEqual([
+      ["2026-10", 2],
+      ["2026-09", 2],
+    ])
+  })
+})
+
+describe("publishedReviews — Cảm nhận học viên", () => {
+  it("chỉ đăng khi học viên đồng ý, mới nhất trước", () => {
+    const review = (name: string, date: string, consent: boolean): StudentReview => ({
+      name, job: "", courseSlug: "", cohortCode: "", date, text: "", consent,
+    })
+    expect(publishedReviews([review("A", "2026-01-01", true), review("B", "2026-03-01", false), review("C", "2026-02-01", true)]).map((item) => item.name)).toEqual(["C", "A"])
   })
 })
