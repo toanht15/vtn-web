@@ -39,7 +39,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Page shell pattern
 
-Every page uses `SitePageShell` from `components/site/site-page-shell.tsx`. It renders `SiteHeader` **above** the page, then an optional hero section (`headerBackground`, `headerContent`, `headerClassName`), then page content, then `SiteFooter`.
+Every page **except `/gioi-thieu`** uses `SitePageShell` from `components/site/site-page-shell.tsx`. The About page deliberately has no shared nav/footer (Feedback v1, bản dựng v0.3): a centred logo linking home, a round "Trang trước" button (falls back to `/` when there is no history), and its own minimal closing block (social icons + NHẬN TƯ VẤN NGAY). Don't "fix" it by wrapping it in the shell. It renders `SiteHeader` **above** the page, then an optional hero section (`headerBackground`, `headerContent`, `headerClassName`), then page content, then `SiteFooter`.
 
 The nav is its own 140px bar on the light page background — it no longer floats over the hero, which is why `SiteHeader` takes no variant/light props. Home and `/khoa-hoc` leave `headerContent` empty and open with a `Headbanner` instead.
 
@@ -61,7 +61,7 @@ Tailwind CSS v4 with CSS-variable-based theming defined in `app/globals.css`. Br
 
 ### Typography
 
-Font family is **Roboto** (`next/font/google`, subsets `latin` + `vietnamese`) — Black (900) for headings, Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
+Font family is **Roboto** (`next/font/google`, subsets `latin` + `vietnamese`) — Black (900) for section titles, card titles and button labels; **Bold (700) for long-form titles** — the course name in the Course Detail View and blog post titles (POST-03, BLOG-03 featured), per bản dựng v0.3; Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
 
 ### Layout metrics
 

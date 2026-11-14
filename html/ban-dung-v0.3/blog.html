@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Blog · Việt Tinh Nguyên</title>
+<link rel="icon" href="assets/img/asset-logo-02.svg">
+<link rel="stylesheet" href="assets/css/vtn.css">
+</head>
+<body data-page="blog">
+<main id="main">
+  <!-- BLOG-01 Headbanner -->
+  <section class="hero hero--carousel" data-sec="BLOG-01 · Headbanner" aria-roledescription="carousel" aria-label="Banner" tabindex="0">
+    <!-- [Chốt 22/10] Banner 1920×720 giống Home/Khoá học · cùng hiệu ứng chuyển slide HOME-01 · chỉ 1 banner → đứng yên -->
+    <div class="hero__track">
+      <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 / 3"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-blog01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-blog01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên trao đổi, học tập" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="2 / 3" data-temp="Slide 2 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-blog01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-blog01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên trao đổi, học tập" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="3 / 3" data-temp="Slide 3 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-blog01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-blog01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên trao đổi, học tập" width="1920" height="720"></picture></div>
+    </div>
+    <button class="hero__arrow hero__arrow--prev" aria-label="Banner trước"></button>
+    <button class="hero__arrow hero__arrow--next" aria-label="Banner sau"></button>
+    <div class="hero__dots"></div>
+  </section>
+  <!-- BLOG-01 Search — đặt như Home/Khoá học: giữa thanh nằm trên mép dưới banner -->
+  <div class="search-wrap search-wrap--overlap" data-sec="BLOG-01 · Search"><div data-search></div></div>
+
+  <div class="container">
+    <!-- BLOG-02 Chuyên mục -->
+    <div class="crumbs-slot" data-sec="BLOG-02 · Chuyên mục (breadcrumb)"></div>
+
+    <div class="blog-layout">
+      <!-- BLOG-03 Danh sách bài (cột trái, nội dung chuyên mục) -->
+      <section class="blog-main" data-sec="BLOG-03 · Danh sách bài (cột trái)">
+        <h1 class="section-title blog-cat-title">Tin tức</h1>
+        <a class="feat" href="bai-viet.html?id=1">
+          <div class="ph" data-ratio="Ảnh nổi bật 790×525"></div>
+          <div class="meta"></div>
+          <h2 class="feat__title"></h2>
+        </a>
+        <div class="posts"></div>
+        <div class="center"><button class="btn btn--primary btn--sm more-btn">Xem thêm</button></div>
+      </section>
+      <!-- BLOG-04 Ưu đãi hot — sidebar riêng, ghim 2 chiều khi cuộn (xem stickySide trong app.js) -->
+      <aside class="blog-side" data-sec="BLOG-04 · Ưu đãi hot (sidebar ghim)">
+        <h2 class="section-title">Ưu đãi hot</h2>
+        <div class="side-list" style="margin-top:70px"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/inspect/data.js"></script><script src="assets/inspect/inspect.js"></script></body>
+</html>

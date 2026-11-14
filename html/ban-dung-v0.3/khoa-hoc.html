@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Khoá học · Việt Tinh Nguyên</title>
+<link rel="icon" href="assets/img/asset-logo-02.svg">
+<link rel="stylesheet" href="assets/css/vtn.css">
+</head>
+<body data-page="course">
+<main id="main">
+  <!-- COURSE-01 Headbanner -->
+  <section class="hero hero--carousel" data-sec="COURSE-01 · Headbanner" aria-roledescription="carousel" aria-label="Banner" tabindex="0">
+    <!-- [Chốt 22/10] Cùng hiệu ứng HOME-01. Chỉ 1 slide → banner đứng yên (không tự chuyển, ẩn mũi tên & chấm) -->
+    <div class="hero__track">
+      <div class="hero__slide is-active" role="group" aria-roledescription="slide" aria-label="1 / 3"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-course01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-course01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="2 / 3" data-temp="Slide 2 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-course01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-course01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên" width="1920" height="720"></picture></div>
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label="3 / 3" data-temp="Slide 3 · chờ banner (đang dùng lại banner 1)"><picture><source media="(max-width:767px)" srcset="assets/img/bannermobile-course01-headbanner.jpg" width="1200" height="1200"><img src="assets/img/banner-course01-headbanner.jpg" alt="Học viên Việt Tinh Nguyên" width="1920" height="720"></picture></div>
+    </div>
+    <button class="hero__arrow hero__arrow--prev" aria-label="Banner trước"></button>
+    <button class="hero__arrow hero__arrow--next" aria-label="Banner sau"></button>
+    <div class="hero__dots"></div>
+  </section>
+
+  <!-- COURSE-02 Search -->
+  <div class="search-wrap search-wrap--overlap" data-sec="COURSE-02 · Search"><div data-search></div></div>
+
+  <!-- COURSE-03 Danh mục khoá học -->
+  <section class="container section" id="chon-khoa" data-sec="COURSE-03 · Danh mục khoá học" style="padding-top:calc(var(--section-gap) + 73px)">
+    <h2 class="section-title">Danh mục khoá học</h2>
+    <div class="catbar">
+      <button class="catbar__arrow catbar__arrow--prev" aria-label="Cuộn trái"><img src="assets/img/arrowwhite-course03-slide-01.svg" alt=""></button>
+      <div class="catbar__viewport"><div class="catbar__track" role="tablist" aria-label="Danh mục khoá học"></div></div>
+      <button class="catbar__arrow catbar__arrow--next" aria-label="Cuộn phải"><img src="assets/img/arrowwhite-course03-slide-01.svg" alt=""></button>
+    </div>
+  </section>
+
+  <!-- COURSE-04 Chi tiết khoá học + COURSE-05 Form -->
+  <section class="container" data-sec="COURSE-04 · Chi tiết khoá học">
+    <div class="course-banner"><img src="assets/img/banner-course04-info.jpg" alt="Ảnh khoá học" width="1920" height="640"></div>
+    <div class="course-detail">
+      <div class="course-detail__content" aria-live="polite"></div>
+      <aside class="reg-card" data-sec="COURSE-05 · Form đăng ký">
+        <h2>ĐĂNG KÝ KHOÁ HỌC</h2>
+        <!-- [Chốt 24/10] Mọi cỡ màn hình (website + mobile) = "GỌI LẠI CHO TÔI" (phương án A): form hiện sẵn, chỉ Họ tên + SĐT.
+             Khoá đang xem tự gắn vào lead (ô "Khoá học quan tâm" vẫn gửi, chỉ ẩn) · Giới tính/Email ẩn & không bắt buộc ở chế độ này.
+             Khác nút "Nhận tư vấn" (popup form đầy đủ, hỏi chung): đây là yêu cầu gọi lại 1 chạm cho đúng khoá đang xem. -->
+        <p class="reg-card__lead">Để lại số điện thoại, tư vấn viên gọi lại cho bạn sớm nhất <span>(trong giờ hành chính)</span></p>
+        <p class="reg-card__course">Khoá: <b data-reg-course>—</b></p>
+        <div class="reg-card__done" role="status" hidden><span class="reg-card__tick" aria-hidden="true"></span><p><b>Đã nhận!</b><br>Việt Tinh Nguyên sẽ gọi bạn sớm.<br><span class="reg-card__zalo-note">Đang mở Zalo để bạn kết nối với tư vấn viên…</span></p>
+          <!-- [Chốt 24/10] Zalo tư vấn: 0382602840. Điện thoại: gửi đăng ký xong tự chuyển sang https://zalo.me/0382602840 (có app Zalo → mở app, hiện hồ sơ + nút Kết bạn/Nhắn tin; chưa có app → trang zalo.me hướng dẫn mở/tải). Nút dưới là đường dự phòng nếu trình duyệt chặn tự chuyển. -->
+          <a class="btn btn--lime reg-card__zalo" href="https://zalo.me/0382602840" target="_blank" rel="noopener">MỞ ZALO TƯ VẤN</a>
+          <button type="button" class="reg-card__again">Gửi số khác</button></div>
+        <div class="reg-card__body" id="reg-body"><div>
+        <form novalidate>
+          <div class="field"><label for="c-name">Họ và tên</label><input id="c-name" name="name" autocomplete="name" required><span class="field__err">Vui lòng nhập họ và tên</span></div>
+          <div class="row row--tight">
+            <div class="field"><label for="c-phone">Số điện thoại</label><input id="c-phone" name="phone" type="tel" inputmode="numeric" required><span class="field__err">Số điện thoại gồm 9–11 chữ số</span></div>
+            <div class="field reg-card__full"><span style="font-size:18px;font-weight:700">Giới tính</span>
+              <div class="gender" data-v="nam" role="radiogroup" aria-label="Giới tính"><span class="gender__thumb"></span><label class="on"><input type="radio" name="c-g" value="nam" checked>Nam</label><label><input type="radio" name="c-g" value="nu">Nữ</label></div></div>
+          </div>
+          <div class="field reg-card__full"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required><span class="field__err">Email chưa đúng định dạng</span></div>
+          <div class="field reg-card__full"><label for="c-int">Khoá học quan tâm <em>(Ghi rõ nhu cầu của bạn)</em></label><input id="c-int" name="interest"></div>
+          <button class="btn btn--lime" type="submit"><span class="reg-card__sub-full">GỬI ĐĂNG KÝ</span><span class="reg-card__sub-quick">GỌI LẠI CHO TÔI</span></button>
+        </form>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- COURSE-06 Khoá học liên quan -->
+  <section class="container section reveal" data-sec="COURSE-06 · Khoá học liên quan">
+    <h2 class="section-title left rel-title">Khoá học liên quan</h2>
+    <!-- [Chốt 22/10] Không nối dài danh sách: 1 hàng cố định, "Khám phá thêm" trượt sang 3 khoá kế tiếp (giống HOME-09) → section không bao giờ cao thêm -->
+    <div class="rel" style="margin-top:52px">
+      <button class="rel__nav rel__nav--prev" type="button" aria-label="Khoá liên quan trước"><img src="assets/img/right-arrow.svg" alt=""></button>
+      <div class="rel__viewport"><div class="rel__track related-grid"></div></div>
+      <button class="rel__nav rel__nav--next" type="button" aria-label="Khoá liên quan tiếp theo"><img src="assets/img/right-arrow.svg" alt=""></button>
+    </div>
+    <div class="center related-foot">
+      <div class="rel__pager"><span class="rel__count" aria-hidden="true"></span><span class="rel__bar"><i></i></span></div>
+      <button class="btn btn--primary btn--sm related-more" type="button">Khám phá thêm</button>
+      <p class="related-note sr-only" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/inspect/data.js"></script><script src="assets/inspect/inspect.js"></script></body>
+</html>
