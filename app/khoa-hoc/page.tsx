@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -14,8 +14,9 @@ import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { CourseSearchBar } from "@/components/site/course-search-bar"
 import { useConsultModal } from "@/components/site/consult-modal"
-import { resolveCourseSelection } from "@/lib/course-search"
-import { categories, companyInfo, courseHeadbannerSlides, courses, universities } from "@/lib/site-data"
+import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listedCategories } from "@/lib/course-catalog"
+import { categories, companyInfo, courseHeadbannerSlides, courses } from "@/lib/site-data"
+import { useToday } from "@/lib/use-today"
 import type { Course } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -24,72 +25,59 @@ function formatDate(iso: string) {
   return `${day}/${month}/${year}`
 }
 
-const defaultCourse = courses.find((c) => c.categoryId === "van-thu-luu-tru") ?? courses[0]
+const barCategories = listedCategories(categories)
+const defaultCategoryId = barCategories[0]?.id ?? ""
 
 export default function CoursesPage() {
   const { openModal } = useConsultModal()
-  const [categoryId, setCategoryId] = useState(defaultCourse.categoryId)
-  const [universityId, setUniversityId] = useState(defaultCourse.universityId)
-  const [cohortCode, setCohortCode] = useState(defaultCourse.cohorts[0]?.code ?? "")
+  const today = useToday()
+  // Khoá đang xem — định danh bằng slug (ADR-0006). Danh mục đang chọn suy từ khoá,
+  // hoặc là danh mục vừa bấm khi danh mục đó chưa có khoá (selectedSlug = null).
+  const [categoryId, setCategoryId] = useState(defaultCategoryId)
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(
+    () => featuredCourse(defaultCategoryId, courses)?.slug ?? null,
+  )
   const [gender, setGender] = useState("Nam")
   const [openInfo, setOpenInfo] = useState(true)
   const [openSyllabus, setOpenSyllabus] = useState(true)
   const [status, setStatus] = useState("")
   const detailRef = useRef<HTMLElement>(null)
 
-  // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002).
+  // Deep-link: đọc ?course=<slug> lúc mount để pre-select đúng khoá (ADR-0002, ADR-0006).
   // Dùng window.location thay vì useSearchParams để trang vẫn prerender static.
   // Áp lựa chọn sau frame đầu (rAF) để tránh setState đồng bộ trong effect.
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get("course")
-    if (!slug) return
-    const selection = resolveCourseSelection(slug, courses)
-    if (!selection) return
-    requestAnimationFrame(() => {
-      setCategoryId(selection.categoryId)
-      setUniversityId(selection.universityId)
-      setCohortCode(selection.cohortCode)
-      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-    })
+    const course = courseBySlug(new URLSearchParams(window.location.search).get("course") ?? "", courses)
+    if (!course) return
+    requestAnimationFrame(() => selectCourse(course))
   }, [])
 
   function selectCourse(course: Course) {
     setCategoryId(course.categoryId)
-    setUniversityId(course.universityId)
-    setCohortCode(course.cohorts[0]?.code ?? "")
+    setSelectedSlug(course.slug)
     requestAnimationFrame(() => {
       detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
     })
   }
 
-  const categoryIndex = categories.findIndex((c) => c.id === categoryId)
-  const selectedCourse = courses.find(
-    (c) => c.categoryId === categoryId && c.universityId === universityId,
-  )
-  const selectedCohort =
-    selectedCourse?.cohorts.find((c) => c.code === cohortCode) ?? selectedCourse?.cohorts[0]
+  // Bấm danh mục → hiện khoá đại diện của danh mục đó (hoặc trạng thái trống).
+  function selectCategory(id: string) {
+    setCategoryId(id)
+    setSelectedSlug(featuredCourse(id, courses)?.slug ?? null)
+  }
+
+  const categoryIndex = barCategories.findIndex((c) => c.id === categoryId)
+  const selectedCategory = categories.find((c) => c.id === categoryId)
+  const selectedCourse = courseBySlug(selectedSlug ?? "", courses)
+  const selectedCohort = selectedCourse ? currentCohort(selectedCourse, today) : null
 
   const related = courses.filter((c) => c.categoryId === categoryId && c.slug !== selectedCourse?.slug)
   const relatedCourses = (related.length ? related : courses.filter((c) => c.slug !== selectedCourse?.slug)).slice(0, 3)
   const isErrorStatus = status.startsWith("Vui lòng")
 
   function rotateCategory(dir: number) {
-    const next = (categoryIndex + dir + categories.length) % categories.length
-    setCategoryId(categories[next].id)
-  }
-
-  function rotateUniversity(dir: number) {
-    const index = universities.findIndex((item) => item.id === universityId)
-    const next = (index + dir + universities.length) % universities.length
-    setUniversityId(universities[next].id)
-  }
-
-  function rotateCohort(dir: number) {
-    const cohorts = selectedCourse?.cohorts ?? []
-    if (!cohorts.length) return
-    const index = cohorts.findIndex((item) => item.code === selectedCohort?.code)
-    const next = (index + dir + cohorts.length) % cohorts.length
-    setCohortCode(cohorts[next].code)
+    const next = (Math.max(0, categoryIndex) + dir + barCategories.length) % barCategories.length
+    selectCategory(barCategories[next].id)
   }
 
   function submitForm(event: FormEvent<HTMLFormElement>) {
@@ -114,100 +102,35 @@ export default function CoursesPage() {
         }}
       />
 
-      {/* COURSE-03 · Danh mục khoá học — bộ chọn 3 tầng */}
+      {/* COURSE-03 · Danh mục khoá học — một thanh danh mục (Feedback v1) */}
       <section className="pt-16 md:pt-24">
         <Container>
-          <h2 className="text-[25px] font-black text-vtn-primary">Danh mục khoá học</h2>
+          <h2 className="section-title text-center">Danh mục khoá học</h2>
 
-          {/* Tầng 1 — danh mục: thanh lime 1200x180 */}
           <div className="selector-bar selector-bar-category mt-8">
-            <button
-              className="selector-arrow"
-              onClick={() => rotateCategory(-1)}
-              aria-label="Danh mục trước"
-            >
+            <button className="selector-arrow" onClick={() => rotateCategory(-1)} aria-label="Danh mục trước">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" />
+              <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
             </button>
             <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto scroll-smooth">
-              {categories.map((item) => (
+              {barCategories.map((item) => (
                 <button
                   key={item.id}
                   aria-pressed={categoryId === item.id}
                   className={cn(
-                    "shrink-0 rounded-[25px] px-5 py-3 text-[18px] font-bold text-vtn-ink transition",
-                    categoryId === item.id ? "bg-white shadow-sm" : "hover:bg-white/45",
+                    "shrink-0 rounded-[25px] px-5 py-3 text-[18px] font-bold transition-colors duration-150 hover:text-vtn-secondary",
+                    categoryId === item.id ? "text-vtn-secondary" : "text-white",
                   )}
-                  onClick={() => setCategoryId(item.id)}
+                  onClick={() => selectCategory(item.id)}
                 >
                   {item.label}
                 </button>
               ))}
             </div>
-            <button
-              className="selector-arrow"
-              onClick={() => rotateCategory(1)}
-              aria-label="Danh mục tiếp theo"
-            >
+            <button className="selector-arrow" onClick={() => rotateCategory(1)} aria-label="Danh mục tiếp theo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
+              <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" />
             </button>
-          </div>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-[690fr_486fr]">
-            {/* Tầng 2 — trường: thanh tím 690x99 */}
-            <div className="selector-bar selector-bar-university">
-              <button className="selector-arrow" onClick={() => rotateUniversity(-1)} aria-label="Trường trước">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" />
-              </button>
-              <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto">
-                {universities.map((item) => (
-                  <button
-                    key={item.id}
-                    aria-pressed={universityId === item.id}
-                    className={cn(
-                      "h-[75px] shrink-0 whitespace-pre-line rounded-[25px] px-4 text-[18px] leading-tight text-white transition",
-                      universityId === item.id ? "bg-white/20 font-black" : "font-medium hover:bg-white/10",
-                    )}
-                    onClick={() => setUniversityId(item.id)}
-                  >
-                    {item.shortName}
-                  </button>
-                ))}
-              </div>
-              <button className="selector-arrow" onClick={() => rotateUniversity(1)} aria-label="Trường tiếp theo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/course/arrowwhite-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
-              </button>
-            </div>
-
-            {/* Tầng 3 — khoá (cohort): thanh lime 486x99, khoá đang chọn in đậm */}
-            <div className="selector-bar selector-bar-cohort">
-              <button className="selector-arrow" onClick={() => rotateCohort(-1)} aria-label="Khoá trước">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" />
-              </button>
-              <div className="no-scrollbar flex flex-1 items-center justify-around gap-1 overflow-x-auto">
-                {(selectedCourse?.cohorts ?? []).map((item) => (
-                  <button
-                    key={item.code}
-                    aria-pressed={selectedCohort?.code === item.code}
-                    className={cn(
-                      "shrink-0 rounded-[25px] px-4 py-2 text-[18px] text-vtn-ink transition",
-                      selectedCohort?.code === item.code ? "font-black" : "font-medium hover:bg-black/5",
-                    )}
-                    onClick={() => setCohortCode(item.code)}
-                  >
-                    {item.code}
-                  </button>
-                ))}
-              </div>
-              <button className="selector-arrow" onClick={() => rotateCohort(1)} aria-label="Khoá tiếp theo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/course/arrowblack-course03-slide.svg" alt="" aria-hidden="true" className="rotate-180" />
-              </button>
-            </div>
           </div>
         </Container>
       </section>
@@ -216,7 +139,7 @@ export default function CoursesPage() {
         <Container>
           <div className="grid gap-6 lg:grid-cols-[6fr_5fr] lg:items-start">
             <article>
-              {selectedCourse && selectedCohort ? (
+              {selectedCourse ? (
                 <>
                   <div className="group h-[384px] w-full overflow-hidden rounded-[40px]">
                     <img
@@ -226,13 +149,16 @@ export default function CoursesPage() {
                     />
                   </div>
                   <h2 className="mt-7 break-words text-[25px] font-black leading-tight text-vtn-ink [overflow-wrap:anywhere]">
-                    {selectedCourse.title} (Khóa {selectedCohort.code}) – Dự kiến khai giảng {formatDate(selectedCohort.startDate)}
+                    {courseDisplayTitle(selectedCourse, today)}
+                    {selectedCohort ? ` – Dự kiến khai giảng ${formatDate(selectedCohort.startDate)}` : null}
                   </h2>
                   <div className="mt-5 space-y-2 text-[18px] leading-7 text-vtn-ink">
                     <Markdown source={selectedCourse.instructors} className="space-y-2" />
-                    <p>
-                      <strong>Thời gian học:</strong> {selectedCohort.schedule}
-                    </p>
+                    {selectedCohort ? (
+                      <p>
+                        <strong>Thời gian học:</strong> {selectedCohort.schedule}
+                      </p>
+                    ) : null}
                   </div>
 
                   <button
@@ -244,6 +170,8 @@ export default function CoursesPage() {
                     Thông tin khoá học
                   </button>
                   <div id="course-info" hidden={!openInfo} className="surface-card mt-4 space-y-3 rounded-[18px] p-5 text-[18px] leading-7 text-vtn-ink">
+                    {selectedCourse.audience ? <p><strong>Đối tượng học:</strong> {selectedCourse.audience}</p> : null}
+                    {selectedCourse.certificate ? <p><strong>Chứng chỉ:</strong> {selectedCourse.certificate}</p> : null}
                     <Markdown source={selectedCourse.info} />
                     <div className="space-y-1 border-t border-vtn-primary/15 pt-3">
                       <p><strong>Mọi thông tin liên hệ:</strong></p>
@@ -267,8 +195,14 @@ export default function CoursesPage() {
                   </div>
                 </>
               ) : (
-                <div className="surface-card grid h-[300px] place-items-center rounded-2xl border-dashed px-6 text-center text-sm font-semibold text-slate-500">
-                  Khoá học cho lựa chọn này đang được cập nhật. Vui lòng chọn trường khác hoặc liên hệ tư vấn.
+                <div className="surface-card grid min-h-[300px] place-items-center gap-4 rounded-[25px] px-6 py-10 text-center">
+                  <p className="text-[18px] font-bold text-vtn-ink">
+                    Danh mục {selectedCategory?.label ?? ""} chưa có khoá học đang mở.
+                  </p>
+                  <p className="text-[18px] text-vtn-ink">Để lại thông tin, tư vấn viên sẽ báo bạn khi có lớp mới.</p>
+                  <Button className="h-[50px] rounded-[26px] bg-vtn-primary px-8 text-[18px] font-black text-white hover:bg-vtn-primary-deep" onClick={openModal}>
+                    NHẬN TƯ VẤN NGAY
+                  </Button>
                 </div>
               )}
             </article>

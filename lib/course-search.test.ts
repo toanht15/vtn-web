@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest"
 import type { Category, Course, University } from "@/lib/types"
 import {
   normalizeVietnamese,
-  resolveCourseSelection,
   resolveSubmitTarget,
   searchCourses,
 } from "@/lib/course-search"
@@ -16,7 +15,8 @@ function course(slug: string, overrides: Partial<Course> = {}): Course {
     universityId: "nhan-van-hcm",
     summary: "",
     image: "",
-    registrationDeadline: "2099-01-01",
+    audience: "",
+    certificate: "",
     instructors: "",
     info: "",
     syllabus: "",
@@ -130,44 +130,6 @@ describe("searchCourses", () => {
   it("mỗi kết quả mang đúng University đã giải", () => {
     const [result] = searchCourses("Văn thư", opts)
     expect(result.university?.id).toBe("nhan-van-hcm")
-  })
-})
-
-describe("resolveCourseSelection", () => {
-  const withCohorts: Course[] = [
-    course("van-thu", {
-      categoryId: "van-thu",
-      universityId: "nhan-van-hcm",
-      cohorts: [
-        { code: "K34", startDate: "2099-01-01", schedule: "T2-4-6" },
-        { code: "K35", startDate: "2099-02-01", schedule: "T3-5-7" },
-      ],
-    }),
-  ]
-
-  it("slug hợp lệ → category + university + cohort đầu", () => {
-    expect(resolveCourseSelection("van-thu", withCohorts)).toEqual({
-      categoryId: "van-thu",
-      universityId: "nhan-van-hcm",
-      cohortCode: "K34",
-    })
-  })
-
-  it("slug không tồn tại → null", () => {
-    expect(resolveCourseSelection("khong-co", withCohorts)).toBeNull()
-  })
-
-  it("slug rỗng → null", () => {
-    expect(resolveCourseSelection("", withCohorts)).toBeNull()
-  })
-
-  it("khoá không có cohort → cohortCode rỗng", () => {
-    const noCohort = [course("tam-ly", { categoryId: "tam-ly", universityId: "noi-vu", cohorts: [] })]
-    expect(resolveCourseSelection("tam-ly", noCohort)).toEqual({
-      categoryId: "tam-ly",
-      universityId: "noi-vu",
-      cohortCode: "",
-    })
   })
 })
 

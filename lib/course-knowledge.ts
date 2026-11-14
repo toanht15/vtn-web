@@ -18,8 +18,8 @@ function flatten(value: string): string {
 
 /**
  * Build digest text đầy đủ cho toàn bộ khoá (PRD #75, #76 tối thiểu → #77 chi tiết):
- * title, nhãn Category, tên University (resolve từ id), summary, hạn đăng ký,
- * info + syllabus (nguyên văn, không suy diễn) và danh sách Cohort.
+ * title, nhãn Category, tên University (resolve từ id), summary, đối tượng học, chứng chỉ,
+ * info + syllabus (nguyên văn, không suy diễn) và danh sách Cohort kèm hạn đăng ký từng đợt.
  */
 export function getCourseKnowledge({ courses, categories, universities }: CourseKnowledgeOptions): string {
   return courses
@@ -31,12 +31,16 @@ export function getCourseKnowledge({ courses, categories, universities }: Course
       if (category) lines.push(`Danh mục: ${category.label}`)
       if (university) lines.push(`Trường cấp chứng chỉ: ${university.fullName} (${flatten(university.shortName)})`)
       if (course.summary) lines.push(`Tóm tắt: ${course.summary}`)
-      if (course.registrationDeadline) lines.push(`Hạn đăng ký: ${course.registrationDeadline}`)
+      if (course.audience) lines.push(`Đối tượng học: ${course.audience}`)
+      if (course.certificate) lines.push(`Chứng chỉ: ${course.certificate}`)
       if (course.info) lines.push(`Thông tin khoá học:\n${course.info}`)
       if (course.syllabus) lines.push(`Chương trình giảng dạy:\n${course.syllabus}`)
       if (course.cohorts.length > 0) {
         const cohortLines = course.cohorts.map(
-          (cohort) => `- ${cohort.code}: khai giảng ${cohort.startDate}, ${cohort.schedule}`,
+          (cohort) =>
+            `- ${cohort.code}: khai giảng ${cohort.startDate}` +
+            (cohort.registrationDeadline ? `, hạn đăng ký ${cohort.registrationDeadline}` : "") +
+            `, ${cohort.schedule}`,
         )
         lines.push(["Các đợt khai giảng:", ...cohortLines].join("\n"))
       }

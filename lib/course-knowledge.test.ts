@@ -11,7 +11,8 @@ function course(slug: string, overrides: Partial<Course> = {}): Course {
     universityId: "nhan-van-hcm",
     summary: "",
     image: "",
-    registrationDeadline: "2099-01-01",
+    audience: "",
+    certificate: "",
     instructors: "",
     info: "",
     syllabus: "",
@@ -102,8 +103,8 @@ describe("getCourseKnowledge", () => {
       courses: [
         course("van-thu", {
           cohorts: [
-            { code: "K34", startDate: "2026-06-29", schedule: "14 buổi, học thứ 2 – 4 – 6." },
-            { code: "K35", startDate: "2026-08-10", schedule: "14 buổi, học thứ 3 – 5 – 7." },
+            { code: "K34", startDate: "2026-06-29", sessionCount: 14, schedule: "14 buổi, học thứ 2 – 4 – 6." },
+            { code: "K35", startDate: "2026-08-10", sessionCount: 14, schedule: "14 buổi, học thứ 3 – 5 – 7." },
           ],
         }),
       ],
@@ -118,14 +119,29 @@ describe("getCourseKnowledge", () => {
     expect(digest).toContain("2026-08-10")
   })
 
-  it("đưa hạn đăng ký (registrationDeadline) vào digest", () => {
+  it("đưa hạn đăng ký của từng đợt vào digest", () => {
     const digest = getCourseKnowledge({
-      courses: [course("van-thu", { registrationDeadline: "2026-07-10" })],
+      courses: [
+        course("van-thu", {
+          cohorts: [{ code: "K40", startDate: "2027-02-10", registrationDeadline: "2027-02-03", sessionCount: 14, schedule: "tối 2-4-6" }],
+        }),
+      ],
       categories,
       universities,
     })
 
-    expect(digest).toContain("2026-07-10")
+    expect(digest).toContain("2027-02-03")
+  })
+
+  it("đưa Đối tượng học và Chứng chỉ vào digest (không còn nằm trong info)", () => {
+    const digest = getCourseKnowledge({
+      courses: [course("van-thu", { audience: "cán bộ văn thư chưa có chứng chỉ", certificate: "do Trường ĐH KHXH&NV cấp" })],
+      categories,
+      universities,
+    })
+
+    expect(digest).toContain("Đối tượng học: cán bộ văn thư chưa có chứng chỉ")
+    expect(digest).toContain("Chứng chỉ: do Trường ĐH KHXH&NV cấp")
   })
 
   it("khoá không có cohort vẫn xử lý gọn, không lỗi", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { CSSProperties } from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
+import { ChevronDown, ChevronUp } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,16 @@ import { useConsultModal } from "@/components/site/consult-modal"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { BlogPost } from "@/lib/types"
 import { Markdown } from "@/components/site/markdown"
-import { blogCategories, blogPosts, categories, courses, homeHeadbannerSlides, universities } from "@/lib/site-data"
+import { blogCategories, blogPosts, categories, courses, homeHeadbannerSlides } from "@/lib/site-data"
+import {
+  courseDisplayTitle,
+  currentCohort,
+  defaultCategoryId,
+  featuredCourse,
+  listedCategories,
+  registrationDeadline,
+} from "@/lib/course-catalog"
+import { useToday } from "@/lib/use-today"
 import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
 import { cn } from "@/lib/utils"
 
@@ -54,11 +63,13 @@ const learningSteps = [
 
 const ZERO_COUNTDOWN = { days: "00", hours: "00", minutes: "00", seconds: "00" }
 
-function useCountdown(targetDate: string) {
+function useCountdown(targetDate: string | null) {
   const [value, setValue] = useState(ZERO_COUNTDOWN)
 
   useEffect(() => {
-    const target = new Date(targetDate).getTime()
+    if (!targetDate) return
+    // Hạn đăng ký tính hết ngày (23:59:59 giờ người xem).
+    const target = new Date(`${targetDate}T23:59:59`).getTime()
     const tick = () => {
       const diff = Math.max(0, target - Date.now())
       const d = Math.floor(diff / 86400000)
@@ -111,17 +122,11 @@ function StatCounter({ value }: { value: number }) {
   return <div ref={ref}>+{shown}</div>
 }
 
+const barCategories = listedCategories(categories)
+
 export default function HomePage() {
   const { openModal } = useConsultModal()
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  // Khoá mặc định = khoá có hạn đăng ký gần nhất còn ở tương lai.
-  const [defaultCourse] = useState(() => {
-    const now = Date.now()
-    const upcoming = courses
-      .filter((c) => new Date(c.registrationDeadline).getTime() > now)
-      .sort((a, b) => a.registrationDeadline.localeCompare(b.registrationDeadline))
-    return upcoming[0] ?? courses[0]
-  })
   const sortedPosts = useMemo(
     () => [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     [],
@@ -129,16 +134,10 @@ export default function HomePage() {
   const hotOffers = useMemo(() => blogPosts.filter((p) => p.hotOffer), [])
   const [sidebarOffset, setSidebarOffset] = useState(0)
   const SIDEBAR_VISIBLE = 6
-  // Danh mục khoá học đang chọn (sidebar bên trái).
-  const [sidebar, setSidebar] = useState(() =>
-    Math.max(0, categories.findIndex((c) => c.id === defaultCourse.categoryId)),
-  )
-  // Trường đại học đang chọn (tab phía trên) — index trong danh sách trường có khoá thuộc danh mục.
-  const [university, setUniversity] = useState(() => {
-    const inCategory = courses.filter((c) => c.categoryId === defaultCourse.categoryId)
-    const available = universities.filter((u) => inCategory.some((c) => c.universityId === u.id))
-    return Math.max(0, available.findIndex((u) => u.id === defaultCourse.universityId))
-  })
+  // HOME-04 · danh mục đang chọn. Chưa bấm gì → danh mục có khoá đại diện sắp hết hạn đăng ký nhất.
+  const today = useToday()
+  const [pickedCategoryId, setPickedCategoryId] = useState<string | null>(null)
+  const selectedCategoryId = pickedCategoryId ?? defaultCategoryId(barCategories, courses, today)
   const [newsTab, setNewsTab] = useState(0)
 
   // HOME-09 · carousel 8 bước: track tràn viền, cuộn ngang có scroll-snap.
@@ -170,30 +169,11 @@ export default function HomePage() {
   }
 
 
-  const selectedCategory = categories[sidebar]
-  // Các khoá thuộc danh mục đang chọn, và các trường thực sự có khoá trong danh mục đó.
-  const coursesInCategory = useMemo(
-    () => courses.filter((c) => c.categoryId === selectedCategory.id),
-    [selectedCategory.id],
-  )
-  const availableUniversities = useMemo(
-    () => universities.filter((u) => coursesInCategory.some((c) => c.universityId === u.id)),
-    [coursesInCategory],
-  )
-  const universityIndex = Math.min(university, Math.max(0, availableUniversities.length - 1))
-  const selectedUniversity = availableUniversities[universityIndex]
-  const homeCourse =
-    coursesInCategory.find((c) => c.universityId === selectedUniversity?.id) ??
-    coursesInCategory[0] ??
-    defaultCourse
-  const homeCohort = homeCourse.cohorts[0]
-  const countdown = useCountdown(homeCourse.registrationDeadline)
-
-  // Đổi danh mục thì quay về trường đầu tiên có khoá trong danh mục đó.
-  const selectCategory = (index: number) => {
-    setSidebar(index)
-    setUniversity(0)
-  }
+  const homeCourse = featuredCourse(selectedCategoryId, courses)
+  const homeCohort = homeCourse ? currentCohort(homeCourse, today) : null
+  const homeDeadline = homeCourse ? registrationDeadline(homeCourse, today) : null
+  const countdown = useCountdown(homeDeadline)
+  const selectedCategory = categories.find((c) => c.id === selectedCategoryId)
 
   const filteredNews = useMemo(
     () => filterPostsForTab(HOME_NEWS_TABS[newsTab].id, blogPosts),
@@ -247,16 +227,15 @@ export default function HomePage() {
                 <ChevronUp className="h-5 w-5" />
               </button>
               <div className="flex flex-1 flex-col">
-                {categories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category, index) => {
-                  const globalIndex = sidebarOffset + index
+                {barCategories.slice(sidebarOffset, sidebarOffset + SIDEBAR_VISIBLE).map((category) => {
                   return (
                     <button
                       key={category.id}
                       className={cn(
                         "flex min-h-[48px] w-full flex-1 items-center border-t border-vtn-primary/15/70 px-4 py-3 text-left text-[13px] font-semibold leading-snug transition",
-                        sidebar === globalIndex ? "bg-vtn-bg text-vtn-primary shadow-[inset_3px_0_0_#5246f2]" : "text-slate-600 hover:bg-vtn-bg hover:text-vtn-ink",
+                        selectedCategoryId === category.id ? "bg-vtn-bg text-vtn-primary shadow-[inset_3px_0_0_#5246f2]" : "text-slate-600 hover:bg-vtn-bg hover:text-vtn-ink",
                       )}
-                      onClick={() => selectCategory(globalIndex)}
+                      onClick={() => setPickedCategoryId(category.id)}
                     >
                       {category.label}
                     </button>
@@ -265,8 +244,8 @@ export default function HomePage() {
               </div>
               <button
                 className="has-tooltip mt-auto grid w-full shrink-0 place-items-center border-t border-vtn-primary/15 p-2.5 text-vtn-primary transition hover:bg-vtn-bg disabled:opacity-30"
-                onClick={() => setSidebarOffset((v) => Math.min(categories.length - SIDEBAR_VISIBLE, v + 1))}
-                disabled={sidebarOffset >= categories.length - SIDEBAR_VISIBLE}
+                onClick={() => setSidebarOffset((v) => Math.min(barCategories.length - SIDEBAR_VISIBLE, v + 1))}
+                disabled={sidebarOffset >= barCategories.length - SIDEBAR_VISIBLE}
                 aria-label="Xem nhóm khoá học phía dưới"
                 title="Xem nhóm khoá học phía dưới"
                 data-tooltip="Nhóm khoá học phía dưới"
@@ -276,47 +255,11 @@ export default function HomePage() {
             </aside>
 
             <Card className="surface-panel h-full min-w-0 overflow-hidden rounded-2xl">
-              <div className="primary-panel flex min-w-0 items-center gap-2 p-3">
-                <button
-                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-primary active:translate-y-px disabled:opacity-40"
-                  onClick={() => setUniversity((v) => Math.max(0, v - 1))}
-                  disabled={universityIndex === 0}
-                  aria-label="Trường đại học trước"
-                  title="Trường đại học trước"
-                  data-tooltip="Trường trước"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1">
-                  {availableUniversities.map((item, index) => (
-                    <button
-                      key={item.id}
-                      className={cn(
-                        "max-w-[220px] shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white",
-                        universityIndex === index && "font-extrabold text-vtn-secondary",
-                      )}
-                      onClick={() => setUniversity(index)}
-                    >
-                      {item.shortName.replace("\n", " ")}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className="has-tooltip grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-white transition hover:bg-white hover:text-vtn-primary active:translate-y-px disabled:opacity-40"
-                  onClick={() => setUniversity((v) => Math.min(availableUniversities.length - 1, v + 1))}
-                  disabled={universityIndex >= availableUniversities.length - 1}
-                  aria-label="Trường đại học tiếp theo"
-                  title="Trường đại học tiếp theo"
-                  data-tooltip="Trường tiếp theo"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+              {homeCourse ? (
               <div className="primary-panel grid min-w-0 gap-7 px-6 pb-7 pt-5 text-white md:grid-cols-[minmax(0,1fr)_260px] lg:px-7">
                 <div className="min-w-0">
                   <h3 className="break-words text-lg font-extrabold text-white">
-                    {homeCourse.title}
-                    {homeCohort ? ` (Khóa ${homeCohort.code})` : ""}
+                    {courseDisplayTitle(homeCourse, today)}
                   </h3>
                   <div className="mt-4 text-sm leading-7 text-white/86">
                     <Markdown source={homeCourse.instructors} className="space-y-1" />
@@ -334,6 +277,7 @@ export default function HomePage() {
                     >
                       NHẬN TƯ VẤN NGAY
                     </Button>
+                    {homeDeadline ? (
                     <div className="min-w-0">
                       <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-white/72">
                         Còn lại
@@ -356,6 +300,7 @@ export default function HomePage() {
                         ))}
                       </div>
                     </div>
+                    ) : null}
                   </div>
                 </div>
                 <img
@@ -364,6 +309,12 @@ export default function HomePage() {
                   className="min-h-[210px] w-full rounded-xl object-cover"
                 />
               </div>
+              ) : (
+                <div className="primary-panel grid min-h-[320px] place-items-center gap-4 px-6 py-10 text-center text-white">
+                  <p className="text-[18px] font-bold">Danh mục {selectedCategory?.label ?? ""} chưa có khoá học đang mở.</p>
+                  <Button className="btn-lime h-auto" onClick={openModal}>NHẬN TƯ VẤN NGAY</Button>
+                </div>
+              )}
             </Card>
           </div>
         </Container>

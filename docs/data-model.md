@@ -15,7 +15,8 @@ BlogCategory ──< BlogPost
 ```
 
 - `Course.categoryId` → `Category.id`
-- `Course.universityId` → `University.id` (một khoá do **một** trường cấp chứng chỉ)
+- `Course.universityId` → `University.id` (một khoá do **một** trường cấp chứng chỉ — chỉ để hiển thị/tra cứu, **không** dùng để chọn khoá)
+- Khoá được chọn/trỏ tới bằng **`slug`** (ADR-0006). Mỗi `Category` có tối đa một khoá `featured` (khoá đại diện)
 - `Cohort` là các đợt khai giảng, **lồng trực tiếp** trong `Course.cohorts`
 - `BlogPost.categoryId` → `BlogCategory.id`
 
@@ -28,33 +29,41 @@ ID là **slug string kebab-case** (đọc được, dùng được cho URL), kh�
 |---|---|---|
 | `id` | string | slug, vd `"van-thu-luu-tru"`, `"nhan-van-hcm"` |
 | `label` | string | (Category) tên hiển thị |
+| `listed?` | boolean | (Category) `false` = không hiện trên thanh danh mục; khoá vẫn tìm được |
 | `shortName` | string | (University) tên ngắn cho tab; có thể chứa `\n` để xuống dòng |
 | `fullName` | string | (University) tên đầy đủ |
 
 ### `Course`
 | Field | Kiểu | Ghi chú |
 |---|---|---|
-| `slug` | string | định danh khoá, dùng được cho URL tương lai |
+| `slug` | string | **định danh duy nhất** của khoá; deep-link `/khoa-hoc?course=<slug>` |
 | `title` | string | tên khoá |
 | `categoryId` | string | → `Category.id` |
 | `universityId` | string | → `University.id` |
+| `featured?` | boolean | khoá đại diện của danh mục — hiện khi bấm danh mục (tối đa 1/danh mục; không có → khoá đầu tiên) |
 | `summary` | string | mô tả ngắn (card, homepage) |
 | `image` | string | URL ảnh |
-| `registrationDeadline` | string (ISO `YYYY-MM-DD`) | **nếu ở tương lai → khoá hiển thị ở homepage kèm countdown** |
+| `audience` | string (văn bản thuần) | Đối tượng học — hiện riêng trên thẻ khoá |
+| `certificate` | string (văn bản thuần) | Chứng chỉ, viết tay (vd "do Trường … cấp"), không suy từ `University` |
 | `instructors` | **Markdown** | danh sách giảng viên |
-| `info` | **Markdown** | "Thông tin khoá học": đối tượng, chứng chỉ, hình thức, **học phí** — viết tay |
+| `info` | **Markdown** | "Thông tin khoá học": hình thức, **học phí** — viết tay |
 | `syllabus` | **Markdown** | "Chương trình giảng dạy" |
 | `cohorts` | `Cohort[]` | các đợt khai giảng |
 
 ### `Cohort` (lồng trong Course)
 | Field | Kiểu | Ghi chú |
 |---|---|---|
-| `code` | string | mã khoá, vd `"K34"` |
+| `code` | string | mã đợt, vd `"K34"` → hiển thị "Khóa 34" |
 | `startDate` | string (ISO) | ngày khai giảng (hiển thị "Dự kiến khai giảng …") |
+| `registrationDeadline?` | string (ISO) | hạn đăng ký của đợt; đợt đang tuyển còn hạn → countdown |
+| `sessionCount` | number | số buổi học của đợt |
 | `schedule` | string (free text) | lịch học, vd `"14 buổi, 18g30 – 21g30, T2-4-6"` |
 
-> **Lưu ý:** học phí và "chứng chỉ do trường … cấp" **viết tay trong `info`** (Markdown), không có field
-> giá riêng và không tự suy từ `University`.
+**Đợt đang tuyển** = đợt có `startDate` gần nhất ở tương lai — là đợt duy nhất người dùng thấy (không có
+bộ chọn đợt); đợt cũ vẫn giữ trong dữ liệu. Các quy tắc này nằm trong `lib/course-catalog.ts`
+(`currentCohort`, `courseDisplayTitle`, `registrationDeadline`, `featuredCourse`, `defaultCategoryId`, `courseBySlug`).
+
+> **Lưu ý:** học phí **viết tay trong `info`** (Markdown), không có field giá riêng.
 
 ## Blog — `lib/data/blog.ts`
 

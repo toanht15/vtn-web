@@ -954,19 +954,7 @@
   .selector-bar-category {
     min-height: 180px;
     border-radius: 40px;
-    background: var(--color-vtn-secondary);
-  }
-
-  .selector-bar-university {
-    min-height: 99px;
-    border-radius: 30.5px;
     background: var(--color-vtn-primary);
-  }
-
-  .selector-bar-cohort {
-    min-height: 99px;
-    border-radius: 30.5px;
-    background: var(--color-vtn-secondary);
   }
 
   .selector-arrow {
