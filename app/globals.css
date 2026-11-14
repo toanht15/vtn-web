@@ -197,8 +197,7 @@
   ::selection {
     background: rgba(198, 226, 23, 0.45);
     color: #333333;
-  }
-}
+  }}
 
 @layer components {
   .shared-hero {
@@ -743,12 +742,10 @@
     }
 
     .headbanner-arrow[data-dir="prev"] { left: 12px; }
-    .headbanner-arrow[data-dir="next"] { right: 12px; }
-  }
+    .headbanner-arrow[data-dir="next"] { right: 12px; }}
 
   @media (prefers-reduced-motion: reduce) {
-    .headbanner-track { transition: none; }
-  }
+    .headbanner-track { transition: none; }}
 
   .partner-marquee {
     overflow: hidden;
@@ -820,9 +817,6 @@
     background: var(--color-vtn-bg);
   }
 
-
-
-
   .site-nav {
     display: flex;
     align-items: center;
@@ -831,8 +825,6 @@
     font-weight: 700;
     max-width: 100%;
   }
-
-
 
   /* NAV · mục menu 44px cao, bo 22px, đệm ngang 24px, 18px Bold; rê chuột nền lime 150ms. */
   .site-nav a {
@@ -895,7 +887,6 @@
     border-radius: 4px;
   }
 
-
   .no-scrollbar {
     scrollbar-width: none;
     max-width: 100%;
@@ -919,8 +910,6 @@
     background-color: rgba(82, 70, 242, 0.08);
     color: #5246f2;
   }
-
-
 
   .mobile-drawer {
     animation: slideInRight 220ms ease-out;
@@ -960,958 +949,7 @@
     font-weight: 700;
     font-size: 13px;
     box-shadow: 0 12px 28px rgba(51,51,51, 0.22);
-  }
-
-  .about-experience {
-    font-family: var(--font-roboto), system-ui, sans-serif;
-    background:
-      radial-gradient(circle at 12% 18%, rgba(198, 226, 23, 0.16), transparent 26rem),
-      radial-gradient(circle at 88% 8%, rgba(82, 70, 242, 0.13), transparent 30rem),
-      #f6f8f3;
-  }
-
-  .about-hero-shell {
-    min-height: 760px;
-    background: #333333;
-  }
-
-  .about-hero-shell .shared-hero-image {
-    object-position: center 38%;
-    filter: grayscale(1) contrast(1.25) brightness(0.76);
-    opacity: 0.72;
-  }
-
-  .about-hero-shell .shared-hero-overlay {
-    background:
-      radial-gradient(circle at 78% 54%, rgba(198, 226, 23, 0.22), transparent 24rem),
-      radial-gradient(circle at 8% 16%, rgba(82, 70, 242, 0.58), transparent 30rem),
-      linear-gradient(105deg, rgba(51,51,51, 0.9) 0%, rgba(51,51,51, 0.68) 50%, rgba(51,51,51, 0.34) 100%);
-  }
-
-  .about-hero-inner {
-    min-height: 760px;
-  }
-
-  .about-hero-content {
-    position: relative;
-    z-index: 5;
-    display: grid;
-    flex: 1;
-    grid-template-columns: minmax(0, 1.24fr) minmax(260px, 0.4fr);
-    gap: clamp(24px, 4vw, 58px);
-    width: min(1320px, calc(100% - 32px));
-    margin-inline: auto;
-    padding: clamp(58px, 8vw, 118px) 0 86px;
-    align-items: center;
-  }
-
-  .about-hero-copy {
-    min-width: 0;
-  }
-
-  .about-line-mask {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.06em;
-  }
-
-  .about-hero-title {
-    width: 100%;
-    color: white;
-    font-size: clamp(3rem, 5.25vw, 5.25rem);
-    font-weight: 900;
-    line-height: 0.92;
-    letter-spacing: 0;
-    text-wrap: balance;
-    text-shadow: 0 18px 44px rgba(51,51,51, 0.34);
-  }
-
-  .about-inline-image {
-    display: inline-block;
-    width: clamp(78px, 10vw, 156px);
-    height: clamp(34px, 4.8vw, 64px);
-    margin-inline: clamp(8px, 1.2vw, 18px);
-    border: 3px solid rgba(255, 255, 255, 0.72);
-    border-radius: 999px;
-    background-position: center;
-    background-size: cover;
-    vertical-align: middle;
-    box-shadow: 0 16px 42px rgba(51,51,51, 0.28);
-    filter: grayscale(1) contrast(1.18);
-  }
-
-  .about-inline-image-light {
-    border-color: rgba(82, 70, 242, 0.18);
-    box-shadow: 0 14px 34px rgba(82, 70, 242, 0.16);
-  }
-
-  .about-hero-media {
-    position: relative;
-    height: min(540px, 56vw);
-    min-height: 360px;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 42px;
-    box-shadow:
-      0 32px 80px rgba(51,51,51, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    transform: rotate(2deg);
-  }
-
-  .about-hero-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 35% 18%, rgba(198, 226, 23, 0.22), transparent 18rem),
-      linear-gradient(180deg, rgba(51,51,51, 0.02), rgba(51,51,51, 0.42));
-    pointer-events: none;
-    mix-blend-mode: screen;
-  }
-
-  .about-ambient {
-    position: absolute;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: 999px;
-    filter: blur(48px);
-    opacity: 0.42;
-  }
-
-  .about-ambient-lime {
-    top: 9%;
-    left: -8%;
-    width: 300px;
-    height: 300px;
-    background: rgba(198, 226, 23, 0.52);
-  }
-
-  .about-ambient-blue {
-    right: -10%;
-    bottom: 13%;
-    width: 360px;
-    height: 360px;
-    background: rgba(82, 70, 242, 0.22);
-  }
-
-  .about-marquee-track {
-    animation: marquee 24s linear infinite;
-  }
-
-  .about-story-card {
-    will-change: transform, opacity;
-  }
-
-  .about-momo-page {
-    min-height: 100vh;
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden;
-    color: #333333;
-    background:
-      radial-gradient(circle at 20% 0%, rgba(82, 70, 242, 0.12), transparent 30rem),
-      radial-gradient(circle at 88% 22%, rgba(198, 226, 23, 0.14), transparent 26rem),
-      linear-gradient(180deg, #f7f6ff 0%, #f0efff 42%, #f5f4ff 100%);
-    font-family: var(--font-roboto), system-ui, sans-serif;
-    isolation: isolate;
-  }
-
-  .about-momo-nav {
-    position: fixed;
-    z-index: 80;
-    top: 20px;
-    left: 50%;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 24px;
-    width: min(1120px, calc(100% - 32px));
-    min-height: 62px;
-    padding: 10px 12px 10px 18px;
-    transform: translateX(-50%);
-    border: 1px solid rgba(255, 255, 255, 0.78);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.58);
-    box-shadow: 0 24px 70px -38px rgba(47, 37, 158, 0.45);
-    backdrop-filter: blur(24px);
-  }
-
-  .about-momo-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: #333333;
-    font-size: 14px;
-    font-weight: 800;
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-
-  .about-momo-nav-links {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .about-momo-nav-links a {
-    border-radius: 999px;
-    padding: 10px 13px;
-    color: rgba(51,51,51, 0.7);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.25;
-    transition: background 220ms var(--ease-soft), color 220ms var(--ease-soft), transform 220ms var(--ease-spring);
-  }
-
-  .about-momo-nav-links a:hover {
-    background: rgba(198, 226, 23, 0.38);
-    color: #2f259e;
-    transform: translateY(-1px);
-  }
-
-  .about-momo-nav-cta {
-    min-height: 42px;
-    border-radius: 999px;
-    background: #2f259e;
-    padding-inline: 18px;
-    color: white;
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-
-  .about-momo-hero {
-    position: relative;
-    min-height: 980px;
-    overflow: hidden;
-    padding: 124px 24px 140px;
-  }
-
-  .about-momo-sky {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background:
-      radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.96), transparent 17rem),
-      radial-gradient(circle at 42% 9%, rgba(255, 255, 255, 0.72), transparent 24rem),
-      radial-gradient(circle at 90% 25%, rgba(96, 165, 250, 0.34), transparent 24rem),
-      linear-gradient(180deg, #e6e3ff 0%, #f0efff 58%, #f7f6ff 100%);
-  }
-
-  .about-momo-sky::before,
-  .about-momo-sky::after {
-    content: "";
-    position: absolute;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.64);
-    filter: blur(4px);
-  }
-
-  .about-momo-sky::before {
-    top: 110px;
-    left: 12%;
-    width: 330px;
-    height: 72px;
-    box-shadow:
-      150px 36px 0 22px rgba(255, 255, 255, 0.46),
-      610px -20px 0 18px rgba(255, 255, 255, 0.42);
-  }
-
-  .about-momo-sky::after {
-    right: 8%;
-    top: 300px;
-    width: 240px;
-    height: 62px;
-    box-shadow: -490px 96px 0 20px rgba(255, 255, 255, 0.35);
-  }
-
-  .about-momo-phone-corner {
-    position: absolute;
-    z-index: 2;
-    top: -190px;
-    right: -120px;
-    width: min(620px, 48vw);
-    aspect-ratio: 1.08;
-    transform: rotate(-14deg);
-    border: 18px solid #333333;
-    border-radius: 86px;
-    background: linear-gradient(135deg, #e6e3ff 0%, #f7f6ff 100%);
-    box-shadow: 0 38px 90px rgba(51,51,51, 0.26);
-  }
-
-  .about-momo-phone-screen {
-    display: grid;
-    height: 100%;
-    place-items: center;
-    border-radius: 66px;
-    background:
-      repeating-linear-gradient(78deg, rgba(82, 70, 242, 0.08) 0 12px, rgba(255, 255, 255, 0.1) 12px 28px),
-      linear-gradient(135deg, rgba(198, 226, 23, 0.28), rgba(255, 255, 255, 0.55));
-  }
-
-  .about-momo-phone-screen .logo-grid {
-    width: 110px;
-    height: 110px;
-    gap: 8px;
-    padding: 18px;
-    border-radius: 28px;
-    background: #2f259e;
-    transform: rotate(14deg);
-    box-shadow: 0 24px 60px rgba(47, 37, 158, 0.28);
-  }
-
-  .about-momo-phone-screen .logo-grid span {
-    border-radius: 10px;
-  }
-
-  .about-momo-hero-grid {
-    position: relative;
-    z-index: 4;
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.72fr);
-    gap: clamp(36px, 6vw, 92px);
-    width: min(1260px, 100%);
-    margin: 0 auto;
-    align-items: center;
-  }
-
-  .about-momo-hero-copy {
-    padding-top: clamp(190px, 20vw, 270px);
-  }
-
-  .about-momo-hero-title {
-    width: 100%;
-    color: #333333;
-    font-size: clamp(2.35rem, 3.55vw, 3.75rem);
-    font-weight: 800;
-    line-height: 1.16;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  .about-momo-title-mask {
-    display: block;
-    overflow: visible;
-    padding-block: 0.03em;
-  }
-
-  .about-momo-inline-image {
-    display: inline-block;
-    width: clamp(76px, 8vw, 124px);
-    height: clamp(30px, 3.6vw, 48px);
-    margin-inline: 10px;
-    border: 3px solid white;
-    border-radius: 999px;
-    background-position: center;
-    background-size: cover;
-    vertical-align: middle;
-    box-shadow: 0 14px 34px rgba(47, 37, 158, 0.16);
-    filter: grayscale(1) contrast(1.16);
-  }
-
-  .about-momo-hero-sub {
-    max-width: 610px;
-    margin-top: 24px;
-    color: rgba(51,51,51, 0.72);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.78;
-  }
-
-  .about-momo-hero-actions,
-  .about-momo-action-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 30px;
-  }
-
-  .about-momo-primary-btn,
-  .about-momo-red-btn {
-    min-height: 52px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #d8ef5d, #c6e217);
-    padding-inline: 26px;
-    color: #333333;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.2;
-    box-shadow: 0 18px 42px -22px rgba(47, 37, 158, 0.5);
-  }
-
-  .about-momo-secondary-btn,
-  .about-momo-light-btn {
-    display: inline-flex;
-    min-height: 52px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 1px solid rgba(47, 37, 158, 0.12);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.62);
-    padding-inline: 24px;
-    color: #2f259e;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.2;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(16px);
-  }
-
-  .about-momo-hero-visual {
-    position: relative;
-    min-height: 650px;
-  }
-
-  .about-momo-card-cloud {
-    position: absolute;
-    border-radius: 999px;
-    filter: blur(28px);
-  }
-
-  .about-momo-card-cloud-a {
-    top: 27%;
-    right: 6%;
-    width: 290px;
-    height: 290px;
-    background: rgba(198, 226, 23, 0.38);
-  }
-
-  .about-momo-card-cloud-b {
-    left: 12%;
-    bottom: 16%;
-    width: 250px;
-    height: 250px;
-    background: rgba(82, 70, 242, 0.16);
-  }
-
-  .about-momo-assistant-orb {
-    position: absolute;
-    right: 19%;
-    bottom: 24%;
-    display: grid;
-    width: 176px;
-    height: 176px;
-    place-items: center;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 30%, white 0 24%, transparent 25%),
-      conic-gradient(from 145deg, #5246f2, #c6e217, #5246f2, #5246f2);
-    color: white;
-    box-shadow: 0 28px 72px -34px rgba(47, 37, 158, 0.58);
-  }
-
-  .about-momo-assistant-orb::after {
-    content: "";
-    position: absolute;
-    inset: 34px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.88);
-  }
-
-  .about-momo-assistant-orb svg {
-    position: relative;
-    z-index: 1;
-    color: #2f259e;
-  }
-
-  .about-momo-learner-card {
-    position: absolute;
-    top: 10%;
-    right: 18%;
-    width: min(290px, 30vw);
-    aspect-ratio: 0.74;
-    overflow: hidden;
-    border: 10px solid rgba(255, 255, 255, 0.92);
-    border-radius: 44px;
-    background: white;
-    box-shadow: 0 36px 92px -40px rgba(51,51,51, 0.56);
-    transform: rotate(3deg);
-  }
-
-  .about-momo-learner-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(1) contrast(1.1);
-    transition: transform 700ms var(--ease-soft);
-  }
-
-  .about-momo-hero-visual:hover .about-momo-learner-card img {
-    transform: scale(1.05);
-  }
-
-  .about-momo-swing-line {
-    position: absolute;
-    top: 0;
-    width: 2px;
-    height: 360px;
-    transform-origin: top;
-    background: linear-gradient(180deg, rgba(198, 226, 23, 0.7), rgba(198, 226, 23, 0));
-  }
-
-  .about-momo-swing-line-left {
-    right: 60%;
-    transform: rotate(-20deg);
-  }
-
-  .about-momo-swing-line-right {
-    right: 24%;
-    transform: rotate(19deg);
-  }
-
-  .about-momo-chip {
-    position: absolute;
-    z-index: 4;
-    border: 2px solid rgba(255, 255, 255, 0.88);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.78);
-    padding: 9px 13px;
-    color: #333333;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.2;
-    box-shadow:
-      0 8px 22px rgba(82, 70, 242, 0.12),
-      0 0 0 3px rgba(198, 226, 23, 0.2);
-    backdrop-filter: blur(16px);
-    white-space: nowrap;
-  }
-
-  .about-momo-chip-1 { right: 43%; bottom: 33%; }
-  .about-momo-chip-2 { right: 0; bottom: 40%; }
-  .about-momo-chip-3 { right: 7%; bottom: 19%; }
-  .about-momo-chip-4 { right: 42%; bottom: 17%; }
-
-  .about-momo-intro,
-  .about-momo-support,
-  .about-momo-features,
-  .about-momo-desire,
-  .about-momo-action {
-    position: relative;
-    max-width: 100vw;
-    overflow: hidden;
-    padding: 120px 24px;
-  }
-
-  .about-momo-intro-copy {
-    width: min(760px, 100%);
-    margin: 0 auto;
-    text-align: center;
-  }
-
-  .about-momo-intro-copy h2,
-  .about-momo-support-card h2,
-  .about-momo-feature-heading h2,
-  .about-momo-pin h2,
-  .about-momo-action-card h2 {
-    color: #333333;
-    font-size: clamp(2rem, 3.6vw, 4rem);
-    font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  .about-momo-intro-copy h2 span {
-    color: #5246f2;
-    font-style: italic;
-  }
-
-  .about-momo-intro-copy p,
-  .about-momo-feature-heading p,
-  .about-momo-pin p,
-  .about-momo-action-card p {
-    color: rgba(51,51,51, 0.68);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.78;
-  }
-
-  .about-momo-intro-copy p {
-    max-width: 720px;
-    margin: 24px auto 0;
-  }
-
-  .about-momo-community {
-    position: relative;
-    width: min(1180px, 100%);
-    height: 360px;
-    margin: 70px auto 0;
-    overflow: hidden;
-    border-radius: 42px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.72)),
-      radial-gradient(circle at 50% 100%, rgba(198, 226, 23, 0.22), transparent 34rem);
-  }
-
-  .about-momo-person {
-    position: absolute;
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    width: 120px;
-    transform: translate(-50%, -50%);
-    color: var(--person-color);
-    text-align: center;
-  }
-
-  .about-momo-person span {
-    position: relative;
-    display: block;
-    width: 58px;
-    height: 92px;
-    border: 3px solid currentColor;
-    border-radius: 999px 999px 22px 22px;
-    background: color-mix(in srgb, currentColor 12%, white);
-  }
-
-  .about-momo-person span::before {
-    content: "";
-    position: absolute;
-    top: -26px;
-    left: 50%;
-    width: 42px;
-    height: 42px;
-    transform: translateX(-50%);
-    border: 3px solid currentColor;
-    border-radius: 50%;
-    background: #f7f6ff;
-  }
-
-  .about-momo-person span::after {
-    content: "";
-    position: absolute;
-    left: -22px;
-    right: -22px;
-    top: 24px;
-    height: 3px;
-    border-radius: 999px;
-    background: currentColor;
-  }
-
-  .about-momo-person strong {
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.25;
-    /* Nhãn luôn dùng màu chữ chuẩn: --person-color chỉ tô hình minh hoạ.
-       Lime (#c6e217) làm chữ trên nền sáng chỉ đạt 1.37:1 — xem AGENTS.md. */
-    color: var(--color-vtn-ink);
-  }
-
-  .about-momo-support-card {
-    display: grid;
-    grid-template-columns: minmax(0, 0.86fr) minmax(320px, 0.72fr);
-    gap: clamp(32px, 5vw, 80px);
-    width: min(1080px, 100%);
-    margin: 0 auto;
-    align-items: center;
-    overflow: hidden;
-    border-radius: 36px;
-    background:
-      radial-gradient(circle at 18% 14%, rgba(198, 226, 23, 0.24), transparent 18rem),
-      linear-gradient(135deg, #e6e3ff 0%, #f7f6ff 100%);
-    padding: clamp(34px, 5vw, 76px);
-    box-shadow: 0 28px 90px -48px rgba(47, 37, 158, 0.46);
-  }
-
-  .about-momo-support-card p {
-    max-width: 480px;
-    margin-top: 20px;
-    color: rgba(51,51,51, 0.72);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.82;
-  }
-
-  .about-momo-support-portrait {
-    overflow: hidden;
-    border-radius: 34px;
-    background: white;
-    box-shadow: 0 24px 72px -38px rgba(47, 37, 158, 0.46);
-  }
-
-  .about-momo-support-portrait img {
-    width: 100%;
-    height: min(460px, 50vw);
-    min-height: 340px;
-    object-fit: cover;
-    transition: transform 700ms var(--ease-soft);
-  }
-
-  .about-momo-support-card:hover img {
-    transform: scale(1.05);
-  }
-
-  .about-momo-features {
-    width: min(1180px, calc(100% - 32px));
-    margin: 0 auto;
-    padding-inline: 0;
-  }
-
-  .about-momo-feature-heading {
-    display: grid;
-    grid-template-columns: 0.9fr 0.8fr;
-    gap: clamp(32px, 6vw, 92px);
-    align-items: end;
-    margin-bottom: 48px;
-  }
-
-  .about-momo-bento-card {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.82);
-    border-radius: 28px;
-    background: white;
-    box-shadow: 0 24px 76px -44px rgba(47, 37, 158, 0.5);
-  }
-
-  .about-momo-bento-card > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.82;
-    transition: transform 700ms var(--ease-soft);
-  }
-
-  .about-momo-bento-card:hover > img {
-    transform: scale(1.05);
-  }
-
-  .about-momo-bento-shade {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 82% 10%, rgba(198, 226, 23, 0.2), transparent 14rem),
-      linear-gradient(180deg, rgba(47, 37, 158, 0.08), rgba(47, 37, 158, 0.76));
-  }
-
-  .about-momo-bento-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 24px;
-    color: white;
-  }
-
-  .about-momo-bento-content > span {
-    display: grid;
-    width: 46px;
-    height: 46px;
-    place-items: center;
-    border-radius: 999px;
-    background: #c6e217;
-    color: #2f259e;
-  }
-
-  .about-momo-bento-content h3 {
-    max-width: 330px;
-    font-size: clamp(1.35rem, 2vw, 1.65rem);
-    font-weight: 800;
-    line-height: 1.16;
-  }
-
-  .about-momo-bento-content p {
-    max-width: 380px;
-    margin-top: 12px;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.68;
-  }
-
-  .about-momo-bento-content a {
-    display: inline-flex;
-    width: max-content;
-    align-items: center;
-    gap: 8px;
-    margin-top: 18px;
-    border-radius: 999px;
-    background: #c6e217;
-    padding: 10px 14px;
-    color: #333333;
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-
-  .about-momo-marquee {
-    overflow: hidden;
-    background: #2f259e;
-    padding: 26px 0;
-  }
-
-  .about-momo-marquee-track {
-    display: flex;
-    width: max-content;
-    gap: 18px;
-    animation: marquee 24s linear infinite;
-  }
-
-  .about-momo-marquee-track span {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 12px 24px;
-    color: white;
-    font-size: clamp(1.05rem, 2vw, 2.1rem);
-    font-weight: 800;
-    line-height: 1.16;
-    text-transform: uppercase;
-  }
-
-  .about-momo-desire-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.12fr);
-    gap: clamp(36px, 6vw, 94px);
-    width: min(1180px, 100%);
-    margin: 0 auto;
-  }
-
-  .about-momo-pin {
-    height: max-content;
-    padding-top: 24px;
-  }
-
-  .about-momo-pin p {
-    margin-top: 24px;
-    max-width: 450px;
-  }
-
-  .about-momo-story-stack {
-    display: grid;
-    gap: 30px;
-  }
-
-  .about-momo-story-card {
-    overflow: hidden;
-    border: 1px solid rgba(82, 70, 242, 0.1);
-    border-radius: 34px;
-    background: white;
-    box-shadow: 0 26px 86px -46px rgba(47, 37, 158, 0.44);
-    will-change: transform, opacity;
-  }
-
-  .about-momo-story-media {
-    overflow: hidden;
-  }
-
-  .about-momo-story-media img {
-    width: 100%;
-    height: 420px;
-    object-fit: cover;
-    transition: transform 700ms var(--ease-soft);
-  }
-
-  .about-momo-story-card:hover img {
-    transform: scale(1.05);
-  }
-
-  .about-momo-story-copy {
-    display: grid;
-    grid-template-columns: 0.56fr 1fr;
-    gap: 28px;
-    padding: 34px;
-  }
-
-  .about-momo-story-copy h3 {
-    color: #2f259e;
-    font-size: clamp(1.45rem, 2vw, 2.1rem);
-    font-weight: 800;
-    line-height: 1.16;
-  }
-
-  .about-momo-story-copy p {
-    color: rgba(51,51,51, 0.68);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.8;
-  }
-
-  .about-momo-action-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.62fr);
-    gap: clamp(32px, 5vw, 80px);
-    width: min(1180px, 100%);
-    margin: 0 auto;
-    align-items: end;
-    overflow: hidden;
-    border-radius: 42px;
-    background:
-      radial-gradient(circle at 16% 0%, rgba(198, 226, 23, 0.3), transparent 25rem),
-      linear-gradient(135deg, #2f259e 0%, #5246f2 58%, #333333 100%);
-    padding: clamp(34px, 5vw, 76px);
-    color: white;
-    box-shadow: 0 34px 96px -44px rgba(47, 37, 158, 0.62);
-  }
-
-  .about-momo-action-card h2 {
-    max-width: 760px;
-    margin-top: 24px;
-    color: white;
-    font-size: clamp(2rem, 3.7vw, 4rem);
-    line-height: 1.16;
-  }
-
-  .about-momo-action-card p {
-    color: rgba(255, 255, 255, 0.78);
-  }
-
-  .about-momo-red-btn {
-    background: linear-gradient(180deg, #f45c4d, #f24535);
-    color: white;
-  }
-
-  .about-momo-light-btn {
-    background: white;
-    color: #2f259e;
-  }
-
-  .about-momo-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 40px;
-    padding: 44px max(24px, calc((100vw - 1180px) / 2)) 54px;
-    background: #f7f6ff;
-    color: #333333;
-  }
-
-  .about-momo-footer p {
-    max-width: 520px;
-    margin-top: 14px;
-    color: rgba(51,51,51, 0.62);
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.75;
-  }
-
-  .about-momo-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    justify-content: flex-end;
-    gap: 12px;
-  }
-
-  .about-momo-footer-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid rgba(47, 37, 158, 0.1);
-    border-radius: 999px;
-    background: white;
-    padding: 10px 14px;
-    color: #2f259e;
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-}
+  }}
 
 /* Scroll-driven entry reveal — progressive enhancement only.
    Browsers without view() timelines render content statically (no JS, no layout shift).
@@ -1936,249 +974,9 @@
       animation: reveal-up both linear;
       animation-timeline: view();
       animation-range: entry 5% cover 22%;
-    }
-  }
-}
+    }}}
 
 @media (max-width: 860px) {
-  .about-momo-nav {
-    top: 12px;
-    grid-template-columns: 1fr auto;
-    width: calc(100% - 24px);
-    min-height: 56px;
-  }
-
-  .about-momo-nav-links,
-  .about-momo-nav-cta {
-    display: none;
-  }
-
-  .about-momo-hero {
-    min-height: 920px;
-    padding: 88px 16px 92px;
-  }
-
-  .about-momo-phone-corner {
-    top: -74px;
-    left: 50%;
-    right: auto;
-    width: 430px;
-    max-width: 116vw;
-    transform: translateX(-50%) rotate(-13deg);
-    border-width: 13px;
-    border-radius: 58px;
-  }
-
-  .about-momo-phone-screen {
-    border-radius: 44px;
-  }
-
-  .about-momo-phone-screen .logo-grid {
-    width: 88px;
-    height: 88px;
-  }
-
-  .about-momo-hero-grid {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 20px;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
-
-  .about-momo-hero-copy {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    padding-top: 0;
-    text-align: center;
-  }
-
-  .about-momo-hero-title {
-    max-width: calc(100vw - 32px);
-    margin-inline: auto;
-    font-size: clamp(1.85rem, 7.4vw, 2.55rem);
-    line-height: 1.16;
-  }
-
-  .about-momo-title-mask {
-    overflow: visible;
-  }
-
-  .about-momo-hero-sub {
-    margin-inline: auto;
-    font-size: 15px;
-  }
-
-  .about-momo-hero-actions {
-    justify-content: center;
-  }
-
-  .about-momo-hero-visual {
-    width: 100%;
-    min-height: 500px;
-    margin-top: 92px;
-  }
-
-  .about-momo-learner-card {
-    top: 10%;
-    right: 50%;
-    width: min(250px, 70vw);
-    transform: translateX(50%) rotate(2deg);
-    border-radius: 38px;
-  }
-
-  .about-momo-swing-line-left {
-    right: 68%;
-  }
-
-  .about-momo-swing-line-right {
-    right: 32%;
-  }
-
-  .about-momo-assistant-orb {
-    right: 50%;
-    bottom: 4%;
-    width: 132px;
-    height: 132px;
-    transform: translateX(50%);
-  }
-
-  .about-momo-assistant-orb::after {
-    inset: 26px;
-  }
-
-  .about-momo-chip {
-    font-size: 11px;
-    padding: 7px 9px;
-  }
-
-  .about-momo-chip-1 { left: 8px; right: auto; bottom: 21%; }
-  .about-momo-chip-2 { right: 8px; bottom: 31%; }
-  .about-momo-chip-3 { display: none; }
-  .about-momo-chip-4 { left: 12px; right: auto; bottom: 6%; }
-
-  .about-momo-intro,
-  .about-momo-support,
-  .about-momo-features,
-  .about-momo-desire,
-  .about-momo-action {
-    padding: 84px 16px;
-  }
-
-  .about-momo-intro-copy h2,
-  .about-momo-support-card h2,
-  .about-momo-feature-heading h2,
-  .about-momo-pin h2,
-  .about-momo-action-card h2 {
-    font-size: clamp(1.8rem, 6.8vw, 2.55rem);
-    line-height: 1.18;
-  }
-
-  .about-momo-community {
-    height: 300px;
-    margin-top: 44px;
-    border-radius: 30px;
-  }
-
-  .about-momo-person {
-    width: 92px;
-  }
-
-  .about-momo-person span {
-    width: 42px;
-    height: 70px;
-  }
-
-  .about-momo-person span::before {
-    top: -22px;
-    width: 34px;
-    height: 34px;
-  }
-
-  .about-momo-person strong {
-    font-size: 10px;
-  }
-
-  .about-momo-support-card,
-  .about-momo-feature-heading,
-  .about-momo-desire-grid,
-  .about-momo-action-card {
-    grid-template-columns: 1fr;
-  }
-
-  .about-momo-support-card {
-    padding: 30px;
-    border-radius: 30px;
-  }
-
-  .about-momo-support-portrait img {
-    height: 340px;
-  }
-
-  .about-momo-features {
-    width: calc(100% - 32px);
-  }
-
-  .about-momo-feature-heading {
-    gap: 18px;
-  }
-
-  .about-momo-story-copy {
-    grid-template-columns: 1fr;
-    padding: 26px;
-  }
-
-  .about-momo-story-media img {
-    height: 340px;
-  }
-
-  .about-momo-action-card {
-    padding: 30px;
-    border-radius: 32px;
-  }
-
-  .about-momo-action-card h2 {
-    max-width: 520px;
-    font-size: clamp(1.85rem, 6.9vw, 2.45rem);
-    line-height: 1.2;
-  }
-
-  .about-momo-footer {
-    flex-direction: column;
-    padding-inline: 20px;
-  }
-
-  .about-momo-footer-links {
-    justify-content: flex-start;
-  }
-
-  .about-hero-shell,
-  .about-hero-inner {
-    min-height: auto;
-  }
-
-  .about-hero-content {
-    grid-template-columns: 1fr;
-    padding: 42px 0 72px;
-  }
-
-  .about-hero-title {
-    font-size: clamp(2.35rem, 10.8vw, 3.35rem);
-    line-height: 0.94;
-  }
-
-  .about-hero-media {
-    height: 360px;
-    min-height: 320px;
-    transform: rotate(0deg);
-  }
-
-  .about-inline-image-light {
-    display: none;
-  }
 
   .shared-hero {
     min-height: 360px;
@@ -2192,23 +990,12 @@
     min-height: 380px;
   }
 
-
   .hamburger-btn {
     display: grid;
-  }
-
-}
+  }}
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
-    animation: none !important;
-  }
-
-  .about-marquee-track {
-    animation: none !important;
-  }
-
-  .about-momo-marquee-track {
     animation: none !important;
   }
 
@@ -2236,103 +1023,9 @@
   .btn-red:hover,
   .site-nav a:hover {
     transform: none;
-  }
-}
+  }}
 
 @media (max-width: 520px) {
-  .about-momo-hero {
-    min-height: 890px;
-    padding-top: 78px;
-  }
-
-  .about-momo-hero-title {
-    font-size: 1.34rem;
-    line-height: 1.2;
-  }
-
-  .about-momo-hero-copy {
-    width: calc(100vw - 40px);
-    margin-inline: auto;
-  }
-
-  .about-momo-hero-sub {
-    max-width: 240px;
-    font-size: 13px;
-    overflow-wrap: anywhere;
-  }
-
-  .about-momo-intro-copy,
-  .about-momo-intro-copy h2 {
-    max-width: 320px;
-    margin-inline: auto;
-  }
-
-  .about-momo-intro-copy h2 {
-    font-size: 1.68rem;
-    line-height: 1.2;
-  }
-
-  .about-momo-intro-copy p {
-    max-width: 260px;
-    font-size: 14px;
-    line-height: 1.65;
-  }
-
-  .about-momo-intro-copy h2 span {
-    display: block;
-  }
-
-  .about-momo-inline-image {
-    display: none;
-  }
-
-  .about-momo-primary-btn,
-  .about-momo-secondary-btn,
-  .about-momo-red-btn,
-  .about-momo-light-btn {
-    width: 100%;
-  }
-
-  .about-momo-hero-actions,
-  .about-momo-action-buttons {
-    width: 100%;
-  }
-
-  .about-momo-hero-visual {
-    min-height: 470px;
-  }
-
-  .about-momo-learner-card {
-    width: min(236px, 76vw);
-  }
-
-  .about-momo-chip-1 { left: 0; }
-  .about-momo-chip-2 { display: none; }
-  .about-momo-chip-3 { right: 2px; }
-  .about-momo-chip-4 { left: 0; }
-
-  .about-momo-community {
-    margin-inline: -12px;
-    width: calc(100% + 24px);
-  }
-
-  .about-momo-person:nth-child(even) {
-    display: none;
-  }
-
-  .about-momo-bento-card {
-    min-height: 240px;
-  }
-
-  .about-hero-title {
-    font-size: clamp(2.2rem, 10.8vw, 2.85rem);
-  }
-
-  .about-inline-image {
-    width: 72px;
-    height: 30px;
-    margin-inline: 6px;
-  }
 
   .shared-hero,
   .shared-hero-home {
@@ -2351,7 +1044,6 @@
     font-size: 30px;
   }
 
-
   .section-sub {
     padding-inline: 14px;
     font-size: 14px;
@@ -2365,8 +1057,7 @@
     width: calc(var(--partner-size) * 0.74);
     height: calc(var(--partner-size) * 0.74);
     font-size: calc(var(--partner-font) * 0.9);
-  }
-}
+  }}
 
 /* POPUP-FORM · nền tối hiện dần, hộp hiện dần + trượt lên 16px trong 200ms */
 @keyframes consult-backdrop-in {
@@ -2384,8 +1075,7 @@
 @media (prefers-reduced-motion: reduce) {
   .consult-modal-backdrop,
   .consult-modal-box,
-  .consult-modal-done { animation: none; }
-}
+  .consult-modal-done { animation: none; }}
 
 /* ---- Ô tìm kiếm (Site Search) — HOME-02, COURSE-02, BLOG-01, CONTACT-01, CLASS-01 ----
    Thanh 756×73 bo 24px nằm giữa mép dưới Headbanner. Cuộn qua: website nổi ở đầu trang,
@@ -2510,12 +1200,10 @@
   .site-search-wrap.is-stuck .site-search-dropdown {
     top: auto;
     bottom: calc(100% + 10px);
-  }
-}
+  }}
 
 @media (prefers-reduced-motion: reduce) {
-  .site-search-wrap.is-stuck { animation: none; transition: none; }
-}
+  .site-search-wrap.is-stuck { animation: none; transition: none; }}
 
 /* ---- HOME-04 · Khám phá các khoá học ---- */
 .course-explorer {
@@ -2612,8 +1300,7 @@
 
 @media (max-width: 1100px) {
   .course-explorer-card { grid-template-columns: minmax(0, 1fr) 260px; padding: 40px; }
-  .course-explorer-media img { width: 260px; }
-}
+  .course-explorer-media img { width: 260px; }}
 
 @media (max-width: 860px) {
   .course-explorer { grid-template-columns: 1fr; }
@@ -2622,14 +1309,12 @@
   .course-explorer-cat { flex: 0 0 auto; padding: 10px 14px; white-space: nowrap; }
   .course-explorer-card { grid-template-columns: 1fr; min-height: 0; }
   .course-explorer-media { order: -1; }
-  .course-explorer-media img { width: 100%; aspect-ratio: 4 / 5; }
-}
+  .course-explorer-media img { width: 100%; aspect-ratio: 4 / 5; }}
 
 @media (max-width: 600px) {
   .course-explorer-card { gap: 24px; padding: 24px; border-radius: 28px; }
   .course-explorer-actions { flex-wrap: nowrap; overflow-x: auto; }
-  .course-explorer-countdown { padding-left: 16px; }
-}
+  .course-explorer-countdown { padding-left: 16px; }}
 
 /* ---- FOOTER · Chân trang ---- */
 .site-footer { color: #fff; }
@@ -2706,8 +1391,7 @@
 .footer-legal a:hover { color: #fff; }
 
 @media (max-width: 1100px) {
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-}
+  .footer-grid { grid-template-columns: 1fr 1fr; }}
 
 /* Điện thoại: chân trang gọn — link dạng lưới, 2 cột liên hệ bấm để mở/thu, nút ở cuối. */
 @media (max-width: 860px) {
@@ -2731,8 +1415,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .footer-social a, .footer-cta { transition: none; }
-  .footer-social a:hover, .footer-cta:hover { transform: none; }
-}
+  .footer-social a:hover, .footer-cta:hover { transform: none; }}
 
 /* ---- Quy tắc chung (Feedback v1) ----
    Khoảng cách giữa các khối đo từ nội dung CUỐI khối trên tới nội dung ĐẦU khối dưới:
@@ -2742,14 +1425,12 @@
 
 @media (max-width: 1240px) {
   :root { --section-gap: 90px; }
-  .section-title { font-size: 40px; }
-}
+  .section-title { font-size: 40px; }}
 
 @media (max-width: 860px) {
   :root { --section-gap: 70px; }
   main[data-page="sub"] { --section-gap: 48px; }
-  .section-title { font-size: 32px; }
-}
+  .section-title { font-size: 32px; }}
 
 .vtn-section { padding-block: calc(var(--section-gap) / 2); }
 .vtn-section-lead { padding-top: var(--section-gap); padding-bottom: calc(var(--section-gap) / 2); }
@@ -2765,9 +1446,7 @@
       animation: vtn-reveal 600ms ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
-    }
-  }
-}
+    }}}
 
 /* Tiêu đề cân dòng. */
 h1, h2, h3 { text-wrap: balance; }
@@ -2798,12 +1477,10 @@ h1, h2, h3 { text-wrap: balance; }
     justify-content: center;
     gap: 16px;
     margin-top: 24px;
-  }
-}
+  }}
 
 @media (max-width: 600px) {
-  .card-rail-item { flex-basis: 100%; }
-}
+  .card-rail-item { flex-basis: 100%; }}
 
 .card-rail-arrow {
   display: grid;
@@ -2903,18 +1580,15 @@ h1, h2, h3 { text-wrap: balance; }
 .post-body ul, .post-body ol { padding-left: 22px; list-style: revert; }
 
 @media (max-width: 860px) {
-  .post-body { font-size: 16px; line-height: 1.7; }
-}
+  .post-body { font-size: 16px; line-height: 1.7; }}
 
 /* POPUP-BLOG: điện thoại là tấm trượt lên từ đáy. */
 @keyframes post-sheet-in { from { transform: translateY(100%); } }
 .post-modal-box { animation: consult-box-in 200ms ease-out; }
 @media (max-width: 860px) {
-  .post-modal-box { animation: post-sheet-in 300ms ease-out; }
-}
+  .post-modal-box { animation: post-sheet-in 300ms ease-out; }}
 @media (prefers-reduced-motion: reduce) {
-  .post-modal-box, .news-card, .offer-tile { animation: none; transition: none; }
-}
+  .post-modal-box, .news-card, .offer-tile { animation: none; transition: none; }}
 
 /* ---- HOME-07 · Banner nghề nghiệp ---- */
 .career {
@@ -2964,20 +1638,17 @@ h1, h2, h3 { text-wrap: balance; }
   .career-blob { display: none; }
   .career-text { top: auto; bottom: 5cqw; left: 0; right: 0; width: auto; height: 40cqw; justify-content: flex-end; gap: 2cqw; padding: 0 7cqw; }
   .career-tag { font-size: calc(4.25cqw * var(--tag-k, 1) * var(--fit, 1)); padding: 0.45em 1.1em; }
-  .career-title { font-size: calc(10.3cqw * var(--title-k, 1) * var(--fit, 1)); line-height: 1.03; }
-}
+  .career-title { font-size: calc(10.3cqw * var(--title-k, 1) * var(--fit, 1)); line-height: 1.03; }}
 
 @media (prefers-reduced-motion: reduce) {
-  .career-media img { transition: none; }
-}
+  .career-media img { transition: none; }}
 
 /* ---- HOME-03 · dải logo đối tác: cao 432px (điện thoại 220px), 60s/vòng, dừng khi rê chuột ---- */
 .partner-marquee { height: 432px; }
 .partner-marquee-img { height: 432px; }
 .partner-marquee-track { animation-duration: 60s !important; }
 @media (max-width: 860px) {
-  .partner-marquee, .partner-marquee-img { height: 220px; }
-}
+  .partner-marquee, .partner-marquee-img { height: 220px; }}
 
 /* ---- HOME-08 · Số liệu ---- */
 .stats-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -2986,7 +1657,7 @@ h1, h2, h3 { text-wrap: balance; }
 .stats-item strong { margin-top: 16px; font-size: 112px; font-weight: 900; line-height: 1; }
 .stats-item span { margin-top: 8px; max-width: 100%; font-size: 23px; font-weight: 700; line-height: 1.2; }
 .stats-dots { display: none; }
-@media (max-width: 1240px) { .stats-item strong { font-size: 86px; } }
+@media (max-width: 1240px) { .stats-item strong { font-size: 86px; }}
 @media (max-width: 600px) {
   .stats-list { display: grid; grid-template-columns: 1fr; }
   .stats-item { grid-area: 1 / 1; opacity: 0; transition: opacity 500ms ease; }
@@ -2994,8 +1665,7 @@ h1, h2, h3 { text-wrap: balance; }
   .stats-item strong { font-size: 69px; }
   .stats-dots { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
   .stats-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease; }
-  .stats-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
-}
+  .stats-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }}
 
 /* ---- HOME-09 · Quy trình 8 bước ---- */
 .steps-viewport { overflow: hidden; padding-block: 24px; }
@@ -3010,8 +1680,7 @@ h1, h2, h3 { text-wrap: balance; }
 .steps-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease, background-color 300ms ease; }
 .steps-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
 @media (prefers-reduced-motion: reduce) {
-  .steps-track, .steps-card, .stats-item { transition: none; }
-}
+  .steps-track, .steps-card, .stats-item { transition: none; }}
 
 /* ---- BLOG-02 / POST-02 · dòng chuyên mục ---- */
 .blog-crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; padding-inline: 16px; font-size: 18px; font-weight: 700; color: var(--color-vtn-ink); }
@@ -3032,8 +1701,7 @@ h1, h2, h3 { text-wrap: balance; }
   .blog-crumbs-path { justify-content: center; }
   .blog-crumbs-home-label { display: inline; }
   .blog-crumbs-sep { display: none; }
-  .blog-crumbs-cats { overflow-x: auto; justify-content: flex-start; }
-}
+  .blog-crumbs-cats { overflow-x: auto; justify-content: flex-start; }}
 
 /* ---- BLOG-03 / POST-05 · thẻ bài ---- */
 .blog-card { display: flex; flex-direction: column; color: var(--color-vtn-ink); }
@@ -3063,8 +1731,7 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 1024px) {
   .hot-offers { position: static; }
   .hot-offers-title { text-align: center !important; }
-  .hot-offers-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-}
+  .hot-offers-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }}
 
 /* ---- BLOG-03 · bài nổi bật ---- */
 .blog-featured { color: var(--color-vtn-ink); }
@@ -3075,8 +1742,7 @@ h1, h2, h3 { text-wrap: balance; }
 .blog-featured:hover .blog-featured-title { color: var(--color-vtn-primary); }
 @media (max-width: 860px) {
   .blog-featured-media { aspect-ratio: 1 / 1; }
-  .blog-featured-title { font-size: 24px; }
-}
+  .blog-featured-title { font-size: 24px; }}
 
 /* ---- CONTACT-02 · Câu hỏi thường gặp ---- */
 .faq-item { border: 2px solid var(--color-vtn-primary) !important; border-radius: 22px; overflow: hidden; }
@@ -3091,13 +1757,95 @@ h1, h2, h3 { text-wrap: balance; }
 .contact-map { width: 100%; height: 100%; min-height: 360px; border: 0; background: #ddd; }
 .contact-info { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 40px; font-size: 18px; line-height: 1.5; }
 .contact-info a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 1240px) { .contact-box { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1240px) { .contact-box { grid-template-columns: 1fr 1fr; }}
 @media (max-width: 860px) {
   .contact-box { grid-template-columns: 1fr; min-height: 0; }
-  .contact-info { padding: 28px 24px; font-size: 16px; }
-}
+  .contact-info { padding: 28px 24px; font-size: 16px; }}
 
 /* ---- CONTACT-04 · Hỗ trợ thêm ---- */
 .contact-social { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 999px; background: var(--color-vtn-primary); transition: transform 150ms ease; }
 .contact-social:hover { transform: translateY(-3px); }
 .contact-social img { width: 36px; height: 36px; }
+
+/* ---- /gioi-thieu · ABOUT-00 → ABOUT-06 ---- */
+.about-page { min-height: 100vh; background: var(--color-vtn-bg); color: var(--color-vtn-ink); }
+.about-logo { display: flex; justify-content: center; padding-top: 40px; }
+.about-logo img { height: 32px; width: auto; }
+.about-hero { padding-top: 136px; }
+.about-back { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+.about-back > span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 999px; background: var(--color-vtn-secondary); }
+.about-hero-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 24px; margin-top: 32px; }
+.about-hero h1 { font-size: 50px; font-weight: 900; line-height: 1.15; color: var(--color-vtn-ink); }
+.about-hero h1 em { font-style: normal; color: var(--color-vtn-primary); }
+.about-hero-line { width: 6px; height: 120px; margin-top: 28px; border-radius: 3px; background: var(--color-vtn-secondary); }
+.about-hero-art { width: 100%; height: auto; }
+
+.about-fields { padding-top: 50px; }
+.about-fields p { font-size: 18px; }
+.about-fields p b { display: block; font-size: 25px; font-weight: 900; }
+.about-fields ul { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.about-chip { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 22px; border: 2px solid var(--color-vtn-primary); font-size: 16px; font-weight: 700; transition: background-color 150ms ease, color 150ms ease; }
+.about-chip:hover { background: var(--color-vtn-primary); color: #fff; }
+.about-chip-more { border-style: dashed; color: var(--color-vtn-primary); }
+
+/* ABOUT-03 · ghim màn hình, cuộn hết 5 khung (website) */
+.about-story { position: relative; height: 500vh; margin-top: 120px; }
+.about-story-sticky { position: sticky; top: 0; display: grid; height: 100vh; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: 40px; width: min(1200px, 100% - 48px); margin-inline: auto; overflow: hidden; }
+.about-story-text h2 { font-size: 50px; font-weight: 900; line-height: 1.15; color: var(--color-vtn-primary); }
+.about-story-text p { margin-top: 16px; font-size: 18px; }
+.about-story-progress { display: flex; gap: 8px; margin-top: 32px; }
+.about-story-progress button { width: 48px; height: 6px; border-radius: 3px; background: rgb(82 70 242 / 0.2); transition: background-color 300ms ease; }
+.about-story-progress button[data-active="true"] { background: var(--color-vtn-primary); }
+.about-story-window { overflow: hidden; }
+.about-story-track { display: flex; gap: 24px; transform: translateX(calc(var(--story-progress, 0) * -1 * (4 * (560px + 24px)))); will-change: transform; }
+.about-story-frame { flex: 0 0 560px; height: min(720px, 80vh); overflow: hidden; border-radius: 25px; }
+.about-story-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+.about-partner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; min-height: 515px; margin-top: 120px; padding: 56px; border: 2px solid var(--color-vtn-secondary); border-radius: 30px; }
+.about-partner h2 { font-size: 50px; font-weight: 900; color: var(--color-vtn-primary); }
+.about-partner p { margin-top: 20px; max-width: 640px; font-size: 18px; line-height: 1.6; }
+.about-partner img { width: 260px; height: auto; }
+
+.about-quote { display: grid; grid-template-columns: minmax(0, 1fr) 500px; align-items: center; gap: 48px; margin-top: 120px; }
+.about-quote p { font-size: 21px; line-height: 1.6; text-align: center; }
+.about-quote p + p { margin-top: 16px; font-weight: 700; color: var(--color-vtn-primary); }
+.about-quote img { width: 500px; aspect-ratio: 500 / 748; object-fit: cover; border-radius: 25px; }
+
+.about-foot { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 120px 16px 80px; }
+.about-socials { display: flex; gap: 14px; }
+.about-socials a { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 999px; background: var(--color-vtn-primary); transition: transform 150ms ease; }
+.about-socials a:hover { transform: translateY(-3px); }
+.about-socials img { width: 36px; height: 36px; }
+
+@media (max-width: 1240px) {
+  .about-hero-grid { grid-template-columns: minmax(0, 1fr) 60%; margin-right: calc((100vw - 100%) / -2); }
+  .about-quote { grid-template-columns: 1fr 380px; }
+  .about-quote img { width: 380px; }
+}
+
+@media (max-width: 860px) {
+  .about-hero { padding-top: 96px; }
+  .about-hero-grid { grid-template-columns: 1fr; margin-right: 0; }
+  .about-hero h1 { font-size: 32px; }
+  .about-fields ul { justify-content: flex-start; }
+  /* ABOUT-03 điện thoại: slider ngang, tiêu đề + thanh canh giữa, nội dung ≤ 480px */
+  .about-story { height: auto; margin-top: 70px; }
+  .about-story-sticky { position: static; height: auto; grid-template-columns: 1fr; width: min(480px, 100% - 32px); text-align: center; }
+  .about-story-text h2 { font-size: 32px; }
+  .about-story-progress { justify-content: center; }
+  .about-story-window { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .about-story-track { transform: none; gap: 0; }
+  .about-story-frame { flex-basis: 100%; height: auto; aspect-ratio: 560 / 720; scroll-snap-align: start; }
+  .about-partner { grid-template-columns: 1fr; min-height: 0; margin-top: 70px; padding: 36px; text-align: center; justify-items: center; }
+  .about-partner h2 { font-size: 32px; }
+  .about-partner img { width: 160px; }
+  .about-quote { grid-template-columns: 1fr; margin-top: 70px; justify-items: center; }
+  .about-quote img { width: min(500px, 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-story { height: auto; }
+  .about-story-sticky { position: static; height: auto; grid-template-columns: 1fr; }
+  .about-story-track { flex-direction: column; transform: none; }
+  .about-story-frame { flex-basis: auto; width: 100%; max-width: 560px; }
+}

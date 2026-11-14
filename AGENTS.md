@@ -22,7 +22,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 ### Key directories
 
 - `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`.
-- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutExperience` (the `/gioi-thieu` page), modals, and cards.
+- `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutPage` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
 - `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
@@ -72,7 +72,7 @@ Container max 1200px centered, gutter ≥ 24px (`.vtn-container` already impleme
 ### Palette discipline
 
 - **Purple is primary**, **lime is the single accent**, **red is reserved for urgency** (countdowns, hot offers, destructive/error states) — do not use red for plain decoration.
-- Keep the palette tight: purple + lime + red + neutrals. Avoid introducing off-palette hues (pink, teal, amber, sky-blue). The `/gioi-thieu` (About) page is re-skinned onto these tokens — keep it consistent.
+- Keep the palette tight: purple + lime + red + neutrals. Avoid introducing off-palette hues (pink, teal, amber, sky-blue). The `/gioi-thieu` (About) page uses these tokens too — keep it consistent.
 - Ambient glows/gradients use purple (`rgba(82, 70, 242, …)`) and lime (`rgba(198, 226, 23, …)`) tints only.
 
 ### Accessibility (WCAG AA)
@@ -93,7 +93,7 @@ Two standing rules follow: **lime is only ever text on `#333333`-class darks** (
 
 ### Reusable CSS classes
 
-Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub`, `.section-dark`, `.btn-lime`, `.btn-red`, `.surface-card`, `.surface-panel`, `.primary-panel`, `.interactive-lift`, `.placeholder-block`, `.deco-bar`, `.dark-divider`, `.no-scrollbar`, and the `.about-momo-*` family for the About page.
+Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub`, `.section-dark`, `.btn-lime`, `.btn-red`, `.surface-card`, `.surface-panel`, `.primary-panel`, `.interactive-lift`, `.placeholder-block`, `.deco-bar`, `.dark-divider`, `.no-scrollbar`, `.vtn-section` / `.vtn-section-lead` (section spacing), and the `.about-*` family for the About page.
 
 > `.primary-panel` was called `.blue-panel` before the palette change. `.btn-lime` and `.btn-red` keep their names — lime and red are still lime and red, only their hex shifted.
 
