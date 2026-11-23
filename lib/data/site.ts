@@ -10,6 +10,9 @@ export const navItems: NavItem[] = [
   { label: "Giới thiệu", href: "/gioi-thieu" },
 ]
 
+// Địa chỉ gốc của site thật — dùng cho metadataBase (canonical, og:url), sitemap, robots và JSON-LD.
+export const siteUrl = "https://www.viettinhnguyen.vn"
+
 export const companyInfo: CompanyInfo = {
   name: "Công ty Giáo dục Việt Tinh Nguyên",
   address: "Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM",

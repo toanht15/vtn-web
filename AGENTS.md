@@ -21,7 +21,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Key directories
 
-- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`; Route Handlers `/api/chat`, `/api/lead`.
+- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`, `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`; Route Handlers `/api/chat`, `/api/lead`; `robots.ts`, `sitemap.ts`, `icon.svg`. Every `page.tsx` is a **server component** that exports metadata via `pageMetadata()` (`lib/seo.ts`) and renders a client page component from `components/site/*-page.tsx` — don't put `"use client"` back on a `page.tsx`, or the page loses its own title/description/og tags.
 - `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutPage` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
@@ -32,6 +32,8 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `lib/lead.ts` / `lib/lead-service.ts` — Lead validation + `leadSource`, and `submitLead` behind `/api/lead` (ADR-0007, setup in `docs/ops/lead-google-sheet.md`).
 - `lib/news-tabs.ts` — `HOME_NEWS_TABS` + `filterPostsForTab` for HOME-05. The tab list is written out explicitly on purpose — see `CONTEXT.md` → News Card.
 - `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
+- `lib/seo.ts` — `pageMetadata()` (title, description, canonical, full `openGraph` incl. default share image `public/og-image.jpg`) and `SITE_NAME`. `siteUrl` lives in `lib/data/site.ts`.
+- `lib/data/legal.ts` — Chính sách bảo mật / Điều khoản sử dụng as Markdown. It describes how Lead and chat data are actually handled (Google Sheet, Gemini) — change it whenever that handling changes. Every Lead form shows `LeadConsent` (`components/site/lead-consent.tsx`) under its submit button.
 - `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
 - `components/site/markdown.tsx` — `<Markdown>` wrapper (react-markdown + remark-gfm) for Markdown content fields (`Course.instructors/info/syllabus`, `BlogPost.body`).

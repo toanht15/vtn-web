@@ -115,6 +115,28 @@ export type StudentReview = {
   consent: boolean
 }
 
+/** Trang văn bản pháp lý (Chính sách bảo mật, Điều khoản sử dụng) — route riêng `/<slug>`. */
+export type LegalDocument = {
+  slug: string
+  title: string
+  /** Ngày cập nhật, ISO `YYYY-MM-DD` */
+  updatedAt: string
+  /** Một câu tóm tắt — dùng làm meta description */
+  summary: string
+  /** Markdown */
+  body: string
+}
+
+/** Một con số ở khối giới thiệu VTN trên trang Lớp học thực tế (CLASS-03). */
+export type ClassProfileStat = {
+  /** Nhãn đầy đủ (cột phải website), vd "lớp đã tổ chức" */
+  label: string
+  /** Nhãn ngắn (khối giới thiệu điện thoại), vd "lớp" */
+  short: string
+  /** Số thật do VTN cung cấp; `null` = chưa có. */
+  value: number | null
+}
+
 // ---- Dùng chung ----
 
 export type CompanyInfo = {

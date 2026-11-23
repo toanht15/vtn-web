@@ -6,6 +6,7 @@ import { Check, X } from "lucide-react"
 
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
+import { LeadConsent } from "@/components/site/lead-consent"
 import { leadSource, validateLead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
 
@@ -259,6 +260,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 "NHẬN TƯ VẤN NGAY"
               )}
             </button>
+            <LeadConsent />
             {status === "failed" ? (
               <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
                 Gửi chưa được, vui lòng thử lại.
