@@ -1,10 +1,11 @@
 "use client"
 
 import { createContext, useContext, useRef, useEffect, useState, type ReactNode, type KeyboardEvent } from "react"
-import { Send, X } from "lucide-react"
+import { Send } from "lucide-react"
 
 import Link from "next/link"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
+import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
 import { FALLBACK_TEXT, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
@@ -48,6 +49,26 @@ const SUGGESTED_QUESTIONS = [
 
 const SEARCH_DATA = { courses, posts: [], blogCategories: [] }
 
+/** Avatar trợ lý theo bản dựng v0.3: tròn nền lime, icon bot tím. */
+function BotAvatar({ size = 32 }: { size?: number }) {
+  return (
+    <span className="chat-bot-ava" style={{ width: size, height: size }} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/common/bot.svg" alt="" style={{ width: size * 0.62, height: size * 0.62 }} />
+    </span>
+  )
+}
+
+/** Nút đóng theo bản dựng v0.3: vòng tròn viền tím + dấu X. */
+export function CloseCircleIcon({ color = "#5246f2" }: { color?: string }) {
+  return (
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className="h-full w-full">
+      <circle cx="14" cy="14" r="12.5" stroke={color} strokeWidth="2" />
+      <path d="M10 10l8 8M18 10l-8 8" stroke={color} strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onClose: () => void }) {
   const { openModal: openConsultForm } = useConsultModal()
   const [messages, setMessages] = useState<Message[]>([])
@@ -57,6 +78,8 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
   const bottomRef = useRef<HTMLDivElement>(null)
   const pendingRef = useRef(false)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
+  // Bàn phím ảo bật → khung chat co lại vừa phần màn hình còn thấy, ô nhập luôn ở trên bàn phím (feedback Hiệp #3).
+  const viewport = useVisibleViewport()
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -116,28 +139,32 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
   const questionBefore = (index: number) => [...messages.slice(0, index)].reverse().find((msg) => msg.role === "user")?.text ?? ""
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-[600px]:p-2">
+    <div
+      className="fixed inset-x-0 top-0 z-50 flex h-dvh items-center justify-center p-4 max-[600px]:p-2"
+      style={viewport ? { top: viewport.visibleTop, height: viewport.visibleHeight } : undefined}
+    >
       <div className="consult-modal-backdrop absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="consult-modal-box relative flex h-[min(720px,calc(100dvh-32px))] w-full max-w-[940px] flex-col overflow-hidden rounded-[25px] bg-white max-[600px]:h-[calc(100dvh-16px)]"
+        className="consult-modal-box relative flex h-[min(720px,100%)] w-full max-w-[940px] flex-col overflow-hidden rounded-[25px] bg-white max-[600px]:h-full"
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-title"
         tabIndex={-1}
       >
-        <header className="flex items-center gap-3 border-b border-vtn-primary/10 px-5 py-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/common/bot.svg" alt="" aria-hidden="true" className="h-8 w-8" />
-          <h2 id="chat-title" className="flex-1 text-[18px] font-bold text-vtn-ink">
-            Trợ lý Việt Tinh Nguyên · <span className="text-vtn-primary">AI</span>
+        {/* Đầu khung theo bản dựng v0.3 — tên không xuống dòng (feedback Hiệp #4). */}
+        <header className="chat-head flex items-center gap-[10px] border-b border-vtn-primary/10 px-5 py-4">
+          <BotAvatar />
+          <h2 id="chat-title" className="chat-title font-bold text-vtn-ink">
+            Trợ lý Việt Tinh Nguyên
           </h2>
+          <span className="chat-ai-tag">AI</span>
           <button
-            className="grid h-10 w-10 place-items-center rounded-full text-vtn-ink transition hover:bg-vtn-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+            className="chat-close ml-auto"
             onClick={onClose}
             aria-label="Đóng"
           >
-            <X className="h-5 w-5" />
+            <CloseCircleIcon />
           </button>
         </header>
 
@@ -169,8 +196,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
                   </div>
                 ) : (
                   <div key={index} className="flex gap-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/common/bot.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0" />
+                    <BotAvatar size={28} />
                     <div className="min-w-0 flex-1 text-[16px] leading-7 text-vtn-ink">
                       <Markdown source={msg.text} className="space-y-2 [&_ol]:space-y-1 [&_ul]:space-y-1" />
                       <BotActions question={questionBefore(index)} onConsult={(course) => openConsultForm({ course, position: "Trợ lý AI" })} />
@@ -180,8 +206,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               )}
               {pending ? (
                 <div className="flex gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/common/bot.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0" />
+                  <BotAvatar size={28} />
                   <p className="text-[16px] italic text-vtn-ink/60">Đang trả lời…</p>
                 </div>
               ) : null}

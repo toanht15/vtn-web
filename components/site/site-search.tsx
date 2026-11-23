@@ -7,6 +7,8 @@ import { useChatModal } from "@/components/site/chat-modal"
 import { wrapIndex } from "@/lib/carousel"
 import { blogCategories, blogPosts, classJournal, courses } from "@/lib/site-data"
 import { normalizeVietnamese, resolveSubmit, searchSite } from "@/lib/site-search"
+import { keyboardInset, suggestMaxHeight } from "@/lib/visible-viewport"
+import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { cn } from "@/lib/utils"
 
 // Ô tìm kiếm (Site Search) — ô tìm kiếm duy nhất của site, xem CONTEXT.md → Ô tìm kiếm.
@@ -49,7 +51,12 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
   const [active, setActive] = useState(-1)
   const [stuck, setStuck] = useState(false)
   const [hidden, setHidden] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [mobile, setMobile] = useState(false)
+  const [suggestMax, setSuggestMax] = useState<number | undefined>(undefined)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLFormElement>(null)
+  const viewport = useVisibleViewport()
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -126,6 +133,27 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
     }
   }, [])
 
+  // Thanh nổi ở đáy (điện thoại) và gợi ý mở lên trên.
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 860px)")
+    const sync = () => setMobile(media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [])
+  const dockedBottom = stuck && mobile
+  const keyboard = viewport ? keyboardInset(viewport) : 0
+
+  // Danh sách gợi ý không tràn khỏi phần màn hình còn thấy (bàn phím ảo che đáy) — feedback Hiệp #2.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!dropdownOpen || !viewport || !bar) return
+    const rect = bar.getBoundingClientRect()
+    setSuggestMax(
+      suggestMaxHeight({ ...viewport, barTop: rect.top, barBottom: rect.bottom, placement: dockedBottom ? "above" : "below" }),
+    )
+  }, [dropdownOpen, viewport, dockedBottom, keyboard])
+
   function submit() {
     if (active >= 0 && options[active]) {
       options[active].run()
@@ -142,9 +170,14 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
   return (
     <>
       <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
-      <div className={cn("site-search-wrap", stuck && "is-stuck", stuck && hidden && !dropdownOpen && "is-hidden", className)}>
+      <div
+        className={cn("site-search-wrap", stuck && "is-stuck", stuck && hidden && !dropdownOpen && !focused && "is-hidden", className)}
+        // Điện thoại: bàn phím ảo bật → thanh nổi lên ngay trên bàn phím thay vì bị che (feedback Hiệp #1).
+        style={dockedBottom && keyboard > 0 ? { bottom: 12 + keyboard } : undefined}
+      >
         <div ref={wrapRef} className="site-search">
           <form
+            ref={barRef}
             className="site-search-bar"
             role="search"
             onSubmit={(event) => {
@@ -153,7 +186,7 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
             }}
           >
             <label className="site-search-label" htmlFor={`${listboxId}-input`}>
-              Tôi muốn tìm hiểu thêm về khóa bồi dưỡng
+              Tôi muốn tìm hiểu thêm về khóa <span className="whitespace-nowrap">bồi dưỡng</span>
             </label>
             <div className="site-search-field">
             <input
@@ -164,7 +197,11 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
                 setOpen(true)
                 setActive(-1)
               }}
-              onFocus={() => setOpen(true)}
+              onFocus={() => {
+                setOpen(true)
+                setFocused(true)
+              }}
+              onBlur={() => setFocused(false)}
               onKeyDown={(event) => {
                 if (event.key === "Escape") close()
                 if (!dropdownOpen) return
@@ -191,7 +228,7 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
           </form>
 
           {dropdownOpen ? (
-            <div className="site-search-dropdown">
+            <div className="site-search-dropdown" style={suggestMax ? { maxHeight: suggestMax } : undefined}>
               {nothingFound ? (
                 <p className="site-search-empty">Chưa có khoá học hay bài viết trùng khớp với “{query.trim()}”.</p>
               ) : null}

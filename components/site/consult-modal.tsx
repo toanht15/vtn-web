@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { Check, X } from "lucide-react"
 
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
+import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { leadSource, validateLead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
 
@@ -73,6 +74,8 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
   const formRef = useRef<HTMLFormElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: nameInputRef })
+  // Bàn phím ảo bật → popup co lại vừa phần màn hình còn thấy, cuộn bên trong (cùng cách với Trợ lý AI).
+  const viewport = useVisibleViewport()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -116,11 +119,14 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
     ) : null
 
   return (
-    <div className="consult-modal fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className="consult-modal fixed inset-x-0 top-0 z-50 flex h-dvh items-center justify-center p-4"
+      style={viewport ? { top: viewport.visibleTop, height: viewport.visibleHeight } : undefined}
+    >
       <div className="consult-modal-backdrop absolute inset-0 bg-black/55" onClick={onClose} />
       <div
         ref={dialogRef}
-        className="consult-modal-box relative max-h-[calc(100dvh-32px)] w-full max-w-[642px] overflow-y-auto rounded-[28px] bg-vtn-primary px-6 py-10 text-white shadow-2xl sm:rounded-[40px] sm:px-10 sm:py-14"
+        className="consult-modal-box relative max-h-full w-full max-w-[642px] overflow-y-auto overscroll-contain rounded-[28px] bg-vtn-primary px-6 py-10 text-white shadow-2xl sm:rounded-[40px] sm:px-10 sm:py-14"
         role="dialog"
         aria-modal="true"
         aria-labelledby="consult-modal-title"

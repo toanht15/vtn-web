@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link"
 
 import { CardRail } from "@/components/site/card-rail"
@@ -30,33 +29,10 @@ export function BlogCard({ post }: { post: BlogPost }) {
   )
 }
 
-/**
- * Cột ghim 2 chiều: vừa màn hình → ghim trên cách đỉnh 110px; cao hơn màn hình → cuộn tới
- * hết đáy rồi ghim dưới (top âm). Điện thoại không ghim.
- */
-function useTwoWaySticky<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [top, setTop] = useState(110)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const update = () => setTop(Math.min(110, window.innerHeight - el.offsetHeight - 24))
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(el)
-    window.addEventListener("resize", update)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener("resize", update)
-    }
-  }, [])
-  return { ref, style: { "--sticky-top": `${top}px` } as CSSProperties }
-}
-
 export function HotOffersColumn({ offers }: { offers: BlogPost[] }) {
-  const { ref, style } = useTwoWaySticky<HTMLElement>()
+  // Website: cột đứng yên dưới thanh tìm kiếm và cuộn riêng (feedback Hiệp #7) — xem globals.css.
   return (
-    <aside ref={ref} className="hot-offers" style={style} aria-labelledby="hot-offers-title">
+    <aside className="hot-offers" aria-labelledby="hot-offers-title">
       <h2 id="hot-offers-title" className="section-title hot-offers-title">
         Ưu đãi hot
       </h2>
