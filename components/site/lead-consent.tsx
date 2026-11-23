@@ -1,0 +1,21 @@
+import { privacyPolicy } from "@/lib/site-data"
+
+// Dòng đồng ý xử lý dữ liệu cá nhân (NĐ 13/2023) dưới nút gửi của mọi form Lead.
+// Các form Lead đều nằm trên nền tím → chữ trắng đặc (5.97:1). Không dùng chữ lime trên tím (AGENTS.md).
+// Link mở tab mới để khách không mất phần đã điền (popup đóng nếu điều hướng đi).
+export function LeadConsent() {
+  return (
+    <p className="text-center text-[14px] leading-[1.45] text-white">
+      Bằng việc gửi thông tin, bạn đồng ý để Việt Tinh Nguyên liên hệ tư vấn theo{" "}
+      <a
+        href={`/${privacyPolicy.slug}`}
+        target="_blank"
+        rel="noopener"
+        className="font-bold underline underline-offset-2 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
+      >
+        Chính sách bảo mật
+      </a>
+      .
+    </p>
+  )
+}

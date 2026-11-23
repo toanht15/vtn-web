@@ -4,6 +4,8 @@ import { Roboto } from "next/font/google"
 import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
 import { ChatModalProvider } from "@/components/site/chat-modal"
+import { siteUrl } from "@/lib/site-data"
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo"
 
 // Font theo Dev Handoff v1.0: Roboto — Black (900) cho heading, Regular (400) cho body.
 const roboto = Roboto({
@@ -13,17 +15,23 @@ const roboto = Roboto({
   variable: "--font-roboto",
 })
 
+// Từng trang khai báo metadata riêng qua pageMetadata() (lib/seo.ts); đây là giá trị nền.
+// Favicon: app/icon.svg (file convention của Next) · ảnh chia sẻ mặc định: DEFAULT_OG_IMAGE.
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Việt Tinh Nguyên",
-    template: "%s | Việt Tinh Nguyên",
+    default: `${SITE_NAME} – Đào tạo chứng chỉ nghiệp vụ`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Khóa học chứng chỉ và bồi dưỡng nghiệp vụ từ các trường đại học uy tín.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   openGraph: {
-    title: "Việt Tinh Nguyên – Đào tạo chứng chỉ nghiệp vụ",
-    description: "Khóa học chứng chỉ và bồi dưỡng nghiệp vụ từ các trường đại học uy tín.",
     type: "website",
+    siteName: SITE_NAME,
+    locale: "vi_VN",
+    title: `${SITE_NAME} – Đào tạo chứng chỉ nghiệp vụ`,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

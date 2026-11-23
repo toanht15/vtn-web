@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Check } from "lucide-react"
 
 import { sendLead } from "@/components/site/consult-modal"
+import { LeadConsent } from "@/components/site/lead-consent"
 import { isPhoneOrTablet } from "@/lib/device"
 import { validateLead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
@@ -173,6 +174,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               "GỌI LẠI CHO TÔI"
             )}
           </button>
+          <LeadConsent />
           {status === "failed" ? (
             <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
               Gửi chưa được, vui lòng thử lại.

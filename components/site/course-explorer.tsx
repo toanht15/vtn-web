@@ -79,8 +79,8 @@ export function CourseExplorer() {
     <div className="course-explorer">
       <div className="course-explorer-cats">
         <button type="button" className="course-explorer-arrow" onClick={() => scrollList(-1)} disabled={atStart} aria-label="Danh mục phía trước">
-          <ChevronUp className="h-5 w-5 max-[600px]:hidden" aria-hidden="true" />
-          <ChevronLeft className="hidden h-5 w-5 max-[600px]:block" aria-hidden="true" />
+          <ChevronUp className="h-5 w-5 max-[860px]:hidden" aria-hidden="true" />
+          <ChevronLeft className="hidden h-5 w-5 max-[860px]:block" aria-hidden="true" />
         </button>
         <div ref={listRef} className="course-explorer-list no-scrollbar" onScroll={syncEdges}>
           {barCategories.map((item) => (
@@ -96,8 +96,8 @@ export function CourseExplorer() {
           ))}
         </div>
         <button type="button" className="course-explorer-arrow" onClick={() => scrollList(1)} disabled={atEnd} aria-label="Danh mục phía sau">
-          <ChevronDown className="h-5 w-5 max-[600px]:hidden" aria-hidden="true" />
-          <ChevronRight className="hidden h-5 w-5 max-[600px]:block" aria-hidden="true" />
+          <ChevronDown className="h-5 w-5 max-[860px]:hidden" aria-hidden="true" />
+          <ChevronRight className="hidden h-5 w-5 max-[860px]:block" aria-hidden="true" />
         </button>
       </div>
 

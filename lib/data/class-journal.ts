@@ -1,4 +1,4 @@
-import type { ClassJournalEntry, StudentReview } from "@/lib/types"
+import type { ClassJournalEntry, ClassProfileStat, StudentReview } from "@/lib/types"
 
 // Nhật ký lớp học — dữ liệu MẪU dựng theo bản dựng v0.3 (VTN.journal), đã trỏ vào khoá + đợt
 // có thật trong lib/data/courses.ts. Ảnh tạm dùng ảnh khoá học/minh hoạ; web thật lấy ảnh lớp.
@@ -96,4 +96,12 @@ export const studentReviews: StudentReview[] = [
   { name: "Anh T.Q.M", job: "Kỹ sư chuyển ngành giáo viên", courseSlug: "nghiep-vu-su-pham-hcm", cohortCode: "K43", date: "2026-10-11", consent: true, text: "Tư vấn viên hướng dẫn từ lúc làm hồ sơ đến khi nhận chứng chỉ, mình không phải tự chạy thủ tục." },
   { name: "Cô L.T.A", job: "Giáo viên tiểu học", courseSlug: "phuong-phap-gia-tri-song-ky-nang-song", cohortCode: "T18", date: "2026-07-20", consent: true, text: "Phần thực hành thiết kế giáo án rất sát lớp học thật, mình dùng lại được cho tiết sinh hoạt lớp." },
   { name: "Chị P.N.T", job: "Giáo viên chủ nhiệm", courseSlug: "tam-ly-hoc-duong", cohortCode: "K36", date: "2026-10-31", consent: true, text: "Các ca tư vấn mẫu giúp mình tự tin hơn khi nói chuyện với học sinh và phụ huynh." },
+]
+
+// Số liệu ở khối giới thiệu VTN (CLASS-03) — chờ VTN cung cấp (#97). Chỉ cần MỘT số còn `null`
+// là cả khối số liệu ẩn đi: không hiện số bịa, cũng không hiện chữ giữ chỗ kiểu "[số]".
+export const classProfileStats: ClassProfileStat[] = [
+  { label: "lớp đã tổ chức", short: "lớp", value: null },
+  { label: "học viên", short: "học viên", value: null },
+  { label: "khoá học", short: "khoá học", value: null },
 ]

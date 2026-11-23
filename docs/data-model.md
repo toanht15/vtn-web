@@ -99,13 +99,13 @@ map; màu/cỡ chữ điều khiển bằng `className` của container (`<stron
 
 ## Logic hiển thị (wiring)
 
-- **Homepage** (`app/page.tsx`): khoá ở card "Khám phá khoá học" = khoá có `registrationDeadline` tương lai
+- **Homepage** (`components/site/home-page.tsx`): khoá ở card "Khám phá khoá học" = khoá có `registrationDeadline` tương lai
   gần nhất; countdown đếm tới deadline đó. "Hôm nay có gì mới?" = `blogPosts` sort `publishedAt` desc,
   tab lọc theo category, lấy 6 bài. "Ưu đãi đang chạy" = `blogPosts` có `hotOffer`.
-- **Khoá học** (`app/khoa-hoc/page.tsx`): chọn danh mục + trường + mã khoá → tìm `Course` khớp
+- **Khoá học** (`components/site/courses-page.tsx`): chọn danh mục + trường + mã khoá → tìm `Course` khớp
   `categoryId + universityId` và `Cohort` theo `code`. "Khoá học liên quan" = course cùng `categoryId`.
-- **Blog** (`app/blog/page.tsx`): tab từ `blogCategories`; hero = bài mới nhất; "Ưu đãi hot" = `hotOffer`.
-- **Blog chi tiết** (`app/blog/[slug]/page.tsx`): tra `blogPosts` theo `slug` (`notFound()` nếu không có),
+- **Blog** (`components/site/blog-page.tsx`): tab từ `blogCategories`; hero = bài mới nhất; "Ưu đãi hot" = `hotOffer`.
+- **Blog chi tiết** (`components/site/blog-post-page.tsx`): tra `blogPosts` theo `slug` (`notFound()` nếu không có),
   render `body` Markdown; "Bài viết liên quan" = cùng `categoryId`.
 
 ## Cách thêm nội dung

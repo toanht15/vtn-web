@@ -5,27 +5,24 @@ import Link from "next/link"
 
 import { useClassConsult } from "@/components/site/class-consult"
 import { journalFeed, photoAlbums } from "@/lib/class-journal"
-import { classJournal, courses } from "@/lib/site-data"
+import { classJournal, classProfileStats, courses } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
 // CLASS-03 · website: cột phải 340px đứng yên, cuộn riêng · điện thoại: khối giới thiệu kiểu trang cá nhân
 // + thanh thu gọn trượt xuống khi cuộn qua rồi cuộn lên.
 
-/** Số liệu chờ VTN cung cấp (#97) — hiển thị giá trị tạm có đánh dấu, không bịa số. */
-const STATS = [
-  { label: "lớp đã tổ chức", short: "lớp" },
-  { label: "học viên", short: "học viên" },
-  { label: "khoá học", short: "khoá học" },
-] as const
+/** Số liệu do VTN cung cấp (#97). Còn số nào chưa có thì ẩn cả khối — không hiện chữ giữ chỗ. */
+const HAS_STATS = classProfileStats.every((stat) => stat.value !== null)
 
 const BIO = "Đơn vị tuyển sinh & tổ chức các khoá bồi dưỡng, cấp chứng chỉ nghề nghiệp cùng các trường đại học, học viện đối tác."
 
 function Stats({ short = false }: { short?: boolean }) {
+  if (!HAS_STATS) return null
   return (
     <ul className="class-stats">
-      {STATS.map((stat) => (
+      {classProfileStats.map((stat) => (
         <li key={stat.label}>
-          <b title="Số liệu đang chờ Việt Tinh Nguyên cập nhật">[số]</b>
+          <b>{stat.value?.toLocaleString("vi-VN")}</b>
           <span>{short ? stat.short : stat.label}</span>
         </li>
       ))}
@@ -117,9 +114,10 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
           </span>
-          <Stats short />
+          {/* Chưa có số liệu: tên đứng cạnh avatar thay chỗ hàng số, để hàng trên không trống. */}
+          {HAS_STATS ? <Stats short /> : <b className="class-profile-name">Việt Tinh Nguyên</b>}
         </div>
-        <b className="class-profile-name">Việt Tinh Nguyên</b>
+        {HAS_STATS ? <b className="class-profile-name">Việt Tinh Nguyên</b> : null}
         <p className="class-profile-bio">{BIO.replace("Đơn vị tuyển sinh", "Tuyển sinh")}</p>
         <div className="class-profile-btns">
           <button type="button" className="class-profile-btn" onClick={() => consult("Khối giới thiệu đầu trang (mobile)", "Giới thiệu VTN")}>
