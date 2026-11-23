@@ -1146,6 +1146,8 @@
   z-index: 40;
   max-height: min(26rem, 60vh);
   overflow-y: auto;
+  /* cuộn hết danh sách thì dừng, không kéo cả trang theo (feedback Hiệp #2) */
+  overscroll-behavior: contain;
   padding: 8px;
   border-radius: 18px;
   background: #fff;
@@ -2464,4 +2466,51 @@ h1, h2, h3 { text-wrap: balance; }
   .news-card-body { padding: 20px 24px 16px; }
   .news-card-excerpt { -webkit-line-clamp: 4; }
   .stats-item img { height: 80px; }
+}
+
+/* ==== Feedback Hiệp 23/11 ==== */
+/* #4 · Trợ lý AI: avatar, nhãn AI, nút đóng theo bản dựng v0.3 */
+.chat-bot-ava { display: flex; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-vtn-secondary); }
+.chat-bot-ava img { filter: brightness(0) saturate(100%) invert(27%) sepia(89%) saturate(4300%) hue-rotate(244deg) brightness(97%) contrast(95%); }
+.chat-ai-tag { flex: none; padding: 2px 6px; border-radius: 6px; background: #e4e1ff; color: var(--color-vtn-primary); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+.chat-close { display: flex; flex: none; width: 36px; height: 36px; border-radius: 50%; transition: transform 150ms ease; }
+.chat-close:hover { transform: rotate(90deg); }
+.chat-close:focus-visible { outline: 2px solid var(--color-vtn-primary); outline-offset: 2px; }
+/* Tên trợ lý luôn một dòng. Phải đặt ở đây (ngoài layer) vì quy tắc text-wrap: balance chung cho
+   heading sẽ ghi đè class whitespace-nowrap của Tailwind. Màn hẹp (≤ 400px) thu nhỏ để vẫn vừa. */
+.chat-title { min-width: 0; font-size: 16px; white-space: nowrap; text-wrap: nowrap; }
+@media (max-width: 400px) {
+  .chat-head { gap: 8px; padding-inline: 14px; }
+  .chat-head .chat-bot-ava { width: 28px !important; height: 28px !important; }
+  .chat-title { font-size: clamp(14px, 4.1vw, 16px); }
+  .chat-close { width: 32px; height: 32px; }
+}
+
+/* #9 · Giới thiệu: icon mạng xã hội theo bản dựng v0.3 — không nền tròn, tô tím, 36px cách 14px.
+   Trước đây icon trắng đặt trên nền tròn tím cùng cỡ: icon vuông (LinkedIn, Instagram) lệch khỏi
+   vòng tròn, icon Website màu đen chìm trên nền tím. */
+.about-socials a { width: 36px; height: 36px; border-radius: 0; background: transparent; }
+.about-socials img { width: 36px; height: 36px; filter: brightness(0) saturate(100%) invert(27%) sepia(89%) saturate(4300%) hue-rotate(244deg) brightness(97%) contrast(95%); }
+
+/* #7, #8 · Website: cột phải (Ưu đãi hot ở Blog/Bài viết, cột giới thiệu ở Lớp học thực tế) đứng yên
+   dưới thanh tìm kiếm nổi và có thanh cuộn riêng — thay cho kiểu "ghim 2 chiều" của bản dựng v0.3.
+   Thanh cuộn mảnh, chỉ hiện khi rê chuột; cuộn hết cột thì trang cuộn tiếp. Đệm 12px hai bên để
+   bóng đổ / hiệu ứng nhấc thẻ khi rê chuột không bị cắt. */
+@media (min-width: 861px) {
+  .hot-offers,
+  .class-sidebar {
+    position: sticky;
+    top: 110px !important;
+    max-height: calc(100vh - 110px - 24px);
+    overflow-y: auto;
+    margin-inline: -12px;
+    padding: 8px 12px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    margin-top: -8px;
+  }
+  .hot-offers:hover,
+  .hot-offers:focus-within,
+  .class-sidebar:hover,
+  .class-sidebar:focus-within { scrollbar-color: rgb(82 70 242 / 0.35) transparent; }
 }

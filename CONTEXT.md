@@ -38,7 +38,7 @@ Cả hai chế độ đều cần ảnh riêng cho website và cho điện tho�
 
 ## Ô tìm kiếm (Site Search)
 
-Ô tìm kiếm **duy nhất** của site, có mặt trên **mọi trang có Headbanner** (Trang chủ, Khoá học, Blog, Bài viết, Liên hệ, Lớp học thực tế), nằm **đè lên mép dưới Headbanner** (Liên hệ và Lớp học thực tế: nằm giữa banner). Không có ô tìm kiếm phụ nào khác trên trang. Khi cuộn qua: desktop nổi ở đầu trang · mobile dính đáy màn hình (cuộn xuống ẩn, cuộn lên hiện).
+Ô tìm kiếm **duy nhất** của site, có mặt trên **mọi trang có Headbanner** (Trang chủ, Khoá học, Blog, Bài viết, Liên hệ, Lớp học thực tế), nằm **đè lên mép dưới Headbanner** (Liên hệ và Lớp học thực tế: nằm giữa banner). Không có ô tìm kiếm phụ nào khác trên trang. Khi cuộn qua: desktop nổi ở đầu trang · mobile dính đáy màn hình (cuộn xuống ẩn, cuộn lên hiện; đang gõ thì luôn hiện và nằm **ngay trên bàn phím ảo**, danh sách gợi ý không bao giờ tràn ra ngoài phần màn hình còn nhìn thấy).
 
 Gõ **từ 2 ký tự trở lên** thì hiện dropdown gợi ý, khớp **không phân biệt dấu và hoa thường**, chia **3 nhóm** (nhóm trống thì ẩn):
 - **Khoá học** — khớp **chỉ trên tên khoá**, tối đa **5**. Chọn → trên `/khoa-hoc` hiển thị khoá đó inline theo `slug`; ở trang khác điều hướng sang `/khoa-hoc?course=<slug>`.

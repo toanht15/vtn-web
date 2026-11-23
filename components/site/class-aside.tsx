@@ -8,7 +8,7 @@ import { journalFeed, photoAlbums } from "@/lib/class-journal"
 import { classJournal, courses } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 
-// CLASS-03 · website: cột phải 340px ghim 2 chiều · điện thoại: khối giới thiệu kiểu trang cá nhân
+// CLASS-03 · website: cột phải 340px đứng yên, cuộn riêng · điện thoại: khối giới thiệu kiểu trang cá nhân
 // + thanh thu gọn trượt xuống khi cuộn qua rồi cuộn lên.
 
 /** Số liệu chờ VTN cung cấp (#97) — hiển thị giá trị tạm có đánh dấu, không bịa số. */
@@ -35,35 +35,16 @@ function Stats({ short = false }: { short?: boolean }) {
 
 const courseTitle = (slug: string) => courses.find((item) => item.slug === slug)?.title ?? slug
 
-function useTwoWayTop<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [top, setTop] = useState(110)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const update = () => setTop(Math.min(110, window.innerHeight - el.offsetHeight - 24))
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(el)
-    window.addEventListener("resize", update)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener("resize", update)
-    }
-  }, [])
-  return { ref, top }
-}
-
 /** Cột phải (website). */
 export function ClassSidebar({ onFilterCourse, onOpenLibrary }: { onFilterCourse: (slug: string) => void; onOpenLibrary: () => void }) {
   const consult = useClassConsult()
-  const { ref, top } = useTwoWayTop<HTMLElement>()
   const feed = journalFeed(classJournal)
   const recentPhotos = feed.flatMap((entry) => entry.photos.map((src) => ({ src, slug: entry.slug }))).slice(0, 6)
   const recentCourses = [...new Set(feed.map((entry) => entry.courseSlug))].slice(0, 4)
 
   return (
-    <aside ref={ref} className="class-sidebar" style={{ top }} aria-label="Giới thiệu Việt Tinh Nguyên">
+    // Website: cột đứng yên dưới thanh tìm kiếm và cuộn riêng (feedback Hiệp #8) — xem globals.css.
+    <aside className="class-sidebar" aria-label="Giới thiệu Việt Tinh Nguyên">
       <div className="class-box">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/navigation/logo-nav.svg" alt="Việt Tinh Nguyên" width={175} height={32} className="h-8 w-auto self-start" />
