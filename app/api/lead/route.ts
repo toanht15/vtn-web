@@ -2,13 +2,17 @@ import { submitLead, type LeadPayload } from "@/lib/lead-service"
 
 // Route Handler nhận Lead từ mọi form tư vấn (ADR-0007).
 // Contract: POST Lead (JSON) -> 200 { ok: true } | 400 { ok: false, error: "invalid", errors }
-//           | 503 not-configured | 502 upstream. Logic nằm ở lib/lead-service để test được.
+//           | 503 not-configured | 502 upstream. Ô bẫy bot có giá trị -> 200 { ok: true } nhưng không ghi.
+// Logic nằm ở lib/lead-service để test được.
 
 export const runtime = "nodejs"
 
 const STATUS = { invalid: 400, "not-configured": 503, upstream: 502 } as const
 
-/** Gửi Lead sang Apps Script web app; Apps Script trả { ok: true } khi đã ghi dòng mới. */
+/**
+ * Gửi Lead sang Apps Script web app; Apps Script trả { ok: true } khi đã ghi dòng mới.
+ * Secret nằm trong body vì doPost của Apps Script không đọc được header; không đặt lên query string để khỏi lọt vào log.
+ */
 async function postToAppsScript(url: string, payload: LeadPayload): Promise<boolean> {
   const response = await fetch(url, {
     method: "POST",
@@ -27,6 +31,7 @@ export async function POST(request: Request): Promise<Response> {
   const body = await request.json().catch(() => null)
   const result = await submitLead(body, {
     endpoint: process.env.LEAD_SHEET_WEBHOOK_URL,
+    secret: process.env.LEAD_SHEET_SECRET,
     post: postToAppsScript,
   })
   return Response.json(result, { status: result.ok ? 200 : STATUS[result.error] })
