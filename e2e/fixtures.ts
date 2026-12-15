@@ -13,7 +13,8 @@ const GUARDED_APIS = ["/api/chat", "/api/lead"]
 export const test = base.extend<{ networkGuard: void }>({
   networkGuard: [
     async ({ context, baseURL }, use) => {
-      const siteOrigin = new URL(baseURL ?? "http://127.0.0.1").origin
+      if (!baseURL) throw new Error("E2E cần baseURL (playwright.config.ts)")
+      const siteOrigin = new URL(baseURL).origin
       const unmocked: string[] = []
 
       await context.route(
