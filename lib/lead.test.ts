@@ -65,6 +65,11 @@ describe("validateLead — giới hạn độ dài (báo cáo review P0-2)", () 
     expect(result.ok ? result.lead.source : null).toBe(long(200, "s"))
   })
 
+  it("cắt Nguồn trúng giữa emoji thì không để sót nửa ký tự", () => {
+    const result = validateLead({ ...valid, source: `${long(199, "s")}🎓 thêm` })
+    expect(result.ok ? result.lead.source : null).toBe(long(199, "s"))
+  })
+
   it("ngày sinh và giới tính không phải ô gõ tự do: sai dạng thì bỏ trống", () => {
     const kept = validateLead({ ...valid, birthday: "1990-03-15", gender: "Nữ" })
     expect(kept.ok && kept.lead).toMatchObject({ birthday: "1990-03-15", gender: "Nữ" })

@@ -41,7 +41,8 @@ export function validateLead(input: Partial<Record<keyof Lead, unknown>>): LeadV
     name: text(input.name),
     phone: text(input.phone),
     // Nguồn do site tự ghi, khách không thấy và không sửa được: dài quá thì cắt, không làm mất Lead.
-    source: text(input.source).slice(0, LEAD_MAX_LENGTH.source),
+    // Cắt trúng giữa một emoji thì bỏ nửa surrogate còn sót ở cuối.
+    source: text(input.source).slice(0, LEAD_MAX_LENGTH.source).replace(/[\uD800-\uDBFF]$/, ""),
   }
   const email = text(input.email)
   const course = text(input.course)

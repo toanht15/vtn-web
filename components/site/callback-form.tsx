@@ -124,6 +124,10 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               Khoá: <strong className="text-vtn-secondary">{courseLabel}</strong>
             </p>
           ) : null}
+          {/* Khoá gắn sẵn không có ô để focus → báo lỗi ngay dưới nhãn "Khoá: …" (role alert để screen reader đọc). */}
+          {errors.course && !editableCourse ? (
+            <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">{errors.course}</p>
+          ) : null}
           <div>
             <label htmlFor="cb-name" className="text-[18px] font-bold">Họ và tên</label>
             <input

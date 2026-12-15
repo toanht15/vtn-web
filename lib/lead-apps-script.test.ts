@@ -56,6 +56,14 @@ describe("Apps Script mẫu (docs/ops/lead-google-sheet.md)", () => {
     expect(cells).toEqual(["Nguyễn Văn An", "'0382602840", "", "", "", "", "Trang chủ · Chân trang"])
   })
 
+  it("thiếu hoặc sai thời điểm nhận → lấy giờ script nhận, không ghi Invalid Date", () => {
+    const sheet = deployScript("s3cret")
+    sheet.post({ ...lead, receivedAt: undefined })
+    sheet.post({ ...lead, receivedAt: "không phải ngày" })
+
+    for (const [receivedAt] of sheet.rows) expect(Number.isNaN(receivedAt.getTime())).toBe(false)
+  })
+
   it("sai secret, thiếu secret hoặc secret khác kiểu → từ chối, không ghi", () => {
     const sheet = deployScript("s3cret")
     for (const secret of ["sai", "s3cre", "s3cret ", "", undefined, null, ["s3cret"]]) {

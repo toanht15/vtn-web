@@ -24,9 +24,12 @@ function doPost(e) {
   // Thiếu thuộc tính secret, sai secret hoặc body hỏng → không ghi gì.
   if (!lead || !secret || typeof lead.secret !== "string" || !sameSecret(lead.secret, secret)) return json({ ok: false })
 
+  var receivedAt = new Date(lead.receivedAt)
+  if (isNaN(receivedAt.getTime())) receivedAt = new Date() // thiếu hoặc sai thời điểm → lấy giờ script nhận
+
   var sheet = SpreadsheetApp.getActive().getSheetByName("Lead")
   sheet.appendRow([
-    new Date(lead.receivedAt), cell(lead.name), "'" + cell(lead.phone), cell(lead.birthday), cell(lead.gender),
+    receivedAt, cell(lead.name), "'" + cell(lead.phone), cell(lead.birthday), cell(lead.gender),
     cell(lead.email), cell(lead.course), cell(lead.source),
   ])
   return json({ ok: true })
