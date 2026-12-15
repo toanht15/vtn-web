@@ -120,6 +120,22 @@ All visible text, data arrays, and static copy live in `lib/data/` (re-exported 
 
 The courses/blog data model (entities, fields, relationships, which fields are Markdown, and how to add a course or blog post) is documented in **`docs/data-model.md`** — read it before changing data shapes. Key points: entity IDs are kebab-case slugs; `Course.instructors/info/syllabus` and `BlogPost.body` are Markdown; a course appears on the homepage with a countdown when its `registrationDeadline` is in the future; blog posts with `hotOffer` feed the "Ưu đãi" spots.
 
+## Docker
+
+The site ships as one Docker image that runs the same way locally, on staging (Oracle **ARM**) and in production ([ADR-0008](docs/adr/0008-one-docker-image-staging-free-vps-production-owner-vps.md)). Human-facing run instructions are in `README.md` → Chạy bằng Docker.
+
+```bash
+cp .env.example .env        # first time
+docker compose up --build   # app + Postgres 17 + Caddy → http://localhost
+```
+
+- `Dockerfile` — multi-stage, `node:24-alpine`, pnpm via corepack. `next.config.ts` sets `output: "standalone"`; the runner stage copies only `.next/standalone` + `.next/static` + `public`. It runs as the `node` user (uid 1000): code is root-owned and read-only, only `.next` is writable (Next writes its image/ISR cache there). `HEALTHCHECK` hits `/api/health`.
+- `app/api/health/route.ts` — returns `200 {"status":"ok"}`. Used by the Docker healthcheck, Caddy's `depends_on`, and post-deploy smoke tests. When the app gets a database (#127), add the DB check here and return 503 when it fails.
+- `compose.yaml` — compose project `vtn-web`. Only Caddy publishes a port (`HTTP_PORT`, default 80); `app` and `db` are internal. The app gets every variable from `.env` at **runtime** (`env_file`) plus a `DATABASE_URL` built from `POSTGRES_*`; `db` gets only the `POSTGRES_*` variables. Never bake secrets into the image (`--build-arg`, `ENV`) — `.env` is in `.dockerignore`.
+- `Caddyfile` — plain HTTP reverse proxy on `:80`; Cloudflare in front terminates TLS.
+- `.github/workflows/docker.yml` — builds the image for `linux/amd64` and `linux/arm64` (arm64 via QEMU, slow), boots the whole compose stack on each and curls every sitemap URL through Caddy. It does not push. On PRs it only runs when Docker-relevant files change (`Dockerfile`, `compose.yaml`, `package.json`, `pnpm-lock.yaml`, `next.config.ts`, …), and always on pushes to `main`.
+- Adding a dependency with a native binary? Make sure it has `linux-x64-musl` and `linux-arm64-musl` builds (Alpine), or the image breaks on one architecture.
+
 ## Agent skills
 
 ### Issue tracker

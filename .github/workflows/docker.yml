@@ -1,0 +1,95 @@
+# Build Docker image cho linux/amd64 và linux/arm64, rồi chạy thử cả compose (issue #126, ADR-0008).
+# Staging là máy Oracle ARM nên image arm64 phải build và chạy được. Repo private không có
+# runner ARM miễn phí, nên arm64 build và chạy qua QEMU (chậm hơn amd64 nhiều).
+# Chưa push image lên registry: việc đó thuộc bước deploy (plan §10).
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  # Trên PR chỉ chạy khi đụng tới những file quyết định image. Thay đổi code app vẫn
+  # được kiểm ở lượt push lên main.
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - Caddyfile
+      - package.json
+      - pnpm-lock.yaml
+      - next.config.ts
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Image linux/${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    env:
+      # Mọi image trong compose (app, Postgres, Caddy) chạy đúng kiến trúc đang thử.
+      DOCKER_DEFAULT_PLATFORM: linux/${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-qemu-action@v4
+        if: matrix.arch != 'amd64'
+
+      - uses: docker/setup-buildx-action@v4
+
+      # compose.yaml đọc biến từ .env. File này không vào image (.dockerignore).
+      - name: Tạo .env từ .env.example
+        run: cp .env.example .env
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          push: false
+          # Nạp image vào Docker của runner để bước sau chạy compose với đúng image vừa build.
+          load: true
+          tags: vtn-web:local
+          cache-from: type=gha,scope=vtn-web-${{ matrix.arch }}
+          cache-to: type=gha,scope=vtn-web-${{ matrix.arch }},mode=max
+
+      - name: Chạy compose (app + Postgres + Caddy)
+        run: |
+          docker compose up --detach --no-build --wait --wait-timeout 300
+          docker compose ps
+
+      - name: Smoke test qua Caddy
+        run: |
+          set -euo pipefail
+          base=http://localhost
+
+          test "$(docker inspect vtn-web-app-1 --format '{{.State.Health.Status}}')" = healthy
+          uid=$(docker compose exec -T app id -u)
+          echo "app chạy với uid $uid"
+          test "$uid" != 0
+
+          # Mọi trang trong sitemap, cộng health và vài file không nằm trong sitemap.
+          urls=$(curl -fsS "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g; s#^https?://[^/]+##')
+          test -n "$urls"
+          failed=0
+          for path in $urls /api/health /robots.txt /icon.svg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$base$path")
+            echo "$code $path"
+            [ "$code" = 200 ] || failed=1
+          done
+          exit "$failed"
+
+      - name: Log compose khi lỗi
+        if: failure()
+        run: docker compose logs --no-color

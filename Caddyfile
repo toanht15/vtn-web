@@ -1,0 +1,19 @@
+# Reverse proxy phía trước app (issue #126, ADR-0008).
+#
+# Cloudflare đứng trước và lo TLS cho domain, nên Caddy chỉ nghe HTTP cổng 80 và
+# chuyển mọi request vào container app. Khi cần TLS ở origin (Cloudflare SSL
+# "Full (strict)"), đổi `:80` thành domain + cert Origin CA và mở thêm cổng 443
+# trong compose.yaml.
+{
+	# Không có domain nên không xin cert, không tự chuyển sang HTTPS.
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	reverse_proxy app:3000
+
+	# Log truy cập ra stdout, xem bằng `docker compose logs caddy`.
+	log
+}
