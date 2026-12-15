@@ -1,4 +1,4 @@
-# Cổng chất lượng cho mọi pull request (issue #120, plan D13 / §10).
+# Cổng chất lượng cho mọi pull request (issue #120, plan D13 / §10) + smoke E2E (#121).
 # Bước nào lỗi thì job đỏ; sau khi bật branch protection, PR đỏ không merge được.
 name: CI
 
@@ -22,6 +22,7 @@ jobs:
   checks:
     name: Lint · Typecheck · Test · Build
     runs-on: ubuntu-latest
+    # Tên job giữ nguyên dù đã thêm E2E: branch protection bám theo tên check này.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -56,3 +57,38 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      # ── Smoke E2E (issue #121) trên chính bản production build vừa tạo ──
+      # Trình duyệt Playwright được cache theo phiên bản (đọc từ package đã cài).
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # Cache chỉ giữ trình duyệt; thư viện hệ thống cài lại vào máy CI mới.
+      - name: Install Playwright system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: E2E smoke (Playwright)
+        run: pnpm test:e2e
+
+      # Lỗi → giữ báo cáo HTML + trace + ảnh chụp để tải về xem (playwright show-trace).
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

@@ -11,15 +11,25 @@ pnpm start     # Run production server
 pnpm lint      # ESLint check — fails on any warning (--max-warnings=0)
 pnpm typecheck # next typegen + tsc --noEmit
 pnpm test      # Vitest unit tests
+pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts `next start` on :3100)
 ```
 
 Package manager is **pnpm** (v9.5.0). Do not use npm or yarn. Node version is pinned in `.nvmrc`.
 
 `next-env.d.ts` is generated (by `next dev`, `next build` or `next typegen`) and is **not** tracked in git — don't commit it.
 
+### E2E (Playwright)
+
+Smoke tests live in `e2e/` (config: `playwright.config.ts`). They run against the production build, so always `pnpm build` first — otherwise you are testing stale code. First time on a machine: `pnpm exec playwright install chromium`. Failures leave a trace + screenshot in `test-results/` (`pnpm exec playwright show-trace <trace.zip>`).
+
+- Import `test`/`expect` from `e2e/fixtures.ts`, not `@playwright/test`. The fixture blocks every non-site host and **fails any test that reaches `/api/chat` or `/api/lead` without mocking it** with `page.route` — E2E never calls Gemini or Apps Script. The test server also runs with `GEMINI_API_KEY` / `LEAD_SHEET_WEBHOOK_URL` blanked.
+- Select by role / label / visible text (shared locators in `e2e/helpers.ts`), never by CSS class or DOM shape. Pull expected copy (titles, `LEAD_MESSAGES`, `FALLBACK_TEXT`) from `lib/` instead of retyping it.
+- `*.mobile.spec.ts` runs in the `mobile-375` project (375px, touch); everything else in `desktop`.
+- If you change a flow covered here (pages, Ô tìm kiếm, Trợ lý tư vấn AI, Popup "Nhận tư vấn ngay"), update its spec in the same PR.
+
 ### CI
 
-Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → build. **A PR must have a green CI run before it is merged** — run the same four commands locally before pushing. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
+Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → build → E2E. **A PR must have a green CI run before it is merged** — run the same five commands locally before pushing (`pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e`). When E2E fails in CI, download the `playwright-report` artifact for the trace and screenshots. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check — the job keeps this name even though it now runs E2E too) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
 
 ## Architecture
 
@@ -49,6 +59,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `CONTEXT.md` — Domain glossary (BlogPost, News Card, Blog Preview Popup, etc.). Read it for product/domain language.
 - `public/{navigation,home,course,footer}/` — Assets delivered with Dev Handoff v1.0, named `<section code>-<purpose>`. Several rasters (the Headbanners, the 8 HOME-09 step cards) have their text **baked into the pixels** — keep each `alt` in sync with what the image actually says, and remember such a page needs its own hidden `<h1>`.
 - `html/` — Original static HTML mockups used as design reference. Not served by Next.js.
+- `e2e/` — Playwright smoke E2E (see Commands → E2E). Unit tests stay next to their module in `lib/` (Vitest).
 
 ### Page shell pattern
 
