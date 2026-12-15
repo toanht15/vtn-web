@@ -10,6 +10,9 @@ import { generateReply } from "@/lib/gemini"
 
 export const runtime = "nodejs"
 
+// Phải lớn hơn CHAT_TIMEOUT_MS (15 s) để timeout của orchestration chạy trước giới hạn của nền tảng.
+export const maxDuration = 30
+
 /** `messages` thô từ body — chưa kiểm tra kiểu; JSON hỏng → undefined (orchestration trả fallback). */
 async function readMessages(request: Request): Promise<unknown> {
   try {

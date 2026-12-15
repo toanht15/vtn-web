@@ -240,8 +240,8 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
             </button>
           </div>
           {/* D10: chat gửi tới Google Gemini (free tier) → nhắc khách không nhập thông tin cá nhân.
-              ink/75 (≈ #666 trên nền trắng, 5.7:1) để chữ 12px vẫn đạt AA. */}
-          <div className="mt-2 space-y-0.5 text-center text-[12px] leading-[1.45] text-vtn-ink/75">
+              ink/75 (≈ #666 trên nền trắng, 5.7:1) để chữ caption 13px vẫn đạt AA. */}
+          <div className="mt-2 space-y-0.5 text-center text-[13px] leading-[1.45] text-vtn-ink/75">
             <p id="chat-privacy-note">
               Đừng nhập số điện thoại hay thông tin cá nhân vào khung chat — để được tư vấn viên gọi lại, hãy dùng{" "}
               <button

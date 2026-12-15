@@ -34,10 +34,15 @@ function isChatMessage(value: unknown): value is ChatMessage {
   return (role === "user" || role === "bot") && typeof text === "string" && text.trim() !== ""
 }
 
-/** Cắt theo code point để không để lại nửa cặp surrogate (emoji) ở cuối. */
+/**
+ * Cắt theo code point để không để lại nửa cặp surrogate (emoji) ở cuối.
+ * Cắt thô theo code unit trước (1 code point ≤ 2 code unit) để chuỗi khổng lồ không bị tách hết thành mảng.
+ */
 function truncate(text: string): string {
-  const chars = Array.from(text)
-  return chars.length > MAX_MESSAGE_CHARS ? chars.slice(0, MAX_MESSAGE_CHARS).join("") : text
+  if (text.length <= MAX_MESSAGE_CHARS) return text
+  return Array.from(text.slice(0, MAX_MESSAGE_CHARS * 2))
+    .slice(0, MAX_MESSAGE_CHARS)
+    .join("")
 }
 
 /**
