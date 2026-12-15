@@ -23,9 +23,22 @@ function loadSentry(): Promise<SentryModule | null> {
   return loading
 }
 
-/** Bật bắt lỗi toàn cục (window.onerror, unhandledrejection). Gọi một lần từ instrumentation-client.ts. */
+/**
+ * Bật bắt lỗi toàn cục (window.onerror, unhandledrejection). Gọi một lần từ instrumentation-client.ts.
+ * SDK tải lười nên chỉ gắn handler sau khi chunk về; lỗi xảy ra trong lúc chờ được giữ lại rồi gửi bù.
+ */
 export function startClientMonitoring(): void {
-  void loadSentry()
+  if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return // build không có DSN: không gắn gì cả
+  const early: unknown[] = []
+  const onError = (event: ErrorEvent) => early.push(event.error ?? event.message)
+  const onRejection = (event: PromiseRejectionEvent) => early.push(event.reason)
+  window.addEventListener("error", onError)
+  window.addEventListener("unhandledrejection", onRejection)
+  void loadSentry().then((Sentry) => {
+    window.removeEventListener("error", onError)
+    window.removeEventListener("unhandledrejection", onRejection)
+    for (const error of early) Sentry?.captureException(error)
+  })
 }
 
 /** Gửi lỗi mà error boundary của React đã bắt (không tới được window.onerror). */

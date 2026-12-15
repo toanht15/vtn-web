@@ -30,10 +30,13 @@ function isPersonalRecord(value: Record<string, unknown>): boolean {
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu
 // SĐT Việt Nam: 0xxxxxxxxx hoặc +84/84 xxxxxxxxx, cho phép khoảng trắng / dấu chấm / gạch giữa các số.
 const PHONE = /(?<![\p{L}\p{N}])(?:\+?84|0)[ .-]?[1-9](?:[ .-]?\d){7,9}(?!\d)/gu
+// Form Lead nhận SĐT là 9–11 chữ số bất kỳ (lib/lead.ts), kể cả không có số 0 đầu: che mọi dãy 9–11 số liền.
+// Chấp nhận che nhầm mã số dài; không đụng số dòng:cột (sau ":") hay số thập phân (sau ".").
+const BARE_DIGITS = /(?<![\p{L}\p{N}.:])\d{9,11}(?!\d)/gu
 
 /** Che email và số điện thoại trong một chuỗi. */
 export function scrubString(text: string): string {
-  return text.replace(EMAIL, "[email]").replace(PHONE, "[phone]")
+  return text.replace(EMAIL, "[email]").replace(PHONE, "[phone]").replace(BARE_DIGITS, "[phone]")
 }
 
 const MAX_DEPTH = 8
@@ -60,6 +63,7 @@ export function scrubValue(value: unknown, redactKeys = true, depth = 0): unknow
 /** Phần của sự kiện Sentry mà hàm lọc chạm tới — các trường khác giữ nguyên. */
 type ScrubbableEvent = {
   message?: string
+  logentry?: { message?: string; params?: unknown[] }
   user?: unknown
   request?: {
     url?: string
@@ -87,6 +91,13 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
   delete scrubbed.user
 
   if (event.message) scrubbed.message = scrubString(event.message)
+  if (event.logentry) {
+    scrubbed.logentry = {
+      ...event.logentry,
+      message: event.logentry.message === undefined ? undefined : scrubString(event.logentry.message),
+      params: event.logentry.params && (scrubValue(event.logentry.params) as unknown[]),
+    }
+  }
 
   if (event.request) {
     const { url, query_string, headers } = event.request

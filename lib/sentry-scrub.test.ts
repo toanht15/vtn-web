@@ -10,6 +10,7 @@ describe("scrubString", () => {
     ["SĐT: 0912 345 678.", "SĐT: [phone]."],
     ["+84 912.345.678", "[phone]"],
     ["84912345678", "[phone]"],
+    ["SĐT 912345678 không có số 0 đầu", "SĐT [phone] không có số 0 đầu"],
     ["Email an.nguyen@example.com sai", "Email [email] sai"],
     ["nguyễn.an@trường.vn", "[email]"],
   ])("%s → %s", (input, output) => {
@@ -17,7 +18,7 @@ describe("scrubString", () => {
   })
 
   it("giữ nguyên số không phải SĐT: mã lỗi, timestamp, số dòng", () => {
-    for (const text of ["HTTP 503", "at chunk.js:12:4031", "1734567890123", "id 123456789", "phí 1.500.000đ"]) {
+    for (const text of ["HTTP 503", "at chunk.js:12:4031", "1734567890123", "id 12345678", "phí 1.500.000đ", "v1.123456789"]) {
       expect(scrubString(text)).toBe(text)
     }
   })
@@ -115,6 +116,13 @@ describe("scrubEvent", () => {
   it("không sửa sự kiện gốc", () => {
     expect(leadEvent.user.email).toBe("an.nguyen@example.com")
     expect(leadEvent.request.data).toContain("0912345678")
+  })
+
+  it("lọc cả logentry (message có tham số)", () => {
+    expect(scrubEvent({ logentry: { message: "Lead %s lỗi", params: ["0912345678", LEAD] } }).logentry).toEqual({
+      message: "Lead %s lỗi",
+      params: ["[phone]", FILTERED],
+    })
   })
 
   it("sự kiện không có request/exception vẫn đi qua được", () => {
