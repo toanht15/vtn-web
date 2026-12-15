@@ -70,16 +70,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
+      # Chỉ tải Chromium headless shell (~4s), KHÔNG dùng --with-deps: ảnh ubuntu của GitHub đã cài sẵn
+      # Google Chrome nên đủ thư viện hệ thống; còn apt-get (chủ yếu là font) từng mất 13 phút khi mirror chậm.
       - name: Install Playwright Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps --only-shell chromium
-
-      # Cache chỉ giữ trình duyệt; thư viện hệ thống cài lại vào máy CI mới.
-      - name: Install Playwright system deps
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+        timeout-minutes: 3
+        run: pnpm exec playwright install --only-shell chromium
 
       - name: E2E smoke (Playwright)
+        timeout-minutes: 8
         run: pnpm test:e2e
 
       # Lỗi → giữ báo cáo HTML + trace + ảnh chụp để tải về xem (playwright show-trace).
