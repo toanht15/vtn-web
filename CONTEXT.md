@@ -133,6 +133,21 @@ Tông màu VTN lấy thẳng từ logo (`logo-nav.svg` chứa đúng ba màu nà
 
 Thương hiệu là **tím**, không phải xanh dương. Bảng màu xanh dương `vtn-blue` (#1e40af) là của bản thiết kế cũ, đã bị thay bởi bộ nhận diện trong *VTN Home/Course Dev Handoff v1.0* — xem [docs/adr/0005-handoff-v1-brand-palette.md](docs/adr/0005-handoff-v1-brand-palette.md). Chi tiết quy ước styling xem `AGENTS.md`.
 
-## CMS (theo cách khách gọi)
+## Trang quản trị (CMS)
 
-Trong tài liệu của khách/anh Hiệp, "CMS" nghĩa là **nơi VTN nhập nội dung** (ảnh khoá, banner, bài viết, nhật ký lớp học). Ở giai đoạn này nơi đó là **file dữ liệu của site do dev cập nhật** — chưa có trang quản trị. Khi tài liệu khách ghi "lấy từ CMS", hiểu là "lấy từ dữ liệu, không hard-code trong giao diện".
+**Trang quản trị** là nơi nhân viên VTN tự nhập và sửa nội dung của site: khoá học và đợt, bài viết, nhật ký lớp học, banner, thông tin công ty. Trong tài liệu của khách và anh Hiệp gọi là "CMS"; khi họ ghi "lấy từ CMS", hiểu là "lấy từ dữ liệu, VTN sửa được, không hard-code trong giao diện". (Bản demo chưa có trang quản trị: dữ liệu là file do dev sửa.)
+_Tránh_: "backend", "admin panel" trong tài liệu gửi khách — dùng "Trang quản trị".
+
+- **Biên tập viên** — nhân viên VTN đăng nhập Trang quản trị để soạn và xuất bản nội dung. Khác với **Tư vấn viên** (người gọi lại Lead); một người có thể kiêm cả hai vai.
+- **Bản nháp** — phiên bản đang soạn của một mục nội dung, khách chưa thấy. Sửa một mục đã đăng cũng tạo bản nháp; bản đang chạy trên site giữ nguyên cho tới khi xuất bản.
+- **Xuất bản** — hành động đưa bản nháp thành bản khách nhìn thấy trên site. Chỉ xuất bản mới làm site thay đổi; "Lưu" chỉ lưu bản nháp.
+- **Xem trước** — xem bản nháp đúng như giao diện thật trước khi xuất bản.
+- **Lịch sử** — các bản đã từng xuất bản của một mục; khôi phục được bản cũ.
+
+_Tránh_: "publish" / "đăng" / "lưu" lẫn lộn — "Lưu" là lưu nháp, "Xuất bản" là lên site.
+
+## Môi trường
+
+- **Production** — site thật khách truy cập, và là **nguồn nội dung thật duy nhất**: Biên tập viên soạn và xuất bản ngay trên production.
+- **Staging** — bản sao dùng để thử **phiên bản code mới** trước khi lên production; nội dung ở đây là bản sao, sửa không ảnh hưởng site thật. Lead trên staging không phải Lead thật.
+_Tránh_: "demo" để chỉ staging — "bản demo" là bản trình duyệt giao diện trên Vercel của giai đoạn review UI/UX.
