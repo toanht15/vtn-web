@@ -1,22 +1,91 @@
 import type { CourseKnowledgeOptions } from "@/lib/course-knowledge"
-import { FALLBACK_TEXT, buildChatRequestFromData, type ChatMessage, type ChatRequest } from "@/lib/chat-prompt"
+import {
+  FALLBACK_TEXT,
+  MAX_CHAT_TURNS,
+  MAX_MESSAGE_CHARS,
+  buildChatRequestFromData,
+  type ChatMessage,
+  type ChatRequest,
+} from "@/lib/chat-prompt"
 
-// Orchestration cho Trợ lý tư vấn AI (PRD #75, #79).
-// Tách khỏi Route Handler để test được nhánh lỗi→fallback mà không gọi mạng:
-// provider được tiêm qua deps. Mọi lỗi (429 quota, timeout, key sai, network)
-// đều map sang CÙNG một thông báo fallback thân thiện; lỗi thật log ở server.
+// Orchestration cho Trợ lý tư vấn AI (PRD #75, #79, #122).
+// Tách khỏi Route Handler để test được mà không gọi mạng: provider được tiêm qua deps.
+// - Lịch sử hội thoại đến từ client nên KHÔNG tin: lọc kiểu, giới hạn số lượt và độ dài
+//   trước khi gọi model (P0-1 trong báo cáo review 15/12).
+// - Mọi lỗi (429 quota, timeout, key sai, network) đều map sang CÙNG một thông báo
+//   fallback thân thiện; lỗi thật log ở server.
 
 export type ChatResponse = { reply: string; error?: boolean }
 
+/** Thời gian chờ model tối đa trước khi trả fallback. */
+export const CHAT_TIMEOUT_MS = 15_000
+
 export type ChatDeps = {
   data: CourseKnowledgeOptions
-  generateReply: (request: ChatRequest) => Promise<string>
+  /** Gọi model. Phải huỷ lời gọi mạng khi `signal` bị abort (hết giờ). */
+  generateReply: (request: ChatRequest, signal: AbortSignal) => Promise<string>
+  /** Mặc định CHAT_TIMEOUT_MS; test truyền số nhỏ. */
+  timeoutMs?: number
 }
 
-export async function handleChatMessages(messages: ChatMessage[], deps: ChatDeps): Promise<ChatResponse> {
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (typeof value !== "object" || value === null) return false
+  const { role, text } = value as Record<string, unknown>
+  return (role === "user" || role === "bot") && typeof text === "string" && text.trim() !== ""
+}
+
+/** Cắt theo code point để không để lại nửa cặp surrogate (emoji) ở cuối. */
+function truncate(text: string): string {
+  const chars = Array.from(text)
+  return chars.length > MAX_MESSAGE_CHARS ? chars.slice(0, MAX_MESSAGE_CHARS).join("") : text
+}
+
+/**
+ * Lịch sử an toàn để gửi model, hoặc `[]` nếu không có gì để trả lời.
+ * Bỏ phần tử sai kiểu → lượt cuối phải là người dùng → giữ MAX_CHAT_TURNS lượt gần nhất →
+ * bỏ các lượt bot ở đầu cửa sổ (lịch sử luôn mở đầu bằng người dùng, nên client không thể
+ * nhồi một chuỗi lượt bot giả) → cắt mỗi tin còn MAX_MESSAGE_CHARS ký tự.
+ */
+function sanitizeHistory(raw: unknown): ChatMessage[] {
+  if (!Array.isArray(raw)) return []
+  const valid = raw.filter(isChatMessage)
+  if (valid.at(-1)?.role !== "user") return []
+
+  const recent = valid.slice(-MAX_CHAT_TURNS)
+  const firstUser = recent.findIndex((message) => message.role === "user")
+  return recent.slice(firstUser).map((message) => ({ role: message.role, text: truncate(message.text) }))
+}
+
+/** Chạy `run` với hạn chót: quá `ms` thì abort signal và ném lỗi, không chờ provider. */
+async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(`Model không trả lời sau ${ms}ms`)
+      controller.abort(error)
+      reject(error)
+    }, ms)
+  })
+
+  try {
+    return await Promise.race([run(controller.signal), deadline])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * Nhận body `messages` thô từ client (chưa kiểm tra kiểu) và trả lời.
+ * Đầu vào không hợp lệ → fallback ngay, không tốn một lần gọi model.
+ */
+export async function handleChatMessages(rawMessages: unknown, deps: ChatDeps): Promise<ChatResponse> {
+  const messages = sanitizeHistory(rawMessages)
+  if (messages.length === 0) return { reply: FALLBACK_TEXT, error: true }
+
   try {
     const request = buildChatRequestFromData(messages, deps.data)
-    const reply = await deps.generateReply(request)
+    const reply = await withTimeout((signal) => deps.generateReply(request, signal), deps.timeoutMs ?? CHAT_TIMEOUT_MS)
     return { reply }
   } catch (error) {
     // Log lỗi thật để debug — KHÔNG lộ ra người dùng.
