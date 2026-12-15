@@ -1,8 +1,9 @@
 # Kế hoạch đưa site VTN lên production
 
-> **Trạng thái:** đã thảo luận xong vòng 1 (grill-with-docs, 15/12/2026). **Chưa viết code.**
+> **Trạng thái:** đã thảo luận xong 2 vòng (grill-with-docs, 15/12/2026), không còn nhánh nào hở. **Chưa viết code.**
+> Bản trình bày có so sánh từng phương án: [`docs/plan/production-plan.html`](production-plan.html).
 > File này là kế hoạch tổng. Quyết định khó đảo ngược nằm trong ADR (`docs/adr/0008` → `0011`), thuật ngữ nằm trong `CONTEXT.md` (mục *Trang quản trị (CMS)*, *Môi trường*).
-> Những phần ghi **[mặc định — chưa grill]** là đề xuất của dev, chưa được thảo luận; phản biện thoải mái.
+> Phần còn ghi **[mặc định — chờ owner]** là đề xuất của dev, chờ owner trả lời ở §14.
 
 ---
 
@@ -39,6 +40,12 @@
 | D14 | **Stack:** Next.js 16 + React 19 · PostgreSQL 17 · Drizzle ORM + drizzle-kit · Better Auth · zod + react-hook-form + shadcn/ui · Tiptap · sharp → WebP/AVIF → R2 (S3 SDK) · Vitest + Playwright · Caddy · Resend | Xem §4 | — |
 | D15 | **Nguồn lực:** 1 dev full-time, chưa có deadline cứng. Chốt ngày launch khi xong giai đoạn 3 | — | §12 |
 | D16 | **Làm hết trong MVP**: mọi loại nội dung đều sửa được trong admin lúc launch (kể cả banner 2 chế độ, danh mục/trường, thông tin công ty, FAQ, MXH, trang pháp lý, lịch sử + khôi phục). **Code bằng AI agent, dev review** | Agent gánh khối lượng code; nút thắt là review và phản hồi của owner | §11 quy trình agent + cổng chất lượng |
+| D17 | **Cắt "seam dữ liệu" trước khi đổi nguồn sang DB:** server component đọc dữ liệu, truyền props đã cắt gọn xuống component client; Ô tìm kiếm nhận **chỉ mục rút gọn** (tiêu đề, slug, nhãn — không body) | Hiện 12 component client import thẳng `lib/site-data` → toàn bộ nội dung bị đóng vào JS trình duyệt; DB thì client không import được | Lát công việc đầu GĐ1 (+2–3 ngày). Giảm mạnh JS client |
+| D18 | **Course có trạng thái Ngừng tuyển, không xoá cứng** khi còn dữ liệu trỏ tới. Ngừng tuyển: rời danh mục, tìm kiếm, sitemap, chat AI; trang khoá vẫn còn, ghi "đã ngừng tuyển" + nút tư vấn. Bài viết/nhật ký có **Gỡ xuống** thay vì xoá | Không gãy link cũ, Nhật ký lớp học và Cảm nhận học viên vẫn nguyên | CONTEXT.md → Ngừng tuyển, Gỡ xuống |
+| D19 | **Mỗi lần gửi form là một Lead riêng**; admin nhóm theo SĐT, cảnh báo gửi trùng trong 24 giờ; email báo Tư vấn viên tối đa 1 lần/SĐT/24 giờ | Giữ đúng Nguồn từng lần mà không gọi trùng | CONTEXT.md → Lead |
+| D20 | **Đo lường v1: chỉ Cloudflare Web Analytics** (không cookie, không banner). Hỏi owner về quảng cáo (O16); nếu có → GA4/Meta Pixel + đo chuyển đổi Lead + banner đồng ý cookie trước GĐ4 | Không thêm UI chưa thiết kế khi chưa biết có chạy quảng cáo | +2–3 ngày và cần anh Hiệp thiết kế banner nếu O16 = có |
+| D21 | **Theo dõi lỗi bằng Sentry (free)** cho server + client, bật lọc dữ liệu cá nhân (không gửi body Lead) | Code do agent viết; lỗi đầu tiên thường xuất hiện trên production | Ghi Sentry vào Chính sách bảo mật như một bên xử lý dữ liệu |
+| D22 | **Đồng ý xử lý dữ liệu cá nhân:** giữ dòng chữ `LeadConsent` ở GĐ1–3; DB lưu sẵn `policy_version` + thời điểm hiển thị cho mỗi Lead; chờ owner/luật sư (O17) quyết có cần ô tick bắt buộc | Không tự đổi UI đã chốt khi chưa có ý kiến pháp lý, nhưng không để thiếu dữ liệu bằng chứng | Bật checkbox về sau ~½ ngày |
 
 ---
 
@@ -90,7 +97,7 @@
 | Test | **Vitest** (giữ) + **Playwright** E2E | E2E chạy trên Postgres thật trong CI |
 | Reverse proxy | **Caddy** | |
 | CI/CD | **GitHub Actions** → image lên **GHCR** → SSH deploy | |
-| Theo dõi [mặc định — chưa grill] | Uptime: **UptimeRobot / Better Stack free**. Lỗi: **Sentry free** hoặc log JSON + `docker logs`. Phân tích: **Cloudflare Web Analytics** (free, không cookie) | Không cần banner cookie nếu chỉ dùng CF Web Analytics |
+| Theo dõi | Uptime: **UptimeRobot / Better Stack free** · Lỗi: **Sentry free** (D21) · Phân tích: **Cloudflare Web Analytics** (D20) | GA4/Pixel chỉ khi O16 = có |
 
 ---
 
@@ -122,7 +129,7 @@ lib/
 
 | Nhóm | Bảng | Ghi chú |
 |---|---|---|
-| Khoá học | `categories`, `universities`, `courses`, `cohorts` | `courses.featured`: ràng buộc DB tối đa 1 khoá đại diện mỗi danh mục (partial unique index). Cohort là bảng con (`course_id`, `code` unique theo khoá) |
+| Khoá học | `categories`, `universities`, `courses` (+ `status`: đang tuyển / **ngừng tuyển**), `cohorts` | Xoá Course còn được trỏ tới → chặn (D18). `courses.featured`: ràng buộc DB tối đa 1 khoá đại diện mỗi danh mục (partial unique index). Cohort là bảng con (`course_id`, `code` unique theo khoá) |
 | Blog | `blog_categories` (5 mục cố định, seed), `blog_posts`, `hashtags`, `blog_post_hashtags` | `hot_offer` chỉ hợp lệ khi category = `uu-dai` (check ở zod + DB) |
 | Lớp học thực tế | `class_journal_entries` (FK `course_id` + `cohort_id`), `class_journal_photos`, `student_reviews` (bắt buộc cờ `consent_confirmed`), `class_profile_stats` | Ràng buộc "phải trỏ tới khoá + đợt có thật" chuyển từ test dữ liệu sang **khoá ngoại** |
 | Banner | `headbanner_slides` (theo trang, ảnh desktop + mobile, alt, h1 ẩn, thứ tự), `career_banners` (chế độ `image_text` / `image_only`, nhãn, tiêu đề, cỡ chữ %, link, 2 ảnh) | |
@@ -130,7 +137,7 @@ lib/
 | Media | `media` (key R2, kích thước, các biến thể, alt mặc định, người upload) | Xoá media đang được dùng → chặn |
 | Xuất bản | `drafts` (`entity_type`, `entity_id`, `data` jsonb, người sửa, thời điểm) · `revisions` (ảnh chụp jsonb mỗi lần Xuất bản) | Xem §7.2 |
 | URL | `redirects` (`from_path`, `to_path`, 308) | Tự tạo khi đổi slug khoá/bài |
-| Lead | `leads` (dữ liệu form + `source` + `status` + `assigned_to` + ghi chú) | Trạng thái: hỏi owner (O6) |
+| Lead | `leads` (dữ liệu form + `source` + `status` + `assigned_to` + ghi chú + `policy_version` + `consent_shown_at`) | Mỗi lần gửi một dòng; index theo SĐT để nhóm (D19). Trạng thái: hỏi owner (O6) |
 | Hệ thống | Bảng của Better Auth (`user`, `session`, `account`, `verification`) + `user.role` · `audit_log` · `outbox` · `rate_limits` | |
 
 **Chuyển dữ liệu cũ:** viết script seed đọc thẳng `lib/data/*.ts` và ghi vào DB (chạy idempotent). Sau khi site đọc từ DB, `lib/data/` chỉ còn là nguồn seed cho dev/test.
@@ -183,6 +190,7 @@ Giao diện **tiếng Việt, đúng thuật ngữ trong CONTEXT.md** ("Xuất b
 
 ## 8. Site công khai: thay đổi cho production
 
+0. **Cắt seam dữ liệu** (D17): bỏ mọi import `lib/site-data` trong component client; server truyền props gọn; Ô tìm kiếm dùng chỉ mục rút gọn.
 1. **Đọc dữ liệu từ DB** qua `lib/content` (thay `lib/site-data`). Trang render tĩnh + cache theo tag; Xuất bản làm mới đúng tag. Countdown vẫn tính ở client (`useToday`), không cần build lại theo ngày.
 2. **`/khoa-hoc/[slug]`** (D9): metadata riêng, JSON-LD `Course`, sitemap, `?course=` → 308. Sửa CONTEXT.md → Course Detail View khi xong.
 3. **Vá P0** (báo cáo review):
@@ -255,13 +263,13 @@ Giao diện **tiếng Việt, đúng thuật ngữ trong CONTEXT.md** ("Xuất b
 | GĐ | Nội dung | Bàn giao thấy được | Ước lượng |
 |---|---|---|---|
 | **0. Chuẩn bị** | Owner trả lời O1–O3; chuyển DNS về Cloudflare; tạo tài khoản Oracle, R2, Resend, Turnstile; repo: CI cơ bản, branch protection | Checklist hạ tầng xong | 3–5 ngày (phụ thuộc owner) |
-| **1. Nền tảng** | Docker/compose, Postgres + Drizzle, seed từ `lib/data`, site đọc từ DB, vá P0, `infra/bootstrap.sh`, deploy staging tự động | `staging.<domain>` chạy y hệt demo nhưng đọc DB; P0 đã vá | 1,5–2 tuần |
+| **1. Nền tảng** | Cắt seam dữ liệu (D17), Docker/compose, Postgres + Drizzle, seed từ `lib/data`, site đọc từ DB, vá P0, `infra/bootstrap.sh`, deploy staging tự động | `staging.<domain>` chạy y hệt demo nhưng đọc DB; P0 đã vá; Sentry nhận lỗi | 2–2,5 tuần |
 | **2. Lõi admin** | Better Auth (mời, đặt lại mật khẩu, vai trò), media + R2 + sharp, cơ chế nháp/xuất bản/xem trước/lịch sử, audit, admin Khoá học + Đợt + Danh mục + Trường | VTN đăng nhập staging, sửa một khoá và xuất bản | 2–3 tuần |
 | **3. Đủ nội dung** | Admin Bài viết, Lớp học thực tế, Banner 2 chế độ, Cài đặt site, Lead (DB + outbox chép Sheet + email báo), `/khoa-hoc/[slug]` + redirect | VTN tự nhập toàn bộ nội dung thật trên staging → **chốt ngày launch** | 2–3 tuần |
 | **4. Cứng hoá** | Nén ảnh, vùng chạm mobile, E2E đủ luồng, cập nhật pháp lý, backup + thử khôi phục, giám sát, kiểm thử bảo mật cơ bản, Lighthouse trên staging | Checklist go-live xanh; owner nghiệm thu UAT trên staging | 1–1,5 tuần |
 | **5. Launch** | Owner mua VPS (~3 tuần trước); bootstrap prod; chép DB + ảnh staging → prod; chuyển DNS; theo dõi 2 tuần | Site thật chạy; bàn giao runbook | 3–5 ngày + 2 tuần theo dõi |
 
-**Tổng:** ~8–11 tuần lịch. Mốc quyết định: cuối GĐ3 mới chốt ngày launch với owner.
+**Tổng:** ~8,5–11,5 tuần lịch. Mốc quyết định: cuối GĐ3 mới chốt ngày launch với owner.
 
 ---
 
@@ -298,11 +306,13 @@ Giao diện **tiếng Việt, đúng thuật ngữ trong CONTEXT.md** ("Xuất b
 | O13 | Ai soạn và duyệt nội dung pháp lý (Chính sách bảo mật, Điều khoản)? | Trách nhiệm pháp lý | GĐ4 | Owner/luật sư của owner duyệt bản dev soạn |
 | O14 | Ai là người nghiệm thu (UAT) trên staging? Tiêu chí nghiệm thu là gì? | Chốt launch | GĐ3 | Checklist UAT do dev soạn |
 | O15 | Có cần tiếng Anh/đa ngôn ngữ, đăng ký trực tuyến hay thanh toán học phí online trong năm tới không? | Tránh thiết kế đóng đường | GĐ1 | Không ở v1; schema không chặn |
+| O16 | VTN có (hoặc sắp) chạy quảng cáo Facebook/Google để tuyển sinh không? Cần đo chuyển đổi Lead theo chiến dịch không? | D20: quyết định GA4/Pixel + banner đồng ý cookie | GĐ3 | Nếu có: GA4 + Meta Pixel qua GTM, chỉ bật sau khi khách đồng ý |
+| O17 | Theo Luật Bảo vệ dữ liệu cá nhân (hiệu lực 1/1/2026), form Lead có cần ô "Tôi đồng ý…" bắt buộc tick không, hay dòng thông báo hiện tại là đủ? | D22, trách nhiệm pháp lý | GĐ4 | Hỏi luật sư của owner; dev đã lưu sẵn dữ liệu bằng chứng |
 
 ---
 
 ## 15. Việc tiếp theo
 
-1. Dev đọc lại file này + ADR-0008 → 0011, phản biện các mục **[mặc định — chưa grill]**.
+1. Dev đọc lại file này + ADR-0008 → 0011 (bản trình bày: `production-plan.html`).
 2. Gửi owner §14 (có thể tách thành tài liệu riêng gửi khách).
 3. Cắt GĐ0–GĐ1 thành issue `ready-for-agent` (skill `to-issues`).

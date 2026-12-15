@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kế hoạch đưa site VTN lên production — các quyết định và lý do</title>
+<style>
+  :root{--p:#5246F2;--p-soft:#e7e5fd;--lime:#C6E217;--lime-soft:#f2f8cf;--red:#F24535;--red-ink:#bf372a;--ink:#333;--bg:#f0efff;--surface:#ECECF5;--muted:#5d5d6e;--line:#dddcef}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.65 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--p)}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 24px 96px}
+  header.hero{background:var(--p);color:#fff;border-radius:25px;padding:44px 40px;position:relative;overflow:hidden}
+  header.hero::before{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:rgba(198,226,23,.28)}
+  header.hero::after{content:"";position:absolute;right:120px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(242,69,53,.35)}
+  header.hero h1{margin:0 0 10px;font-size:36px;font-weight:900;line-height:1.2;max-width:760px;position:relative}
+  header.hero p{margin:0;max-width:760px;opacity:.95;position:relative}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;position:relative}
+  .chip{padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.16)}
+  .kpis{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:24px}
+  .kpi{background:#fff;border-radius:18px;padding:20px}
+  .kpi b{display:block;font-size:30px;font-weight:900;color:var(--p);line-height:1.1}
+  .kpi span{font-size:13px;color:var(--muted)}
+  nav.toc{background:#fff;border-radius:18px;padding:20px 24px;margin-top:24px}
+  nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:32px}
+  nav.toc li{margin:3px 0;break-inside:avoid}
+  h2{font-size:26px;font-weight:900;color:var(--p);margin:64px 0 8px;scroll-margin-top:16px}
+  h2 + .lead{margin:0 0 20px;color:var(--muted)}
+  h3{font-size:19px;margin:0}
+  .card{background:#fff;border-radius:18px;padding:24px;margin-bottom:16px}
+  .decision{background:#fff;border-radius:18px;padding:26px;margin-bottom:20px;border-top:6px solid var(--p)}
+  .dhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .dnum{font-weight:900;background:var(--p);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px}
+  .q{color:var(--muted);margin:8px 0 14px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+  tr.chosen td{background:var(--lime-soft)}
+  tr.chosen td:first-child{font-weight:700}
+  tr.chosen td:first-child::before{content:"✓ ";color:var(--p);font-weight:900}
+  .pill{display:inline-block;font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:2px;background:var(--lime);color:var(--ink)}
+  .why{margin:14px 0 0;padding:14px 16px;background:var(--p-soft);border-radius:14px}
+  .why b:first-child{color:var(--p)}
+  .cons{margin:10px 0 0;font-size:15px;color:var(--muted)}
+  .cons b{color:var(--ink)}
+  .tabwrap{overflow-x:auto}
+  .arch{background:#fff;border-radius:18px;padding:24px}
+  .layer{border-radius:14px;padding:14px 18px;margin:10px 0;text-align:center}
+  .l-user{background:var(--surface)}
+  .l-cf{background:#fff4f2;border:2px dashed var(--red)}
+  .l-vps{background:var(--p-soft);border:2px solid var(--p);text-align:left}
+  .l-ext{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .l-ext div{background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px}
+  .boxes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:10px}
+  .boxes div{background:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
+  .arrow{text-align:center;color:var(--p);font-weight:900;font-size:20px;line-height:1}
+  .env{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .env .card h3{color:var(--p)}
+  .env ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+  .timeline{position:relative;margin-left:14px;border-left:4px solid var(--p);padding-left:24px}
+  .phase{position:relative;background:#fff;border-radius:18px;padding:18px 22px;margin-bottom:14px}
+  .phase::before{content:"";position:absolute;left:-36px;top:22px;width:16px;height:16px;border-radius:50%;background:var(--lime);border:4px solid var(--p)}
+  .phase .t{float:right;font-weight:900;color:var(--p);font-size:14px}
+  .phase p{margin:6px 0 0;font-size:15px}
+  .phase .out{color:var(--muted)}
+  .gloss{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .gloss .card{margin:0}
+  .gloss b{color:var(--p)}
+  .dark{background:var(--ink);color:#fff;border-radius:25px;padding:32px;margin-top:64px}
+  .dark h2{color:var(--lime);margin-top:0}
+  .dark a{color:var(--lime)}
+  .muted{color:var(--muted)}
+  code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);padding:1px 6px;border-radius:6px}
+  .dark code{background:rgba(255,255,255,.12);color:#fff}
+  footer{margin-top:40px;font-size:13px;color:var(--muted)}
+  @media (max-width:700px){header.hero{padding:28px}header.hero h1{font-size:27px}nav.toc ol{columns:1}.phase .t{float:none;display:block}}
+  @media print{body{background:#fff}.decision,.card,.kpi{break-inside:avoid;border:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Kế hoạch đưa site Việt Tinh Nguyên lên production</h1>
+  <p>Tổng hợp mọi quyết định đã trao đổi: phương án đã chọn, các phương án đã cân nhắc, và lý do chọn. Đây là tài liệu thiết kế. Chưa có dòng code nào được viết cho giai đoạn này.</p>
+  <div class="chips">
+    <span class="chip">15/12/2026</span>
+    <span class="chip">Người đọc: dev + PM</span>
+    <span class="chip">Nguồn: docs/plan/production-plan.md · ADR 0008–0011 · CONTEXT.md</span>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>22</b><span>quyết định đã chốt (D1–D22)</span></div>
+  <div class="kpi"><b>4</b><span>ADR mới (0008–0011)</span></div>
+  <div class="kpi"><b>17</b><span>câu hỏi cần owner trả lời</span></div>
+  <div class="kpi"><b>8,5–11,5</b><span>tuần lịch · 1 dev review full-time, AI agent viết code</span></div>
+</div>
+
+<nav class="toc">
+  <b>Mục lục</b>
+  <ol>
+    <li><a href="#boi-canh">Bối cảnh &amp; mục tiêu</a></li>
+    <li><a href="#kien-truc">Kiến trúc tổng thể</a></li>
+    <li><a href="#ha-tang">Hạ tầng &amp; môi trường</a></li>
+    <li><a href="#quan-tri">Trang quản trị (CMS)</a></li>
+    <li><a href="#stack">Tech stack</a></li>
+    <li><a href="#site">Site công khai &amp; dữ liệu</a></li>
+    <li><a href="#lead">Lead &amp; dữ liệu cá nhân</a></li>
+    <li><a href="#van-hanh">Vận hành, CI/CD, quy trình agent</a></li>
+    <li><a href="#giai-doan">Giai đoạn &amp; mốc</a></li>
+    <li><a href="#rui-ro">Rủi ro</a></li>
+    <li><a href="#owner">Q&amp;A cần chốt với owner</a></li>
+    <li><a href="#thuat-ngu">Thuật ngữ mới</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="boi-canh">1. Bối cảnh &amp; mục tiêu</h2>
+<p class="lead">Đã xong phần review UI/UX; giờ cần biến bản demo thành một dự án vận hành thật.</p>
+<div class="card">
+  <p style="margin-top:0"><b>Hiện tại:</b> site Next.js 16 chạy trên Vercel. Nội dung là file TypeScript trong <code>lib/data/</code>, mỗi lần đổi đều phải nhờ dev sửa. Có 2 endpoint động là chat AI (Gemini) và Lead (Google Sheet). Báo cáo review 15/12 tìm ra 3 lỗi P0 ở 2 endpoint này, cùng các mục P1 về SEO và ảnh.</p>
+  <p style="margin-bottom:0"><b>Mục tiêu:</b></p>
+  <ul style="margin:6px 0 0">
+    <li>Nhân viên VTN tự quản lý toàn bộ nội dung.</li>
+    <li>Có staging để VTN thử và duyệt trước, chi phí 0 đồng.</li>
+    <li>Production chạy trên VPS do owner sở hữu.</li>
+    <li>Vá hết P0/P1.</li>
+    <li>Code do AI agent viết, dev review và chịu trách nhiệm nghiệm thu.</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="kien-truc">2. Kiến trúc tổng thể</h2>
+<p class="lead">Một Docker image chạy giống hệt nhau ở mọi môi trường. Cloudflare đứng phía trước, không chạy app.</p>
+<div class="arch">
+  <div class="layer l-user"><b>Khách truy cập · Biên tập viên · Tư vấn viên</b></div>
+  <div class="arrow">↓</div>
+  <div class="layer l-cf"><b>Cloudflare (gói free)</b> — DNS · SSL · CDN cache ảnh &amp; file tĩnh · <b>Access</b> khoá staging và <code>/admin*</code> · <b>Turnstile</b> chống bot · <b>R2</b> lưu ảnh &amp; backup · Web Analytics</div>
+  <div class="arrow">↓</div>
+  <div class="layer l-vps">
+    <b>VPS</b> <span class="muted">(staging: Oracle Always Free · production: VPS của owner)</span> — <code>docker compose</code>
+    <div class="boxes">
+      <div><b>Caddy</b><br>reverse proxy</div>
+      <div><b>App Next.js</b><br>site công khai + Trang quản trị</div>
+      <div><b>Worker nền</b><br>cùng image: chép Lead sang Sheet, gửi email, thử lại</div>
+      <div><b>PostgreSQL 17</b><br>nội dung, Lead, người dùng</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="l-ext">
+    <div><b>Gemini</b> — Trợ lý tư vấn AI (free tier)</div>
+    <div><b>Resend</b> — email mời, đặt lại mật khẩu, báo Lead</div>
+    <div><b>Apps Script → Google Sheet</b> — bản chép Lead</div>
+    <div><b>Sentry</b> — theo dõi lỗi</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="ha-tang">3. Hạ tầng &amp; môi trường</h2>
+<p class="lead">Nhánh quyết định lớn nhất: ưu tiên ban đầu là "Cloudflare, free trước", nhưng production lại phải nằm trên VPS của owner.</p>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D2</span><h3>Staging và production chạy ở đâu?</h3><span class="pill">ADR-0008</span></div>
+  <p class="q">Yêu cầu: có một nơi free để VTN thử site, kể cả nhập và sửa dữ liệu. Production nằm trên VPS của owner.</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr><td>Staging trên Cloudflare Workers, production trên VPS</td><td>Staging free hoàn toàn, không phải quản máy</td><td>Hai runtime khác nhau (workerd khác Node), D1 khác Postgres, R2 khác ổ đĩa. Code phải chạy được cả hai nơi; staging chạy ổn vẫn <b>không chứng minh</b> được production sẽ chạy</td></tr>
+      <tr><td>Cả hai trên Cloudflare (Workers Paid ~5 USD/tháng)</td><td>Một runtime, không cần quản server</td><td>Trái yêu cầu dữ liệu nằm trên máy của owner; app gắn chặt vào API riêng của Cloudflare</td></tr>
+      <tr><td>Owner mua VPS ngay, staging chạy chung VPS đó</td><td>Không phụ thuộc Oracle; staging và prod giống hệt nhau</td><td>Owner tốn tiền sớm hơn vài tháng. Giữ làm <b>phương án B</b></td></tr>
+      <tr class="chosen"><td>Một Docker image; staging trên VPS free (Oracle Always Free), production trên VPS owner; Cloudflare free đứng phía trước</td><td>Staging = production về hình dạng; 0 đồng tới trước launch; Cloudflare vẫn được dùng ở chỗ có ích (DNS, Access, Turnstile, R2)</td><td>Oracle có thể thu hồi máy hoặc hết máy trong vùng, cần thẻ để xác minh tài khoản → phải có script dựng lại máy trong dưới 30 phút; dự phòng: máy dev + Cloudflare Tunnel</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>Vì sao:</b> staging chỉ có giá trị khi nó chạy cùng một thứ với production. Khi production là VPS chạy Node, staging cũng phải là Node + Postgres trong cùng image. Cloudflare được giữ lại ở lớp mạng, vì ở đó nó free và dùng chung được cho cả hai môi trường.</div>
+  <p class="cons"><b>Hệ quả:</b> code app không dùng API riêng của Cloudflare Workers (D1, KV, bindings). Owner chỉ cần mua VPS khoảng 3 tuần trước launch, nhưng phải chuyển DNS về Cloudflare <b>ngay</b>.</p>
+</div>
+
+<div class="env">
+  <div class="card"><h3>Local</h3><ul><li>Máy dev, <code>docker compose</code></li><li>Seed dữ liệu từ <code>lib/data</code></li><li>Ảnh: MinIO hoặc bucket R2 dev</li></ul></div>
+  <div class="card"><h3>Staging</h3><ul><li>Oracle Always Free (ARM) · dự phòng Tunnel</li><li><code>staging.&lt;domain&gt;</code>, khoá bằng Cloudflare Access</li><li>Trước launch: VTN nhập nội dung thật · Sau launch: bản sao production, Lead đã ẩn danh</li><li>Backup hằng ngày, giữ 7 ngày</li></ul></div>
+  <div class="card"><h3>Production</h3><ul><li>VPS owner: Ubuntu LTS, 2 vCPU / 4 GB / 40 GB (đề xuất)</li><li><code>&lt;domain&gt;</code>; <code>/admin*</code> sau Access + đăng nhập</li><li>Nguồn nội dung thật duy nhất</li><li><code>pg_dump</code> hằng ngày → R2, giữ 30 ngày + 12 bản tháng; thử khôi phục mỗi quý</li></ul></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="quan-tri">4. Trang quản trị (CMS)</h2>
+<p class="lead">Trong tài liệu của khách, "CMS" nghĩa là nơi VTN tự nhập nội dung. Phần này quyết định ai nhập, bằng công cụ gì và theo luồng nào.</p>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D1</span><h3>Ai nhập nội dung khi lên thật?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Nhân viên VTN tự nhập</td><td>Không phụ thuộc dev cho từng lần cập nhật; đăng bài kịp thời</td><td>Phải có trang quản trị thật: đăng nhập, upload ảnh, xem trước</td></tr>
+      <tr><td>Dev nhập hộ theo yêu cầu</td><td>Rẻ nhất, giữ nguyên kiến trúc file</td><td>Mỗi bài viết là một ticket gửi dev; chậm, tốn phí bảo trì</td></tr>
+      <tr><td>Chia theo loại nội dung</td><td>Dev giữ phần ít đổi, cần chính xác</td><td>Hai luồng nhập, khó giải thích cho khách</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>Vì sao:</b> bản dựng v0.3 của anh Hiệp đã mô tả màn nhập liệu CMS (ví dụ banner 2 chế độ, cỡ chữ 70–140%), nên khách đang chờ được tự làm.</div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D3</span><h3>Dùng CMS dựng sẵn hay tự viết?</h3><span class="pill">ADR-0009</span></div>
+  <p class="q">Admin phải quản lý khoảng 12 thực thể (khoá, đợt, danh mục, trường, bài viết, nhật ký lớp học, cảm nhận, banner, cài đặt, FAQ, pháp lý, Lead), cộng phần hạ tầng chung: đăng nhập, phân quyền, upload ảnh, nháp/xuất bản, xem trước, lịch sử.</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:22%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th><th style="width:12%">Công (1 dev)</th></tr></thead>
+    <tbody>
+      <tr><td>Payload CMS 3</td><td>Chạy trong chính app Next.js; có sẵn auth, upload, nháp, lịch sử, xem trước; mã nguồn mở</td><td>Giao diện kiểu "CMS chung chung"; màn đặc thù phải viết theo khuôn Payload; phụ thuộc lịch nâng cấp major; build nặng hơn</td><td>~2–3 tuần</td></tr>
+      <tr><td>Strapi 5</td><td>Cộng đồng lớn, giao diện quen thuộc</td><td>Thêm một service riêng cần vận hành; site phải gọi API sang</td><td>~3–4 tuần</td></tr>
+      <tr><td>Directus</td><td>Admin dựng trên bảng DB, linh hoạt</td><td>Service riêng; giấy phép BSL</td><td>~3–4 tuần</td></tr>
+      <tr><td>CMS lưu trong Git (Keystatic, Decap)</td><td>Gần như 0 hạ tầng</td><td>Nhân viên VTN phải có tài khoản GitHub; mỗi lần đăng là một lần build; ảnh làm phình repo</td><td>~2 tuần</td></tr>
+      <tr class="chosen"><td>Tự viết</td><td>UX tiếng Việt đúng nghiệp vụ VTN; không khoá vào framework CMS; tự nắm toàn bộ và tái dùng được cho khách khác</td><td>Tốn công nhất; tự chịu trách nhiệm bảo mật phần admin</td><td>~6–10 tuần (giảm nhờ AI agent)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>Vì sao:</b> cả ba lý do đều đúng với dự án này: kiểm soát UX theo nghiệp vụ, tránh phụ thuộc framework, và muốn tự nắm để tái dùng. Phần lớn công việc sẽ do AI agent làm nên chi phí công thực tế thấp hơn ước tính.</div>
+  <p class="cons"><b>Hàng rào an toàn:</b> không tự viết mật mã và phiên đăng nhập (dùng Better Auth). Nếu giai đoạn 2 trượt quá 50% thì đánh giá lại Payload. Mô hình dữ liệu giữ trung lập để không chặn đường quay lại.</p>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D4</span><h3>Admin nằm ở đâu trong kiến trúc?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:24%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>A. Cùng app Next.js (<code>/admin</code>), ranh giới sẵn sàng tách</td><td>1 container; Xuất bản xoá cache ngay trong process (<code>revalidateTag</code>); dùng lại type và hàm nghiệp vụ đã có test; nhẹ RAM nhất</td><td>Admin chung domain với site (khắc phục bằng Cloudflare Access chặn <code>/admin*</code>); ranh giới dễ mờ dần nếu thiếu kỷ luật (khắc phục bằng quy tắc ESLint)</td></tr>
+      <tr><td>B. App admin riêng + API riêng</td><td>Tách hẳn admin khỏi Internet công khai; deploy độc lập</td><td>3 thứ phải deploy; cần webhook để xoá cache; trùng type và logic</td></tr>
+      <tr><td>C. Monorepo (site + admin + package chung)</td><td>Tái dùng <code>admin-kit</code> cho khách khác tốt nhất</td><td>Dựng ban đầu nặng; tối ưu sớm cho một khách hàng thứ hai chưa có</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>Vì sao:</b> A là phương án rẻ nhất. Chia sẵn <code>lib/domain</code> · <code>lib/db</code> · <code>lib/admin-kit</code> (không biết gì về VTN) · <code>lib/admin</code>, với import một chiều, thì khi có khách hàng thứ hai thật, chuyển sang C chỉ là dời thư mục.</div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D5</span><h3>Nhân viên soạn nội dung dài thế nào?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Editor WYSIWYG (Tiptap), lưu Markdown</td><td>Không cần biết cú pháp; giữ nguyên renderer <code>&lt;Markdown&gt;</code> và dữ liệu hiện có</td><td>Phải test khứ hồi Markdown → editor → Markdown để không làm hỏng nội dung cũ</td></tr>
+      <tr><td>WYSIWYG, lưu JSON của editor</td><td>Phong phú hơn (khối tuỳ biến, nhúng video)</td><td>Viết renderer mới, chuyển đổi toàn bộ dữ liệu cũ, gắn chặt với editor</td></tr>
+      <tr><td>Ô Markdown thô + xem trước</td><td>Dễ làm nhất</td><td>Nhân viên phải học cú pháp</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D6</span><h3>Nội dung thật sống ở môi trường nào?</h3></div>
+  <p class="q">Kịch bản thử: VTN đã nhập 21 khoá trên staging, tháng sau muốn sửa học phí một khoá. Họ sửa ở đâu?</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Production là nguồn thật; staging để thử code</td><td>Không phải làm tính năng "đẩy nội dung" giữa hai DB; chép staging → prod đúng một lần trước launch</td><td>Sửa trên production nên cần nháp + xem trước (D7)</td></tr>
+      <tr><td>Luôn soạn trên staging rồi đẩy sang prod</td><td>Có vùng thử riêng cho nội dung</td><td>Đồng bộ hai DB rất phức tạp (xung đột, ảnh, ID); dễ lệch dữ liệu</td></tr>
+      <tr><td>Staging và prod dùng chung một DB</td><td>Không phải chép</td><td>Code mới đang thử trên staging (nhất là migration) có thể phá dữ liệu thật</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D7</span><h3>Sửa một mục đã đăng thì khi nào nó lên site?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Bản nháp riêng + Xuất bản + Xem trước + Lịch sử</td><td>Sửa trên production mà không lộ bản dở; khôi phục được bản cũ</td><td>Cơ chế phức tạp nhất trong admin</td></tr>
+      <tr><td>Trạng thái nháp/đã đăng đơn giản</td><td>Dễ làm hơn nhiều</td><td>Mục đã đăng thì bấm Lưu là lên site ngay → lộ bản sửa dở</td></tr>
+      <tr><td>Thêm bước duyệt</td><td>Có kiểm soát hai người</td><td>Chỉ đáng làm nếu VTN thật sự có quy trình duyệt (hỏi owner ở O5)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cons"><b>Cách làm:</b> bảng dữ liệu chỉ giữ <i>bản đang chạy</i>; nháp nằm trong <code>drafts</code> (jsonb); Xuất bản = validate zod → ghi bảng → lưu <code>revisions</code> → xoá nháp → ghi audit → làm mới cache. Khôi phục bản cũ sẽ tạo ra một nháp mới, vẫn phải bấm Xuất bản.</p>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D16</span><h3>Phạm vi admin lúc launch, và ai viết code?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr><td>Cắt MVP: để sau banner, danh mục/trường, cài đặt site, giao diện lịch sử</td><td>Launch sớm hơn khoảng 2 tuần nếu dev tự viết</td><td>Nhân viên vẫn phải nhờ dev sửa một số chỗ</td></tr>
+      <tr class="chosen"><td>Làm hết trong MVP; AI agent viết, dev review</td><td>Agent gánh khối lượng code; VTN tự quản được mọi thứ ngay khi launch</td><td>Nút thắt chuyển sang review và phản hồi của owner; cần cổng chất lượng cứng (xem mục 8)</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="stack">5. Tech stack</h2>
+<p class="lead">D14: giữ những gì đang chạy tốt, chọn thêm thư viện ít "ma thuật" và dễ cho agent viết đúng.</p>
+<div class="card tabwrap">
+<table>
+  <thead><tr><th>Lớp</th><th>Chọn</th><th>Đã cân nhắc</th><th>Lý do</th></tr></thead>
+  <tbody>
+    <tr><td>Framework</td><td><b>Next.js 16 + React 19</b> (giữ)</td><td>—</td><td>Site đã chạy tốt, có 137 test; <code>output: "standalone"</code> cho image nhỏ</td></tr>
+    <tr><td>Database</td><td><b>PostgreSQL 17</b></td><td>MySQL (ADR-0004 từng nhắc), SQLite</td><td>jsonb cho nháp/lịch sử; partial unique index ("mỗi danh mục tối đa 1 khoá đại diện"); hệ sinh thái tốt</td></tr>
+    <tr><td>ORM / migration</td><td><b>Drizzle + drizzle-kit</b></td><td>Prisma</td><td>Gần SQL, nhẹ, migration là file SQL đọc được trong review; Prisma DX tốt nhưng nặng hơn</td></tr>
+    <tr><td>Xác thực</td><td><b>Better Auth</b></td><td>Auth.js, tự viết</td><td>Có sẵn email + mật khẩu, mời người dùng, đặt lại mật khẩu, vai trò; Auth.js phải tự làm thêm phần này</td></tr>
+    <tr><td>Form</td><td><b>zod + react-hook-form + shadcn/ui</b></td><td>—</td><td>Một schema zod dùng cho client, Server Action và lúc Xuất bản</td></tr>
+    <tr><td>Soạn thảo</td><td><b>Tiptap</b> (Markdown)</td><td>Milkdown, MDXEditor</td><td>Linh hoạt, cộng đồng lớn; xem D5</td></tr>
+    <tr><td>Ảnh</td><td><b>sharp → WebP/AVIF → R2</b></td><td>Lưu trên đĩa VPS</td><td>R2 free 10 GB, không tính phí băng thông, dùng chung cho staging/prod; giải quyết luôn P1 "ảnh nặng"</td></tr>
+    <tr><td>Email (D11)</td><td><b>Resend</b> free tier</td><td>Brevo; không gửi email</td><td>Cần cho mời/đặt lại mật khẩu và báo Lead; không gửi email thì dễ bỏ sót Lead</td></tr>
+    <tr><td>Chống bot</td><td><b>Turnstile + honeypot + rate-limit</b> (Postgres)</td><td>reCAPTCHA</td><td>Free, không làm phiền người dùng, cùng hệ Cloudflare</td></tr>
+    <tr><td>Theo dõi lỗi (D21)</td><td><b>Sentry free</b></td><td>Chỉ log; GlitchTip tự host</td><td>Code do agent viết, cần thấy lỗi production ngay kèm stack trace; GlitchTip tốn RAM của VPS</td></tr>
+    <tr><td>Đo lường (D20)</td><td><b>Cloudflare Web Analytics</b></td><td>GA4 + Meta Pixel</td><td>Không cookie nên không cần banner; GA4/Pixel chỉ làm khi owner xác nhận có chạy quảng cáo (O16)</td></tr>
+    <tr><td>Test</td><td><b>Vitest</b> (giữ) + <b>Playwright</b></td><td>—</td><td>E2E là cổng chất lượng chính cho code do agent viết</td></tr>
+    <tr><td>Proxy / CI</td><td><b>Caddy</b> · <b>GitHub Actions → GHCR</b></td><td>Nginx; deploy tay</td><td>Caddy cấu hình ngắn; Actions free với repo này</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="site">6. Site công khai &amp; dữ liệu</h2>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D9</span><h3>Khoá học có URL riêng không?</h3><span class="pill">ADR-0011</span></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Làm <code>/khoa-hoc/[slug]</code> ngay trong đợt launch</td><td>21 khoá có title/description/ảnh chia sẻ riêng, JSON-LD Course, có trong sitemap; làm cùng lúc chuyển dữ liệu nên rẻ</td><td>Đổi slug phải tự tạo chuyển hướng</td></tr>
+      <tr><td>Để sau launch</td><td>Launch sớm hơn vài ngày</td><td>Google phải index lại từ đầu; mất thời gian SEO ở giai đoạn tuyển sinh quan trọng</td></tr>
+      <tr><td>Giữ như ADR-0001 (chỉ <code>?course=</code>)</td><td>Không phải làm gì</td><td>Khoá học, nội dung SEO giá trị nhất, gần như không được index</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D17</span><h3>Dữ liệu đi tới component client thế nào khi chuyển sang DB?</h3></div>
+  <p class="q">Phát hiện khi rà code: 12 component client đang import thẳng <code>lib/site-data</code>, nên toàn bộ nội dung (kể cả Markdown dài) bị đóng vào JavaScript gửi xuống trình duyệt. Khi dữ liệu nằm trong Postgres, client không import được nữa.</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Server đọc DB, truyền props cắt gọn; Ô tìm kiếm nhận chỉ mục rút gọn</td><td>Đúng mô hình App Router; JS client giảm mạnh; không thêm endpoint công khai</td><td>Là một đợt refactor riêng (+2–3 ngày ở đầu GĐ1)</td></tr>
+      <tr><td>API JSON công khai, client tự fetch</td><td>Ít đổi component</td><td>Thêm request, trạng thái loading, thêm bề mặt bị quét</td></tr>
+      <tr><td>Sinh file JSON tĩnh mỗi lần Xuất bản</td><td>Cache tốt</td><td>Thêm một bước build trong luồng xuất bản; dễ lệch với DB</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D18</span><h3>VTN thôi mở một khoá thì sao?</h3></div>
+  <p class="q">Kịch bản: khoá "Văn thư lưu trữ – ĐH Nội vụ" dừng mở, nhưng đang có 6 Nhật ký lớp học và 3 Cảm nhận học viên trỏ tới.</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Trạng thái <b>Ngừng tuyển</b>; không cho xoá khi còn dữ liệu trỏ tới</td><td>Link cũ và nhật ký không gãy; trang khoá vẫn thu Lead ("đã ngừng tuyển" + nút tư vấn)</td><td>Thêm một trạng thái phải xử lý ở danh mục, tìm kiếm, sitemap, chat AI</td></tr>
+      <tr><td>Ngừng tuyển → trang trả 410 / chuyển hướng</td><td>Site gọn</td><td>Mất trang có thứ hạng; nhật ký trỏ tới trang không còn</td></tr>
+      <tr><td>Cho xoá, xoá theo cả nhật ký</td><td>Đơn giản</td><td>Mất bằng chứng lớp học thật (giá trị tuyển sinh)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cons"><b>Bài viết / nhật ký:</b> dùng <b>Gỡ xuống</b> (rời site, giữ nội dung) thay vì xoá cứng.</p>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D10</span><h3>Trợ lý tư vấn AI trên production</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr><td>Bật billing Gemini</td><td>Google không dùng dữ liệu để huấn luyện; hạn mức cao</td><td>Có chi phí hằng tháng (nhỏ, nhưng khác 0)</td></tr>
+      <tr class="chosen"><td>Giữ Gemini free tier</td><td>0 đồng</td><td>Google có thể dùng nội dung chat để cải thiện sản phẩm; giới hạn lượt gọi mỗi ngày</td></tr>
+      <tr><td>Tắt chat AI khi launch</td><td>Không rủi ro dữ liệu</td><td>Mất tính năng đã chốt; Enter ở Ô tìm kiếm phải đổi hành vi</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>Điều kiện bắt buộc đi kèm:</b> Chính sách bảo mật ghi rõ việc gửi dữ liệu chat sang Google; chat nhắc khách "đừng nhập SĐT/thông tin cá nhân, hãy dùng form Nhận tư vấn"; vá P0 (giới hạn đầu vào, rate-limit, timeout, Turnstile); hết quota thì dùng fallback hiện có. Owner xác nhận ở O12.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="lead">7. Lead &amp; dữ liệu cá nhân</h2>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D8</span><h3>Lead lưu ở đâu?</h3><span class="pill">ADR-0010</span></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Ghi DB trước, xem trong admin, rồi chép sang Sheet (có thử lại)</td><td>Không mất Lead khi Apps Script lỗi/hết quota; có trạng thái xử lý; form nhanh hơn (không chờ Apps Script 1–2 giây)</td><td>Site giữ dữ liệu cá nhân → phải cập nhật Chính sách bảo mật và ẩn danh Lead khi chép xuống staging</td></tr>
+      <tr><td>Giữ nguyên Google Sheet (ADR-0007)</td><td>Không phải làm gì thêm</td><td>Lead mất khi Sheet lỗi; không có nơi theo dõi trạng thái</td></tr>
+      <tr><td>Chuyển hẳn vào admin, bỏ Sheet</td><td>Một nguồn duy nhất</td><td>Tư vấn viên phải đổi thói quen ngay</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D19</span><h3>Một người gửi form nhiều lần</h3></div>
+  <p class="q">Kịch bản: chị Lan gửi ở trang chủ lúc 9h, rồi 9h05 gửi tiếp ở trang khoá NVSP, cùng một số điện thoại.</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Mỗi lần gửi là một Lead; admin nhóm theo SĐT; email báo tối đa 1 lần/SĐT/24 giờ</td><td>Giữ đúng Nguồn từng lần (biết khách quan tâm khoá nào); không gọi trùng</td><td>Cần màn nhóm theo SĐT</td></tr>
+      <tr><td>Gộp thành một Lead, cộng dồn Nguồn</td><td>Danh sách gọn</td><td>Mất thời điểm và ngữ cảnh từng lần gửi</td></tr>
+      <tr><td>Không xử lý</td><td>Không tốn công</td><td>Tư vấn viên gọi trùng, khách khó chịu</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D20</span><h3>Đo lường &amp; quảng cáo</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Chỉ Cloudflare Web Analytics ở v1, hỏi owner về quảng cáo (O16)</td><td>Không cookie, không cần banner, không thêm UI chưa thiết kế</td><td>Không đo được chuyển đổi theo chiến dịch quảng cáo</td></tr>
+      <tr><td>GA4 + Meta Pixel + banner đồng ý ngay từ đầu</td><td>Sẵn sàng cho quảng cáo</td><td>Thêm UI chưa có trong bản dựng; có thể thừa nếu VTN không chạy quảng cáo</td></tr>
+      <tr><td>Khe Google Tag Manager, banner chờ sau</td><td>Linh hoạt</td><td>Có GTM mà chưa có banner đồng ý thì không được bật tag</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cons"><b>Nếu O16 = có quảng cáo:</b> làm GA4 + Pixel qua GTM, chỉ bật sau khi khách đồng ý, trước GĐ4 (+2–3 ngày, cần anh Hiệp thiết kế banner).</p>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D22</span><h3>Bằng chứng đồng ý xử lý dữ liệu cá nhân</h3></div>
+  <p class="q">Hiện mỗi form chỉ có dòng chữ <code>LeadConsent</code> dưới nút gửi. Luật Bảo vệ dữ liệu cá nhân có hiệu lực từ 1/1/2026; dev không tự kết luận được dòng chữ thụ động đã đủ hay chưa.</p>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr><td>Thêm ô "Tôi đồng ý…" bắt buộc tick ngay</td><td>An toàn pháp lý nhất</td><td>Tự đổi UI đã chốt khi chưa có ý kiến pháp lý</td></tr>
+      <tr><td>Giữ dòng chữ như hiện tại</td><td>Không đổi gì</td><td>Có thể không đủ; không có dữ liệu chứng minh khách đã thấy chính sách nào</td></tr>
+      <tr class="chosen"><td>Giữ dòng chữ, lưu sẵn <code>policy_version</code> + thời điểm; hỏi luật sư (O17)</td><td>Không đổi UI vội; có bằng chứng; bật checkbox về sau chỉ mất khoảng ½ ngày</td><td>Phụ thuộc owner trả lời trước GĐ4</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="van-hanh">8. Vận hành, CI/CD, quy trình agent</h2>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D12</span><h3>Ai vận hành production sau launch?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Team dev, theo hợp đồng bảo trì</td><td>Người hiểu hệ thống xử lý sự cố; owner vẫn giữ quyền sở hữu tài khoản VPS, tên miền, Cloudflare</td><td>Cần chốt phạm vi/phí bảo trì (O9) và mục tiêu khôi phục (O10)</td></tr>
+      <tr><td>Owner tự vận hành</td><td>Không phụ thuộc dev</td><td>Owner không có người IT; phải viết runbook rất kỹ</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="decision">
+  <div class="dhead"><span class="dnum">D13</span><h3>Code lên staging/production thế nào?</h3></div>
+  <div class="tabwrap"><table>
+    <thead><tr><th style="width:28%">Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+    <tbody>
+      <tr class="chosen"><td>Merge <code>main</code> → staging tự động; tag <code>v*</code> → production sau khi bấm duyệt</td><td>Không deploy tay; staging luôn mới nhất; prod có cổng người duyệt; rollback 1 lệnh</td><td>Cấu hình Actions + secrets ban đầu</td></tr>
+      <tr><td>Deploy tay bằng script</td><td>Đơn giản</td><td>Dễ sai bước, phụ thuộc người</td></tr>
+      <tr><td>Như trên + preview mỗi PR</td><td>Owner xem từng thay đổi</td><td>Mỗi PR cần DB riêng, nặng cho VPS free</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cons"><b>Luồng:</b> PR → lint + tsc + Vitest + Playwright (Postgres thật) + build → merge → image lên GHCR → staging (migrate, khởi động, smoke test) → tag → duyệt → backup DB → production. Migration theo kiểu "mở rộng trước, thu hẹp sau" để image cũ vẫn chạy được khi rollback.</p>
+</div>
+
+<div class="card">
+  <h3 style="color:var(--p)">Quy trình làm với AI agent</h3>
+  <ul>
+    <li><b>Mỗi issue là một lát dọc nhỏ</b>, làm xong là thấy được trên staging, có tiêu chí nghiệm thu kiểm chứng được và nhãn <code>ready-for-agent</code>.</li>
+    <li><b>Agent làm trong nhánh riêng</b> → PR → CI xanh → <code>/code-review</code> → dev review → merge.</li>
+    <li><b>Cổng cứng:</b> không merge khi CI đỏ hoặc thiếu test cho logic mới; mỗi thực thể admin có E2E "tạo nháp → xem trước → xuất bản → thấy trên site"; mỗi PR liệt kê migration và cách rollback.</li>
+    <li><b>Khu vực con người đọc từng dòng:</b> xác thực/phân quyền · upload file · Lead và mọi dữ liệu cá nhân · migration xoá/đổi cột · cấu hình Cloudflare/VPS · nội dung pháp lý.</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="giai-doan">9. Giai đoạn &amp; mốc</h2>
+<p class="lead">Ước lượng theo lịch, khi AI agent viết code và 1 dev review full-time. Nút thắt là review và phản hồi của owner.</p>
+<div class="timeline">
+  <div class="phase"><span class="t">3–5 ngày</span><h3>GĐ0 · Chuẩn bị</h3><p>Owner trả lời O1–O3; chuyển DNS về Cloudflare; tạo tài khoản Oracle, R2, Resend, Turnstile, Sentry; CI cơ bản + branch protection.</p><p class="out">Bàn giao: checklist hạ tầng xong.</p></div>
+  <div class="phase"><span class="t">2–2,5 tuần</span><h3>GĐ1 · Nền tảng</h3><p>Cắt seam dữ liệu (D17) → Docker/compose, Postgres + Drizzle, seed từ <code>lib/data</code>, site đọc từ DB; vá P0; script dựng VPS; deploy staging tự động.</p><p class="out">Bàn giao: <code>staging.&lt;domain&gt;</code> chạy y hệt demo nhưng đọc DB; P0 đã vá; Sentry nhận lỗi.</p></div>
+  <div class="phase"><span class="t">2–3 tuần</span><h3>GĐ2 · Lõi admin</h3><p>Better Auth (mời, đặt lại mật khẩu, vai trò), media + R2 + sharp, nháp/xuất bản/xem trước/lịch sử, audit; admin Khoá học + Đợt + Danh mục + Trường, có Ngừng tuyển.</p><p class="out">Bàn giao: VTN đăng nhập staging, sửa một khoá và xuất bản.</p></div>
+  <div class="phase"><span class="t">2–3 tuần</span><h3>GĐ3 · Đủ nội dung</h3><p>Admin Bài viết, Lớp học thực tế, Banner 2 chế độ, Cài đặt site, Lead (DB + chép Sheet + email + nhóm theo SĐT); <code>/khoa-hoc/[slug]</code> + chuyển hướng.</p><p class="out">Bàn giao: VTN tự nhập toàn bộ nội dung thật → <b>chốt ngày launch</b>.</p></div>
+  <div class="phase"><span class="t">1–1,5 tuần</span><h3>GĐ4 · Cứng hoá</h3><p>Nén ảnh, vùng chạm mobile, E2E đủ luồng, pháp lý (+ checkbox nếu O17 yêu cầu, + GA4/Pixel nếu O16 = có), backup + thử khôi phục, giám sát, kiểm thử bảo mật, Lighthouse.</p><p class="out">Bàn giao: checklist go-live xanh; owner nghiệm thu UAT.</p></div>
+  <div class="phase"><span class="t">3–5 ngày + 2 tuần</span><h3>GĐ5 · Launch</h3><p>Owner mua VPS (~3 tuần trước); dựng production; chép DB + ảnh staging → prod; chuyển DNS; theo dõi 2 tuần.</p><p class="out">Bàn giao: site thật chạy; runbook vận hành.</p></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="rui-ro">10. Rủi ro</h2>
+<div class="card tabwrap">
+<table>
+  <thead><tr><th>Rủi ro</th><th>Ảnh hưởng</th><th>Giảm thiểu</th></tr></thead>
+  <tbody>
+    <tr><td>Admin tự viết trượt tiến độ</td><td>Launch chậm</td><td>Bàn giao theo giai đoạn; GĐ2 trượt quá 50% → đánh giá lại Payload</td></tr>
+    <tr><td>Code agent có lỗi bảo mật ở auth/upload/Lead</td><td>Lộ dữ liệu cá nhân</td><td>Không tự viết mật mã; khu vực đọc từng dòng; Cloudflare Access lớp ngoài cho <code>/admin*</code>; Sentry</td></tr>
+    <tr><td>Oracle thu hồi/không cấp máy staging</td><td>Mất staging</td><td>Script dựng lại &lt; 30 phút; dự phòng Tunnel; hoặc owner mua VPS sớm</td></tr>
+    <tr><td>Gemini free hết quota / đổi điều khoản / khai tử model</td><td>Chat rơi vào fallback</td><td>Fallback có sẵn; đổi model bằng env; theo dõi lỗi chat</td></tr>
+    <tr><td>Owner phản hồi chậm</td><td>Chặn GĐ0 và GĐ3</td><td>Q&amp;A có hạn chót theo giai đoạn</td></tr>
+    <tr><td>Khứ hồi Markdown qua Tiptap làm hỏng nội dung cũ</td><td>Lệch hiển thị</td><td>Test snapshot toàn bộ nội dung seed qua editor</td></tr>
+    <tr><td>VPS đơn lẻ sập</td><td>Site ngừng</td><td>Uptime alert; backup R2; khôi phục sang máy mới bằng script; RPO/RTO chốt ở O10</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="owner">11. Q&amp;A cần chốt với owner</h2>
+<p class="lead">Dev không tự quyết được các câu này. Cột "Cần trước" là hạn chót để không chặn tiến độ.</p>
+<div class="card tabwrap">
+<table>
+  <thead><tr><th>#</th><th>Câu hỏi</th><th>Cần trước</th><th>Đề xuất của dev</th></tr></thead>
+  <tbody>
+    <tr><td>O1</td><td>Ai giữ tên miền <code>viettinhnguyen.vn</code>, ai có quyền đổi nameserver?</td><td>GĐ0</td><td>Chuyển nameserver về Cloudflare; owner là chủ tài khoản</td></tr>
+    <tr><td>O2</td><td>Mua VPS ở đâu, ai giữ tài khoản, ai trả gia hạn?</td><td>~3 tuần trước launch</td><td>Datacenter VN/SG; Ubuntu LTS 2 vCPU/4 GB/40 GB</td></tr>
+    <tr><td>O3</td><td>Danh sách email được vào staging/admin, kèm vai trò</td><td>GĐ0</td><td>—</td></tr>
+    <tr><td>O4</td><td>Tên miền đang có site cũ không? URL nào đang được index hoặc in trên ấn phẩm?</td><td>GĐ3</td><td>Gửi danh sách để làm chuyển hướng</td></tr>
+    <tr><td>O5</td><td>Có cần bước duyệt trước khi xuất bản? Mấy vai trò?</td><td>GĐ2</td><td>Quản trị viên + Biên tập viên, không duyệt</td></tr>
+    <tr><td>O6</td><td>Lead đi qua những trạng thái nào? Có phân Lead cho từng người không?</td><td>GĐ3</td><td>Mới → Đã liên hệ → Đã đăng ký / Không liên lạc được / Không quan tâm</td></tr>
+    <tr><td>O7</td><td>Giữ Lead bao lâu? Ai được xem?</td><td>GĐ4</td><td>24 tháng; chỉ vai có quyền Lead</td></tr>
+    <tr><td>O8</td><td>Ai nhận email báo Lead? Sheet thật là sheet nào; còn cần chép sang Sheet không?</td><td>GĐ3</td><td>—</td></tr>
+    <tr><td>O9</td><td>Phạm vi và phí hợp đồng bảo trì</td><td>Trước launch</td><td>Viết phụ lục SLA</td></tr>
+    <tr><td>O10</td><td>Chấp nhận mất tối đa bao nhiêu dữ liệu và ngừng bao lâu khi VPS hỏng?</td><td>GĐ4</td><td>RPO 24 giờ, RTO 4 giờ</td></tr>
+    <tr><td>O11</td><td>Nội dung treo ở issue #97 (MXH, 4 khoá, số liệu CLASS-03, file Handoff Template)</td><td>GĐ3</td><td>—</td></tr>
+    <tr><td>O12</td><td>Đồng ý chat AI dùng Gemini free và ghi rõ vào Chính sách bảo mật?</td><td>GĐ4</td><td>Đồng ý, kèm lời nhắc trong chat</td></tr>
+    <tr><td>O13</td><td>Ai soạn và duyệt nội dung pháp lý?</td><td>GĐ4</td><td>Luật sư của owner duyệt bản dev soạn</td></tr>
+    <tr><td>O14</td><td>Ai nghiệm thu UAT trên staging, tiêu chí là gì?</td><td>GĐ3</td><td>Checklist UAT do dev soạn</td></tr>
+    <tr><td>O15</td><td>Năm tới có cần đa ngôn ngữ, đăng ký hoặc thanh toán online không?</td><td>GĐ1</td><td>Không ở v1; schema không chặn</td></tr>
+    <tr><td>O16</td><td>VTN có chạy quảng cáo Facebook/Google, cần đo chuyển đổi Lead không?</td><td>GĐ3</td><td>Nếu có: GA4 + Pixel qua GTM, sau khi khách đồng ý</td></tr>
+    <tr><td>O17</td><td>Form Lead có cần ô "Tôi đồng ý…" bắt buộc theo Luật BVDLCN?</td><td>GĐ4</td><td>Hỏi luật sư; dữ liệu bằng chứng đã lưu sẵn</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="thuat-ngu">12. Thuật ngữ mới</h2>
+<p class="lead">Đã ghi vào <code>CONTEXT.md</code>. Dùng đúng các từ này trong code, issue và khi trao đổi với khách.</p>
+<div class="gloss">
+  <div class="card"><b>Trang quản trị</b> — nơi nhân viên VTN tự nhập và sửa nội dung; trong tài liệu của khách gọi là "CMS". <span class="muted">Tránh: "backend", "admin panel".</span></div>
+  <div class="card"><b>Biên tập viên</b> — nhân viên VTN soạn và xuất bản nội dung. Khác Tư vấn viên (gọi lại Lead); một người có thể kiêm cả hai vai.</div>
+  <div class="card"><b>Bản nháp · Xuất bản · Xem trước</b> — "Lưu" chỉ lưu nháp; chỉ "Xuất bản" mới làm site đổi; Xem trước hiển thị nháp đúng như giao diện thật.</div>
+  <div class="card"><b>Lịch sử · Gỡ xuống</b> — các bản đã xuất bản, khôi phục được; Gỡ xuống đưa một mục ra khỏi site mà vẫn giữ nội dung.</div>
+  <div class="card"><b>Ngừng tuyển</b> — khoá VTN không còn mở; rời danh mục, tìm kiếm, chat AI nhưng trang và nhật ký vẫn còn. Khác "khoá chưa có Đợt đang tuyển".</div>
+  <div class="card"><b>Lead</b> — mỗi lần gửi form là một Lead, giữ Nguồn riêng; các Lead cùng SĐT được nhóm lại khi xử lý, không gộp làm một.</div>
+  <div class="card"><b>Production · Staging</b> — production là nguồn nội dung thật duy nhất; staging để thử code mới, nội dung ở đó là bản sao. <span class="muted">Tránh gọi staging là "demo".</span></div>
+</div>
+
+<div class="dark">
+  <h2>Việc tiếp theo</h2>
+  <ol>
+    <li>Gửi mục 11 (Q&amp;A) cho owner. O1–O3 chặn giai đoạn 0.</li>
+    <li>Cắt GĐ0–GĐ1 thành issue <code>ready-for-agent</code>.</li>
+    <li>Bắt đầu GĐ1 bằng lát "cắt seam dữ liệu" (D17), vì nó độc lập với hạ tầng và làm được ngay.</li>
+  </ol>
+  <p style="margin-bottom:0">Tài liệu gốc: <code>docs/plan/production-plan.md</code> · <code>docs/adr/0008</code>–<code>0011</code> · <code>CONTEXT.md</code> · báo cáo review <code>docs/reports/2026-12-15-project-review.html</code>.</p>
+</div>
+
+<footer>Tổng hợp từ hai vòng thảo luận grill-with-docs ngày 15/12/2026. Các con số ước lượng (tuần công, giới hạn free tier) là ước tính tại thời điểm viết; cần kiểm tra lại điều kiện hiện hành của Oracle, Resend, Sentry, Gemini trước khi đăng ký.</footer>
+</div>
+</body>
+</html>
