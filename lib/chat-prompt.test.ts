@@ -61,6 +61,12 @@ describe("buildChatRequest", () => {
     expect(system).toContain("để lại thông tin")
   })
 
+  it("system prompt cấm xin số điện thoại/thông tin cá nhân trong chat, hướng sang Form (D10)", () => {
+    const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
+    expect(system).toContain("Không xin số điện thoại")
+    expect(system).toContain("Form đăng ký tư vấn")
+  })
+
   it("system prompt yêu cầu trình bày Markdown có danh sách cho dễ đọc", () => {
     const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
     expect(system).toContain("Markdown")

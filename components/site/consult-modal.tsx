@@ -7,7 +7,8 @@ import { Check, X } from "lucide-react"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { LeadConsent } from "@/components/site/lead-consent"
-import { leadSource, validateLead, type LeadField } from "@/lib/lead"
+import { LeadHoneypot } from "@/components/site/lead-honeypot"
+import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
 
 // POPUP-FORM · Popup "Nhận tư vấn ngay" — một cách thu Lead (CONTEXT.md → Lead, ADR-0007).
@@ -50,13 +51,16 @@ export function ConsultModalProvider({ children }: { children: ReactNode }) {
 
 type Status = "idle" | "submitting" | "success" | "failed"
 
-/** Gửi Lead tới /api/lead; true khi máy chủ báo đã ghi. */
-export async function sendLead(lead: Record<string, string>): Promise<boolean> {
+/**
+ * Gửi Lead tới /api/lead; true khi máy chủ báo đã ghi. `honeypot` là giá trị ô bẫy bot của form
+ * (`LeadHoneypot`) — khách thật luôn để trống, máy chủ quyết định bỏ qua nếu ô có giá trị.
+ */
+export async function sendLead(lead: Lead, honeypot: string): Promise<boolean> {
   try {
     const response = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(lead),
+      body: JSON.stringify({ ...lead, [LEAD_HONEYPOT]: honeypot }),
     })
     return response.ok
   } catch {
@@ -95,13 +99,13 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
     if (!validation.ok) {
       setErrors(validation.errors)
       // Con trỏ nhảy vào ô sai đầu tiên; dữ liệu đã gõ được giữ nguyên.
-      const first = (["name", "phone", "email"] as const).find((key) => validation.errors[key])
+      const first = (["name", "phone", "course", "email"] as const).find((key) => validation.errors[key])
       formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
       return
     }
     setErrors({})
     setStatus("submitting")
-    const saved = await sendLead(validation.lead)
+    const saved = await sendLead(validation.lead, field(LEAD_HONEYPOT))
     setStatus(saved ? "success" : "failed")
   }
 
@@ -163,6 +167,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
           </div>
         ) : (
           <form ref={formRef} className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
+            <LeadHoneypot />
             <div>
               <label htmlFor="cm-name" className="text-[18px] font-bold">Họ và tên</label>
               <input
@@ -170,6 +175,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 id="cm-name"
                 name="name"
                 autoComplete="name"
+                maxLength={LEAD_MAX_LENGTH.name}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "cm-name-error" : undefined}
                 onBlur={(event) => revalidate("name", event.currentTarget.value)}
@@ -227,7 +233,17 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
 
             <div>
               <label htmlFor="cm-course" className="text-[18px] font-bold">Khoá học đăng ký</label>
-              <input id="cm-course" name="course" defaultValue={options.course ?? ""} className={inputClass} />
+              <input
+                id="cm-course"
+                name="course"
+                defaultValue={options.course ?? ""}
+                maxLength={LEAD_MAX_LENGTH.course}
+                aria-invalid={Boolean(errors.course)}
+                aria-describedby={errors.course ? "cm-course-error" : undefined}
+                onBlur={(event) => revalidate("course", event.currentTarget.value)}
+                className={inputClass}
+              />
+              {errorText("course")}
             </div>
 
             <div>
@@ -238,6 +254,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 type="email"
                 inputMode="email"
                 autoComplete="email"
+                maxLength={LEAD_MAX_LENGTH.email}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "cm-email-error" : undefined}
                 onBlur={(event) => revalidate("email", event.currentTarget.value)}

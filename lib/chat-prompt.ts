@@ -13,6 +13,12 @@ export const WELCOME_TEXT =
 export const FALLBACK_TEXT =
   "Xin lỗi, hệ thống tư vấn đang bận. Bạn vui lòng gọi hotline 038.260.2840 hoặc để lại thông tin để tư vấn viên liên hệ nhé."
 
+/** Số lượt gần nhất tối đa gửi cho model — chặn lịch sử giả dài đốt quota (P0-1, plan §8.3). */
+export const MAX_CHAT_TURNS = 20
+
+/** Độ dài tối đa (ký tự) của MỖI tin gửi cho model; ô nhập của chat modal cũng giới hạn đúng số này. */
+export const MAX_MESSAGE_CHARS = 1000
+
 /** Vai trong lịch sử hội thoại của chat modal. */
 export type ChatRole = "user" | "bot"
 export type ChatMessage = { role: ChatRole; text: string }
@@ -34,6 +40,7 @@ function buildSystemPrompt(knowledge: string): string {
     "2. Chỉ tư vấn về khoá học, đợt khai giảng và đăng ký của VTN. Nếu người dùng hỏi lạc đề (thời tiết, lập trình, đối thủ...), lịch sự từ chối và kéo về chủ đề khoá học VTN.",
     "3. Khi thiếu thông tin hoặc người dùng muốn đăng ký/được tư vấn sâu hơn, gợi ý họ gọi hotline 038.260.2840 hoặc để lại thông tin qua Form đăng ký tư vấn để tư vấn viên liên hệ lại.",
     "4. Trình bày bằng Markdown cho dễ đọc: khi liệt kê nhiều khoá/đợt hãy dùng danh sách (gạch đầu dòng hoặc đánh số), mỗi mục một dòng riêng; in đậm tên khoá. Tránh viết thành một đoạn văn dài.",
+    "5. Không xin số điện thoại, email hay thông tin cá nhân nào trong khung chat. Nếu người dùng muốn được gọi lại hoặc tự gửi thông tin cá nhân, không nhắc lại thông tin đó và hướng họ dùng Form đăng ký tư vấn.",
     "",
     "=== DỮ LIỆU KHOÁ HỌC ===",
     knowledge,

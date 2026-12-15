@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { leadSource, validateLead } from "@/lib/lead"
+import { isHoneypotFilled, LEAD_HONEYPOT, leadSource, validateLead } from "@/lib/lead"
 
 const valid = { name: "Nguyễn Văn An", phone: "0382602840", source: "Trang chủ · Chân trang" }
 
@@ -38,6 +38,67 @@ describe("validateLead — kiểm tra Lead (CONTEXT.md → Lead)", () => {
   it("báo cùng lúc mọi trường sai", () => {
     const result = validateLead({ name: "", phone: "1", source: "x" })
     expect(result.ok ? [] : Object.keys(result.errors).sort()).toEqual(["name", "phone"])
+  })
+})
+
+describe("validateLead — giới hạn độ dài (báo cáo review P0-2)", () => {
+  const long = (length: number, char = "a") => char.repeat(length)
+
+  it("họ tên tối đa 100 ký tự (tính sau khi bỏ khoảng trắng hai đầu)", () => {
+    expect(validateLead({ ...valid, name: `  ${long(100)}  ` }).ok).toBe(true)
+    expect(validateLead({ ...valid, name: long(101) })).toEqual({ ok: false, errors: { name: "Họ và tên tối đa 100 ký tự" } })
+  })
+
+  it("email tối đa 254 ký tự — dài hơn thì không phải email hợp lệ", () => {
+    const email = (length: number) => `${long(length - "@vtn.vn".length)}@vtn.vn`
+    expect(validateLead({ ...valid, email: email(254) }).ok).toBe(true)
+    expect(validateLead({ ...valid, email: email(255) })).toEqual({ ok: false, errors: { email: "Email chưa đúng định dạng" } })
+  })
+
+  it("khoá quan tâm tối đa 200 ký tự", () => {
+    expect(validateLead({ ...valid, course: long(200) }).ok).toBe(true)
+    expect(validateLead({ ...valid, course: long(201) })).toEqual({ ok: false, errors: { course: "Khoá học tối đa 200 ký tự" } })
+  })
+
+  it("Nguồn do site tự ghi, khách không thấy: quá 200 ký tự thì cắt bớt chứ không làm mất Lead", () => {
+    const result = validateLead({ ...valid, source: long(250, "s") })
+    expect(result.ok ? result.lead.source : null).toBe(long(200, "s"))
+  })
+
+  it("cắt Nguồn trúng giữa emoji thì không để sót nửa ký tự", () => {
+    const result = validateLead({ ...valid, source: `${long(199, "s")}🎓 thêm` })
+    expect(result.ok ? result.lead.source : null).toBe(long(199, "s"))
+  })
+
+  it("ngày sinh và giới tính không phải ô gõ tự do: sai dạng thì bỏ trống", () => {
+    const kept = validateLead({ ...valid, birthday: "1990-03-15", gender: "Nữ" })
+    expect(kept.ok && kept.lead).toMatchObject({ birthday: "1990-03-15", gender: "Nữ" })
+
+    const dropped = validateLead({ ...valid, birthday: `=${long(5000)}`, gender: "=HYPERLINK(\"x\")" })
+    expect(dropped.ok && dropped.lead).toEqual({ ...valid })
+  })
+
+  it("giá trị không phải chuỗi bị coi như để trống", () => {
+    const result = validateLead({ ...valid, email: { $gt: "" }, course: ["x"] })
+    expect(result).toEqual({ ok: true, lead: { ...valid } })
+  })
+})
+
+describe("isHoneypotFilled — ô bẫy bot (báo cáo review P0-3)", () => {
+  it("ô bẫy có tên riêng, không trùng trường Lead nào", () => {
+    expect(LEAD_HONEYPOT).toBe("website")
+  })
+
+  it("để trống hoặc không gửi → khách thật", () => {
+    expect(isHoneypotFilled({ ...valid })).toBe(false)
+    expect(isHoneypotFilled({ ...valid, [LEAD_HONEYPOT]: "" })).toBe(false)
+    expect(isHoneypotFilled({ ...valid, [LEAD_HONEYPOT]: null })).toBe(false)
+  })
+
+  it("có bất kỳ giá trị nào → bot", () => {
+    for (const value of ["https://spam.example", " ", "0", 0, false, ["x"]]) {
+      expect(isHoneypotFilled({ ...valid, [LEAD_HONEYPOT]: value }), JSON.stringify(value)).toBe(true)
+    }
   })
 })
 
