@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatRequest } from "@/lib/chat-prompt"
-import { handleChatMessages } from "@/lib/chat-service"
+import { MAX_BODY_BYTES, handleChatMessages, readChatMessages } from "@/lib/chat-service"
 
 const data = { courses: [], categories: [], universities: [] }
 const messages = [{ role: "user" as const, text: "có khoá nào về văn thư?" }]
@@ -258,5 +258,36 @@ describe("handleChatMessages — timeout", () => {
 
     expect(result).toEqual({ reply: "Dạ, có ạ." })
     expect(received?.aborted).toBe(false)
+  })
+})
+
+describe("readChatMessages — đọc body có trần byte", () => {
+  const post = (body: string, headers: Record<string, string> = {}) =>
+    new Request("http://localhost/api/chat", { method: "POST", body, headers })
+
+  it("trả về `messages` thô của body JSON hợp lệ", async () => {
+    const messages = [{ role: "user", text: "có khoá nào về văn thư?" }]
+
+    await expect(readChatMessages(post(JSON.stringify({ messages })))).resolves.toEqual(messages)
+  })
+
+  it("body vượt trần khi đọc (không khai content-length) → undefined, không parse", async () => {
+    const huge = JSON.stringify({ messages: [{ role: "user", text: "a".repeat(MAX_BODY_BYTES) }] })
+
+    await expect(readChatMessages(post(huge))).resolves.toBeUndefined()
+  })
+
+  it("content-length khai lớn hơn trần → undefined ngay", async () => {
+    const small = JSON.stringify({ messages: [{ role: "user", text: "hi" }] })
+
+    await expect(readChatMessages(post(small, { "content-length": String(MAX_BODY_BYTES + 1) }))).resolves.toBeUndefined()
+  })
+
+  it.each(["not json", "null", "[1,2]", '"chuỗi"'])("body %j không phải object JSON → undefined", async (body) => {
+    await expect(readChatMessages(post(body))).resolves.toBeUndefined()
+  })
+
+  it("không có body → undefined", async () => {
+    await expect(readChatMessages(new Request("http://localhost/api/chat", { method: "POST" }))).resolves.toBeUndefined()
   })
 })

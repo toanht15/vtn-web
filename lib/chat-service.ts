@@ -61,6 +61,43 @@ function sanitizeHistory(raw: unknown): ChatMessage[] {
   return recent.slice(firstUser).map((message) => ({ role: message.role, text: truncate(message.text) }))
 }
 
+/**
+ * Trần byte của body `/api/chat`. Client chỉ gửi MAX_CHAT_TURNS lượt × MAX_MESSAGE_CHARS ký tự
+ * (≤ ~60 KB UTF-8), nên 128 KB dư cho hội thoại thật mà vẫn chặn body khổng lồ trước khi parse.
+ */
+export const MAX_BODY_BYTES = 128 * 1024
+
+/**
+ * Đọc `messages` thô từ body với trần byte — dừng đọc ngay khi vượt trần, không parse JSON.
+ * Quá trần, JSON hỏng hoặc body không phải object → `undefined` (handleChatMessages trả fallback).
+ */
+export async function readChatMessages(request: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
+  if (Number(request.headers.get("content-length")) > maxBytes || !request.body) return undefined
+
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let size = 0
+  let text = ""
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        await reader.cancel()
+        return undefined
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+    const body: unknown = JSON.parse(text + decoder.decode())
+    return typeof body === "object" && body !== null && !Array.isArray(body)
+      ? (body as { messages?: unknown }).messages
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Chạy `run` với hạn chót: quá `ms` thì abort signal và ném lỗi, không chờ provider. */
 async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
   const controller = new AbortController()

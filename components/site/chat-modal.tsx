@@ -8,7 +8,7 @@ import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
-import { FALLBACK_TEXT, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
+import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 import { courses } from "@/lib/site-data"
 import { searchSite } from "@/lib/site-search"
 
@@ -105,7 +105,13 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [WELCOME, ...history] }),
+        // Chỉ gửi phần server dùng (MAX_CHAT_TURNS lượt cuối, mỗi tin ≤ MAX_MESSAGE_CHARS) để body
+        // của hội thoại dài vẫn dưới trần byte của /api/chat. Server vẫn tự lọc lại.
+        body: JSON.stringify({
+          messages: [WELCOME, ...history]
+            .slice(-MAX_CHAT_TURNS)
+            .map((message) => ({ role: message.role, text: message.text.slice(0, MAX_MESSAGE_CHARS) })),
+        }),
       })
       const data = (await res.json()) as { reply?: string }
       setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? FALLBACK_TEXT }])
