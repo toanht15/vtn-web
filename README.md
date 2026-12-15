@@ -44,7 +44,7 @@ docker compose up -d --build --wait   # chạy nền, chờ mọi service health
 docker compose ps                     # trạng thái + health
 docker compose logs -f app            # log của app
 curl http://localhost/api/health      # {"status":"ok"}
-docker compose exec db psql -U vtn vtn_web
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
 docker compose down                   # dừng; thêm -v để xoá luôn dữ liệu Postgres
 ```
 

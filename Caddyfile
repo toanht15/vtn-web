@@ -12,6 +12,9 @@
 :80 {
 	encode zstd gzip
 
+	# Lưu ý: chưa khai báo trusted_proxies, nên sau Cloudflare app thấy IP của Cloudflare
+	# trong X-Forwarded-For. IP thật của khách nằm ở header CF-Connecting-IP (Caddy giữ
+	# nguyên). Xử lý trước khi có rate-limit theo IP.
 	reverse_proxy app:3000
 
 	# Log truy cập ra stdout, xem bằng `docker compose logs caddy`.
