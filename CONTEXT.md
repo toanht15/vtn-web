@@ -6,6 +6,10 @@
 
 Một khoá đào tạo / luyện thi chứng chỉ của VTN. Mỗi **Course** do **một** trường (`University`) cấp chứng chỉ và thuộc **một** danh mục (`Category`). Hai thông tin ngắn được hiển thị riêng trên thẻ khoá nên là **field văn bản thuần riêng**, không nằm trong Markdown: **Đối tượng học** (`audience`) và **Chứng chỉ** (`certificate` — câu viết tay, vd "do Trường ĐH KHXH&NV, ĐHQG-HCM cấp…", không tự suy từ `University`). Phần chuyên môn còn lại — giảng viên, thông tin khoá (hình thức, **học phí**), chương trình giảng dạy — viết tay bằng **Markdown** trong `instructors` / `info` / `syllabus`. **`slug` kebab-case là định danh duy nhất của Course** — mọi chỗ chọn/trỏ tới một khoá (danh mục, search, deep-link, form) đều đi qua `slug`, không qua cặp `(categoryId, universityId)` (xem ADR-0006). Học phí **viết tay trong `info`**, không có field giá riêng.
 
+**Ngừng tuyển** — trạng thái của một Course mà VTN không còn mở nữa. Khoá ngừng tuyển biến khỏi dãy danh mục, Ô tìm kiếm và Trợ lý tư vấn AI, nhưng **không bị xoá**: trang của khoá vẫn còn (ghi rõ đã ngừng tuyển, kèm nút tư vấn), và các Nhật ký lớp học, Cảm nhận học viên trỏ tới nó vẫn nguyên vẹn. Một Course còn được dữ liệu khác trỏ tới thì không xoá được, chỉ ngừng tuyển được.
+_Phân biệt_: "Ngừng tuyển" khác với "khoá chưa có **Đợt đang tuyển**" — khoá chưa có đợt vẫn đang mở, chỉ là chưa có lịch khai giảng.
+_Tránh_: "xoá khoá", "ẩn khoá", "khoá đóng" khi ý là ngừng tuyển.
+
 ## Cohort (Đợt khai giảng)
 
 Một đợt mở lớp cụ thể của một **Course**, **lồng trực tiếp** trong `Course.cohorts`. Gồm mã đợt (vd `"K34"`), ngày khai giảng dự kiến (`startDate`), hạn đăng ký, **số buổi học** (con số riêng — mỗi đợt có thể khác nhau), và lịch học dạng free text (vd `"14 buổi, 18g30 – 21g30, T2-4-6"`).
@@ -121,7 +125,8 @@ Có **ba form thu Lead**, khác nhau ở số trường và chỗ đặt, không
 - **Form Lớp học thực tế** — họ tên, SĐT, khoá (tự điền theo bài/bộ lọc đang xem, khách sửa tay được). Gửi xong như form "Gọi lại cho tôi".
 
 Khác với **Trợ lý tư vấn AI**: form không trả lời câu hỏi, chỉ ghi nhận để con người gọi lại.
-_Tránh_: "Form đăng ký tư vấn" (tên cũ, chỉ một form); gọi chung là "chat" hay "tư vấn".
+**Mỗi lần gửi form là một Lead**, kể cả khi cùng một người gửi nhiều lần: mỗi Lead giữ Nguồn riêng của lần gửi đó. Các Lead **cùng số điện thoại** được xem như cùng một khách khi Tư vấn viên xử lý (nhóm lại để không gọi trùng), nhưng không gộp làm một.
+_Tránh_: "Form đăng ký tư vấn" (tên cũ, chỉ một form); gọi chung là "chat" hay "tư vấn"; "khách hàng" khi ý là một Lead.
 
 ## Tư vấn viên
 
@@ -143,6 +148,7 @@ _Tránh_: "backend", "admin panel" trong tài liệu gửi khách — dùng "Tra
 - **Xuất bản** — hành động đưa bản nháp thành bản khách nhìn thấy trên site. Chỉ xuất bản mới làm site thay đổi; "Lưu" chỉ lưu bản nháp.
 - **Xem trước** — xem bản nháp đúng như giao diện thật trước khi xuất bản.
 - **Lịch sử** — các bản đã từng xuất bản của một mục; khôi phục được bản cũ.
+- **Gỡ xuống** — đưa một mục đã xuất bản (bài viết, nhật ký lớp học…) ra khỏi site mà vẫn giữ nội dung, có thể xuất bản lại. Với Course, việc tương ứng là **Ngừng tuyển**.
 
 _Tránh_: "publish" / "đăng" / "lưu" lẫn lộn — "Lưu" là lưu nháp, "Xuất bản" là lên site.
 
