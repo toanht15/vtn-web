@@ -8,7 +8,7 @@ import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
-import { FALLBACK_TEXT, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
+import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 import { courses } from "@/lib/site-data"
 import { searchSite } from "@/lib/site-search"
 
@@ -105,7 +105,13 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [WELCOME, ...history] }),
+        // Chỉ gửi phần server dùng (MAX_CHAT_TURNS lượt cuối, mỗi tin ≤ MAX_MESSAGE_CHARS) để body
+        // của hội thoại dài vẫn dưới trần byte của /api/chat. Server vẫn tự lọc lại.
+        body: JSON.stringify({
+          messages: [WELCOME, ...history]
+            .slice(-MAX_CHAT_TURNS)
+            .map((message) => ({ role: message.role, text: message.text.slice(0, MAX_MESSAGE_CHARS) })),
+        }),
       })
       const data = (await res.json()) as { reply?: string }
       setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? FALLBACK_TEXT }])
@@ -223,6 +229,8 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[16px] text-vtn-ink outline-none placeholder:text-vtn-ink/45"
               placeholder="Hỏi trợ lý Việt Tinh Nguyên"
               aria-label="Nhập câu hỏi"
+              aria-describedby="chat-privacy-note"
+              maxLength={MAX_MESSAGE_CHARS}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKey}
@@ -237,9 +245,22 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               <Send className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-2 text-center text-[12px] text-vtn-ink/60">
-            Trợ lý AI có thể nhầm lẫn. Vui lòng kiểm tra lại thông tin quan trọng với tư vấn viên.
-          </p>
+          {/* D10: chat gửi tới Google Gemini (free tier) → nhắc khách không nhập thông tin cá nhân.
+              ink/75 (≈ #666 trên nền trắng, 5.7:1) để chữ caption 13px vẫn đạt AA. */}
+          <div className="mt-2 space-y-0.5 text-center text-[13px] leading-[1.45] text-vtn-ink/75">
+            <p id="chat-privacy-note">
+              Đừng nhập số điện thoại hay thông tin cá nhân vào khung chat — để được tư vấn viên gọi lại, hãy dùng{" "}
+              <button
+                type="button"
+                className="font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
+                onClick={() => openConsultForm({ position: "Trợ lý AI" })}
+              >
+                form Nhận tư vấn
+              </button>
+              .
+            </p>
+            <p>Trợ lý AI có thể nhầm lẫn. Vui lòng kiểm tra lại thông tin quan trọng với tư vấn viên.</p>
+          </div>
         </div>
       </div>
     </div>
