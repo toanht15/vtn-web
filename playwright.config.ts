@@ -48,7 +48,9 @@ export default defineConfig({
   webServer: {
     command: `pnpm start --hostname 127.0.0.1 --port ${PORT}`,
     url: baseURL,
-    reuseExistingServer: !isCI,
+    // Luôn tự bật server (không dùng lại server đang chạy trên cổng này): chắc chắn đúng bản build
+    // vừa tạo và env khoá rỗng ở dưới. Cổng bận → Playwright báo lỗi thay vì test nhầm server.
+    reuseExistingServer: false,
     timeout: 60_000,
     stdout: "ignore",
     stderr: "pipe",

@@ -11,7 +11,7 @@ pnpm start     # Run production server
 pnpm lint      # ESLint check — fails on any warning (--max-warnings=0)
 pnpm typecheck # next typegen + tsc --noEmit
 pnpm test      # Vitest unit tests
-pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts `next start` on :3100)
+pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts its own `next start` on :3100 — port must be free)
 ```
 
 Package manager is **pnpm** (v9.5.0). Do not use npm or yarn. Node version is pinned in `.nvmrc`.

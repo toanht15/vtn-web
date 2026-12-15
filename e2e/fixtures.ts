@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test"
+import { test as base, expect, type Page } from "@playwright/test"
 
 // `test` dùng chung cho mọi smoke E2E — import từ đây, không import thẳng từ @playwright/test.
 // Mỗi test tự động được:
@@ -6,7 +6,7 @@ import { test as base, expect } from "@playwright/test"
 // 2. Chặn sẵn /api/chat và /api/lead ở tầng mạng: test nào chạm tới mà không tự giả lập bằng
 //    page.route (route của page được ưu tiên hơn route của context) thì FAIL — không bao giờ
 //    gọi tới Gemini hay Apps Script thật.
-// 3. FAIL nếu trang ném lỗi JS không bắt được.
+// 3. FAIL nếu trang (kể cả tab/popup mở thêm) ném lỗi JS không bắt được.
 
 const GUARDED_APIS = ["/api/chat", "/api/lead"]
 
@@ -36,9 +36,12 @@ export const test = base.extend<{ networkGuard: void }>({
     { auto: true },
   ],
 
-  page: async ({ page }, use) => {
+  page: async ({ page, context }, use) => {
     const errors: string[] = []
-    page.on("pageerror", (error) => errors.push(error.message))
+    const watch = (target: Page) => target.on("pageerror", (error) => errors.push(error.message))
+    // Trang mặc định + mọi tab/popup mở thêm trong test.
+    watch(page)
+    context.on("page", watch)
     await use(page)
     expect(errors, "Trang ném lỗi JS không bắt được").toEqual([])
   },
