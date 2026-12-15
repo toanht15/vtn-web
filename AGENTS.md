@@ -116,7 +116,7 @@ The courses/blog data model (entities, fields, relationships, which fields are M
 
 ### Issue tracker
 
-Issues and PRDs are tracked in GitHub Issues on `toanht15/vtn-ui-demo-site` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and PRDs are tracked in GitHub Issues on `toanht15/vtn-web` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

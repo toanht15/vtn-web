@@ -20,6 +20,12 @@
 
 ---
 
+## Tên dự án
+
+Tên gốc **`vtn-web`** (đổi từ `vtn-ui-demo-site` ngày 15/12/2026, khi hết giai đoạn demo), dùng xuyên suốt: repo `toanht15/vtn-web`, folder `vtn-web`, `package.json`, image `vtn-web`, compose project `vtn-web`, bucket R2 `vtn-web-staging` / `vtn-web-prod`. Riêng project Vercel giữ tên cũ (link demo `vtn-ui-demo-site.vercel.app`) cho tới khi tắt demo ở #134.
+
+---
+
 ## 2. Quyết định đã chốt
 
 | # | Quyết định | Lý do | Tham chiếu / hệ quả |
@@ -211,7 +217,7 @@ Giao diện **tiếng Việt, đúng thuật ngữ trong CONTEXT.md** ("Xuất b
 | Domain | `localhost` | `staging.<domain>` | `<domain>` + `www` |
 | Truy cập | — | Cloudflare Access: chỉ email trong danh sách (O3) | Công khai; `/admin*` sau Cloudflare Access + đăng nhập |
 | Dữ liệu | seed từ `lib/data` | Trước launch: nội dung thật VTN nhập. Sau launch: bản sao production, Lead đã ẩn danh | Nguồn thật |
-| Ảnh | MinIO trong compose (hoặc bucket R2 dev) | Bucket R2 `vtn-staging` | Bucket R2 `vtn-prod` |
+| Ảnh | MinIO trong compose (hoặc bucket R2 dev) | Bucket R2 `vtn-web-staging` | Bucket R2 `vtn-web-prod` |
 | Gemini / Resend / Sheet | key dev | key free / Sheet thử | key free / Sheet thật (O8) |
 | Backup | — | hằng ngày, giữ 7 ngày | `pg_dump` hằng ngày → R2, giữ 30 ngày + 12 bản tháng. **Thử khôi phục mỗi quý** |
 
@@ -226,7 +232,7 @@ Giao diện **tiếng Việt, đúng thuật ngữ trong CONTEXT.md** ("Xuất b
 ## 10. CI/CD
 
 1. **Pull request** → GitHub Actions chạy lần lượt: `pnpm lint` → `tsc --noEmit` → `vitest` → Playwright E2E (Postgres service) → `next build`. Tất cả phải xanh mới merge được (branch protection).
-2. **Merge `main`** → build image `ghcr.io/<org>/vtn-site:<sha>` → SSH vào staging:
+2. **Merge `main`** → build image `ghcr.io/<org>/vtn-web:<sha>` → SSH vào staging:
    1. `docker compose pull`
    2. chạy migration
    3. `up -d`
@@ -308,6 +314,7 @@ Giao diện **tiếng Việt, đúng thuật ngữ trong CONTEXT.md** ("Xuất b
 | O15 | Có cần tiếng Anh/đa ngôn ngữ, đăng ký trực tuyến hay thanh toán học phí online trong năm tới không? | Tránh thiết kế đóng đường | GĐ1 | Không ở v1; schema không chặn |
 | O16 | VTN có (hoặc sắp) chạy quảng cáo Facebook/Google để tuyển sinh không? Cần đo chuyển đổi Lead theo chiến dịch không? | D20: quyết định GA4/Pixel + banner đồng ý cookie | GĐ3 | Nếu có: GA4 + Meta Pixel qua GTM, chỉ bật sau khi khách đồng ý |
 | O17 | Theo Luật Bảo vệ dữ liệu cá nhân (hiệu lực 1/1/2026), form Lead có cần ô "Tôi đồng ý…" bắt buộc tick không, hay dòng thông báo hiện tại là đủ? | D22, trách nhiệm pháp lý | GĐ4 | Hỏi luật sư của owner; dev đã lưu sẵn dữ liệu bằng chứng |
+| O18 | Ai sở hữu mã nguồn? Khi kết thúc hợp đồng có bàn giao repo (`toanht15/vtn-web`) sang tài khoản/org của VTN không? | Quyền sở hữu và chuyển giao; D12 mới nói về VPS/tên miền/Cloudflare | Trước khi ký hợp đồng bảo trì | Repo ở tài khoản dev trong lúc phát triển; ghi rõ điều khoản bàn giao trong hợp đồng |
 
 ---
 
