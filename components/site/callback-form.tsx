@@ -5,8 +5,9 @@ import { Check } from "lucide-react"
 
 import { sendLead } from "@/components/site/consult-modal"
 import { LeadConsent } from "@/components/site/lead-consent"
+import { LeadHoneypot } from "@/components/site/lead-honeypot"
 import { isPhoneOrTablet } from "@/lib/device"
-import { validateLead, type LeadField } from "@/lib/lead"
+import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, validateLead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
 
 // Form "Gọi lại cho tôi" (COURSE-05) — một cách thu Lead (CONTEXT.md → Lead).
@@ -61,13 +62,13 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
     const validation = check(String(form.get("name") ?? ""), String(form.get("phone") ?? ""), course)
     if (!validation.ok) {
       setErrors(validation.errors)
-      const first = validation.errors.name ? "name" : "phone"
+      const first = (["name", "phone", "course"] as const).find((key) => validation.errors[key])
       formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
       return
     }
     setErrors({})
     setStatus("submitting")
-    const saved = await sendLead(validation.lead)
+    const saved = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""))
     if (saved) {
       setHandheld(isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints ?? 0))
       formRef.current?.reset()
@@ -113,6 +114,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
         </div>
       ) : (
         <form ref={formRef} className="mt-4 space-y-4" onSubmit={handleSubmit} noValidate>
+          <LeadHoneypot />
           <p className="text-center text-[15px] leading-[1.45] sm:text-[16px]">
             Để lại số điện thoại, tư vấn viên gọi lại cho bạn sớm nhất{" "}
             <span className="whitespace-nowrap">(trong giờ hành chính)</span>
@@ -129,6 +131,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               id="cb-name"
               name="name"
               autoComplete="name"
+              maxLength={LEAD_MAX_LENGTH.name}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "cb-name-error" : undefined}
               onBlur={(event) => revalidate("name", event.currentTarget.value)}
@@ -157,7 +160,16 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
           {editableCourse ? (
             <div>
               <label htmlFor="cb-course" className="text-[18px] font-bold">Khoá học đăng ký</label>
-              <input id="cb-course" name="course" defaultValue={courseLabel ?? ""} className={inputClass} />
+              <input
+                id="cb-course"
+                name="course"
+                defaultValue={courseLabel ?? ""}
+                maxLength={LEAD_MAX_LENGTH.course}
+                aria-invalid={Boolean(errors.course)}
+                aria-describedby={errors.course ? "cb-course-error" : undefined}
+                className={inputClass}
+              />
+              {errors.course ? <p id="cb-course-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.course}</p> : null}
             </div>
           ) : null}
           <button

@@ -4,6 +4,7 @@
 export type Lead = {
   name: string
   phone: string
+  /** Ngày sinh dạng YYYY-MM-DD (giá trị của `<input type="date">`). */
   birthday?: string
   gender?: string
   email?: string
@@ -13,32 +14,67 @@ export type Lead = {
   source: string
 }
 
-export type LeadField = "name" | "phone" | "email"
+/** Các trường khách gõ tay — có dòng nhắc lỗi riêng dưới ô nhập. */
+export type LeadField = "name" | "phone" | "email" | "course"
 
 export type LeadValidation = { ok: true; lead: Lead } | { ok: false; errors: Partial<Record<LeadField, string>> }
 
-export const LEAD_MESSAGES: Record<LeadField, string> = {
+/**
+ * Độ dài tối đa (đếm như `maxLength` của ô nhập). Form đặt `maxLength` theo bảng này nên khách thật
+ * không chạm tới; server vẫn kiểm tra vì request có thể không đi qua form (báo cáo review P0-2).
+ */
+export const LEAD_MAX_LENGTH = { name: 100, email: 254, course: 200, source: 200 } as const
+
+export const LEAD_MESSAGES = {
   name: "Vui lòng nhập họ và tên",
+  nameTooLong: `Họ và tên tối đa ${LEAD_MAX_LENGTH.name} ký tự`,
   phone: "Số điện thoại gồm 9–11 chữ số",
   email: "Email chưa đúng định dạng",
-}
+  courseTooLong: `Khoá học tối đa ${LEAD_MAX_LENGTH.course} ký tự`,
+} as const
 
-const OPTIONAL_FIELDS = ["birthday", "gender", "email", "course"] as const
+const GENDERS = ["Nam", "Nữ"]
 
 export function validateLead(input: Partial<Record<keyof Lead, unknown>>): LeadValidation {
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
-  const lead: Lead = { name: text(input.name), phone: text(input.phone), source: text(input.source) }
-  for (const field of OPTIONAL_FIELDS) {
-    const value = text(input[field])
-    if (value) lead[field] = value
+  const lead: Lead = {
+    name: text(input.name),
+    phone: text(input.phone),
+    // Nguồn do site tự ghi, khách không thấy và không sửa được: dài quá thì cắt, không làm mất Lead.
+    source: text(input.source).slice(0, LEAD_MAX_LENGTH.source),
   }
+  const email = text(input.email)
+  const course = text(input.course)
+  // Ngày sinh và giới tính không phải ô gõ tự do (ô date, nút Nam/Nữ): sai dạng thì bỏ trống.
+  const birthday = text(input.birthday)
+  const gender = text(input.gender)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(birthday)) lead.birthday = birthday
+  if (GENDERS.includes(gender)) lead.gender = gender
+  if (email) lead.email = email
+  if (course) lead.course = course
 
   const errors: Partial<Record<LeadField, string>> = {}
   if (lead.name.length < 2) errors.name = LEAD_MESSAGES.name
+  else if (lead.name.length > LEAD_MAX_LENGTH.name) errors.name = LEAD_MESSAGES.nameTooLong
   if (!/^\d{9,11}$/.test(lead.phone)) errors.phone = LEAD_MESSAGES.phone
-  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) errors.email = LEAD_MESSAGES.email
+  if (email && (email.length > LEAD_MAX_LENGTH.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    errors.email = LEAD_MESSAGES.email
+  }
+  if (course.length > LEAD_MAX_LENGTH.course) errors.course = LEAD_MESSAGES.courseTooLong
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, lead }
+}
+
+/**
+ * Tên ô bẫy bot (honeypot) trong mọi form Lead (báo cáo review P0-3). Khách thật không thấy và không
+ * Tab tới được ô này (`LeadHoneypot`), nên ô có giá trị nghĩa là bot đã tự điền.
+ */
+export const LEAD_HONEYPOT = "website"
+
+/** Ô bẫy bot có giá trị (bất kỳ giá trị nào khác rỗng) → request do bot gửi. */
+export function isHoneypotFilled(input: Record<string, unknown>): boolean {
+  const value = input[LEAD_HONEYPOT]
+  return value !== undefined && value !== null && value !== ""
 }
 
 const PAGE_NAMES: Record<string, string> = {
