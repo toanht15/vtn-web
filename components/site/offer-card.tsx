@@ -35,6 +35,7 @@ export function OfferCard({ title, imageUrl, tooltipTitle, iconSrc = "/home/arro
     >
       {imageUrl ? (
         <div className="relative aspect-[3/2] shrink-0 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
             alt={title}

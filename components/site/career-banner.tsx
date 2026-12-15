@@ -36,7 +36,6 @@ export function CareerBanner({ banner }: { banner: CareerBannerData }) {
     <Link href={banner.href} className="career" data-mode={banner.mode} style={style} aria-label={banner.mode === "text" ? `${banner.label} ${banner.title.replace(/\n/g, " ")}` : undefined}>
       <picture className="career-media">
         <source media="(max-width: 767px)" srcSet={banner.mobileImage} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={banner.image} alt={alt} loading="lazy" />
       </picture>
       {banner.mode === "text" ? (

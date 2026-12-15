@@ -81,7 +81,6 @@ export function Headbanner({ slides, title, ratio = "1920 / 720", mobileRatio = 
           >
             <picture>
               {slide.mobileImage ? <source media="(max-width: 767px)" srcSet={slide.mobileImage} /> : null}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={slide.image}
                 alt={slide.alt}

@@ -8,10 +8,18 @@ Canonical guidance for AI coding agents working in this repository. (`CLAUDE.md`
 pnpm dev       # Start dev server (Next.js)
 pnpm build     # Production build
 pnpm start     # Run production server
-pnpm lint      # ESLint check
+pnpm lint      # ESLint check — fails on any warning (--max-warnings=0)
+pnpm typecheck # next typegen + tsc --noEmit
+pnpm test      # Vitest unit tests
 ```
 
-Package manager is **pnpm** (v9.5.0). Do not use npm or yarn.
+Package manager is **pnpm** (v9.5.0). Do not use npm or yarn. Node version is pinned in `.nvmrc`.
+
+`next-env.d.ts` is generated (by `next dev`, `next build` or `next typegen`) and is **not** tracked in git — don't commit it.
+
+### CI
+
+Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → build. **A PR must have a green CI run before it is merged** — run the same four commands locally before pushing. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
 
 ## Architecture
 
