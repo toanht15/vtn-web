@@ -11,8 +11,14 @@
 # Cùng major với .nvmrc. Đổi phiên bản Node thì sửa cả hai chỗ.
 ARG NODE_VERSION=24
 
+# Hai stage deps và builder chạy trên kiến trúc của máy build ($BUILDPLATFORM), kể cả khi
+# build image arm64 trên runner x86: Node chạy giả lập qua QEMU vừa rất chậm vừa có thể
+# crash (SIGILL). Code Next build ra là JS, không phụ thuộc kiến trúc. Thứ duy nhất phụ
+# thuộc kiến trúc là binary của sharp (tối ưu ảnh), nên cài thêm binary cho $TARGETARCH.
+# Stage runner chỉ COPY, không RUN gì, nên build không cần QEMU.
+
 # ---- base: Node + pnpm (đúng phiên bản trong trường packageManager) ----
-FROM node:${NODE_VERSION}-alpine AS base
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS base
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
@@ -22,24 +28,35 @@ WORKDIR /app
 
 # ---- deps: cài dependency. Chỉ chạy lại khi package.json / pnpm-lock.yaml đổi ----
 FROM base AS deps
+ARG TARGETARCH
 COPY package.json pnpm-lock.yaml ./
+# Cài optional dependency (binary native) cho cả máy build lẫn kiến trúc đích, bằng
+# pnpm.supportedArchitectures. Chỉ sửa package.json bên trong image; stage builder
+# chép lại bản gốc từ repo.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --frozen-lockfile
+    case "$TARGETARCH" in amd64) cpu=x64 ;; arm64) cpu=arm64 ;; *) echo "TARGETARCH không hỗ trợ: $TARGETARCH" >&2; exit 1 ;; esac \
+ && node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json"));p.pnpm={...p.pnpm,supportedArchitectures:{os:["current","linux"],cpu:["current",process.argv[1]],libc:["current","musl"]}};fs.writeFileSync("package.json",JSON.stringify(p,null,2))' "$cpu" \
+ && pnpm install --frozen-lockfile
 
 # ---- builder: next build ở chế độ standalone ----
 FROM base AS builder
+ARG TARGETARCH
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Tách bản build thành hai phần để stage runner copy với chủ sở hữu khác nhau:
 #   /out/app  = server.js + node_modules đã trace + public → của root, app không sửa được
 #   /out/next = .next (code server + static + cache)      → của user node, vì Next ghi
 #               cache ảnh và trang ISR vào đây lúc chạy
-RUN pnpm build \
+# Bản trace có binary sharp của mọi kiến trúc đã cài: chỉ giữ bản linuxmusl của $TARGETARCH.
+RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
+ && pnpm build \
  && mkdir -p /out \
  && cp -a .next/standalone /out/app \
  && mv /out/app/.next /out/next \
  && cp -a .next/static /out/next/static \
- && cp -a public /out/app/public
+ && cp -a public /out/app/public \
+ && find /out/app/node_modules/.pnpm -maxdepth 1 -name '@img+sharp-*' ! -name "@img+sharp-*linuxmusl-$cpu@*" -exec rm -rf {} + \
+ && ls -d /out/app/node_modules/.pnpm/@img+sharp-linuxmusl-$cpu@* /out/app/node_modules/.pnpm/@img+sharp-libvips-linuxmusl-$cpu@*
 
 # ---- runner: image cuối, chỉ có Node + bản build ----
 FROM node:${NODE_VERSION}-alpine AS runner

@@ -1,6 +1,7 @@
 # Build Docker image cho linux/amd64 và linux/arm64, rồi chạy thử cả compose (issue #126, ADR-0008).
 # Staging là máy Oracle ARM nên image arm64 phải build và chạy được. Repo private không có
-# runner ARM miễn phí, nên arm64 build và chạy qua QEMU (chậm hơn amd64 nhiều).
+# runner ARM miễn phí. Dockerfile build chéo (stage build chạy native trên runner x86), nên
+# chỉ bước chạy thử container arm64 mới cần QEMU.
 # Chưa push image lên registry: việc đó thuộc bước deploy (plan §10).
 name: Docker
 
@@ -32,7 +33,7 @@ jobs:
   image:
     name: Image linux/${{ matrix.arch }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +45,7 @@ jobs:
       - name: Tạo .env từ .env.example
         run: cp .env.example .env
 
+      # Để chạy thử container arm64 trên runner x86. Bước build không cần QEMU.
       - uses: docker/setup-qemu-action@v4
         if: matrix.arch != 'amd64'
 
