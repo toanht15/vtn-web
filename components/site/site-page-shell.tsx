@@ -59,8 +59,9 @@ export function SitePageShell({
           </section>
         )}
         {children}
-        <SiteFooter />
       </main>
+      {/* Chân trang nằm NGOÀI <main> để <footer> là landmark contentinfo (trình đọc màn hình nhảy tới được). */}
+      <SiteFooter />
     </>
   )
 }

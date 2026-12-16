@@ -1,0 +1,39 @@
+import type { Page } from "@playwright/test"
+
+// Locator dùng chung — bám theo role/tên hiển thị, không bám cấu trúc DOM, để các thay đổi giao diện
+// nhỏ (thêm dòng nhắc, thêm ô honeypot ẩn…) không làm vỡ test.
+
+/** Ô tìm kiếm duy nhất của site (form role="search"). */
+export function siteSearch(page: Page) {
+  return page.getByRole("search").getByRole("combobox")
+}
+
+/**
+ * Chân trang chung (SiteFooter). Không dùng getByRole("contentinfo") được vì footer hiện nằm
+ * trong <main> (mất landmark); trang còn có <footer> khác (thẻ nhật ký lớp học, Giới thiệu)
+ * nên lọc theo cột "Hợp tác tuyển sinh" chỉ chân trang chung mới có.
+ */
+export function siteFooter(page: Page) {
+  return page.locator("footer").filter({ hasText: "Hợp tác tuyển sinh" })
+}
+
+/** Menu điều hướng chính trên thanh đầu trang (desktop; điện thoại dùng menu ngăn kéo). */
+export function mainNav(page: Page) {
+  return page.getByRole("navigation", { name: "Điều hướng chính" })
+}
+
+/** Khung chat của Trợ lý tư vấn AI. */
+export function chatDialog(page: Page) {
+  return page.getByRole("dialog", { name: "Trợ lý Việt Tinh Nguyên" })
+}
+
+/** Popup "Nhận tư vấn ngay". */
+export function consultDialog(page: Page) {
+  return page.getByRole("dialog", { name: "Nhận tư vấn ngay" })
+}
+
+/** Câu hỏi cuối của người dùng trong body POST /api/chat ({ messages: [{ role, text }] }). */
+export function askedQuestion(body: unknown): string | undefined {
+  const messages = (body as { messages?: { role: string; text: string }[] } | null)?.messages ?? []
+  return messages.filter((message) => message.role === "user").at(-1)?.text
+}
