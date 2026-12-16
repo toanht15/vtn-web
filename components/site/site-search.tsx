@@ -4,8 +4,8 @@ import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "re
 import { useRouter } from "next/navigation"
 
 import { useChatModal } from "@/components/site/chat-modal"
+import { useSearchIndex } from "@/components/site/search-index"
 import { wrapIndex } from "@/lib/carousel"
-import { blogCategories, blogPosts, classJournal, courses } from "@/lib/site-data"
 import { normalizeVietnamese, resolveSubmit, searchSite } from "@/lib/site-search"
 import { keyboardInset, suggestMaxHeight } from "@/lib/visible-viewport"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
@@ -22,7 +22,6 @@ type SiteSearchProps = {
   className?: string
 }
 
-const SEARCH_DATA = { courses, posts: blogPosts, blogCategories, journal: classJournal }
 const SUGGEST_DELAY_MS = 150
 
 type Option = { key: string; label: string; note?: string; group: "course" | "post" | "ask"; run: () => void }
@@ -44,6 +43,7 @@ function highlight(text: string, query: string): ReactNode {
 export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
   const router = useRouter()
   const { openChat } = useChatModal()
+  const searchIndex = useSearchIndex()
   const listboxId = useId()
   const [query, setQuery] = useState("")
   const [debounced, setDebounced] = useState("")
@@ -65,7 +65,7 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
   }, [query])
 
   const enoughChars = normalizeVietnamese(debounced).length >= 2
-  const results = searchSite(debounced, SEARCH_DATA)
+  const results = searchSite(debounced, searchIndex)
   const dropdownOpen = open && enoughChars
 
   function close() {
@@ -159,7 +159,7 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
       options[active].run()
       return
     }
-    const target = resolveSubmit(query, SEARCH_DATA)
+    const target = resolveSubmit(query, searchIndex)
     if (target.type === "course") selectCourse(target.slug)
     else if (target.type === "ask") ask(target.question)
   }

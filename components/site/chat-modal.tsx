@@ -9,7 +9,7 @@ import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
 import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
-import { courses } from "@/lib/site-data"
+import { useSearchIndex } from "@/components/site/search-index"
 import { searchSite } from "@/lib/site-search"
 
 type Message = ChatMessage
@@ -46,8 +46,6 @@ const SUGGESTED_QUESTIONS = [
   "Chứng chỉ do trường nào cấp, có giá trị toàn quốc không?",
   "Khi nào khai giảng đợt tới?",
 ]
-
-const SEARCH_DATA = { courses, posts: [], blogCategories: [] }
 
 /** Avatar trợ lý theo bản dựng v0.3: tròn nền lime, icon bot tím. */
 function BotAvatar({ size = 32 }: { size?: number }) {
@@ -269,7 +267,9 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
 
 /** Dưới mỗi câu trả lời: khoá liên quan tới câu hỏi + nút NHẬN TƯ VẤN NGAY. */
 function BotActions({ question, onConsult }: { question: string; onConsult: (course?: string) => void }) {
-  const suggestions = question ? searchSite(question, SEARCH_DATA).courses.slice(0, 3) : []
+  const { courses } = useSearchIndex()
+  // Chỉ gợi ý khoá học dưới câu trả lời, nên bỏ phần bài viết của chỉ mục.
+  const suggestions = question ? searchSite(question, { courses, articles: [] }).courses.slice(0, 3) : []
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       {suggestions.map((course) => (
