@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useChatModal } from "@/components/site/chat-modal"
 import { useSearchIndex } from "@/components/site/search-index"
 import { wrapIndex } from "@/lib/carousel"
+import { coursePath } from "@/lib/course-catalog"
 import { normalizeVietnamese, resolveSubmit, searchSite } from "@/lib/site-search"
 import { keyboardInset, suggestMaxHeight } from "@/lib/visible-viewport"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
@@ -14,11 +15,6 @@ import { cn } from "@/lib/utils"
 // Ô tìm kiếm (Site Search) — ô tìm kiếm duy nhất của site, xem CONTEXT.md → Ô tìm kiếm.
 
 type SiteSearchProps = {
-  /**
-   * Chọn một khoá. Mặc định điều hướng `/khoa-hoc?course=<slug>`;
-   * trang /khoa-hoc truyền vào để hiện khoá inline theo slug (ADR-0006).
-   */
-  onSelectCourse?: (slug: string) => void
   className?: string
 }
 
@@ -40,7 +36,7 @@ function highlight(text: string, query: string): ReactNode {
   )
 }
 
-export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
+export function SiteSearch({ className }: SiteSearchProps) {
   const router = useRouter()
   const { openChat } = useChatModal()
   const searchIndex = useSearchIndex()
@@ -73,10 +69,10 @@ export function SiteSearch({ onSelectCourse, className }: SiteSearchProps) {
     setActive(-1)
   }
 
+  /** Chọn một khoá → trang riêng của khoá `/khoa-hoc/<slug>` (ADR-0011), ở mọi trang. */
   function selectCourse(slug: string) {
     close()
-    if (onSelectCourse) onSelectCourse(slug)
-    else router.push(`/khoa-hoc?course=${encodeURIComponent(slug)}`)
+    router.push(coursePath(slug))
   }
 
   function ask(question: string) {

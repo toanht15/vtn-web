@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { Cohort, Course } from "@/lib/types"
-import { courseBySlug, courseDisplayTitle, currentCohort, formatCountdown, relatedCourses, defaultCategoryId, featuredCourse, registrationDeadline } from "@/lib/course-catalog"
+import { courseBySlug, courseDisplayTitle, coursePath, courseSchema, currentCohort, formatCountdown, relatedCourses, defaultCategoryId, featuredCourse, registrationDeadline } from "@/lib/course-catalog"
 
 function cohort(code: string, startDate: string, overrides: Partial<Cohort> = {}): Cohort {
   return { code, startDate, schedule: "", sessionCount: 14, ...overrides }
@@ -126,7 +126,7 @@ describe("defaultCategoryId — danh mục mở sẵn khi vào trang", () => {
   })
 })
 
-describe("courseBySlug — deep-link ?course=<slug>", () => {
+describe("courseBySlug — trang /khoa-hoc/<slug>", () => {
   const catalog = [
     course("van-thu-hcm", { categoryId: "van-thu", featured: true }),
     course("van-thu-hn", { categoryId: "van-thu" }),
@@ -169,5 +169,46 @@ describe("formatCountdown — \"Thời gian đăng ký còn lại\"", () => {
 
   it("hết giờ hoặc âm → 00:00:00", () => {
     expect(formatCountdown(-5 * second)).toBe("00:00:00")
+  })
+})
+
+describe("coursePath — trang riêng của khoá (ADR-0011)", () => {
+  it("trỏ tới /khoa-hoc/<slug>", () => {
+    expect(coursePath("nghiep-vu-su-pham-hcm")).toBe("/khoa-hoc/nghiep-vu-su-pham-hcm")
+  })
+})
+
+describe("courseSchema — JSON-LD schema.org Course", () => {
+  const siteUrl = "https://www.viettinhnguyen.vn"
+  const subject = course("van-thu-hcm", {
+    title: "Văn thư lưu trữ",
+    summary: "Khoá bồi dưỡng nghiệp vụ văn thư.",
+    image: "/course/van-thu.jpg",
+    certificate: "Chứng chỉ Văn thư lưu trữ",
+    cohorts: [cohort("K36", "2026-11-01"), cohort("K37", "2027-01-10"), cohort("K38", "2027-03-01")],
+  })
+
+  it("đủ trường Google cần: name, description, provider; ảnh và url tuyệt đối", () => {
+    expect(courseSchema(subject, { siteUrl, providerName: "Việt Tinh Nguyên", today: "2026-12-16" })).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: "Văn thư lưu trữ",
+      description: "Khoá bồi dưỡng nghiệp vụ văn thư.",
+      url: `${siteUrl}/khoa-hoc/van-thu-hcm`,
+      image: `${siteUrl}/course/van-thu.jpg`,
+      provider: { "@type": "Organization", name: "Việt Tinh Nguyên", url: siteUrl },
+      educationalCredentialAwarded: "Chứng chỉ Văn thư lưu trữ",
+      hasCourseInstance: [{ "@type": "CourseInstance", name: "Khóa 37", startDate: "2027-01-10", url: `${siteUrl}/khoa-hoc/van-thu-hcm` }],
+    })
+  })
+
+  it("khoá Ngừng tuyển hoặc chưa có đợt sắp khai giảng → không có hasCourseInstance", () => {
+    const context = { siteUrl, providerName: "Việt Tinh Nguyên", today: "2026-12-16" }
+    expect(courseSchema(subject, { ...context, stopped: true })).not.toHaveProperty("hasCourseInstance")
+    expect(courseSchema({ ...subject, cohorts: [] }, context)).not.toHaveProperty("hasCourseInstance")
+  })
+
+  it("summary trống → description lấy tên khoá (description là trường bắt buộc)", () => {
+    expect(courseSchema({ ...subject, summary: "" }, { siteUrl, providerName: "VTN", today: "2026-12-16" }).description).toBe("Văn thư lưu trữ")
   })
 })

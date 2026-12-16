@@ -3,7 +3,7 @@ import "server-only"
 import { unstable_cache } from "next/cache"
 
 import { recentClasses, publishedReviews, relatedJournal } from "@/lib/class-journal"
-import { featuredCourse, listedCategories } from "@/lib/course-catalog"
+import { featuredCourse, listedCategories, relatedCourses } from "@/lib/course-catalog"
 import { relatedPosts } from "@/lib/blog"
 import { homePosts } from "@/lib/news-tabs"
 import { CONTENT_REVALIDATE_SECONDS, CONTENT_TAGS, type ContentTag } from "@/lib/content-tags"
@@ -59,7 +59,7 @@ function cachedRead<T>(name: string, version: string, tag: ContentTag, read: (db
 }
 
 /** Khoá học, Đợt, Danh mục, Trường (chỉ khoá đang tuyển; `courseTitles` gồm mọi khoá). */
-export const getCatalog: () => Promise<CourseCatalog> = cachedRead("catalog", "v1", CONTENT_TAGS.courses, readCatalog)
+export const getCatalog: () => Promise<CourseCatalog> = cachedRead("catalog", "v2", CONTENT_TAGS.courses, readCatalog)
 /** Danh mục bài viết + Bài viết. */
 export const getBlog: () => Promise<BlogContent> = cachedRead("blog", "v1", CONTENT_TAGS.blog, readBlog)
 /** Nhật ký lớp học, Cảm nhận học viên, số liệu hồ sơ lớp. */
@@ -129,6 +129,32 @@ export async function getHomeContent() {
 export async function getCoursesPageContent() {
   const [{ categories, courses }, banners] = await Promise.all([getCatalog(), getBanners()])
   return { headbannerSlides: banners.headbannerSlides["khoa-hoc"], categories, courses }
+}
+
+/**
+ * Một khoá theo slug cho trang `/khoa-hoc/[slug]` (ADR-0011): khoá đang tuyển, hoặc khoá Ngừng tuyển
+ * (trang vẫn mở được, `stopped: true`). Slug lạ → `null` (trang 404).
+ */
+export async function getCourse(slug: string): Promise<{ course: Course; stopped: boolean } | null> {
+  const { courses, stoppedCourses } = await getCatalog()
+  const active = courses.find((course) => course.slug === slug)
+  if (active) return { course: active, stopped: false }
+  const stopped = stoppedCourses.find((course) => course.slug === slug)
+  return stopped ? { course: stopped, stopped: true } : null
+}
+
+/** Trang riêng của một khoá: khoá đầy đủ + slider "Khoá học liên quan" (chỉ khoá đang tuyển, chỉ cần thẻ). */
+export async function getCoursePageContent(slug: string) {
+  const [found, { courses }] = await Promise.all([getCourse(slug), getCatalog()])
+  if (!found) return null
+  const { course, stopped } = found
+  // Khoá Ngừng tuyển không nằm trong `courses`: thêm tạm vào để slider vẫn xếp khoá cùng danh mục lên đầu.
+  const related = relatedCourses(course.slug, stopped ? [course, ...courses] : courses)
+  return {
+    course,
+    stopped,
+    related: related.map(({ slug, title, image }) => ({ slug, title, image })),
+  }
 }
 
 /** Dữ liệu cho Trợ lý tư vấn AI (/api/chat) — chỉ khoá đang tuyển (ADR-0004: điểm đọc tri thức duy nhất). */
@@ -209,10 +235,16 @@ export async function getLegalDocument(slug: string): Promise<LegalDocument | nu
   return (await getLegalDocuments()).find((doc) => doc.slug === slug) ?? null
 }
 
-/** Mọi URL nội dung có route riêng, cho app/sitemap.ts. */
+/** Mọi URL nội dung có route riêng, cho app/sitemap.ts. Khoá Ngừng tuyển không vào sitemap (D18). */
 export async function getSitemapContent() {
-  const [{ blogPosts }, { classJournal }, legalDocuments] = await Promise.all([getBlog(), getClassJournal(), getLegalDocuments()])
+  const [{ courses }, { blogPosts }, { classJournal }, legalDocuments] = await Promise.all([
+    getCatalog(),
+    getBlog(),
+    getClassJournal(),
+    getLegalDocuments(),
+  ])
   return {
+    courses: courses.map((course) => ({ slug: course.slug })),
     posts: blogPosts.map((post) => ({ slug: post.slug, lastModified: post.publishedAt })),
     journal: classJournal.map((entry) => ({ slug: entry.slug, lastModified: entry.date })),
     legal: legalDocuments.map((doc) => ({ slug: doc.slug, lastModified: doc.updatedAt })),

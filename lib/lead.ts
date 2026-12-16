@@ -91,13 +91,20 @@ const PAGE_NAMES: Record<string, string> = {
   "/lop-hoc-thuc-te": "Lớp học thực tế",
 }
 
+/** Trang con có slug: bài viết, nhật ký lớp học, trang riêng của khoá (ADR-0011). */
+const NESTED_PAGE_NAMES: Record<string, string> = {
+  blog: "Bài viết",
+  "lop-hoc-thuc-te": "Lớp học thực tế",
+  "khoa-hoc": "Khoá học",
+}
+
 /** Nguồn của Lead: "trang · vị trí nút · bài" (CONTEXT.md → Lead). */
 export function leadSource(pathname: string, position: string, item?: string): string {
   let page = PAGE_NAMES[pathname]
   let detail = item
-  const nested = /^\/(blog|lop-hoc-thuc-te)\/([^/]+)/.exec(pathname)
+  const nested = /^\/(blog|lop-hoc-thuc-te|khoa-hoc)\/([^/]+)/.exec(pathname)
   if (!page && nested) {
-    page = nested[1] === "blog" ? "Bài viết" : "Lớp học thực tế"
+    page = NESTED_PAGE_NAMES[nested[1]]
     detail = detail ?? nested[2]
   }
   return [page ?? pathname, position, detail].filter(Boolean).join(" · ")

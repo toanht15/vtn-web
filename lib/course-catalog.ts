@@ -57,6 +57,36 @@ export function defaultCategoryId(
   return withDeadline[0]?.id ?? categories[0]?.id ?? ""
 }
 
+/** Trang riêng của một Course (ADR-0011): `/khoa-hoc/<slug>`. Mọi link tới khoá đi qua hàm này. */
+export function coursePath(slug: string): string {
+  return `/khoa-hoc/${encodeURIComponent(slug)}`
+}
+
+/**
+ * JSON-LD schema.org `Course` cho trang `/khoa-hoc/<slug>` (ADR-0011). Khoá đang tuyển có Đợt đang tuyển
+ * thì kèm `hasCourseInstance` (ngày khai giảng dự kiến); khoá Ngừng tuyển thì không có đợt nào.
+ */
+export function courseSchema(
+  course: Pick<Course, "slug" | "title" | "summary" | "image" | "certificate" | "cohorts">,
+  context: { siteUrl: string; providerName: string; today: string; stopped?: boolean },
+) {
+  const url = `${context.siteUrl}${coursePath(course.slug)}`
+  const cohort = context.stopped ? null : currentCohort(course, context.today)
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    description: course.summary || course.title,
+    url,
+    ...(course.image ? { image: course.image.startsWith("/") ? `${context.siteUrl}${course.image}` : course.image } : {}),
+    provider: { "@type": "Organization", name: context.providerName, url: context.siteUrl },
+    ...(course.certificate ? { educationalCredentialAwarded: course.certificate } : {}),
+    ...(cohort
+      ? { hasCourseInstance: [{ "@type": "CourseInstance", name: cohortLabel(cohort.code), startDate: cohort.startDate, url }] }
+      : {}),
+  }
+}
+
 /** Khoá theo slug — định danh duy nhất của Course (ADR-0006). Không có → null. */
 export function courseBySlug(slug: string, courses: Course[]): Course | null {
   if (!slug) return null

@@ -20,6 +20,8 @@ const isCI = Boolean(process.env.CI)
 
 export default defineConfig({
   testDir: "./e2e",
+  // Chuyển một khoá sang Ngừng tuyển cho test trang khoá (e2e/stopped-course.ts), trả lại khi xong.
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
@@ -56,7 +58,9 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm start --hostname 127.0.0.1 --port ${PORT}`,
-    url: baseURL,
+    // Chờ /api/health (chỉ `select 1`), không chờ một trang: trang đọc nội dung sẽ nạp Data Cache trước khi
+    // e2e/global-setup.ts kịp đổi DB.
+    url: `${baseURL}/api/health`,
     // Luôn tự bật server (không dùng lại server đang chạy trên cổng này): chắc chắn đúng bản build
     // vừa tạo và env khoá rỗng ở dưới. Cổng bận → Playwright báo lỗi thay vì test nhầm server.
     reuseExistingServer: false,

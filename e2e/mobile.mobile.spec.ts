@@ -1,4 +1,4 @@
-import { courseBySlug } from "@/lib/course-catalog"
+import { courseBySlug, coursePath } from "@/lib/course-catalog"
 import { courses } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
@@ -21,14 +21,15 @@ test("khung 375px: menu ngăn kéo dẫn tới trang Khoá học", async ({ page
   await expect(menu).toHaveCount(0)
 })
 
-test("khung 375px: trên /khoa-hoc chọn khoá trong Ô tìm kiếm → hiện khoá ngay tại trang", async ({ page }) => {
+test("khung 375px: trên /khoa-hoc chọn khoá trong Ô tìm kiếm → mở trang riêng của khoá", async ({ page }) => {
   await page.goto("/khoa-hoc")
 
   await siteSearch(page).fill("sư phạm")
   await page.getByRole("option", { name: course.title }).click()
 
-  await expect(page.getByRole("heading", { level: 2, name: course.title })).toBeInViewport()
-  await expect(page).toHaveURL("/khoa-hoc")
+  await expect(page).toHaveURL(coursePath(course.slug))
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(course.title)
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport()
 })
 
 test("khung 375px: gửi Popup Nhận tư vấn ngay → thấy màn đã gửi", async ({ page }) => {

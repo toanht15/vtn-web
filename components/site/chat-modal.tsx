@@ -11,6 +11,7 @@ import { Markdown } from "@/components/site/markdown"
 import { useTurnstile } from "@/components/site/turnstile"
 import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 import { useSearchIndex } from "@/components/site/search-index"
+import { coursePath } from "@/lib/course-catalog"
 import { searchSite } from "@/lib/site-search"
 import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 
@@ -288,7 +289,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               Đừng nhập số điện thoại hay thông tin cá nhân vào khung chat — để được tư vấn viên gọi lại, hãy dùng{" "}
               <button
                 type="button"
-                className="font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
+                className="tap-target font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
                 onClick={() => openConsultForm({ position: "Trợ lý AI" })}
               >
                 form Nhận tư vấn
@@ -314,7 +315,7 @@ function BotActions({ question, onConsult }: { question: string; onConsult: (cou
       {suggestions.map((course) => (
         <Link
           key={course.slug}
-          href={`/khoa-hoc?course=${course.slug}`}
+          href={coursePath(course.slug)}
           className="rounded-full border border-vtn-primary/30 px-3 py-1.5 text-[14px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white"
         >
           {course.title}

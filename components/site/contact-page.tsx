@@ -76,7 +76,7 @@ export function ContactPage({ headbannerSlides, faqs }: ContactPageProps) {
                 Lưu ý: Nộp hồ sơ trực tiếp vui lòng đến Trụ sở chính, không nhận hồ sơ trực tiếp tại địa chỉ này.
               </small>
               <p className="mt-10">
-                <strong>Hotline:</strong> <a href="tel:0382602840">038.260.2840</a> (Phòng Đào tạo)
+                <strong>Hotline:</strong> <a href="tel:0382602840" className="tap-inline">038.260.2840</a> (Phòng Đào tạo)
               </p>
             </div>
           </div>
