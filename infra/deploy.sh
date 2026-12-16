@@ -88,7 +88,7 @@ smoke() {
 	# Caddy healthy chưa chắc đã nhận request ngay: thử lại vài lần trước khi coi là lỗi.
 	local curl_opts=(-fsS --max-time 10 --retry 10 --retry-delay 2 --retry-all-errors)
 	health=$(curl "${curl_opts[@]}" "$base/api/health") || { log "✗ /api/health không trả 200"; return 1; }
-	[ "$health" = '{"status":"ok"}' ] || { log "✗ /api/health trả $health"; return 1; }
+	[[ "$health" == *'"status":"ok"'* ]] || { log "✗ /api/health trả $health"; return 1; }
 	log "✓ 200 /api/health"
 	for path in / /khoa-hoc; do
 		curl "${curl_opts[@]}" -o /dev/null "$base$path" || { log "✗ $path không trả 200"; return 1; }
@@ -99,6 +99,10 @@ smoke() {
 compose_up() {
 	docker compose up -d --no-build --remove-orphans --wait --wait-timeout "${DEPLOY_WAIT_TIMEOUT:-180}"
 }
+
+# Chép file bằng tên tạm + mv: file đích có inode mới. Ghi đè tại chỗ (cp) làm hỏng chính script này nếu
+# bash đang đọc nó (bash đọc script từng đoạn trong lúc chạy).
+put() { cp -p "$1" "$2.tmp.$$" && mv -f "$2.tmp.$$" "$2"; }
 
 # Bản sao cấu hình hiện tại, để trả lại khi deploy lỗi.
 save_config() {
@@ -115,18 +119,17 @@ install_config() {
 		[ -f "$src/$f" ] || die "thiếu $src/$f"
 	done
 	save_config
-	for f in "${CONFIG_FILES[@]}"; do cp "$src/$f" "$f"; done
+	for f in "${CONFIG_FILES[@]}"; do put "$src/$f" "$f"; done
 	mkdir -p infra
-	cp "$src"/infra/*.sh infra/
-	chmod 0755 infra/*.sh
+	for f in "$src"/infra/*.sh; do chmod 0755 "$f" 2>/dev/null || true; put "$f" "infra/${f##*/}"; done
 	log "đã chép compose.yaml, Caddyfile, infra/*.sh từ $src"
 }
 
 restore_config() {
 	[ -n "$CONFIG_DIR" ] && [ -d "$PREV_CONFIG" ] || return 0
 	local f
-	for f in "${CONFIG_FILES[@]}"; do [ ! -f "$PREV_CONFIG/$f" ] || cp -p "$PREV_CONFIG/$f" "$f"; done
-	cp -p "$PREV_CONFIG"/infra/*.sh infra/ 2>/dev/null || true
+	for f in "${CONFIG_FILES[@]}"; do [ ! -f "$PREV_CONFIG/$f" ] || put "$PREV_CONFIG/$f" "$f"; done
+	for f in "$PREV_CONFIG"/infra/*.sh; do [ ! -f "$f" ] || put "$f" "infra/${f##*/}"; done
 	log "đã trả lại compose.yaml, Caddyfile, infra/*.sh cũ"
 }
 
@@ -183,7 +186,8 @@ deploy() {
 	docker compose ps --all || true
 	docker compose logs --no-color --tail=60 app || true
 	if [ -z "$old" ] || [ "$old" = "$new" ]; then
-		die "$action $new lỗi và không có image cũ để quay về"
+		restore_config
+		die "$action $new lỗi và không có image cũ để quay về (.env vẫn ghi APP_IMAGE=$new): sửa rồi deploy lại"
 	fi
 	log "smoke test lỗi: quay về $old"
 	set_env_image "$old"

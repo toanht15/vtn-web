@@ -202,6 +202,9 @@ docker images ghcr.io/toanht15/vtn-web    # image còn trên máy (không cần 
 
 Gọi `--rollback` lần nữa là quay lại bản vừa bỏ (hai image cuối đổi chỗ cho nhau).
 
+Chỉ quay về được image build từ #134 trở đi (có `db/migrate.mjs` cho service `migrate`). Mọi image trên
+GHCR đều thoả, vì việc đẩy lên GHCR bắt đầu cùng lúc với #134.
+
 Rollback **chỉ đổi code**, không đổi DB. Migration phải viết kiểu "mở rộng trước, thu hẹp sau" (plan §10)
 để image cũ vẫn chạy trên schema mới. Nếu bản lỗi đã làm hỏng dữ liệu: khôi phục DB ([§5](#5-backup-và-khôi-phục))
 về bản backup trước lần deploy đó.
