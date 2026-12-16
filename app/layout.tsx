@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Roboto } from "next/font/google"
+import localFont from "next/font/local"
 
 import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
@@ -9,10 +9,18 @@ import { getSearchIndex } from "@/lib/search-index"
 import { siteUrl } from "@/lib/site-data"
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo"
 
-// Font theo Dev Handoff v1.0: Roboto — Black (900) cho heading, Regular (400) cho body.
-const roboto = Roboto({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "700", "900"],
+// Font theo Dev Handoff v1.0: Roboto — Black (900) cho heading, Bold (700) cho tiêu đề dài, Regular (400) cho body.
+// File nằm trong repo (app/fonts/README.md: nguồn, giấy phép OFL) để build không phải tải từ Google Fonts.
+// Một file variable (subset latin + latin-ext + vietnamese) khai báo ở đúng 4 weight như trước đây với
+// next/font/google: 600 vẫn hiển thị như 700, 800 như 900 — giao diện không đổi.
+// (next/font chỉ nhận literal nên không gom bằng .map được.)
+const roboto = localFont({
+  src: [
+    { path: "./fonts/Roboto-latin-vietnamese.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Roboto-latin-vietnamese.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Roboto-latin-vietnamese.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Roboto-latin-vietnamese.woff2", weight: "900", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-roboto",
 })
