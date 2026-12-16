@@ -67,5 +67,5 @@ trong E2E, nên server không bao giờ gọi siteverify thật; nhánh server �
    `docker compose up -d app`.
 3. Thử: mở popup "Nhận tư vấn ngay", gửi một Lead thử → xuất hiện trong Sheet; DevTools → request `/api/lead` có
    trường `turnstileToken`. Mở Trợ lý, hỏi hai câu: chỉ câu đầu có token, response câu đầu có `Set-Cookie: vtn_chat_pass`.
-4. Cập nhật Chính sách bảo mật (`lib/data/legal.ts`, ghi chú CẦN CẬP NHẬT #131): thêm Cloudflare như bên xử lý dữ
-   liệu kỹ thuật chống spam — nội dung do VTN/pháp chế duyệt.
+4. Chính sách bảo mật (`lib/data/legal.ts`) đã nêu Cloudflare Turnstile và cookie `vtn_chat_pass` (#173) — đổi cách
+   dùng thì sửa cùng lúc.
