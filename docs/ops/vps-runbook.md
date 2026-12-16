@@ -7,11 +7,12 @@ plan §9–§10). Mục tiêu: mất máy staging thì dựng lại được tro
 | | |
 |---|---|
 | Script dựng máy | [`infra/bootstrap.sh`](../../infra/bootstrap.sh), chạy lại bao nhiêu lần cũng được |
+| Deploy / rollback | [`infra/deploy.sh`](../../infra/deploy.sh): CI gọi khi merge `main` ([§8](#8-deploy-tự-động-từ-github-actions)), tay cũng dùng được |
 | Backup / khôi phục DB | [`infra/backup-db.sh`](../../infra/backup-db.sh), [`infra/restore-db.sh`](../../infra/restore-db.sh) |
 | Thư mục app trên máy | `/opt/vtn-web`: `compose.yaml`, `Caddyfile`, `.env` (secret, quyền 600), `infra/*.sh`, `deploy-history.log` |
 | Bản backup trên máy | `/var/backups/vtn-web/vtn-web-<UTC>.dump` (giữ 7 ngày) |
 | User | `deploy`: đăng nhập bằng khoá SSH, nhóm `docker` + `sudo` không mật khẩu. Root và mật khẩu bị tắt |
-| Container | `vtn-web-app-1`, `vtn-web-db-1`, `vtn-web-caddy-1` (compose project `vtn-web`) |
+| Container | `vtn-web-app-1`, `vtn-web-db-1`, `vtn-web-caddy-1`, `vtn-web-migrate-1` (chạy migration rồi thoát) (compose project `vtn-web`) |
 
 Các lệnh dưới chạy trên máy với user `deploy`, trong `/opt/vtn-web`, trừ khi ghi khác.
 
@@ -81,15 +82,18 @@ nano .env          # tạo từ .env.example lần đầu; POSTGRES_PASSWORD đ�
 Điền các secret (danh sách đầy đủ: plan §9 và `.env.example`), thêm:
 
 ```
-APP_IMAGE=ghcr.io/toanht15/vtn-web:<tag>
+APP_ENV=staging                           # production: APP_ENV=production. staging → noindex + robots chặn toàn bộ
+APP_IMAGE=ghcr.io/toanht15/vtn-web:<tag>  # deploy.sh tự ghi; lần đầu để trống cũng được
 BACKUP_R2_BUCKET=vtn-web-staging          # production: vtn-web-prod
 R2_ACCOUNT_ID=...
 R2_ACCESS_KEY_ID=...
 R2_SECRET_ACCESS_KEY=...
 ```
 
-Đăng nhập GHCR một lần (image private). Token: GitHub → Settings → Developer settings → Personal access
-token (classic), chỉ quyền `read:packages`. Docker lưu token trong `~/.docker/config.json` của `deploy`.
+Đăng nhập GHCR (image private) **chỉ cần cho deploy tay** kéo một image chưa có trên máy: deploy tự động
+truyền `GITHUB_TOKEN` của job sang và xoá ngay khi xong ([§8](#8-deploy-tự-động-từ-github-actions)).
+Token: GitHub → Settings → Developer settings → Personal access token (classic), chỉ quyền
+`read:packages`. Docker lưu token trong `~/.docker/config.json` của `deploy`.
 
 ```bash
 docker login ghcr.io -u <github-user> --password-stdin   # dán token, Enter, Ctrl-D
@@ -114,48 +118,39 @@ domain.
 
 ## 2. Deploy tay
 
-Bình thường deploy tự động khi merge `main` (issue #134). Làm tay khi CI hỏng hoặc cần deploy gấp.
+Bình thường deploy tự động khi merge `main` ([§8](#8-deploy-tự-động-từ-github-actions)). Làm tay khi CI
+hỏng hoặc cần deploy gấp. Mọi image trên GHCR có tag là commit SHA (`ghcr.io/toanht15/vtn-web:<sha>`),
+cộng tag `staging` trỏ vào bản mới nhất của `main`.
 
 ```bash
 ssh deploy@<IP>
 cd /opt/vtn-web
-
-NEW=ghcr.io/toanht15/vtn-web:<tag>
-
-# 1. Ghi lại image đang chạy để rollback
-echo "$(date -Is) $(grep '^APP_IMAGE=' .env)" >> deploy-history.log
-
-# 2. Kéo image mới trước, chưa đụng container đang chạy lẫn .env (pull lỗi thì dừng ở đây)
-APP_IMAGE=$NEW docker compose pull app
-
-# 3. Ghi image mới vào .env (thêm dòng nếu chưa có) rồi kiểm tra
-grep -q '^#\? \?APP_IMAGE=' .env || echo 'APP_IMAGE=' >> .env
-sed -i "s|^#\? \?APP_IMAGE=.*|APP_IMAGE=$NEW|" .env
-grep '^APP_IMAGE=' .env
-
-# 4. (Khi đã có migration DB, #127) chạy migration ở đây, trước khi khởi động app mới.
-#    Production: backup trước khi migrate: infra/backup-db.sh
-
-# 5. Khởi động lại, đợi healthcheck của app và Caddy
-docker compose up -d --no-build --wait --wait-timeout 180
-
-# 6. Smoke test
-curl -fsS http://localhost/api/health && curl -fsSo /dev/null -w '%{http_code} /\n' http://localhost/ \
-  && curl -fsSo /dev/null -w '%{http_code} /khoa-hoc\n' http://localhost/khoa-hoc
+infra/deploy.sh ghcr.io/toanht15/vtn-web:<sha>
 ```
 
-`--no-build` bắt buộc: `compose.yaml` có khối `build` cho máy dev, trên VPS không có mã nguồn để build.
+[`infra/deploy.sh`](../../infra/deploy.sh) làm lần lượt (`--help` để xem đủ):
 
-Đổi `compose.yaml` hoặc `Caddyfile` (đã merge trên repo): chép bản mới lên rồi `up` lại.
+1. kéo image (bỏ qua nếu đã có trên máy; cần `docker login ghcr.io`, §1.3);
+2. backup DB nếu `--backup` hoặc `.env` có `APP_ENV=production`;
+3. chạy migration của image **mới** (`docker compose run --rm migrate`);
+4. ghi `APP_IMAGE` vào `.env`, `docker compose up -d --no-build --wait`;
+5. smoke test qua Caddy: `/api/health`, `/`, `/khoa-hoc`;
+6. ghi một dòng vào `deploy-history.log`.
+
+Lỗi ở bước 1–3: dừng, app đang chạy không bị đụng tới. Lỗi ở bước 4–5: **tự quay về image cũ**, chạy lại
+smoke test, rồi báo lỗi. Migration không bị hoàn tác (xem [§4](#4-rollback)).
+
+`compose.yaml`, `Caddyfile` hoặc `infra/*.sh` đổi trên repo: chép bản mới vào một thư mục trên máy rồi
+truyền `--config`. Script chép chúng vào `/opt/vtn-web` và trả lại bản cũ nếu deploy lỗi.
 
 ```bash
-# trên máy dev
-scp compose.yaml Caddyfile deploy@<IP>:/opt/vtn-web/
-# trên VPS
-docker compose up -d --no-build --wait
+# trên máy dev, ở thư mục gốc repo (đúng commit muốn deploy)
+tar -czf - compose.yaml Caddyfile infra/*.sh | ssh deploy@<IP> 'rm -rf /opt/vtn-web/.incoming && mkdir -p /opt/vtn-web/.incoming && tar -xzf - -C /opt/vtn-web/.incoming'
+ssh deploy@<IP> /opt/vtn-web/.incoming/infra/deploy.sh --app-dir /opt/vtn-web --config /opt/vtn-web/.incoming ghcr.io/toanht15/vtn-web:<sha>
 ```
 
-(Chạy lại `bootstrap.sh` với bản repo mới cũng chép hai file này, cộng các script trong `infra/`.)
+`--no-build` (trong script) bắt buộc: `compose.yaml` có khối `build` cho máy dev, trên VPS không có mã
+nguồn để build. Chỉ kiểm tra site: `infra/deploy.sh --smoke`.
 
 ---
 
@@ -190,26 +185,29 @@ còn rollback).
 
 ## 4. Rollback
 
-Quay về image trước đó: cùng các lệnh deploy, với tag cũ.
+**Một lệnh**, quay về image chạy tốt ngay trước image hiện tại (đọc từ `deploy-history.log`):
+
+```bash
+ssh deploy@<IP> /opt/vtn-web/infra/deploy.sh --rollback
+```
+
+Về một image cụ thể: `infra/deploy.sh ghcr.io/toanht15/vtn-web:<sha-cũ>`. Cả hai đều chạy smoke test và
+tự quay lại nếu bản đích cũng lỗi.
 
 ```bash
 cd /opt/vtn-web
-tail -n 5 deploy-history.log              # các image đã chạy, mới nhất ở cuối
+tail -n 10 deploy-history.log             # <thời điểm> <deploy|rollback|auto-rollback> <ok|failed> <image>
 docker images ghcr.io/toanht15/vtn-web    # image còn trên máy (không cần kéo lại)
-
-OLD=ghcr.io/toanht15/vtn-web:<tag-cũ>
-echo "$(date -Is) $(grep '^APP_IMAGE=' .env) (rollback)" >> deploy-history.log
-APP_IMAGE=$OLD docker compose pull app    # bỏ qua nếu image còn trên máy
-sed -i "s|^#\? \?APP_IMAGE=.*|APP_IMAGE=$OLD|" .env
-docker compose up -d --no-build --wait --wait-timeout 180
-curl -fsS http://localhost/api/health
 ```
+
+Gọi `--rollback` lần nữa là quay lại bản vừa bỏ (hai image cuối đổi chỗ cho nhau).
 
 Rollback **chỉ đổi code**, không đổi DB. Migration phải viết kiểu "mở rộng trước, thu hẹp sau" (plan §10)
 để image cũ vẫn chạy trên schema mới. Nếu bản lỗi đã làm hỏng dữ liệu: khôi phục DB ([§5](#5-backup-và-khôi-phục))
 về bản backup trước lần deploy đó.
 
-Rollback file compose/Caddy: chép bản ở commit cũ (`git show <commit>:compose.yaml`) lên rồi `up` lại.
+Rollback file compose/Caddy: lấy bản ở commit cũ (`git archive <commit> compose.yaml Caddyfile infra`) rồi
+deploy với `--config` như §2.
 
 ---
 
@@ -301,9 +299,81 @@ của image Oracle (bản gốc: `/etc/iptables/rules.v4.vtn-orig`), thư mục 
 tuỳ chọn cloudflared.
 
 Không làm (phải làm tay): tạo máy, firewall/security list của nhà cung cấp, DNS và cài đặt Cloudflare
-(Access, SSL mode, Tunnel hostname), điền `.env`, đăng nhập GHCR, lifecycle rule R2, deploy.
+(Access, SSL mode, Tunnel hostname), điền `.env`, lifecycle rule R2, secret cho deploy tự động (§8).
 
 Đã thử: [`infra/test/run.sh`](../../infra/test/run.sh) dựng một container Ubuntu 24.04 có systemd đóng vai
-máy trống, chạy script hai lần, kiểm SSH, firewall (cả cổng Docker publish), backup/khôi phục, và tuỳ chọn
-deploy một image app. Workflow `Infra` chạy nó trên mỗi PR đụng `infra/`. Container không thay được máy
+máy trống, chạy script hai lần, kiểm SSH, firewall (cả cổng Docker publish), backup/khôi phục, và với
+`--app-image` thì thử `infra/deploy.sh`: deploy lần đầu kèm `--config`, migration đã chạy, noindex khi
+`APP_ENV=staging`, bản smoke lỗi tự quay về, bản migration lỗi không đụng app đang chạy, `--rollback`. Workflow `Infra` chạy nó trên mỗi PR đụng `infra/`. Container không thay được máy
 thật ở các điểm: không reboot, không có firewall của nhà cung cấp, không có luật iptables của image Oracle.
+
+---
+
+## 8. Deploy tự động từ GitHub Actions
+
+Workflow [`Docker`](../../.github/workflows/docker.yml) (issue #134, plan §10). Mỗi lần merge vào `main`:
+
+1. job `image` build và chạy thử image amd64 + arm64 (như trên PR);
+2. job `publish` đẩy image đa kiến trúc lên GHCR: `ghcr.io/toanht15/vtn-web:<sha>` và `:staging`. Dùng
+   `GITHUB_TOKEN` (`packages: write`), không cần secret nào. Lần đẩy đầu tạo package **private** gắn với repo;
+3. job `deploy-staging` SSH vào máy staging, chép `compose.yaml`, `Caddyfile`, `infra/*.sh` của commit đó
+   vào `/opt/vtn-web/.incoming`, rồi chạy `infra/deploy.sh --config … --ghcr-login … <image>:<sha>`
+   (§2). `GITHUB_TOKEN` của job đi qua stdin vào một `DOCKER_CONFIG` tạm và bị xoá ngay khi xong.
+   Smoke test lỗi → job đỏ, máy đã tự quay về image cũ.
+
+**Chưa đặt secret `STAGING_SSH_HOST` thì job `deploy-staging` bỏ qua và vẫn xanh**, kèm thông báo "Bỏ qua
+deploy staging" trong tóm tắt của lượt chạy. Đặt host mà thiếu secret khác thì job đỏ. Chạy lại tay:
+Actions → Docker → Run workflow (nhánh `main`).
+
+### 8.1 Secret và biến cần đặt
+
+GitHub → repo → Settings → Secrets and variables → Actions.
+
+| Loại | Tên | Giá trị | Bắt buộc |
+|---|---|---|---|
+| Secret | `STAGING_SSH_HOST` | IP hoặc hostname SSH của máy staging (không phải `staging.<domain>` sau Cloudflare proxy) | Có: bật deploy |
+| Secret | `STAGING_SSH_KEY` | Khoá **riêng** ed25519 dành riêng cho CI (cả khối `-----BEGIN … END-----`) | Có |
+| Secret | `STAGING_SSH_KNOWN_HOSTS` | Dòng khoá host của máy, đã đối chiếu (xem dưới) | Có |
+| Biến | `STAGING_SSH_USER` | User SSH, mặc định `deploy` | Không |
+| Biến | `STAGING_SSH_PORT` | Cổng SSH, mặc định `22` | Không |
+| Biến | `NEXT_PUBLIC_SENTRY_DSN` | DSN Sentry nhúng vào image lúc build (đã có từ #132) | Không |
+
+`GITHUB_TOKEN` có sẵn, không phải đặt. Nếu tổ chức đặt quyền mặc định của workflow là chỉ đọc, các job đã tự
+khai báo `packages: write`/`read` nên vẫn chạy.
+
+### 8.2 Các bước người làm (một lần)
+
+1. Dựng máy staging theo §1, `.env` có `APP_ENV=staging`.
+2. Tạo khoá cho CI (trên máy dev), nạp khoá công khai vào máy, khoá riêng vào secret:
+
+   ```bash
+   ssh-keygen -t ed25519 -N '' -C github-actions-staging -f vtn-staging-ci
+   ssh deploy@<IP> 'cat >> ~/.ssh/authorized_keys' < vtn-staging-ci.pub
+   gh secret set STAGING_SSH_KEY < vtn-staging-ci && rm vtn-staging-ci   # giữ .pub để thu hồi sau
+   ```
+
+3. Lấy khoá host và **đối chiếu** với vân tay in trên máy (console của Oracle/VPS, hoặc
+   `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` chạy trên máy), rồi lưu:
+
+   ```bash
+   ssh-keyscan -t ed25519 <IP> > known_hosts.staging && ssh-keygen -lf known_hosts.staging
+   gh secret set STAGING_SSH_KNOWN_HOSTS < known_hosts.staging
+   ```
+
+4. Đặt `gh secret set STAGING_SSH_HOST --body <IP>` (cuối cùng: secret này bật deploy).
+5. Actions → Docker → Run workflow trên `main`, xem job `deploy-staging` xanh, `ssh deploy@<IP> tail -n 3
+   /opt/vtn-web/deploy-history.log`.
+6. Cloudflare: DNS `staging.<domain>` → máy; Access app cho `staging.<domain>` chỉ cho email trong danh sách
+   O3; mở `https://staging.<domain>` khi chưa đăng nhập phải ra trang Access. Kiểm noindex sau khi đăng
+   nhập: `/robots.txt` là `Disallow: /`, và response của trang có header `x-robots-tag: noindex, nofollow`
+   (DevTools → Network). Trên máy: `curl -sI http://127.0.0.1/ | grep -i x-robots-tag`.
+7. Staging ổn định: tắt bản demo Vercel (`vtn-ui-demo-site`, plan §10.5).
+
+Thu hồi quyền deploy của CI: xoá dòng `github-actions-staging` trong `/home/deploy/.ssh/authorized_keys`, hoặc
+xoá secret `STAGING_SSH_HOST` (job tự bỏ qua).
+
+### 8.3 Production
+
+Chưa làm (tag `v*` → job production có environment protection, plan §10.3). Khi làm: dùng lại
+`infra/deploy.sh` (tự backup khi `APP_ENV=production`), secret riêng `PROD_SSH_*` trong environment
+`production` có người duyệt.

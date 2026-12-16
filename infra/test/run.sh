@@ -5,7 +5,7 @@
 # có kernel riêng, không reboot, không có firewall của nhà cung cấp) nhưng chạy đúng từng bước.
 #
 #   infra/test/run.sh                       # bootstrap 2 lần + kiểm SSH, firewall, backup/restore
-#   infra/test/run.sh --app-image vtn-web:local   # thêm: deploy tay image app đã build sẵn
+#   infra/test/run.sh --app-image vtn-web:local   # thêm: infra/deploy.sh (deploy, tự quay về, rollback)
 #   KEEP=1 infra/test/run.sh                # giữ container lại để vào xem: docker exec -it vtn-vps-test bash
 #
 # Cần Docker trên máy chạy test. Kiến trúc container = kiến trúc máy (Mac M-series → arm64,
@@ -38,6 +38,11 @@ vm() { docker exec "$NAME" "$@"; }
 vm_deploy() { docker exec -u deploy -w /opt/vtn-web "$NAME" "$@"; }
 
 cleanup() {
+	local rc=$?
+	if [ "$rc" -ne 0 ] && [ -s "$WORK/deploy.log" ]; then
+		echo "--- cuối deploy.log ---" >&2
+		tail -60 "$WORK/deploy.log" >&2
+	fi
 	rm -rf "$WORK"
 	docker rm -f fwclient >/dev/null 2>&1 || true
 	if [ -z "${KEEP:-}" ]; then docker rm -f "$NAME" >/dev/null 2>&1 || true; fi
@@ -159,17 +164,67 @@ check "đã tự backup trước khi khôi phục" test "$(vm bash -c 'ls /var/b
 check "vtn-web-backup.service (đơn vị timer gọi) chạy được" vm systemctl start vtn-web-backup.service
 
 if [ -n "$APP_IMAGE" ]; then
-	step "Deploy tay image $APP_IMAGE"
-	docker save "$APP_IMAGE" | docker exec -i "$NAME" docker load >/dev/null
-	vm_deploy sed -i -E "s|^#? ?APP_IMAGE=.*|APP_IMAGE=$APP_IMAGE|" .env
-	if ! vm_deploy docker compose up -d --no-build --wait --wait-timeout 180 >/dev/null 2>&1; then
-		vm_deploy docker compose logs --no-color | tail -40
-		fail "compose up"
-	fi
+	step "Deploy bằng infra/deploy.sh (image $APP_IMAGE)"
+	# Bốn image dựng từ image app: hai bản tốt (A, B), một bản smoke lỗi (health 200 nhưng trang 500),
+	# một bản migration lỗi. Nạp sẵn vào máy, nên deploy.sh không kéo từ registry.
+	docker tag "$APP_IMAGE" vtn-web:test-a
+	# B khác A một nhãn, để là image khác thật (compose tạo lại container khi đổi image).
+	printf 'FROM %s\nLABEL vtn.test=b\n' "$APP_IMAGE" | docker build -q -t vtn-web:test-b - >/dev/null
+	mkdir -p "$WORK/bad-smoke" "$WORK/bad-migrate"
+	cat >"$WORK/bad-smoke/server.js" <<-'JS'
+		require("http").createServer((req, res) => {
+		  if (req.url === "/api/health") return res.end('{"status":"ok"}')
+		  res.statusCode = 500
+		  res.end()
+		}).listen(3000, "0.0.0.0")
+	JS
+	printf 'FROM %s\nCOPY server.js /app/server.js\n' "$APP_IMAGE" >"$WORK/bad-smoke/Dockerfile"
+	docker build -q -t vtn-web:test-bad-smoke "$WORK/bad-smoke" >/dev/null
+	printf 'FROM %s\nUSER root\nRUN echo "process.exit(1)" > db/migrate.mjs\nUSER node\n' "$APP_IMAGE" >"$WORK/bad-migrate/Dockerfile"
+	docker build -q -t vtn-web:test-bad-migrate "$WORK/bad-migrate" >/dev/null
+	docker save vtn-web:test-a vtn-web:test-b vtn-web:test-bad-smoke vtn-web:test-bad-migrate |
+		docker exec -i "$NAME" docker load >/dev/null
+
+	# Như job CI: bản repo mới nằm ở thư mục khác, script của bản mới chạy với --config.
+	deploy_sh() { vm_deploy /tmp/vtn-web/infra/deploy.sh --app-dir /opt/vtn-web --config /tmp/vtn-web "$@" >>"$WORK/deploy.log" 2>&1; }
+	env_image() { vm_deploy sh -c "grep '^APP_IMAGE=' .env | cut -d= -f2-"; }
+	running_image() { vm_deploy docker inspect -f '{{.Config.Image}}' vtn-web-app-1; }
+
+	vm_deploy sh -c 'echo APP_ENV=staging >> .env'
+	check "deploy A (lần đầu, kèm --config)" deploy_sh vtn-web:test-a
+	check "APP_IMAGE trong .env = A" test "$(env_image)" = vtn-web:test-a
+	check "app chạy image A" test "$(running_image)" = vtn-web:test-a
 	check "/api/health qua Caddy" test "$(vm curl -fsS http://127.0.0.1/api/health)" = '{"status":"ok"}'
 	for path in / /khoa-hoc; do
 		check "200 $path" vm curl -fsS -o /dev/null "http://127.0.0.1$path"
 	done
+	check "deploy.sh đã được chép vào /opt/vtn-web/infra" vm test -x /opt/vtn-web/infra/deploy.sh
+	check "migration đã chạy (2 bản ghi trong drizzle.__drizzle_migrations)" \
+		test "$(psql 'select count(*) from drizzle.__drizzle_migrations')" = 2
+	check "APP_ENV=staging: header X-Robots-Tag noindex" \
+		vm sh -c "curl -fsSI http://127.0.0.1/ | grep -qi '^x-robots-tag: noindex, nofollow'"
+	check "APP_ENV=staging: robots.txt chặn toàn bộ" has '^Disallow: /$' "$(vm curl -fsS http://127.0.0.1/robots.txt)"
+
+	check "deploy B" deploy_sh vtn-web:test-b
+	check "app chạy image B" test "$(running_image)" = vtn-web:test-b
+
+	refute "deploy bản smoke lỗi → deploy.sh báo lỗi" deploy_sh vtn-web:test-bad-smoke
+	check "tự quay về B (.env)" test "$(env_image)" = vtn-web:test-b
+	check "tự quay về B (container)" test "$(running_image)" = vtn-web:test-b
+	check "sau khi quay về: 200 /khoa-hoc" vm curl -fsS -o /dev/null http://127.0.0.1/khoa-hoc
+	check "lịch sử ghi failed + auto-rollback ok" vm_deploy sh -c \
+		'tail -n 2 deploy-history.log | grep -q "deploy failed vtn-web:test-bad-smoke" && tail -n 1 deploy-history.log | grep -q "auto-rollback ok vtn-web:test-b"'
+
+	app_id=$(vm_deploy docker inspect -f '{{.Id}}' vtn-web-app-1)
+	refute "deploy bản migration lỗi → deploy.sh báo lỗi" deploy_sh vtn-web:test-bad-migrate
+	check "migration lỗi: .env không đổi" test "$(env_image)" = vtn-web:test-b
+	check "migration lỗi: container app cũ vẫn chạy, không bị tạo lại" \
+		test "$(vm_deploy docker inspect -f '{{.Id}} {{.State.Running}}' vtn-web-app-1)" = "$app_id true"
+
+	check "rollback 1 lệnh: infra/deploy.sh --rollback" vm_deploy infra/deploy.sh --rollback
+	check "rollback về A" test "$(running_image)" = vtn-web:test-a
+	check "infra/deploy.sh --smoke" vm_deploy infra/deploy.sh --smoke
+	if [ -n "${LOG_DIR:-}" ]; then cp "$WORK/deploy.log" "$LOG_DIR/"; fi
 fi
 
 step "Tất cả $pass kiểm tra đạt"

@@ -2,7 +2,12 @@
 # Staging là máy Oracle ARM nên image arm64 phải build và chạy được. Repo private không có
 # runner ARM miễn phí. Dockerfile build chéo (stage build chạy native trên runner x86), nên
 # chỉ bước chạy thử container arm64 mới cần QEMU.
-# Chưa push image lên registry: việc đó thuộc bước deploy (plan §10).
+#
+# Trên main (push hoặc chạy tay), sau khi cả hai kiến trúc chạy thử đạt (plan §10, issue #134):
+#   publish         đẩy image đa kiến trúc lên GHCR: ghcr.io/<repo>:<sha> và :staging (GITHUB_TOKEN)
+#   deploy-staging  SSH vào máy staging, chạy infra/deploy.sh <image>:<sha> (migration, khởi động lại,
+#                   smoke test, tự quay về khi lỗi). Chưa đặt secret STAGING_SSH_HOST thì bỏ qua (xanh)
+#                   kèm thông báo. Secret cần đặt: docs/ops/vps-runbook.md §8.
 name: Docker
 
 on:
@@ -24,7 +29,8 @@ on:
 
 concurrency:
   group: docker-${{ github.ref }}
-  cancel-in-progress: true
+  # PR: lượt mới huỷ lượt cũ. main: KHÔNG huỷ, vì huỷ giữa chừng là cắt SSH lúc đang deploy.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -101,3 +107,147 @@ jobs:
       - name: Log compose khi lỗi
         if: failure()
         run: docker compose logs --no-color
+
+  publish:
+    name: Đẩy image lên GHCR
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.name.outputs.image }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tên image
+        id: name
+        # Tên trên GHCR phải viết thường.
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build lại cả hai kiến trúc trong một lần để có manifest đa kiến trúc. Cache của job image
+      # (mỗi kiến trúc một scope) đã có đủ layer, nên bước này chủ yếu là đẩy lên.
+      - name: Build + push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # Chỉ manifest image, không kèm attestation (GHCR hiện nó thành mục "unknown/unknown").
+          provenance: false
+          tags: |
+            ${{ steps.name.outputs.image }}:${{ github.sha }}
+            ${{ steps.name.outputs.image }}:staging
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_SENTRY_RELEASE=${{ github.sha }}
+          cache-from: |
+            type=gha,scope=vtn-web-amd64
+            type=gha,scope=vtn-web-arm64
+
+      - name: Tóm tắt
+        run: |
+          {
+            echo "### Image đã đẩy"
+            echo '```'
+            echo "${{ steps.name.outputs.image }}:${{ github.sha }}"
+            echo "${{ steps.name.outputs.image }}:staging"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-staging:
+    name: Deploy staging
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Mỗi lúc chỉ một lượt deploy, lượt sau đợi (không huỷ) lượt trước.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # GITHUB_TOKEN chuyển sang máy (qua stdin) để kéo image private, chỉ sống trong job này.
+      packages: read
+    env:
+      SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+      SSH_USER: ${{ vars.STAGING_SSH_USER || 'deploy' }}
+      SSH_PORT: ${{ vars.STAGING_SSH_PORT || '22' }}
+      IMAGE: ${{ needs.publish.outputs.image }}:${{ github.sha }}
+      APP_DIR: /opt/vtn-web
+    steps:
+      - name: Kiểm tra secret
+        id: gate
+        run: |
+          if [ -z "$SSH_HOST" ]; then
+            msg="Chưa đặt secret STAGING_SSH_HOST: bỏ qua deploy staging. Image vẫn đã lên GHCR. Cách bật: docs/ops/vps-runbook.md §8."
+            echo "::notice title=Bỏ qua deploy staging::$msg"
+            echo "### ⏭️ Bỏ qua deploy staging" >> "$GITHUB_STEP_SUMMARY"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Đã đặt host mà thiếu phần còn lại là cấu hình sai: báo đỏ, không lặng lẽ bỏ qua.
+          missing=
+          [ -n "$SSH_KEY" ] || missing="$missing STAGING_SSH_KEY"
+          [ -n "$SSH_KNOWN_HOSTS" ] || missing="$missing STAGING_SSH_KNOWN_HOSTS"
+          if [ -n "$missing" ]; then
+            echo "::error title=Thiếu secret deploy staging::Đã đặt STAGING_SSH_HOST nhưng thiếu:$missing (docs/ops/vps-runbook.md §8)"
+            exit 1
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.enabled == 'true'
+
+      - name: Cấu hình SSH
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+          # known_hosts lấy từ secret: không bao giờ tự tin khoá host lạ.
+          cat > ~/.ssh/config <<EOF
+          Host staging
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 30
+          EOF
+
+      - name: Chép compose.yaml, Caddyfile, infra/ lên máy
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          # shellcheck disable=SC2029 # APP_DIR cố ý mở rộng ở runner
+          tar -czf - compose.yaml Caddyfile infra/*.sh \
+            | ssh staging "rm -rf $APP_DIR/.incoming && mkdir -p $APP_DIR/.incoming && tar -xzf - -C $APP_DIR/.incoming"
+
+      - name: infra/deploy.sh ${{ env.IMAGE }}
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # shellcheck disable=SC2029 # tham số cố ý mở rộng ở runner
+          printf '%s' "$GHCR_TOKEN" | ssh staging \
+            "$APP_DIR/.incoming/infra/deploy.sh --app-dir $APP_DIR --config $APP_DIR/.incoming --ghcr-login $GITHUB_ACTOR $IMAGE"
+          echo "### ✅ Staging đang chạy \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
