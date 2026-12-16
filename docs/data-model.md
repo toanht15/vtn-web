@@ -4,7 +4,9 @@ Toàn bộ nội dung tĩnh của site nằm trong `lib/data/`, kiểu dữ li�
 
 > **Database (#127):** các thực thể dưới đây đã có bảng Postgres tương ứng trong `lib/db/schema.ts`, seed từ
 > `lib/data` bằng `pnpm db:seed` — sơ đồ bảng, ràng buộc và cách đổi schema xem [docs/db.md](db.md).
-> Site vẫn đọc `lib/data` cho tới #128/#129; tới lúc đó `lib/data` chỉ còn là nguồn seed cho dev/test.
+> **Khoá học, Đợt, Danh mục, Trường site đã đọc từ DB (#128)** — sửa `lib/data/courses.ts` chỉ có tác dụng
+> sau `pnpm db:seed`. Bài viết, nhật ký, banner, cài đặt site vẫn đọc `lib/data` tới #129; sau đó `lib/data`
+> chỉ còn là nguồn seed cho dev/test.
 
 Server đọc qua [lib/content.ts](../lib/content.ts) (bên trong dùng barrel `@/lib/site-data`) rồi truyền xuống
 component client bằng props — component client không import dữ liệu (AGENTS.md → Seam dữ liệu). Không có CMS/API —

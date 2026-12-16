@@ -3,7 +3,8 @@ import type { MetadataRoute } from "next"
 import { getSitemapContent } from "@/lib/content"
 import { siteUrl } from "@/lib/site-data"
 
-// Mọi trang có route riêng. Khoá học không có route detail (chỉ /khoa-hoc?course=<slug>, ADR-0006) nên không liệt kê riêng.
+// Mọi trang có route riêng. Khoá học chưa có route detail (chỉ /khoa-hoc?course=<slug>, ADR-0006) nên không liệt kê riêng.
+// Khi có /khoa-hoc/[slug] (ADR-0011): lấy danh sách từ getCatalog() — chỉ khoá đang tuyển, khoá Ngừng tuyển không vào sitemap (D18).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { posts, journal, legal } = await getSitemapContent()
   const page = (path: string, priority: number, lastModified?: string) => ({

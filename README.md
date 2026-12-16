@@ -8,13 +8,18 @@ Hướng dẫn cho người và AI agent viết code nằm ở [`AGENTS.md`](AGE
 
 Cần Node theo `.nvmrc` và pnpm 9 (`corepack enable` là có đúng phiên bản trong `package.json`).
 
+Site đọc Khoá học từ Postgres, nên `pnpm dev` cần một DB đã migrate + seed (Postgres của compose; máy đã
+có Postgres chiếm cổng 5432 thì đặt `POSTGRES_HOST_PORT` trong `.env`, xem [`docs/db.md`](docs/db.md)):
+
 ```bash
 pnpm install
 cp .env.example .env   # rồi điền giá trị cần dùng
+docker compose -f compose.yaml -f compose.dev.yaml up -d db
+pnpm db:migrate && pnpm db:seed
 pnpm dev               # http://localhost:3000
 ```
 
-Trước khi mở PR, chạy giống CI: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+Trước khi mở PR, chạy giống CI: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:db && pnpm build && pnpm test:e2e`.
 
 ## Chạy bằng Docker
 
@@ -35,7 +40,7 @@ Mở <http://localhost>. Cổng 80 bận thì đặt `HTTP_PORT=8080` trong `.en
 |---|---|---|
 | `caddy` | `caddy:2-alpine` | Reverse proxy, cổng duy nhất mở ra máy host. Cấu hình ở `Caddyfile` |
 | `app` | build từ `Dockerfile` | Next.js `output: "standalone"`, chạy user `node` (không phải root), có `HEALTHCHECK` gọi `/api/health` |
-| `db` | `postgres:17-alpine` | Database, dữ liệu nằm ở volume `pgdata`. Hiện site **chưa dùng DB**, vẫn đọc dữ liệu từ `lib/data` |
+| `db` | `postgres:17-alpine` | Database, dữ liệu nằm ở volume `pgdata`. Site đọc Khoá học, Đợt, Danh mục, Trường từ đây; DB mới dựng cần `migrate` + seed (xem [`docs/db.md`](docs/db.md)) |
 
 Lệnh hay dùng:
 

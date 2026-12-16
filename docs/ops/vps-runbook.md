@@ -114,7 +114,10 @@ cũ vẫn dùng được (Cloudflare chuyển sang connector mới).
 
 ### 1.4 Chạy lần đầu
 
-- **Máy mới, DB trống:** làm [§2 Deploy tay](#2-deploy-tay).
+- **Máy mới, DB trống:** làm [§2 Deploy tay](#2-deploy-tay). Site đọc Khoá học từ DB (#128), nên DB vừa
+  migrate thì trang chạy nhưng chưa có khoá nào. **Chỉ với staging mới dựng**, nạp nội dung mẫu từ
+  `lib/data` bằng `docker compose run --rm migrate node db/seed.mjs` (ghi đè nội dung trùng slug; script
+  từ chối khi `APP_ENV=production`). Production nhận DB chép từ staging (plan D6), không seed.
 - **Dựng lại sau khi mất máy:** khôi phục DB trước rồi mới deploy — xem [§5.3](#53-khôi-phục-sang-máy-mới).
 
 Kiểm tra lần cuối: `sudo ufw status verbose`, `systemctl list-timers vtn-web-backup.timer`, mở site qua

@@ -1,4 +1,5 @@
 # Cổng chất lượng cho mọi pull request (issue #120, plan D13 / §10) + smoke E2E (#121) + test DB (#127).
+# Site đọc nội dung từ Postgres (#128): E2E chạy trên DB vtn_ci đã migrate + seed từ lib/data.
 # Bước nào lỗi thì job đỏ; sau khi bật branch protection, PR đỏ không merge được.
 name: CI
 
@@ -24,7 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     # Tên job giữ nguyên dù đã thêm E2E: branch protection bám theo tên check này.
     timeout-minutes: 15
-    # Postgres thật cho `pnpm test:db` (issue #127): cùng image với compose.yaml. Test tự tạo database tạm.
+    # Postgres thật cho `pnpm test:db` (issue #127, test tự tạo database tạm) và cho E2E (#128, dùng
+    # database vtn_ci). Cùng image với compose.yaml.
     services:
       postgres:
         image: postgres:17-alpine
@@ -87,8 +89,17 @@ jobs:
           restore-keys: |
             nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
+      # Build không cần DB: mọi trang render theo request (app/layout.tsx, ADR-0012).
       - name: Build
         run: pnpm build
+
+      # Server của E2E đọc Khoá học từ DB: dựng DB giống một staging mới (migration + seed lib/data).
+      - name: Migrate + seed DB cho E2E
+        env:
+          DATABASE_URL: postgres://vtn:ci@localhost:5432/vtn_ci
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
 
       # ── Smoke E2E (issue #121) trên chính bản production build vừa tạo ──
       # Trình duyệt Playwright được cache theo phiên bản (đọc từ package đã cài).
@@ -111,6 +122,8 @@ jobs:
 
       - name: E2E smoke (Playwright)
         timeout-minutes: 8
+        env:
+          DATABASE_URL: postgres://vtn:ci@localhost:5432/vtn_ci
         run: pnpm test:e2e
 
       # Lỗi → giữ báo cáo HTML + trace + ảnh chụp để tải về xem (playwright show-trace).

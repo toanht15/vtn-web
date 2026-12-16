@@ -44,9 +44,11 @@ services:
     image: ${APP_IMAGE:-vtn-web:local}
     command: ["node", "db/migrate.mjs"]
     restart: "no"
-    # Chỉ cần URL DB, không đưa cả .env (key Gemini, …) vào.
+    # Chỉ cần URL DB, không đưa cả .env (key Gemini, …) vào. APP_ENV để `node db/seed.mjs` (chạy bằng
+    # service này, #128) từ chối ghi đè nội dung production.
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      APP_ENV: ${APP_ENV:-}
     depends_on:
       db:
         condition: service_healthy

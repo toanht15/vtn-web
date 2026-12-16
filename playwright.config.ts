@@ -1,9 +1,18 @@
+import { rmSync } from "node:fs"
+
 import { defineConfig, devices } from "@playwright/test"
 
 // Smoke E2E (issue #121): lưới an toàn cho các luồng chính trước đợt tách seam dữ liệu (D17).
 // Chạy trên BẢN PRODUCTION BUILD (`next start`) — luôn `pnpm build` trước `pnpm test:e2e`.
 // Mạng: e2e/fixtures.ts chặn mọi host ngoài site và chặn sẵn /api/chat, /api/lead;
 // không test nào gọi Gemini hay Apps Script thật.
+
+// Site đọc Khoá học từ Postgres (#128): server của test cần một DB đã migrate + seed — `DATABASE_URL`
+// trong môi trường, hoặc POSTGRES_* trong .env (xem docs/db.md). CI chạy service postgres rồi seed trước.
+// Xoá Data Cache của lần chạy trước (unstable_cache ghi ở .next/cache/fetch-cache, CI còn cache cả thư mục
+// .next/cache giữa các lượt): test luôn thấy đúng dữ liệu đang có trong DB.
+// Chỉ ở tiến trình chính: worker cũng nạp lại file config này, lúc server test đang dùng cache.
+if (!process.env.TEST_WORKER_INDEX) rmSync(".next/cache/fetch-cache", { recursive: true, force: true })
 
 const PORT = Number(process.env.E2E_PORT ?? 3100)
 const baseURL = `http://127.0.0.1:${PORT}`

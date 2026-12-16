@@ -83,10 +83,19 @@ jobs:
           docker compose up --detach --no-build --wait --wait-timeout 300
           docker compose ps
 
+      # Site đọc Khoá học từ DB (#128): seed bằng script trong chính image, như dựng staging mới.
+      - name: Seed DB bằng image vừa build
+        run: docker compose run --rm migrate node db/seed.mjs
+
       - name: Smoke test qua Caddy
         run: |
           set -euo pipefail
           base=http://localhost
+
+          # Trang Khoá học thật sự hiện khoá đọc từ DB. Đọc hết HTML trước rồi mới grep: `curl | grep -q`
+          # dưới pipefail có thể đỏ vì curl nhận SIGPIPE khi grep thoát sớm.
+          courses_html=$(curl -fsS "$base/khoa-hoc")
+          grep -q 'nghiep-vu-van-thu-luu-tru' <<<"$courses_html"
 
           test "$(docker inspect vtn-web-app-1 --format '{{.State.Health.Status}}')" = healthy
           uid=$(docker compose exec -T app id -u)
