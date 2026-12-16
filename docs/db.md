@@ -34,7 +34,7 @@ pnpm db:check     # kiểm tra thư mục migration nhất quán
 
 CI (`.github/workflows/ci.yml`) có service `postgres:17-alpine`, chạy `pnpm db:check` + `pnpm db:generate` (đỏ nếu schema đổi mà chưa sinh migration) rồi `pnpm test:db`.
 
-**Chưa làm ở đây:** chạy migration khi deploy (lệnh/entrypoint trong image) thuộc issue deploy staging. Image hiện chỉ có bản build standalone, không có `tsx`/`lib/db/scripts`.
+**Migration trong Docker (#134):** image không có `tsx`, nên Dockerfile gói `lib/db/scripts/migrate.ts` (kèm drizzle-orm + postgres) bằng esbuild thành `db/migrate.mjs`, đặt cạnh `db/migrations/`. Service `migrate` trong `compose.yaml` chạy nó rồi thoát; `app` chỉ lên sau khi `migrate` xong (`service_completed_successfully`). `infra/deploy.sh` chạy `docker compose run --rm migrate` trước khi đổi app, nên migration lỗi thì app đang chạy không bị đụng tới. Chạy tay: `docker compose run --rm migrate`. Seed không có trong image (chỉ dùng cho dev/test).
 
 ## Sơ đồ bảng
 

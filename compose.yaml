@@ -5,6 +5,7 @@
 #   → http://localhost (cổng đổi bằng HTTP_PORT trong .env)
 #
 # app      Next.js standalone (Dockerfile), chạy user không phải root, có healthcheck
+# migrate  chạy migration DB rồi thoát, trước khi app lên (#134)
 # db       Postgres 17. Schema + seed: lib/db, docs/db.md (#127). Máy dev mở cổng DB bằng compose.dev.yaml
 # caddy    reverse proxy, cổng duy nhất mở ra ngoài
 name: vtn-web
@@ -28,9 +29,27 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # App mới chỉ chạy sau khi migration của chính image đó đã xong (plan §10).
+      migrate:
+        condition: service_completed_successfully
     # Không mở cổng ra host: mọi request đi qua Caddy.
     expose:
       - "3000"
+
+  # Chạy migration DB (lib/db/migrations) rồi thoát. Cùng image với app, nên migration luôn khớp code
+  # (#134). `docker compose up` tự chạy nó trước app; infra/deploy.sh chạy riêng trước bằng
+  # `docker compose run --rm migrate` để migration lỗi thì dừng trước khi đụng app đang chạy.
+  # Chạy lại không sao: migration đã chạy được bỏ qua.
+  migrate:
+    image: ${APP_IMAGE:-vtn-web:local}
+    command: ["node", "db/migrate.mjs"]
+    restart: "no"
+    # Chỉ cần URL DB, không đưa cả .env (key Gemini, …) vào.
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:17-alpine

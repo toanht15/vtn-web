@@ -455,7 +455,7 @@ setup_app_dir() {
 			warn "Không thấy $REPO_DIR/$f: chép tay vào $APP_DIR trước khi deploy"
 		fi
 	done
-	for f in backup-db.sh restore-db.sh; do
+	for f in backup-db.sh restore-db.sh deploy.sh; do
 		write_file "$APP_DIR/infra/$f" 0755 "$DEPLOY_USER:$DEPLOY_USER" <"$REPO_DIR/infra/$f" || true
 	done
 

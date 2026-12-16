@@ -67,6 +67,17 @@ RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
  && find /out/app/node_modules/.pnpm -maxdepth 1 -name '@img+sharp-*' ! -name "@img+sharp-*linuxmusl-$cpu@*" -exec rm -rf {} + \
  && ls -d /out/app/node_modules/.pnpm/@img+sharp-linuxmusl-$cpu@* /out/app/node_modules/.pnpm/@img+sharp-libvips-linuxmusl-$cpu@*
 
+# Migration DB chạy được trong image (#134): bản build standalone không có tsx, cũng không có
+# drizzle-orm/postgres khi site chưa đọc DB. Gói lib/db/scripts/migrate.ts thành MỘT file JS
+# (kèm drizzle-orm + postgres, đều là JS thuần nên không phụ thuộc kiến trúc), đặt cạnh thư mục
+# migration SQL: migrate.ts tìm migration theo đường dẫn tương đối ./migrations.
+# Chạy: `docker compose run --rm migrate` (service migrate trong compose.yaml).
+RUN mkdir -p /out/app/db \
+ && node_modules/.bin/esbuild lib/db/scripts/migrate.ts --bundle --platform=node --target=node24 --format=esm \
+      --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
+      --log-level=warning --outfile=/out/app/db/migrate.mjs \
+ && cp -a lib/db/migrations /out/app/db/migrations
+
 # ---- runner: image cuối, chỉ có Node + bản build ----
 FROM node:${NODE_VERSION}-alpine AS runner
 ENV NODE_ENV=production \
