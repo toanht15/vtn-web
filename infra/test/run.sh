@@ -199,8 +199,10 @@ if [ -n "$APP_IMAGE" ]; then
 		check "200 $path" vm curl -fsS -o /dev/null "http://127.0.0.1$path"
 	done
 	check "deploy.sh đã được chép vào /opt/vtn-web/infra" vm test -x /opt/vtn-web/infra/deploy.sh
-	check "migration đã chạy (2 bản ghi trong drizzle.__drizzle_migrations)" \
-		test "$(psql 'select count(*) from drizzle.__drizzle_migrations')" = 2
+	# Số migration lấy từ journal của drizzle-kit, không viết cứng: mỗi PR thêm migration không phải sửa test này.
+	expected_migrations=$(grep -c '"tag"' "$REPO_DIR/lib/db/migrations/meta/_journal.json")
+	check "migration đã chạy ($expected_migrations bản ghi trong drizzle.__drizzle_migrations)" \
+		test "$(psql 'select count(*) from drizzle.__drizzle_migrations')" = "$expected_migrations"
 	check "APP_ENV=staging: header X-Robots-Tag noindex" \
 		vm sh -c "curl -fsSI http://127.0.0.1/ | grep -qi '^x-robots-tag: noindex, nofollow'"
 	check "APP_ENV=staging: robots.txt chặn toàn bộ" has '^Disallow: /$' "$(vm curl -fsS http://127.0.0.1/robots.txt)"
