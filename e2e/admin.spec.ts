@@ -1,17 +1,11 @@
 import { SIGN_IN_ERRORS } from "@/lib/admin/messages"
 
 import { expect, test } from "./fixtures"
-import { E2E_ADMIN } from "./helpers"
+import { E2E_ADMIN, signInAdmin as signIn } from "./helpers"
 
 // Trang quản trị (#155): chặn khi chưa đăng nhập, đăng nhập / sai mật khẩu / đăng xuất, noindex, sitemap.
 
 const SIGN_IN_HEADING = "Đăng nhập Trang quản trị"
-
-async function signIn(page: import("@playwright/test").Page, password: string = E2E_ADMIN.password) {
-  await page.getByLabel("Email").fill(E2E_ADMIN.email)
-  await page.getByLabel("Mật khẩu").fill(password)
-  await page.getByRole("button", { name: "Đăng nhập" }).click()
-}
 
 test("chưa đăng nhập: /admin* về trang đăng nhập, giữ đích quay lại", async ({ page }) => {
   await page.goto("/admin")

@@ -1,0 +1,187 @@
+"use client"
+
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { type ReactNode, useEffect, useState } from "react"
+import { toast } from "sonner"
+import type { z } from "zod"
+
+import type { EntityData } from "@/lib/admin-kit/publishing/types"
+import { type DraftForm, useDraftForm } from "@/lib/admin-kit/publishing/use-draft-form"
+import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
+import { ActionBar } from "@/lib/admin-kit/ui/action-bar"
+import { ConflictDialog } from "@/lib/admin-kit/ui/conflict-dialog"
+import { type FormTab, FormTabs, firstTabWithError } from "@/lib/admin-kit/ui/form-tabs"
+import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
+import { PublishDialog } from "@/lib/admin-kit/ui/publish-dialog"
+import type { EditState } from "@/lib/admin/edit-state"
+import type { EntityType } from "@/lib/admin/entities"
+import { formatAdminTime } from "@/lib/admin/format"
+import { editPath } from "@/lib/admin/paths"
+import { deleteAction, publishAction, saveDraftAction } from "@/lib/admin/publishing-actions"
+
+import { DangerZone } from "./danger-zone"
+import { FormError } from "./form-field"
+import { StatusBadge } from "./status-badge"
+
+// Trang sửa một mục theo docs/admin-ui.md §4–§6, dùng chung cho mọi loại mục có Nháp / Xuất bản:
+// breadcrumb + tiêu đề + badge, tab, thanh Lưu nháp / Xem trước / Xuất bản, hộp xác nhận Xuất bản, hộp
+// rời trang, hộp xung đột, Vùng nguy hiểm. Mỗi loại mục chỉ viết phần trường (`tabs`) — xem
+// components/admin/category-form.tsx. Cách dùng: docs/admin.md → Màn nhập liệu.
+
+export type EntityEditorProps<T extends EntityData> = {
+  type: EntityType
+  state: EditState<T>
+  /** true khi đang ở `<khu>/moi`: lần lưu / xuất bản đầu chuyển sang `<khu>/<id>`. */
+  isNew: boolean
+  empty: T
+  publishSchema: z.ZodType<T>
+  /** Nhãn trường (hộp xác nhận Xuất bản liệt kê trường đổi bằng nhãn này). */
+  fieldLabels: Record<keyof T & string, string>
+  /** Khu chứa mục: breadcrumb, quay về sau khi Xoá. */
+  section: { label: string; href: string }
+  /** Tên mục từ giá trị đang sửa (tiêu đề trang). */
+  title: (values: T) => string
+  /** Tiêu đề khi mục mới chưa có tên, vd "Danh mục mới". */
+  untitled: string
+  tabs: (form: DraftForm<T>) => FormTab[]
+  /** Vùng nguy hiểm (ẩn khi mục mới chưa lưu lần nào). */
+  danger?: { label: string; consequence: (published: boolean) => string; inUse: (count: number) => string; deleted: string }
+  /** Nội dung thêm dưới tiêu đề (vd link xem trên site). */
+  aside?: ReactNode
+}
+
+export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) {
+  const { type, state, isNew, section } = props
+  const router = useRouter()
+  const target = (expected: EditState<T>["token"]) => ({ type, id: state.id, expected })
+  const form = useDraftForm<T>({
+    init: state,
+    empty: props.empty,
+    publishSchema: props.publishSchema,
+    actions: {
+      save: (data, expected) => saveDraftAction(target(expected), data),
+      publish: (data, expected) => publishAction(target(expected), data),
+    },
+  })
+  const tabs = props.tabs(form)
+  const [activeTab, setActiveTab] = useState(tabs[0].id)
+  const [dialog, setDialog] = useState<{ changed: string[]; created: boolean } | null>(null)
+  const [leaving, setLeaving] = useState<"reload" | string | null>(null)
+  const [focusError, setFocusError] = useState(0)
+
+  // Sau khi báo lỗi: chuyển tới tab có lỗi (đã làm khi đặt lỗi) rồi đưa focus vào ô lỗi đầu tiên.
+  useEffect(() => {
+    if (!focusError) return
+    const frame = requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('main [aria-invalid="true"]')?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [focusError])
+
+  // Rời trang có chủ đích (tải lại sau xung đột, về danh sách sau khi Xoá): tắt chặn rời trang trước.
+  useEffect(() => {
+    if (leaving === "reload") window.location.reload()
+    else if (leaving) router.push(leaving)
+  }, [leaving, router])
+
+  function showErrors(errors: Record<string, string>) {
+    const tab = firstTabWithError(tabs, errors)
+    if (tab) setActiveTab(tab)
+    setFocusError((n) => n + 1)
+  }
+
+  async function save(): Promise<boolean> {
+    const result = await form.save()
+    if (!result.ok && result.errors) showErrors(result.errors)
+    if (result.ok && isNew) router.replace(editPath(section.href, state.id))
+    return result.ok
+  }
+
+  function startPublish() {
+    const prepared = form.preparePublish()
+    if (!prepared.ok) return showErrors(prepared.errors)
+    setDialog({ changed: prepared.changed.map((key) => props.fieldLabels[key] ?? key), created: prepared.created })
+  }
+
+  async function confirmPublish() {
+    const result = await form.confirmPublish()
+    setDialog(null)
+    if (result.ok && isNew) router.replace(editPath(section.href, state.id))
+    if (!result.ok && result.errors) showErrors(result.errors)
+  }
+
+  const name = props.title(form.values).trim() || props.untitled
+  const savedOnce = form.published !== null || form.token.draftVersion !== null
+
+  return (
+    <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-4xl flex-col">
+      <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
+        <Link href={section.href} className="hover:text-vtn-primary hover:underline">
+          {section.label}
+        </Link>
+        <span aria-hidden> / </span>
+        <span className="text-vtn-ink">{name}</span>
+      </nav>
+      <header className="mt-2 mb-6 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-black text-vtn-ink">{name}</h1>
+        <StatusBadge status={form.badge} size="full" />
+        {props.aside}
+      </header>
+
+      <form
+        className="flex flex-1 flex-col"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (form.canSave) void save()
+        }}
+      >
+        <FormError message={form.errors[""] ?? (Object.keys(form.errors).length ? PUBLISHING_MESSAGES.errors.formHasErrors : undefined)} />
+        <FormTabs tabs={tabs} active={activeTab} onChange={setActiveTab} errors={form.errors} />
+        {props.danger && savedOnce && activeTab === tabs[0].id ? (
+          <DangerZone
+            itemName={name}
+            action={{
+              label: props.danger.label,
+              consequence: props.danger.consequence(form.published !== null),
+              inUse: props.danger.inUse,
+              run: async () => {
+                const result = await deleteAction(target(form.token)).catch(() => null)
+                if (!result) return null
+                if (!result.ok && result.reason === "conflict") form.showConflict(result)
+                if (result.ok) {
+                  toast.success(props.danger!.deleted)
+                  setLeaving(section.href)
+                }
+                return result
+              },
+            }}
+          />
+        ) : null}
+        <div aria-hidden className="h-8 shrink-0" />
+        <ActionBar
+          status={form.status}
+          formatTime={formatAdminTime}
+          canSave={form.canSave}
+          canPublish={form.canPublish}
+          pending={form.pending}
+          onSave={() => void save()}
+          onPublish={startPublish}
+          preview={{ disabledReason: PUBLISHING_MESSAGES.previewSoon }}
+        />
+      </form>
+
+      <PublishDialog
+        open={dialog !== null}
+        changed={dialog?.changed ?? []}
+        created={dialog?.created ?? false}
+        pending={form.pending === "publish"}
+        onCancel={() => setDialog(null)}
+        onConfirm={() => void confirmPublish()}
+      />
+      <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving("reload")} />
+      <LeaveGuard when={form.dirty && leaving === null} onSave={save} />
+    </div>
+  )
+}

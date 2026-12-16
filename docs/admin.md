@@ -1,11 +1,12 @@
-# Trang quản trị — đăng nhập (#155)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
 công khai**: Quản trị viên đầu tiên tạo bằng lệnh CLI, người sau được mời từ Trang quản trị (#160).
 
-Giao diện hiện chỉ là khung tối giản (trang đăng nhập, sidebar, trang Tổng quan trống) — **tạm, chờ
-`docs/admin-ui.md`** (prototype UI/UX admin). Đừng dựng component dùng chung cho form/bảng/Nháp–Xuất bản trước khi có tài liệu đó.
+Giao diện theo **`docs/admin-ui.md`** (biến thể A). Khung (sidebar 240px, nội dung `neutral-50`) và các
+component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản có từ #161 — xem
+[Màn nhập liệu](#màn-nhập-liệu-nháp--xuất-bản-161) bên dưới. Màn mới dùng lại chúng, không tự dựng lại.
 
 ## Code
 
@@ -16,7 +17,9 @@ Giao diện hiện chỉ là khung tối giản (trang đăng nhập, sidebar, t
 | `proxy.ts` | `/admin*` luôn có `X-Robots-Tag: noindex`; không có cookie phiên → về `/admin/dang-nhap?next=…` |
 | `lib/admin-kit/auth/` | Phần chung, không biết gì về VTN: `createAdminAuth`, `createFirstAdmin`, `signInWithPassword`, `safeNextPath` |
 | `lib/admin/` | Cấu hình VTN: `auth-config.ts` (bảng, vai trò), `auth.ts` (server-only: `getAuth`, `getAdminUser`, `requireAdminUser`), `roles.ts`, `nav.ts`, `session-actions.ts` (Server Action đăng nhập/đăng xuất) |
-| `components/admin/` | UI của admin (shadcn/ui) |
+| `components/admin/` | UI của admin (shadcn/ui): khung, badge, màn danh sách, `EntityEditor`, form từng loại mục |
+| `lib/admin-kit/publishing/`, `lib/admin-kit/ui/` | Cơ chế Nháp / Xuất bản và UI chung không biết gì về VTN (#161) |
+| `lib/admin/entities/` | Cấu hình từng loại mục: schema zod (form + Xuất bản), đọc/ghi bảng typed, cache tag |
 | `lib/db/schema.ts` | Bảng `users` (+ `role`: `admin` = Quản trị viên, `editor` = Biên tập viên — mặc định O5), `sessions`, `accounts`, `verifications` — migration `0003_auth` |
 
 Kiểm tra phiên có hai lớp: proxy chỉ xem có cookie (lọc sớm, không đọc DB); layout `(khung)` đọc phiên thật
@@ -52,3 +55,71 @@ docker compose run --rm -it migrate node db/create-admin.mjs --email ban@example
 ```
 
 E2E tự tạo tài khoản `e2e-admin@vtn.test` trên DB của server test (`e2e/global-setup.ts`).
+
+## Màn nhập liệu: Nháp / Xuất bản (#161)
+
+Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầu tiên cho **Danh mục** (`/admin/danh-muc`) và
+**Trường** (`/admin/truong`); các màn sau (#162 Khoá học, #163 Lịch sử/Xem trước, #164…) dùng lại nguyên khối.
+
+### Luồng
+
+- **Lưu nháp** → `drafts` (validate nhẹ bằng `draftSchema`: đúng kiểu, không quá dài, cho phép thiếu trường).
+  Nháp trùng khớp bản trên site thì bị xoá (mục về "Khớp với bản trên site"). Site không đổi.
+- **Xuất bản** → một transaction: kiểm mốc phiên bản → `publishSchema` (zod đầy đủ) → `checkPublish` → ghi
+  bảng typed → `revisions` → xoá nháp → `audit_log`. Lỗi ở bất kỳ bước nào (kể cả ràng buộc DB như trùng
+  đường dẫn) → rollback, trả lỗi theo trường. Sau khi commit, Server Action gọi `updateTag()` với tag của
+  loại mục (`lib/content-tags.ts`): request kế tiếp của site đọc lại DB ngay. Xuất bản gửi luôn giá trị
+  đang trên form, nên "còn thay đổi chưa lưu thì Xuất bản lưu luôn".
+- **Xoá** (Vùng nguy hiểm) → `usages()` khác rỗng thì từ chối và liệt kê nơi đang dùng (kèm link); không thì
+  xoá bản đang chạy + nháp, ghi nhật ký. Mục chưa từng xuất bản: chỉ xoá nháp.
+- **Hai người cùng sửa:** client giữ mốc `{ draftVersion, revisionId }`. Lưu / Xuất bản / Xoá với mốc cũ →
+  `conflict` (ai, lúc nào) → hộp "… vừa lưu bản mới hơn lúc HH:MM". Mọi thao tác trên một mục chạy lần
+  lượt nhờ `pg_advisory_xact_lock` theo (loại, id).
+- **Đường dẫn (slug)** sửa được tới lần Xuất bản đầu, sau đó khoá (`checkPublish`) — slug là ID công khai.
+
+### Các mảnh
+
+| Mảnh | Chỗ | Ghi chú |
+|---|---|---|
+| Luồng `saveDraft` / `publish` / `remove` | `lib/admin-kit/publishing/workflow.ts` | Không phụ thuộc ORM/Next; test trong bộ nhớ: `workflow.test.ts` |
+| Kiểu `EntityDefinition`, `PublishingStore` | `lib/admin-kit/publishing/types.ts` | Một loại mục = một `EntityDefinition` |
+| Hook form `useDraftForm` | `lib/admin-kit/publishing/use-draft-form.ts` | Giá trị đang sửa, 4 câu trạng thái, lỗi theo trường, gọi action |
+| `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs` | `lib/admin-kit/ui/` | Câu chữ ở `lib/admin-kit/publishing/messages.ts` |
+| Store Drizzle (drafts / revisions / audit_log) | `lib/admin/publishing-store.ts` | |
+| Server Action `saveDraftAction` / `publishAction` / `deleteAction` | `lib/admin/publishing-actions.ts` | Tự `requireAdminUser()`, `updateTag` sau khi commit |
+| Đăng ký loại mục + cache tag | `lib/admin/entities/index.ts` | |
+| Trạng thái trang sửa / dòng danh sách | `lib/admin/edit-state.ts` (`loadEditState`, `listRows`) | |
+| Badge, tab trạng thái + ô tìm, bảng | `components/admin/status-badge.tsx`, `list-page.tsx` | `lib/admin/status.ts` (nhãn, `filterList`) |
+| Trang sửa chung | `components/admin/entity-editor.tsx` | Breadcrumb, badge, tab, thanh hành động, các hộp, Vùng nguy hiểm |
+| Ô form | `components/admin/form-field.tsx` (`Field`, `CheckboxField`, `FormCard`), `slug-field.tsx` | |
+
+### Thêm một loại mục (vd Khoá học, #162)
+
+1. **Schema dùng chung** `lib/admin/entities/<muc>-schema.ts` (import được ở client): kiểu dữ liệu form
+   (object phẳng, cùng hình dạng đọc ra từ bảng typed), `EMPTY_…`, `…DraftSchema`, `…PublishSchema`, nhãn
+   trường `…_FIELDS`. Trường dùng chung ở `entities/fields.ts` (`slugText`, `multilineText`, `requiredText`).
+2. **Đọc/ghi DB** `lib/admin/entities/<muc>.ts`: `EntityDefinition` (`readPublished`, `writePublished`,
+   `checkPublish`, `dbErrorToFields` qua `constraintErrors({ tên_ràng_buộc: { trường: "câu" } })`, `usages`,
+   `deletePublished`) và hàm đọc cho màn danh sách. Test các dữ liệu seed qua được `publishSchema`.
+3. Thêm một dòng vào `ENTITIES` (`lib/admin/entities/index.ts`) kèm cache tag cần làm mới.
+4. **Form** `components/admin/<muc>-form.tsx` (client): `<EntityEditor type=… state=… isNew=… empty=…
+   publishSchema=… fieldLabels=… section=… title=… untitled=… danger=… tabs={(form) => [...]}/>`. Mỗi tab
+   khai `fields` để tab có lỗi được đánh dấu đỏ và Xuất bản lỗi tự chuyển tới tab đó.
+5. **Route** `app/(admin)/admin/(khung)/<khu>/{page.tsx,[id]/page.tsx,moi/page.tsx}` theo mẫu
+   `danh-muc/`: danh sách dùng `listRows` + `filterList` + `ListHeader` / `StatusTabs` / `ListTable`; trang sửa
+   dùng `loadEditState`; `moi` cấp `randomUUID()`. Thêm đường dẫn vào `ADMIN_SECTIONS` và mục sidebar vào
+   `ADMIN_NAV` đúng thứ tự plan §7.1 (`roles` nếu khu bị giới hạn vai trò).
+6. E2E theo mẫu `e2e/admin-publishing.spec.ts` (trả dữ liệu về như cũ ở cuối test).
+
+Trạng thái riêng (Ngừng tuyển, Gỡ xuống) đã có nhãn ở `lib/admin/status.ts` / `StatusBadge`; thêm tab lọc
+bằng prop `filters` của `StatusTabs`.
+
+### Chưa làm ở #161
+
+- **Xem trước** (`draftMode`) và tab **Lịch sử** + Khôi phục: #163. Nút Xem trước hiện mờ kèm lời giải thích
+  (`ActionBar` nhận `preview={{ onClick }}` khi có).
+- `LeaveGuard` bắt click link và form `data-leave-guard` (Đăng xuất) + `beforeunload`; nút Back của trình
+  duyệt chưa chặn được (App Router chưa có API).
+- Đổi thứ tự Danh mục / Trường (kéo thả `position`): mục mới đứng cuối.
+- Trường (University) hiện chưa hiện trên trang nào của site — chỉ vào tri thức của Trợ lý tư vấn AI — nên
+  E2E kiểm "site đổi ngay" bằng thanh danh mục `/khoa-hoc` (Danh mục); Trường được kiểm ở DB (`pnpm test:db`).

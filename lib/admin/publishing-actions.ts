@@ -1,0 +1,55 @@
+"use server"
+
+import { updateTag } from "next/cache"
+import { z } from "zod"
+
+import type { DeleteResult, EntityData, PublishResult, SaveDraftResult } from "@/lib/admin-kit/publishing/types"
+import { publish, remove, saveDraft } from "@/lib/admin-kit/publishing/workflow"
+import { getContentDb } from "@/lib/db/server"
+
+import { requireAdminUser } from "./auth"
+import { ENTITIES, type EntityType, isEntityType } from "./entities"
+import { createPublishingStore } from "./publishing-store"
+
+// Server Action Lưu nháp / Xuất bản / Xoá cho mọi loại mục trong lib/admin/entities (#161). Mỗi action tự
+// kiểm tra phiên (layout không chặn được action — docs/admin.md). Sau khi Xuất bản / Xoá commit: updateTag
+// đúng cache tag của site, để request kế tiếp đọc lại DB ngay (không chờ CONTENT_REVALIDATE_SECONDS).
+
+const tokenSchema = z.object({
+  draftVersion: z.number().int().positive().nullable(),
+  revisionId: z.uuid().nullable(),
+})
+const targetSchema = z.object({ type: z.string().refine(isEntityType), id: z.uuid(), expected: tokenSchema })
+
+type Target = { type: EntityType; id: string; expected: z.infer<typeof tokenSchema> }
+
+async function prepare(target: Target) {
+  const user = await requireAdminUser()
+  const parsed = targetSchema.parse(target)
+  const { definition, tags } = ENTITIES[parsed.type as EntityType]
+  return {
+    store: createPublishingStore(getContentDb()),
+    definition,
+    tags,
+    input: { id: parsed.id, expected: parsed.expected, actor: { id: user.id, name: user.name } },
+  }
+}
+
+export async function saveDraftAction(target: Target, data: EntityData): Promise<SaveDraftResult> {
+  const { store, definition, input } = await prepare(target)
+  return saveDraft(store, definition, { ...input, data })
+}
+
+export async function publishAction(target: Target, data: EntityData): Promise<PublishResult<EntityData>> {
+  const { store, definition, tags, input } = await prepare(target)
+  const result = await publish(store, definition, { ...input, data })
+  if (result.ok && result.changedFields.length) tags.forEach((tag) => updateTag(tag))
+  return result
+}
+
+export async function deleteAction(target: Target): Promise<DeleteResult> {
+  const { store, definition, tags, input } = await prepare(target)
+  const result = await remove(store, definition, input)
+  if (result.ok) tags.forEach((tag) => updateTag(tag))
+  return result
+}

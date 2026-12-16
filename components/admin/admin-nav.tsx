@@ -1,28 +1,38 @@
 "use client"
 
+import { GraduationCap, LayoutDashboard, type LucideIcon, Tags } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import type { AdminNavItem } from "@/lib/admin/nav"
+import { type AdminNavIcon, type AdminNavItem, isActiveNav } from "@/lib/admin/nav"
 import { cn } from "@/lib/utils"
 
-export function AdminNav({ items }: { items: readonly AdminNavItem[] }) {
+const ICONS: Record<AdminNavIcon, LucideIcon> = {
+  overview: LayoutDashboard,
+  categories: Tags,
+  universities: GraduationCap,
+}
+
+export function AdminNav({ items, onNavigate }: { items: readonly AdminNavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname()
   return (
     <nav aria-label="Trang quản trị">
       <ul className="space-y-1">
         {items.map((item) => {
-          const active = pathname === item.href
+          const active = isActiveNav(item, pathname)
+          const Icon = ICONS[item.icon]
           return (
             <li key={item.href}>
               <Link
                 href={item.href}
+                onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors",
-                  active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary",
+                  active ? "bg-vtn-primary/10 font-bold text-vtn-primary" : "font-medium text-vtn-ink hover:bg-neutral-100",
                 )}
               >
+                <Icon aria-hidden className="size-4 shrink-0" />
                 {item.label}
               </Link>
             </li>

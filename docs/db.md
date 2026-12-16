@@ -77,6 +77,7 @@ headbanner_slides (theo trang)   career_banners (placement)   class_profile_stat
 site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 
 rate_limits (hệ thống, không phải nội dung — seed không đụng)
+drafts   revisions   audit_log   (Nháp / Xuất bản của Trang quản trị — seed không đụng)
 ```
 
 ### Đăng nhập Trang quản trị (#155)
@@ -84,6 +85,22 @@ rate_limits (hệ thống, không phải nội dung — seed không đụng)
 `users` (+ `role` enum `user_role`: `admin` / `editor`), `sessions`, `accounts` (mật khẩu băm ở `password`,
 `provider_id = 'credential'`), `verifications` — mô hình của Better Auth, tên số nhiều (`usePlural`). Seed
 không đụng các bảng này. Xem `docs/admin.md`.
+
+### Nháp / Xuất bản (#161, migration `0005_publishing`)
+
+Bảng typed ở trên chỉ giữ **bản đang chạy** — site chỉ đọc từ đó. Trang quản trị ghi thêm:
+
+- `drafts` — bản đang soạn, tối đa một nháp mỗi mục (`UNIQUE (entity_type, entity_id)`), `data` jsonb,
+  `version` tăng mỗi lần lưu, `updated_by` → `users` (`SET NULL`).
+- `revisions` — ảnh chụp `data` mỗi lần Xuất bản + `changed_fields` (text[]), `published_by`, `published_at`.
+- `audit_log` — Nhật ký hoạt động: `actor_id` (`SET NULL`) + `actor_name` chụp lại, `action` (`publish`,
+  `delete`), `entity_type`, `entity_id`, `entity_label`, `detail` jsonb, `at`.
+
+`entity_type` là tên loại mục (`category`, `university`… — `lib/admin/entities`), `entity_id` là `id` uuid
+của dòng bảng typed (mục mới được cấp id từ lần Lưu nháp đầu). Không có khoá ngoại sang bảng typed vì một
+cột trỏ tới nhiều bảng; Xoá mục thì code xoá nháp cùng, revision / nhật ký giữ lại. Seed không đụng ba bảng
+này — chạy lại `pnpm db:seed` (dev/staging) ghi đè bảng typed nhưng nháp vẫn còn. Cơ chế: `docs/admin.md`
+→ Nháp / Xuất bản.
 
 ## Quy ước & ràng buộc
 

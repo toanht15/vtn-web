@@ -608,3 +608,67 @@ export const outbox = pgTable(
     check("outbox_attempts_non_negative", sql`${t.attempts} >= 0`),
   ],
 )
+
+// ── Nháp / Xuất bản (#161, plan §7.2) ────────────────────────────────────
+//
+// Bảng typed ở trên (categories, universities, courses…) chỉ giữ bản đang chạy trên site. Bản đang soạn
+// nằm ở `drafts`; mỗi lần Xuất bản chụp một ảnh vào `revisions` và ghi một dòng `audit_log`. Cơ chế ở
+// lib/admin-kit/publishing, cấu hình từng loại mục ở lib/admin/entities.
+//
+// `entity_type` là tên loại mục ("category", "university"…, xem lib/admin/entities); `entity_id` là `id`
+// uuid của dòng trong bảng typed — mục mới tạo được cấp id ngay từ lần Lưu nháp đầu, Xuất bản dùng lại id
+// đó. Không có khoá ngoại sang bảng typed (một cột trỏ tới nhiều bảng); xoá mục thì code xoá nháp cùng.
+
+/** Bản nháp: mỗi mục tối đa một nháp. `version` tăng mỗi lần lưu — lưu đè bản cũ hơn bị từ chối. */
+export const drafts = pgTable(
+  "drafts",
+  {
+    id: id(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    data: jsonb("data").notNull(),
+    version: integer("version").notNull().default(1),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("drafts_entity_unique").on(t.entityType, t.entityId),
+    check("drafts_version_positive", sql`${t.version} > 0`),
+  ],
+)
+
+/** Ảnh chụp mỗi lần Xuất bản (Lịch sử, #163). `changed_fields`: tên trường đổi so với bản trước. */
+export const revisions = pgTable(
+  "revisions",
+  {
+    id: id(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    data: jsonb("data").notNull(),
+    changedFields: text("changed_fields").array().notNull(),
+    publishedBy: uuid("published_by").references(() => users.id, { onDelete: "set null" }),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("revisions_entity_idx").on(t.entityType, t.entityId, t.publishedAt)],
+)
+
+/**
+ * Nhật ký hoạt động: ai làm gì, lúc nào. `actor_name` chụp lại tên lúc làm, để dòng cũ vẫn đọc được khi
+ * người dùng bị xoá (`actor_id` → null). `detail`: dữ liệu riêng của hành động (vd các trường đổi).
+ */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    actorName: text("actor_name").notNull(),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    /** Tên mục lúc làm (dòng nhật ký vẫn đọc được sau khi mục bị xoá). */
+    entityLabel: text("entity_label").notNull(),
+    detail: jsonb("detail"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_log_at_idx").on(t.at), index("audit_log_entity_idx").on(t.entityType, t.entityId)],
+)

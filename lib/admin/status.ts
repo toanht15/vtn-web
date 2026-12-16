@@ -1,0 +1,47 @@
+import type { ContentStatus } from "@/lib/admin-kit/publishing/status"
+
+// Trạng thái nội dung trong Trang quản trị (docs/admin-ui.md §2): nhãn badge và tab lọc của màn danh sách.
+
+/** Trạng thái chung (lib/admin-kit) + trạng thái riêng của VTN: Ngừng tuyển (Khoá học), Gỡ xuống (bài, nhật ký). */
+export type AdminStatus = ContentStatus | "stopped" | "unpublished"
+
+export const STATUS_LABELS: Record<AdminStatus, { full: string; short: string }> = {
+  published: { full: "Đã xuất bản", short: "Đã xuất bản" },
+  draft: { full: "Nháp", short: "Nháp" },
+  changed: { full: "Có thay đổi chưa xuất bản", short: "Có thay đổi" },
+  stopped: { full: "Ngừng tuyển", short: "Ngừng tuyển" },
+  unpublished: { full: "Gỡ xuống", short: "Gỡ xuống" },
+}
+
+/** Tab lọc theo trạng thái (`?trang-thai=`). "Có thay đổi" đứng thứ hai: việc đang dở. */
+export const STATUS_FILTERS = [
+  { slug: "tat-ca", label: "Tất cả", status: null },
+  { slug: "co-thay-doi", label: "Có thay đổi", status: "changed" },
+  { slug: "nhap", label: "Nháp", status: "draft" },
+  { slug: "da-xuat-ban", label: "Đã xuất bản", status: "published" },
+] as const satisfies readonly { slug: string; label: string; status: AdminStatus | null }[]
+
+export type StatusFilter = (typeof STATUS_FILTERS)[number]
+
+export function statusFilter(slug: unknown): StatusFilter {
+  return STATUS_FILTERS.find((f) => f.slug === slug) ?? STATUS_FILTERS[0]
+}
+
+/** So tên không phân biệt hoa thường và dấu ("van thu" khớp "Văn thư"). */
+export function matchesQuery(text: string, query: string): boolean {
+  const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase()
+  const q = fold(query.trim())
+  return !q || fold(text).includes(q)
+}
+
+/** Đếm theo tab (đã áp ô tìm) và lọc theo tab đang mở + ô tìm, cho màn danh sách. */
+export function filterList<Row extends { status: AdminStatus }>(
+  rows: readonly Row[],
+  { filter, query, name }: { filter: StatusFilter; query: string; name: (row: Row) => string },
+): { rows: Row[]; counts: Record<string, number> } {
+  const found = rows.filter((row) => matchesQuery(name(row), query))
+  const counts = Object.fromEntries(
+    STATUS_FILTERS.map((f) => [f.slug, f.status ? found.filter((row) => row.status === f.status).length : found.length]),
+  )
+  return { rows: filter.status ? found.filter((row) => row.status === filter.status) : found, counts }
+}
