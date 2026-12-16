@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next"
 
-import { blogPosts, classJournal, privacyPolicy, siteUrl, termsOfUse } from "@/lib/site-data"
+import { getSitemapContent } from "@/lib/content"
+import { siteUrl } from "@/lib/site-data"
 
 // Mọi trang có route riêng. Khoá học không có route detail (chỉ /khoa-hoc?course=<slug>, ADR-0006) nên không liệt kê riêng.
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { posts, journal, legal } = await getSitemapContent()
   const page = (path: string, priority: number, lastModified?: string) => ({
     url: `${siteUrl}${path}`,
     priority,
@@ -17,9 +19,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/lop-hoc-thuc-te", 0.7),
     page("/lien-he", 0.6),
     page("/gioi-thieu", 0.5),
-    ...blogPosts.map((post) => page(`/blog/${post.slug}`, 0.6, post.publishedAt)),
-    ...classJournal.map((entry) => page(`/lop-hoc-thuc-te/${entry.slug}`, 0.5, entry.date)),
-    page(`/${privacyPolicy.slug}`, 0.2, privacyPolicy.updatedAt),
-    page(`/${termsOfUse.slug}`, 0.2, termsOfUse.updatedAt),
+    ...posts.map((post) => page(`/blog/${post.slug}`, 0.6, post.lastModified)),
+    ...journal.map((entry) => page(`/lop-hoc-thuc-te/${entry.slug}`, 0.5, entry.lastModified)),
+    ...legal.map((doc) => page(`/${doc.slug}`, 0.2, doc.lastModified)),
   ]
 }

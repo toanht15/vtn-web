@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react"
 
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
-import { blogCategories, blogHeadbannerSlides } from "@/lib/site-data"
+import type { BlogCategory, HeadbannerSlide } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 // BLOG-01/02 · POST-01/02 — banner ảnh + Ô tìm kiếm + dòng chuyên mục (breadcrumb).
@@ -19,9 +19,10 @@ const CATEGORY_ICONS: Record<string, string> = {
 }
 
 const ORDER = ["tin-tuc", "su-kien", "uu-dai", "cong-dong", "thu-vien"]
-const ordered = ORDER.map((id) => blogCategories.find((item) => item.id === id)).filter((item) => item !== undefined)
 
 type BlogHeaderProps = {
+  headbannerSlides: HeadbannerSlide[]
+  blogCategories: BlogCategory[]
   /** Chuyên mục đang xem (tô tím). */
   activeCategoryId?: string
   /** <h1> ẩn cho trang không có tiêu đề hiển thị trong banner. */
@@ -29,10 +30,11 @@ type BlogHeaderProps = {
   onSelectCategory?: (id: string) => void
 }
 
-export function BlogHeader({ activeCategoryId, title, onSelectCategory }: BlogHeaderProps) {
+export function BlogHeader({ headbannerSlides, blogCategories, activeCategoryId, title, onSelectCategory }: BlogHeaderProps) {
+  const ordered = ORDER.map((id) => blogCategories.find((item) => item.id === id)).filter((item) => item !== undefined)
   return (
     <>
-      <Headbanner slides={blogHeadbannerSlides} title={title} />
+      <Headbanner slides={headbannerSlides} title={title} />
       <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
       <nav className="blog-crumbs vtn-section-lead" aria-label="Chuyên mục blog">
         <div className="blog-crumbs-path">

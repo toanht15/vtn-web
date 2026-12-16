@@ -3,7 +3,7 @@
 import Link from "next/link"
 
 import { CardRail } from "@/components/site/card-rail"
-import type { BlogPost } from "@/lib/types"
+import type { BlogPostSummary } from "@/lib/types"
 
 // Thẻ bài (BLOG-03, POST-05) và cột "Ưu đãi hot" (BLOG-04, POST-04).
 // Lượt xem cố tình không hiển thị (CONTEXT.md → BlogPost).
@@ -13,7 +13,7 @@ export function formatDate(iso: string) {
   return `${day}/${month}/${year}`
 }
 
-export function BlogCard({ post }: { post: BlogPost }) {
+export function BlogCard({ post }: { post: BlogPostSummary }) {
   return (
     <Link href={`/blog/${post.slug}`} className="blog-card">
       <div className="blog-card-media">
@@ -29,7 +29,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
   )
 }
 
-export function HotOffersColumn({ offers }: { offers: BlogPost[] }) {
+export function HotOffersColumn({ offers }: { offers: BlogPostSummary[] }) {
   // Website: cột đứng yên dưới thanh tìm kiếm và cuộn riêng (feedback Hiệp #7) — xem globals.css.
   return (
     <aside className="hot-offers" aria-labelledby="hot-offers-title">

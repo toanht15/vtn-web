@@ -4,7 +4,7 @@ import type { Category, Cohort, Course } from "@/lib/types"
 // Hàm thuần: `today` là ISO YYYY-MM-DD để test được, trang truyền ngày hiện tại.
 
 /** Đợt đang tuyển: đợt có ngày khai giảng gần nhất ở tương lai. */
-export function currentCohort(course: Course, today: string): Cohort | null {
+export function currentCohort(course: Pick<Course, "cohorts">, today: string): Cohort | null {
   if (!today) return null
   const upcoming = course.cohorts
     .filter((item) => item.startDate > today)
@@ -19,7 +19,7 @@ export function cohortLabel(code: string): string {
 }
 
 /** Tên khoá kèm số đợt đang tuyển, vd "Nghiệp vụ Văn thư – Lưu trữ (Khóa 39)". */
-export function courseDisplayTitle(course: Course, today: string): string {
+export function courseDisplayTitle(course: Pick<Course, "title" | "cohorts">, today: string): string {
   const cohort = currentCohort(course, today)
   return cohort ? `${course.title} (${cohortLabel(cohort.code)})` : course.title
 }
@@ -28,13 +28,13 @@ export function courseDisplayTitle(course: Course, today: string): string {
  * Hạn đăng ký đồng hồ đếm ngược tới (xem CONTEXT.md → Countdown): hạn của đợt đang tuyển,
  * chỉ khi còn hạn (tính cả ngày hôm nay). Không có → null (không hiện đồng hồ).
  */
-export function registrationDeadline(course: Course, today: string): string | null {
+export function registrationDeadline(course: Pick<Course, "cohorts">, today: string): string | null {
   const deadline = currentCohort(course, today)?.registrationDeadline
   return deadline && deadline >= today ? deadline : null
 }
 
 /** Khoá đại diện của danh mục (xem CONTEXT.md → Khoá đại diện). Chưa đánh dấu → khoá đầu tiên. */
-export function featuredCourse(categoryId: string, courses: Course[]): Course | null {
+export function featuredCourse<C extends Pick<Course, "categoryId" | "featured">>(categoryId: string, courses: C[]): C | null {
   const inCategory = courses.filter((item) => item.categoryId === categoryId)
   return inCategory.find((item) => item.featured) ?? inCategory[0] ?? null
 }
@@ -43,7 +43,11 @@ export function featuredCourse(categoryId: string, courses: Course[]): Course | 
  * Danh mục mở sẵn khi vào trang: danh mục có khoá đại diện sắp hết hạn đăng ký nhất.
  * Không khoá đại diện nào còn hạn → danh mục đầu tiên.
  */
-export function defaultCategoryId(categories: Category[], courses: Course[], today: string): string {
+export function defaultCategoryId(
+  categories: Category[],
+  courses: Pick<Course, "categoryId" | "featured" | "cohorts">[],
+  today: string,
+): string {
   const withDeadline = categories.flatMap((category) => {
     const course = featuredCourse(category.id, courses)
     const deadline = course ? registrationDeadline(course, today) : null

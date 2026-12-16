@@ -7,7 +7,6 @@ import Link from "next/link"
 import { Markdown } from "@/components/site/markdown"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { readingMinutes } from "@/lib/reading"
-import { blogCategories } from "@/lib/site-data"
 import type { BlogPost } from "@/lib/types"
 
 // POPUP-BLOG · Blog Preview Popup (CONTEXT.md) — đọc bài ngay tại Trang chủ (HOME-05, HOME-06).
@@ -15,6 +14,8 @@ import type { BlogPost } from "@/lib/types"
 
 type BlogPostModalProps = {
   post: BlogPost | null
+  /** Tên chuyên mục của bài (trang cha có sẵn danh sách chuyên mục). */
+  categoryLabel?: string
   onClose: () => void
 }
 
@@ -23,7 +24,7 @@ function formatDate(iso: string) {
   return `${day}/${month}/${year}`
 }
 
-export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
+export function BlogPostModal({ post, categoryLabel, onClose }: BlogPostModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const [progress, setProgress] = useState(0)
   const dialogRef = useDialogFocus<HTMLDivElement>(Boolean(post), onClose, {
@@ -31,8 +32,6 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
   })
 
   if (!post) return null
-
-  const categoryLabel = blogCategories.find((c) => c.id === post.categoryId)?.label
 
   return (
     <div className="post-modal fixed inset-0 z-50 flex items-center justify-center p-4 max-[860px]:items-end max-[860px]:p-0">

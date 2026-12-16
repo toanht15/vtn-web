@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 
 import { ConsultButton } from "@/components/site/consult-button"
-import { socialLinks } from "@/lib/site-data"
+import { useSiteSettings } from "@/components/site/site-settings"
 import { cn } from "@/lib/utils"
 
 // /gioi-thieu — ABOUT-00 → ABOUT-06 theo bản dựng v0.3. Không dùng SitePageShell
@@ -133,6 +133,7 @@ function StorySection() {
 
 export function AboutPage() {
   const router = useRouter()
+  const { socialLinks } = useSiteSettings()
 
   return (
     <main id="main-content" className="about-page">

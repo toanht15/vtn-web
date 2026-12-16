@@ -25,8 +25,32 @@ export const HOME_NEWS_TABS: NewsTab[] = [
  * Tab "Mới nhất" trả về **mọi** bài, kể cả Cộng đồng — category này không có
  * tab riêng nhưng bài của nó không bị ẩn khỏi homepage.
  */
-export function filterPostsForTab(tabId: string, posts: BlogPost[]): BlogPost[] {
+export function filterPostsForTab<P extends Pick<BlogPost, "categoryId" | "publishedAt">>(tabId: string, posts: P[]): P[] {
   const sorted = [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   if (tabId === ALL_NEWS_TAB_ID) return sorted
   return sorted.filter((post) => post.categoryId === tabId)
+}
+
+/** Số thẻ tối đa mỗi tab của "Hôm nay có gì mới?" (HOME-05). */
+export const HOME_NEWS_LIMIT = 6
+/** Số ô "Ưu đãi hot, đăng ký ngay!" (HOME-06). */
+export const HOME_HOT_OFFERS_LIMIT = 3
+
+/** Ưu đãi hot của Trang chủ: bài `hotOffer`, theo thứ tự dữ liệu. */
+export function homeHotOffers<P extends Pick<BlogPost, "hotOffer">>(posts: P[]): P[] {
+  return posts.filter((post) => post.hotOffer).slice(0, HOME_HOT_OFFERS_LIMIT)
+}
+
+/**
+ * Bài Trang chủ có thể hiện (seam dữ liệu ② · #125): 6 bài đầu của mỗi tab + các Ưu đãi hot.
+ * Server chỉ gửi xuống trình duyệt tập này (kèm `body` cho Blog Preview Popup) thay vì cả blog.
+ * Giữ nguyên thứ tự gốc nên lọc/sắp xếp lại trên tập con cho đúng kết quả như trên toàn bộ bài.
+ */
+export function homePosts<P extends Pick<BlogPost, "slug" | "categoryId" | "publishedAt" | "hotOffer">>(posts: P[]): P[] {
+  const shown = new Set<string>()
+  for (const tab of HOME_NEWS_TABS) {
+    for (const post of filterPostsForTab(tab.id, posts).slice(0, HOME_NEWS_LIMIT)) shown.add(post.slug)
+  }
+  for (const post of homeHotOffers(posts)) shown.add(post.slug)
+  return posts.filter((post) => shown.has(post.slug))
 }

@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react"
 
 import { Container } from "@/components/site/container"
 import { ConsultButton } from "@/components/site/consult-button"
-import { socialLinks } from "@/lib/site-data"
+import { useSiteSettings } from "@/components/site/site-settings"
 import { cn } from "@/lib/utils"
 
 // FOOTER · Chân trang (Feedback v1). Link khoá học nổi bật mở /khoa-hoc với danh mục chọn sẵn.
@@ -46,6 +46,7 @@ function ContactColumn({ title, children }: { title: string; children: ReactNode
 
 export function SiteFooter() {
   const [legalOpen, setLegalOpen] = useState(false)
+  const { socialLinks } = useSiteSettings()
 
   return (
     <footer className="site-footer">

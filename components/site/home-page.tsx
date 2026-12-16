@@ -8,22 +8,20 @@ import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
 import { BlogPostModal } from "@/components/site/blog-post-modal"
-import type { BlogPost } from "@/lib/types"
-import { blogCategories, blogPosts, careerBanner, homeHeadbannerSlides } from "@/lib/site-data"
+import type { BlogCategory, BlogPost, Category, ExplorerCourse, HeadbannerSlide, RecentClass } from "@/lib/types"
+import type { CareerBanner as CareerBannerData } from "@/lib/career-banner"
 import { CareerBanner } from "@/components/site/career-banner"
 import { CourseExplorer } from "@/components/site/course-explorer"
 import { CardRail } from "@/components/site/card-rail"
 import { StatsBand } from "@/components/site/stats-band"
 import { RecentClasses } from "@/components/site/recent-classes"
 import { StepsCarousel } from "@/components/site/steps-carousel"
-import { HOME_NEWS_TABS, filterPostsForTab } from "@/lib/news-tabs"
+import { HOME_NEWS_LIMIT, HOME_NEWS_TABS, filterPostsForTab, homeHotOffers } from "@/lib/news-tabs"
 
 function formatDate(iso: string) {
   const [year, month, day] = iso.split("-")
   return `${day}/${month}/${year}`
 }
-
-const categoryLabel = (id: string) => blogCategories.find((c) => c.id === id)?.label ?? id
 
 // HOME-08 · Số liệu uy tín — icon lấy từ bộ asset bàn giao, cao 140px.
 const stats = [
@@ -50,24 +48,28 @@ const learningSteps = [
 ]
 
 
-export function HomePage() {
+type HomePageProps = {
+  headbannerSlides: HeadbannerSlide[]
+  careerBanner: CareerBannerData
+  blogCategories: BlogCategory[]
+  /** Chỉ các bài Trang chủ có thể hiện (homePosts) — server đã cắt gọn. */
+  posts: BlogPost[]
+  explorer: { categories: Category[]; courses: ExplorerCourse[] }
+  recentClasses: RecentClass[]
+}
+
+export function HomePage({ headbannerSlides, careerBanner, blogCategories, posts, explorer, recentClasses }: HomePageProps) {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
-  const hotOffers = useMemo(() => blogPosts.filter((p) => p.hotOffer), [])
+  const hotOffers = useMemo(() => homeHotOffers(posts), [posts])
   const [newsTab, setNewsTab] = useState(0)
 
-
-
-
-
-  const filteredNews = useMemo(
-    () => filterPostsForTab(HOME_NEWS_TABS[newsTab].id, blogPosts),
-    [newsTab],
-  )
+  const filteredNews = useMemo(() => filterPostsForTab(HOME_NEWS_TABS[newsTab].id, posts), [newsTab, posts])
+  const categoryLabel = (id: string) => blogCategories.find((c) => c.id === id)?.label ?? id
 
   return (
     <SitePageShell page="home">
       <Headbanner
-        slides={homeHeadbannerSlides}
+        slides={headbannerSlides}
         title="Kết nối học tập — Đồng hành phát triển nghề nghiệp"
       />
       <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
@@ -100,7 +102,7 @@ export function HomePage() {
           được cung cấp từ nhiều trường đại học, cao đẳng uy tín
         </p>
         <Container className="mt-14">
-          <CourseExplorer />
+          <CourseExplorer categories={explorer.categories} courses={explorer.courses} />
         </Container>
       </section>
 
@@ -116,7 +118,7 @@ export function HomePage() {
         </div>
         <Container className="mt-[54px]">
           <CardRail label="Tin mới" className="news-rail">
-            {filteredNews.slice(0, 6).map((post) => (
+            {filteredNews.slice(0, HOME_NEWS_LIMIT).map((post) => (
               <button key={post.slug} type="button" className="news-card" onClick={() => setSelectedPost(post)} aria-label={`Đọc bài: ${post.title}`}>
                 <div className="news-card-media">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,7 +148,7 @@ export function HomePage() {
         <h2 className="section-title">Ưu đãi hot, đăng ký ngay!</h2>
         <Container className="mt-[62px]">
           <CardRail label="Ưu đãi hot">
-            {hotOffers.slice(0, 3).map((offer) => (
+            {hotOffers.map((offer) => (
               <button key={offer.slug} type="button" className="offer-tile" onClick={() => setSelectedPost(offer)} aria-label={`Mở ưu đãi: ${offer.title}`}>
                 <div className="offer-tile-media">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -175,7 +177,7 @@ export function HomePage() {
           <StatsBand stats={stats} />
         </Container>
         <Container className="mt-[72px]">
-          <RecentClasses />
+          <RecentClasses entries={recentClasses} />
         </Container>
       </section>
 
@@ -187,7 +189,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <BlogPostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
+      <BlogPostModal post={selectedPost} categoryLabel={blogCategories.find((c) => c.id === selectedPost?.categoryId)?.label} onClose={() => setSelectedPost(null)} />
     </SitePageShell>
   )
 }

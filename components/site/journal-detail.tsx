@@ -4,27 +4,31 @@ import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 
 import { ClassConsultProvider, useClassConsult } from "@/components/site/class-consult"
-import { JournalCard, formatJournalDate, journalCourseLabel, courseOf } from "@/components/site/class-journal-feed"
+import { JournalCard, formatJournalDate } from "@/components/site/class-journal-feed"
 import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { SitePageShell } from "@/components/site/site-page-shell"
-import { relatedJournal } from "@/lib/class-journal"
-import { classJournal } from "@/lib/site-data"
+import { courseTitle, journalCourseLabel } from "@/lib/class-journal"
+import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 
-export function JournalDetail({ slug }: { slug: string }) {
+type JournalDetailProps = {
+  entry: ClassJournalEntry
+  /** Bài liên quan (relatedJournal) — server đã chọn. */
+  related: ClassJournalEntry[]
+  courseTitles: CourseTitles
+}
+
+export function JournalDetail(props: JournalDetailProps) {
   return (
     <ClassConsultProvider>
-      <JournalDetailBody slug={slug} />
+      <JournalDetailBody {...props} />
     </ClassConsultProvider>
   )
 }
 
-function JournalDetailBody({ slug }: { slug: string }) {
+function JournalDetailBody({ entry, related, courseTitles }: JournalDetailProps) {
   const consult = useClassConsult()
-  const entry = classJournal.find((item) => item.slug === slug)
-  if (!entry) return null
-  const course = courseOf(entry)
-  const related = relatedJournal(entry, classJournal)
+  const title = courseTitle(entry.courseSlug, courseTitles)
 
   return (
     <SitePageShell>
@@ -41,7 +45,7 @@ function JournalDetailBody({ slug }: { slug: string }) {
 
           <table className="journal-table">
             <tbody>
-              <tr><th scope="row">Khoá</th><td>{journalCourseLabel(entry)}</td></tr>
+              <tr><th scope="row">Khoá</th><td>{journalCourseLabel(entry, courseTitles)}</td></tr>
               <tr><th scope="row">Ngày</th><td>{formatJournalDate(entry.date)}</td></tr>
               <tr><th scope="row">Địa điểm / hình thức</th><td>{entry.place} · {entry.mode}</td></tr>
               <tr><th scope="row">Số học viên</th><td>{entry.students}</td></tr>
@@ -59,11 +63,11 @@ function JournalDetailBody({ slug }: { slug: string }) {
           </div>
 
           <div className="mt-10 flex flex-wrap gap-4">
-            <button type="button" className="journal-btn" onClick={() => consult("Trang bài nhật ký", entry.slug, course?.title)}>
+            <button type="button" className="journal-btn" onClick={() => consult("Trang bài nhật ký", entry.slug, title)}>
               NHẬN TƯ VẤN NGAY
             </button>
-            {course ? (
-              <Link href={`/khoa-hoc?course=${course.slug}`} className="journal-btn journal-btn-ghost">
+            {title ? (
+              <Link href={`/khoa-hoc?course=${entry.courseSlug}`} className="journal-btn journal-btn-ghost">
                 Xem khoá học
               </Link>
             ) : null}
@@ -77,7 +81,7 @@ function JournalDetailBody({ slug }: { slug: string }) {
             <h2 className="section-title !mx-0 !max-w-none !text-left max-sm:!text-center">Bài liên quan</h2>
             <div className="mt-10 grid gap-6">
               {related.map((item) => (
-                <JournalCard key={item.slug} entry={item} />
+                <JournalCard key={item.slug} entry={item} courseTitles={courseTitles} />
               ))}
             </div>
           </Container>

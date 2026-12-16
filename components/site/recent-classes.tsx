@@ -4,10 +4,9 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
-import { formatJournalDate, journalCourseLabel } from "@/components/site/class-journal-feed"
+import { formatJournalDate } from "@/components/site/class-journal-feed"
 import { wrapIndex } from "@/lib/carousel"
-import { journalFeed } from "@/lib/class-journal"
-import { classJournal } from "@/lib/site-data"
+import type { RecentClass } from "@/lib/types"
 
 // HOME-08 · dải "Lớp học gần đây": 4 Nhật ký lớp học mới nhất.
 // Website: 4 ảnh 1 hàng đứng yên · tablet: slider 2 ảnh/lượt · điện thoại: 1 ảnh 72% lộ 2 bên.
@@ -15,8 +14,7 @@ import { classJournal } from "@/lib/site-data"
 
 const AUTOPLAY_MS = 5000
 
-export function RecentClasses() {
-  const entries = journalFeed(classJournal).slice(0, 4)
+export function RecentClasses({ entries }: { entries: RecentClass[] }) {
   const trackRef = useRef<HTMLUListElement>(null)
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -75,12 +73,12 @@ export function RecentClasses() {
             <li key={entry.slug} className="recent-class">
               <Link href={`/lop-hoc-thuc-te/${entry.slug}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={entry.photos[0]} alt={entry.title} loading="lazy" />
+                <img src={entry.photo} alt={entry.title} loading="lazy" />
                 <span className="recent-class-label">
                   <span>
                     {entry.type} · {formatJournalDate(entry.date)}
                   </span>
-                  <strong>{journalCourseLabel(entry)}</strong>
+                  <strong>{entry.courseLabel}</strong>
                 </span>
               </Link>
             </li>

@@ -9,14 +9,22 @@ import { CardRail } from "@/components/site/card-rail"
 import { Container } from "@/components/site/container"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { postsWithHashtag } from "@/lib/blog"
-import { blogCategories, blogPosts } from "@/lib/site-data"
+import type { BlogCategory, BlogPostSummary, HeadbannerSlide } from "@/lib/types"
 
 // BLOG-01 → BLOG-04. Lọc theo ?cat=<chuyên mục> hoặc ?tag=<hashtag> (đọc lúc mount để trang vẫn tĩnh).
 
 const PAGE_SIZE = 6
 const MAX_POSTS = 18
 
-export function BlogPage() {
+type BlogPageProps = {
+  headbannerSlides: HeadbannerSlide[]
+  blogCategories: BlogCategory[]
+  /** Mọi bài, không kèm body — trang danh sách chỉ hiện thẻ. */
+  posts: BlogPostSummary[]
+  hotOffers: BlogPostSummary[]
+}
+
+export function BlogPage({ headbannerSlides, blogCategories, posts, hotOffers }: BlogPageProps) {
   const [categoryId, setCategoryId] = useState("all")
   const [tag, setTag] = useState<string | null>(null)
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -29,21 +37,22 @@ export function BlogPage() {
       if (cat && blogCategories.some((item) => item.id === cat)) setCategoryId(cat)
       if (hashtag) setTag(hashtag)
     })
-  }, [])
+  }, [blogCategories])
 
-  const sorted = useMemo(() => [...blogPosts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)), [])
+  const sorted = useMemo(() => [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)), [posts])
   const filtered = tag
     ? postsWithHashtag(tag, sorted)
     : sorted.filter((post) => categoryId === "all" || post.categoryId === categoryId)
   const [featured, ...rest] = filtered
   const listed = rest.slice(0, Math.min(limit, MAX_POSTS))
   const canLoadMore = rest.length > listed.length && listed.length < MAX_POSTS
-  const hotOffers = blogPosts.filter((post) => post.hotOffer)
   const activeLabel = blogCategories.find((item) => item.id === categoryId)?.label
 
   return (
     <SitePageShell>
       <BlogHeader
+        headbannerSlides={headbannerSlides}
+        blogCategories={blogCategories}
         activeCategoryId={categoryId}
         onSelectCategory={(id) => {
           setCategoryId(id)

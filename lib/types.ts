@@ -190,3 +190,33 @@ export type HeadbannerSlide = {
   /** Phải khớp chữ đã bake trong ảnh. */
   alt: string
 }
+
+// ---- Dữ liệu đã cắt gọn cho component client (seam dữ liệu ② · #125) ----
+// Server (lib/content.ts) chỉ gửi xuống trình duyệt những trường UI thật sự dùng.
+
+/** Bài viết không kèm `body` — đủ cho thẻ bài, cột Ưu đãi hot, danh sách /blog. */
+export type BlogPostSummary = Omit<BlogPost, "body">
+
+/** Khoá học cho HOME-04 (Khám phá các khoá học): không cần Thông tin khoá học và Chương trình giảng dạy. */
+export type ExplorerCourse = Omit<Course, "info" | "syllabus">
+
+/** Course.slug → Course.title, để Lớp học thực tế ghi tên khoá mà không cần cả danh mục khoá học. */
+export type CourseTitles = Record<string, string>
+
+/** Một ảnh của dải "Lớp học gần đây" (HOME-08). */
+export type RecentClass = {
+  slug: string
+  title: string
+  type: ClassJournalType
+  date: string
+  photo: string
+  /** "Văn thư – Lưu trữ · Khóa 37" */
+  courseLabel: string
+}
+
+/** Cấu hình dùng chung toàn site (header, footer, thông tin công ty) — sau này là bảng site_settings. */
+export type SiteSettings = {
+  navItems: NavItem[]
+  socialLinks: SocialLink[]
+  companyInfo: CompanyInfo
+}

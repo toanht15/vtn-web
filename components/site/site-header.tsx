@@ -5,9 +5,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 
-import { navItems } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
+import { useSiteSettings } from "@/components/site/site-settings"
 
 /** Logo wordmark đã chứa sẵn chữ "Việt Tinh Nguyên" nên không viết lại bằng text. */
 function NavLogo({ onClick }: { onClick?: () => void }) {
@@ -26,6 +26,7 @@ function NavLogo({ onClick }: { onClick?: () => void }) {
 
 export function SiteHeader() {
   const pathname = usePathname()
+  const { navItems } = useSiteSettings()
   const [menuOpen, setMenuOpen] = useState(false)
   // Trang con (vd /blog/<bài>) vẫn tô sáng mục cha trên menu.
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`))
