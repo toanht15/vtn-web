@@ -68,6 +68,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
 - `components/site/markdown.tsx` — `<Markdown>` wrapper (react-markdown + remark-gfm) for Markdown content fields (`Course.instructors/info/syllabus`, `BlogPost.body`).
 - `docs/data-model.md` — Full data-model reference: entities, fields, relationships, display logic, and how to add courses/posts.
+- `docs/admin-ui.md` — UI/UX conventions for every Trang quản trị screen (layout, status badges, Lưu nháp / Xem trước / Xuất bản bar, leave-page guard, errors). Read it before building any admin screen.
 - `CONTEXT.md` — Domain glossary (BlogPost, News Card, Blog Preview Popup, etc.). Read it for product/domain language.
 - `public/{navigation,home,course,footer}/` — Assets delivered with Dev Handoff v1.0, named `<section code>-<purpose>`. Several rasters (the Headbanners, the 8 HOME-09 step cards) have their text **baked into the pixels** — keep each `alt` in sync with what the image actually says, and remember such a page needs its own hidden `<h1>`.
 - `html/` — Original static HTML mockups used as design reference. Not served by Next.js.
