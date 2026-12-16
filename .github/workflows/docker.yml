@@ -60,6 +60,11 @@ jobs:
           # Nạp image vào Docker của runner để bước sau chạy compose với đúng image vừa build.
           load: true
           tags: vtn-web:local
+          # Biến NEXT_PUBLIC_* nhúng lúc build (Sentry, #132). DSN lấy từ biến repo (Settings →
+          # Variables), chưa đặt thì để trống và Sentry tắt.
+          build-args: |
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_SENTRY_RELEASE=${{ github.sha }}
           cache-from: type=gha,scope=vtn-web-${{ matrix.arch }}
           cache-to: type=gha,scope=vtn-web-${{ matrix.arch }},mode=max
 

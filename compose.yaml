@@ -11,7 +11,12 @@ name: vtn-web
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      # Biến NEXT_PUBLIC_* nhúng vào bundle lúc build (xem Dockerfile). Lấy từ .env, để trống được.
+      args:
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_RELEASE: ${NEXT_PUBLIC_SENTRY_RELEASE:-}
     # Staging/production đặt APP_IMAGE = image đã build sẵn (vd ghcr.io/…/vtn-web:<sha>).
     image: ${APP_IMAGE:-vtn-web:local}
     restart: unless-stopped
@@ -53,6 +58,15 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    # Gọi health của app đi qua chính Caddy: healthy nghĩa là cả chuỗi Caddy → app đã thông,
+    # nên `docker compose up --wait` chỉ trả về khi site đã phục vụ được.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
     depends_on:
       app:
         condition: service_healthy

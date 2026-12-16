@@ -28,6 +28,10 @@ next-env.d.ts
 .DS_Store
 *.log
 
+# Test E2E (Playwright): không cần để build site
+e2e
+playwright.config.ts
+
 # Tài liệu và mockup tĩnh: không phải code của site
 docs
 html

@@ -52,6 +52,8 @@ Ghi chú:
 
 - Biến môi trường được đọc **lúc chạy** từ `.env`, không nằm trong image. Sửa `.env` xong chỉ cần
   `docker compose up -d` (không cần build lại). Không truyền secret qua `--build-arg`.
+- Ngoại lệ: biến `NEXT_PUBLIC_*` (vd `NEXT_PUBLIC_SENTRY_DSN`) được nhúng vào bundle **lúc build**.
+  Sửa chúng trong `.env` thì phải `docker compose up --build` lại.
 - `.env` chứa secret, không commit (đã có trong `.gitignore` và `.dockerignore`).
 - Image build được cho `linux/amd64` và `linux/arm64` (staging là máy Oracle ARM). Workflow
   `.github/workflows/docker.yml` build cả hai kiến trúc và chạy thử compose, chưa push image.

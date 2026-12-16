@@ -6,7 +6,8 @@
 #   docker build -t vtn-web:local .
 #   docker compose up --build        # app + Postgres + Caddy, xem compose.yaml
 #
-# Không truyền secret qua --build-arg: mọi biến môi trường của app được đọc lúc chạy (file .env).
+# Không truyền secret qua --build-arg: biến môi trường của app được đọc lúc chạy (file .env).
+# Chỉ biến NEXT_PUBLIC_* công khai mới là build-arg (xem stage builder).
 
 # Cùng major với .nvmrc. Đổi phiên bản Node thì sửa cả hai chỗ.
 ARG NODE_VERSION=24
@@ -48,6 +49,14 @@ COPY . .
 #   /out/next = .next (code server + static + cache)      → của user node, vì Next ghi
 #               cache ảnh và trang ISR vào đây lúc chạy
 # Bản trace có binary sharp của mọi kiến trúc đã cài: chỉ giữ bản linuxmusl của $TARGETARCH.
+#
+# Biến NEXT_PUBLIC_* được Next nhúng vào bundle lúc build, đọc lúc chạy là quá muộn, nên
+# nhận qua --build-arg (Sentry, #132). Không bắt buộc: để trống thì không bật Sentry ở
+# trình duyệt. DSN Sentry là thông tin công khai; KHÔNG dùng cách này cho secret.
+ARG NEXT_PUBLIC_SENTRY_DSN=""
+ARG NEXT_PUBLIC_SENTRY_RELEASE=""
+ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
+    NEXT_PUBLIC_SENTRY_RELEASE=$NEXT_PUBLIC_SENTRY_RELEASE
 RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
  && pnpm build \
  && mkdir -p /out \
