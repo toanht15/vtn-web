@@ -7,7 +7,7 @@ import { expect, test } from "./fixtures"
 import { consultDialog, siteFooter } from "./helpers"
 import { e2eTurnstileToken } from "./turnstile"
 
-// Popup "Nhận tư vấn ngay" (CONTEXT.md → Lead). /api/lead bị chặn ở tầng mạng — không gọi Apps Script.
+// Popup "Nhận tư vấn ngay" (CONTEXT.md → Lead). /api/lead bị chặn ở tầng mạng — không ghi DB.
 
 function openFromFooter(page: Page) {
   return siteFooter(page).getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).click()
@@ -20,6 +20,7 @@ test("gửi Popup Nhận tư vấn ngay hợp lệ → thấy màn đã gửi", 
     await route.fulfill({ json: { ok: true } })
   })
   await page.goto("/")
+  const openedAt = Date.now()
   await openFromFooter(page)
 
   const dialog = consultDialog(page)
@@ -31,6 +32,10 @@ test("gửi Popup Nhận tư vấn ngay hợp lệ → thấy màn đã gửi", 
   await expect(dialog.getByRole("status")).toContainText("Đã nhận!")
   expect(leads).toHaveLength(1)
   expect(leads[0]).toMatchObject({ name: "Nguyễn Văn E2E", phone: "0901234567", source: "Trang chủ · Chân trang" })
+  // Bằng chứng đồng ý (D22): lúc popup cùng dòng LeadConsent hiện ra, trước lúc bấm gửi.
+  const consentShownAt = Date.parse(String(leads[0].consentShownAt))
+  expect(consentShownAt).toBeGreaterThanOrEqual(openedAt - 1000)
+  expect(consentShownAt).toBeLessThanOrEqual(Date.now())
   // Turnstile (#131): Lead gửi kèm token của widget.
   expect(leads[0][TURNSTILE_FIELD]).toBe(e2eTurnstileToken(1))
 })

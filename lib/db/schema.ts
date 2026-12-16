@@ -532,6 +532,83 @@ export const verifications = pgTable(
   (t) => [index("verifications_identifier_idx").on(t.identifier)],
 )
 
+// ── Lead (ADR-0010) ──────────────────────────────────────────────────────
+
+/** Trạng thái xử lý của Lead (ADR-0010: Tư vấn viên đánh dấu đã xử lý). Bộ trạng thái đầy đủ chờ owner (O6). */
+export const leadStatus = pgEnum("lead_status", ["moi", "da_xu_ly"])
+
+/**
+ * Lead (CONTEXT.md → Lead): mỗi lần gửi form là một dòng, kể cả cùng SĐT gửi lại (D19). Ghi ở đây TRƯỚC;
+ * việc chép sang Google Sheet đi qua `outbox` (ADR-0010). Giá trị lưu nguyên văn (đã validate,
+ * `validateLead`) — chỉ bản chép sang Sheet mới bọc chống chèn công thức. `policy_version` +
+ * `consent_shown_at` là bằng chứng đồng ý xử lý dữ liệu (D22).
+ */
+export const leads = pgTable(
+  "leads",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    /** YYYY-MM-DD. */
+    birthday: date("birthday"),
+    gender: text("gender"),
+    email: text("email"),
+    /** Khoá quan tâm (tên khoá như khách thấy trên form). */
+    course: text("course"),
+    /** Nguồn: "trang · vị trí nút · bài". */
+    source: text("source").notNull(),
+    status: leadStatus("status").notNull().default("moi"),
+    /** Ngày cập nhật (`updated_at`) của Chính sách bảo mật đang hiện khi khách gửi. */
+    policyVersion: text("policy_version").notNull(),
+    /** Lúc form (kèm dòng `LeadConsent`) hiện ra với khách; không có thì bằng lúc nhận. */
+    consentShownAt: timestamp("consent_shown_at", { withTimezone: true }).notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Nhóm các Lead cùng SĐT (D19), mới nhất trước.
+    index("leads_phone_received_at_idx").on(t.phone, t.receivedAt.desc()),
+    index("leads_received_at_idx").on(t.receivedAt.desc()),
+    check("leads_phone_format", sql`${t.phone} ~ '^[0-9]{9,11}$'`),
+  ],
+)
+
+// ── Outbox ───────────────────────────────────────────────────────────────
+
+/** pending: chờ chạy (hoặc chờ thử lại) · done: xong · dead: hết số lần thử, cần người xem (docs/ops/outbox.md). */
+export const outboxStatus = pgEnum("outbox_status", ["pending", "done", "dead"])
+
+/**
+ * Việc nền ghi cùng transaction với dữ liệu sinh ra nó, worker (`pnpm worker`, lib/outbox-worker.ts) chạy
+ * sau và thử lại có backoff. Không biết gì về Lead: `topic` chọn handler ("lead.sheet", sau này
+ * "lead.email" — #170), `payload` chỉ nên chứa khoá (vd id Lead), handler tự đọc dữ liệu mới nhất.
+ * `dedupe_key` duy nhất → ghi lại cùng một việc không tạo dòng thứ hai.
+ */
+export const outbox = pgTable(
+  "outbox",
+  {
+    id: id(),
+    topic: text("topic").notNull(),
+    payload: jsonb("payload").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: outboxStatus("status").notNull().default("pending"),
+    /** Số lần worker đã nhận việc (kể cả lần đang chạy). */
+    attempts: integer("attempts").notNull().default(0),
+    /** Sớm nhất lúc nào được chạy (lần đầu hoặc lần thử lại kế tiếp). */
+    runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Worker đang giữ việc tới lúc này; quá hạn (worker chết giữa chừng) thì worker khác nhận lại. */
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    /** Lỗi gần nhất — không chứa dữ liệu khách. */
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+  },
+  (t) => [
+    // Câu nhận việc chỉ quét việc pending, theo run_at.
+    index("outbox_pending_run_at_idx").on(t.runAt).where(sql`${t.status} = 'pending'`),
+    check("outbox_attempts_non_negative", sql`${t.attempts} >= 0`),
+  ],
+)
+
 // ── Nháp / Xuất bản (#161, plan §7.2) ────────────────────────────────────
 //
 // Bảng typed ở trên (categories, universities, courses…) chỉ giữ bản đang chạy trên site. Bản đang soạn

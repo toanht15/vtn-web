@@ -4,7 +4,7 @@ import type { PublishingStore, PublishingTx } from "@/lib/admin-kit/publishing/t
 import type { Db } from "@/lib/db/client"
 import { auditLog, drafts, revisions, users } from "@/lib/db/schema"
 
-// PublishingStore của VTN: bảng drafts / revisions / audit_log (lib/db/schema.ts, migration 0004) cho cơ chế
+// PublishingStore của VTN: bảng drafts / revisions / audit_log (lib/db/schema.ts, migration 0005) cho cơ chế
 // Nháp / Xuất bản chung ở lib/admin-kit/publishing. Không "server-only" để `pnpm test:db` import được.
 
 /** Transaction Drizzle — EntityDefinition của VTN đọc/ghi bảng typed qua kiểu này. */

@@ -86,7 +86,7 @@ drafts   revisions   audit_log   (Nháp / Xuất bản của Trang quản trị 
 `provider_id = 'credential'`), `verifications` — mô hình của Better Auth, tên số nhiều (`usePlural`). Seed
 không đụng các bảng này. Xem `docs/admin.md`.
 
-### Nháp / Xuất bản (#161, migration `0004_publishing`)
+### Nháp / Xuất bản (#161, migration `0005_publishing`)
 
 Bảng typed ở trên chỉ giữ **bản đang chạy** — site chỉ đọc từ đó. Trang quản trị ghi thêm:
 
