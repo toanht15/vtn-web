@@ -6,28 +6,23 @@ import { recentClasses, publishedReviews, relatedJournal } from "@/lib/class-jou
 import { featuredCourse, listedCategories } from "@/lib/course-catalog"
 import { relatedPosts } from "@/lib/blog"
 import { homePosts } from "@/lib/news-tabs"
+import { CONTENT_REVALIDATE_SECONDS, CONTENT_TAGS, type ContentTag } from "@/lib/content-tags"
 import {
-  blogCategories,
-  blogHeadbannerSlides,
-  blogPosts,
-  careerBanner,
-  classHeadbannerSlides,
-  classJournal,
-  classProfileStats,
-  companyInfo,
-  contactHeadbannerSlides,
-  courseHeadbannerSlides,
-  faqs,
-  homeHeadbannerSlides,
-  navItems,
-  privacyPolicy,
-  socialLinks,
-  studentReviews,
-  termsOfUse,
-} from "@/lib/site-data"
-import { CONTENT_REVALIDATE_SECONDS, CONTENT_TAGS } from "@/lib/content-tags"
-import { readCatalog, type CourseCatalog } from "@/lib/db/read-content"
+  readBanners,
+  readBlog,
+  readCatalog,
+  readClassJournal,
+  readLegalDocuments,
+  readSiteSettings,
+  type BannerContent,
+  type BlogContent,
+  type ClassJournalContent,
+  type CourseCatalog,
+  type SiteSettingsContent,
+} from "@/lib/db/read-content"
+import type { Db } from "@/lib/db/client"
 import { getContentDb } from "@/lib/db/server"
+import { navItems } from "@/lib/site-config"
 import type {
   BlogPost,
   BlogPostSummary,
@@ -43,29 +38,44 @@ import type {
 //
 // Server component (app/**/page.tsx, app/layout.tsx) lấy dữ liệu ở đây rồi truyền xuống component
 // client bằng props, đã cắt gọn đúng phần UI cần. Component client KHÔNG import lib/site-data /
-// lib/data (luật ESLint chặn) — nhờ vậy nội dung đầy đủ không bị đóng vào JS trình duyệt, và khi
-// #128/#129 chuyển sang Postgres chỉ thân các hàm dưới đây đổi, UI giữ nguyên.
+// lib/data (luật ESLint chặn) — nhờ vậy nội dung đầy đủ không bị đóng vào JS trình duyệt.
 //
-// Nguồn: Khoá học, Đợt, Danh mục, Trường đọc từ Postgres (#128) qua `getCatalog()`, có cache theo tag
-// (lib/content-tags.ts). Bài viết, nhật ký lớp học, banner, cài đặt site vẫn đọc lib/data — #129.
+// Nguồn: mọi nội dung đọc từ Postgres (#128 Khoá học, #129 phần còn lại), mỗi phần một hàm đọc trong
+// lib/db/read-content.ts, cache theo tag riêng (lib/content-tags.ts). lib/data chỉ còn là nguồn seed.
+// Riêng menu chính và siteUrl là cấu hình code (lib/site-config.ts).
 // `import "server-only"`: lỡ import từ file client thì build báo lỗi ngay.
 
 /**
- * Danh mục khoá học từ DB, cache trong Data Cache của Next với tag `CONTENT_TAGS.courses`: mọi trang và
- * Route Handler trong cùng tiến trình dùng chung một bản, chỉ đọc lại DB khi tag bị revalidate hoặc quá
- * CONTENT_REVALIDATE_SECONDS. Đổi hình dạng `CourseCatalog` thì tăng phần "v…" của key để không đọc
- * nhầm bản cache cũ.
+ * Bọc một hàm đọc DB trong Data Cache của Next với tag của phần nội dung đó: mọi trang và Route Handler
+ * trong cùng tiến trình dùng chung một bản, chỉ đọc lại DB khi tag bị revalidate hoặc quá
+ * CONTENT_REVALIDATE_SECONDS. Đổi hình dạng dữ liệu trả về thì tăng `version` để không đọc nhầm bản
+ * cache cũ.
  */
-export const getCatalog: () => Promise<CourseCatalog> = unstable_cache(
-  async () => readCatalog(getContentDb()),
-  ["content", "catalog", "v1"],
-  { tags: [CONTENT_TAGS.courses], revalidate: CONTENT_REVALIDATE_SECONDS },
-)
+function cachedRead<T>(name: string, version: string, tag: ContentTag, read: (db: Db) => Promise<T>): () => Promise<T> {
+  return unstable_cache(async () => read(getContentDb()), ["content", name, version], {
+    tags: [tag],
+    revalidate: CONTENT_REVALIDATE_SECONDS,
+  })
+}
+
+/** Khoá học, Đợt, Danh mục, Trường (chỉ khoá đang tuyển; `courseTitles` gồm mọi khoá). */
+export const getCatalog: () => Promise<CourseCatalog> = cachedRead("catalog", "v1", CONTENT_TAGS.courses, readCatalog)
+/** Danh mục bài viết + Bài viết. */
+export const getBlog: () => Promise<BlogContent> = cachedRead("blog", "v1", CONTENT_TAGS.blog, readBlog)
+/** Nhật ký lớp học, Cảm nhận học viên, số liệu hồ sơ lớp. */
+export const getClassJournal: () => Promise<ClassJournalContent> = cachedRead("journal", "v1", CONTENT_TAGS.journal, readClassJournal)
+/** Headbanner mọi trang + Banner nghề nghiệp. */
+const getBanners: () => Promise<BannerContent> = cachedRead("banners", "v1", CONTENT_TAGS.banners, readBanners)
+/** Thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác. */
+const getSettingsContent: () => Promise<SiteSettingsContent> = cachedRead("settings", "v1", CONTENT_TAGS.settings, readSiteSettings)
+/** Văn bản pháp lý. */
+const getLegalDocuments: () => Promise<LegalDocument[]> = cachedRead("legal", "v1", CONTENT_TAGS.legal, readLegalDocuments)
 
 // ---- Dùng chung ----
 
 /** Header, footer, thông tin công ty — app/layout.tsx đưa vào SiteSettingsProvider. */
 export async function getSiteSettings(): Promise<SiteSettings> {
+  const { socialLinks, companyInfo } = await getSettingsContent()
   return { navItems, socialLinks, companyInfo }
 }
 
@@ -83,16 +93,21 @@ function explorerCourse(course: Course): ExplorerCourse {
 }
 
 /** Ưu đãi hot của /blog và trang bài: cột chỉ hiện 3 thẻ (HotOffersColumn). */
-const hotOfferCards = () => blogPosts.filter((post) => post.hotOffer).slice(0, 3).map(summary)
+const hotOfferCards = (posts: BlogPost[]) => posts.filter((post) => post.hotOffer).slice(0, 3).map(summary)
 
 // ---- Trang chủ ----
 
 export async function getHomeContent() {
-  const { categories, courses, courseTitles } = await getCatalog()
+  const [{ categories, courses, courseTitles }, { blogCategories, blogPosts }, { classJournal }, banners] = await Promise.all([
+    getCatalog(),
+    getBlog(),
+    getClassJournal(),
+    getBanners(),
+  ])
   const explorerCategories = listedCategories(categories)
   return {
-    headbannerSlides: homeHeadbannerSlides,
-    careerBanner,
+    headbannerSlides: banners.headbannerSlides.home,
+    careerBanner: banners.careerBanner,
     blogCategories,
     /** 6 bài đầu mỗi tab HOME-05 + Ưu đãi hot HOME-06, kèm body cho Blog Preview Popup. */
     posts: homePosts(blogPosts),
@@ -112,8 +127,8 @@ export async function getHomeContent() {
 
 /** /khoa-hoc: Course Detail View cần đủ mọi trường của mọi khoá đang tuyển. */
 export async function getCoursesPageContent() {
-  const { categories, courses } = await getCatalog()
-  return { headbannerSlides: courseHeadbannerSlides, categories, courses }
+  const [{ categories, courses }, banners] = await Promise.all([getCatalog(), getBanners()])
+  return { headbannerSlides: banners.headbannerSlides["khoa-hoc"], categories, courses }
 }
 
 /** Dữ liệu cho Trợ lý tư vấn AI (/api/chat) — chỉ khoá đang tuyển (ADR-0004: điểm đọc tri thức duy nhất). */
@@ -124,61 +139,57 @@ export async function getCourseCatalog() {
 
 // ---- Blog ----
 
-export async function getBlogSlugs(): Promise<string[]> {
-  return blogPosts.map((post) => post.slug)
-}
-
 export async function getBlogPageContent() {
+  const [{ blogCategories, blogPosts }, banners] = await Promise.all([getBlog(), getBanners()])
   return {
-    headbannerSlides: blogHeadbannerSlides,
+    headbannerSlides: banners.headbannerSlides.blog,
     blogCategories,
     posts: blogPosts.map(summary),
-    hotOffers: hotOfferCards(),
+    hotOffers: hotOfferCards(blogPosts),
   }
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
-  return blogPosts.find((post) => post.slug === slug) ?? null
+  return (await getBlog()).blogPosts.find((post) => post.slug === slug) ?? null
 }
 
-/** Trang bài viết: bài đầy đủ; bài liên quan và Ưu đãi hot chỉ cần thẻ. */
+/** Trang bài viết: bài đầy đủ; bài liên quan và Ưu đãi hot chỉ cần thẻ. Slug lạ → `null` (trang 404). */
 export async function getBlogPostPageContent(slug: string) {
-  const post = await getBlogPost(slug)
+  const [{ blogCategories, blogPosts }, banners] = await Promise.all([getBlog(), getBanners()])
+  const post = blogPosts.find((item) => item.slug === slug)
   if (!post) return null
   return {
-    headbannerSlides: blogHeadbannerSlides,
+    headbannerSlides: banners.headbannerSlides.blog,
     blogCategories,
     post,
     related: relatedPosts(post, blogPosts).slice(0, 6).map(summary),
-    hotOffers: hotOfferCards(),
+    hotOffers: hotOfferCards(blogPosts),
   }
 }
 
 // ---- Lớp học thực tế ----
 
-export async function getJournalSlugs(): Promise<string[]> {
-  return classJournal.map((entry) => entry.slug)
-}
-
 export async function getClassJournalPageContent() {
+  const [journal, { courseTitles }, banners] = await Promise.all([getClassJournal(), getCatalog(), getBanners()])
   return {
-    headbannerSlides: classHeadbannerSlides,
-    entries: classJournal,
-    courseTitles: (await getCatalog()).courseTitles,
-    reviews: publishedReviews(studentReviews),
-    profileStats: classProfileStats,
+    headbannerSlides: banners.headbannerSlides["lop-hoc-thuc-te"],
+    entries: journal.classJournal,
+    courseTitles,
+    reviews: publishedReviews(journal.studentReviews),
+    profileStats: journal.classProfileStats,
   }
 }
 
 export async function getJournalEntry(slug: string): Promise<ClassJournalEntry | null> {
-  return classJournal.find((entry) => entry.slug === slug) ?? null
+  return (await getClassJournal()).classJournal.find((entry) => entry.slug === slug) ?? null
 }
 
+/** Trang một Nhật ký lớp học. Slug lạ → `null` (trang 404). */
 export async function getJournalDetailContent(slug: string) {
-  const entry = await getJournalEntry(slug)
+  const [{ classJournal }, { courseTitles: titles }] = await Promise.all([getClassJournal(), getCatalog()])
+  const entry = classJournal.find((item) => item.slug === slug)
   if (!entry) return null
   const related = relatedJournal(entry, classJournal)
-  const titles = (await getCatalog()).courseTitles
   // Chỉ tên các khoá trang này nhắc tới.
   const shownTitles: CourseTitles = Object.fromEntries(
     [entry, ...related].filter((item) => titles[item.courseSlug]).map((item) => [item.courseSlug, titles[item.courseSlug]]),
@@ -189,18 +200,21 @@ export async function getJournalDetailContent(slug: string) {
 // ---- Liên hệ, pháp lý, sitemap ----
 
 export async function getContactPageContent() {
-  return { headbannerSlides: contactHeadbannerSlides, faqs }
+  const [banners, { faqs }] = await Promise.all([getBanners(), getSettingsContent()])
+  return { headbannerSlides: banners.headbannerSlides["lien-he"], faqs }
 }
 
-export async function getLegalDocument(kind: "privacy" | "terms"): Promise<LegalDocument> {
-  return kind === "privacy" ? privacyPolicy : termsOfUse
+/** Văn bản pháp lý theo slug route (`chinh-sach-bao-mat`, `dieu-khoan-su-dung`); thiếu trong DB → `null`. */
+export async function getLegalDocument(slug: string): Promise<LegalDocument | null> {
+  return (await getLegalDocuments()).find((doc) => doc.slug === slug) ?? null
 }
 
 /** Mọi URL nội dung có route riêng, cho app/sitemap.ts. */
 export async function getSitemapContent() {
+  const [{ blogPosts }, { classJournal }, legalDocuments] = await Promise.all([getBlog(), getClassJournal(), getLegalDocuments()])
   return {
     posts: blogPosts.map((post) => ({ slug: post.slug, lastModified: post.publishedAt })),
     journal: classJournal.map((entry) => ({ slug: entry.slug, lastModified: entry.date })),
-    legal: [privacyPolicy, termsOfUse].map((doc) => ({ slug: doc.slug, lastModified: doc.updatedAt })),
+    legal: legalDocuments.map((doc) => ({ slug: doc.slug, lastModified: doc.updatedAt })),
   }
 }

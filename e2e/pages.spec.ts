@@ -52,3 +52,12 @@ for (const item of PAGES) {
     }
   })
 }
+
+// Bài viết và nhật ký render theo request từ DB (#129): slug không có trong DB phải là 404 thật, không 200.
+for (const path of ["/blog/khong-co-bai-nay", "/lop-hoc-thuc-te/khong-co-nhat-ky-nay"]) {
+  test(`slug lạ trả 404 (${path})`, async ({ page }) => {
+    const response = await page.goto(path)
+    expect(response?.status(), `HTTP status của ${path}`).toBe(404)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("404")
+  })
+}

@@ -1,11 +1,30 @@
-// Đọc toàn bộ nội dung từ DB ra đúng hình dạng `ContentSnapshot` (kiểu trong lib/types.ts), theo `position`.
-// Field tuỳ chọn mang giá trị mặc định (featured=false, listed=true, hotOffer=false, NULL…) được bỏ đi
-// để khớp cách viết trong lib/data. `readContent` dùng cho test seed; site đọc Khoá học qua `readCatalog`
-// (#128), phần nội dung còn lại chuyển ở #129.
+// Đọc nội dung từ DB ra đúng hình dạng trong lib/types.ts, theo `position`. Field tuỳ chọn mang giá trị
+// mặc định (featured=false, listed=true, hotOffer=false, NULL…) được bỏ đi để khớp cách viết trong lib/data.
+//
+// Mỗi phần nội dung một hàm đọc — đúng các phần lib/content.ts cache theo tag (lib/content-tags.ts):
+// `readCatalog` (#128), `readBlog`, `readClassJournal`, `readBanners`, `readSiteSettings`,
+// `readLegalDocuments` (#129). `readContent` ghép chúng lại thành `ContentSnapshot` cho test seed, nên
+// `pnpm test:db` kiểm chính các hàm site dùng.
 import { asc, eq } from "drizzle-orm"
 
 import type { CareerBanner } from "@/lib/career-banner"
-import type { Category, Course, CourseTitles, HeadbannerSlide, University } from "@/lib/types"
+import type {
+  BlogCategory,
+  BlogPost,
+  Category,
+  ClassJournalEntry,
+  ClassProfileStat,
+  CompanyInfo,
+  Course,
+  CourseTitles,
+  FaqItem,
+  HeadbannerSlide,
+  LegalDocument,
+  PartnerBadge,
+  SocialLink,
+  StudentReview,
+  University,
+} from "@/lib/types"
 
 import type { Db } from "./client"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
@@ -110,100 +129,21 @@ export async function readCatalog(db: Db): Promise<CourseCatalog> {
   }
 }
 
-export async function readContent(db: Db): Promise<ContentSnapshot> {
-  const [
-    categoryRows,
-    universityRows,
-    courseRows,
-    cohortRows,
-    blogCategoryRows,
-    postRows,
-    hashtagRows,
-    postHashtagRows,
-    entryRows,
-    photoRows,
-    reviewRows,
-    statRows,
-    slideRows,
-    careerRows,
-    settingsRows,
-    socialRows,
-    faqRows,
-    badgeRows,
-    legalRows,
-  ] = await Promise.all([
-    db.select().from(s.categories).orderBy(asc(s.categories.position)),
-    db.select().from(s.universities).orderBy(asc(s.universities.position)),
-    db.select().from(s.courses).orderBy(asc(s.courses.position)),
-    db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)),
+/** Blog: Danh mục bài viết + Bài viết (kèm hashtag), theo `position`. */
+export type BlogContent = { blogCategories: BlogCategory[]; blogPosts: BlogPost[] }
+
+export async function readBlog(db: Db): Promise<BlogContent> {
+  const [blogCategoryRows, postRows, hashtagRows, postHashtagRows] = await Promise.all([
     db.select().from(s.blogCategories).orderBy(asc(s.blogCategories.position)),
     db.select().from(s.blogPosts).orderBy(asc(s.blogPosts.position)),
     db.select().from(s.hashtags),
     db.select().from(s.blogPostHashtags).orderBy(asc(s.blogPostHashtags.position)),
-    db.select().from(s.classJournalEntries).orderBy(asc(s.classJournalEntries.position)),
-    db.select().from(s.classJournalPhotos).orderBy(asc(s.classJournalPhotos.position)),
-    db.select().from(s.studentReviews).orderBy(asc(s.studentReviews.position)),
-    db.select().from(s.classProfileStats).orderBy(asc(s.classProfileStats.position)),
-    db.select().from(s.headbannerSlides).orderBy(asc(s.headbannerSlides.position)),
-    db.select().from(s.careerBanners),
-    db.select().from(s.siteSettings),
-    db.select().from(s.socialLinks).orderBy(asc(s.socialLinks.position)),
-    db.select().from(s.faqs).orderBy(asc(s.faqs.position)),
-    db.select().from(s.partnerBadges).orderBy(asc(s.partnerBadges.position)),
-    db.select().from(s.legalDocuments).orderBy(asc(s.legalDocuments.position)),
   ])
-
-  const categorySlug = new Map(categoryRows.map((r) => [r.id, r.slug]))
-  const universitySlug = new Map(universityRows.map((r) => [r.id, r.slug]))
-  const courseSlug = new Map(courseRows.map((r) => [r.id, r.slug]))
-  const cohortCode = new Map(cohortRows.map((r) => [r.id, r.code]))
-  const cohortsByCourse = groupBy(cohortRows, (r) => r.courseId)
   const blogCategorySlug = new Map(blogCategoryRows.map((r) => [r.id, r.slug]))
   const hashtagSlug = new Map(hashtagRows.map((r) => [r.id, r.slug]))
   const hashtagsByPost = groupBy(postHashtagRows, (r) => r.postId)
-  const photosByEntry = groupBy(photoRows, (r) => r.entryId)
-
-  const courses = courseRows.map((r) => toCourse(r, { categorySlug, universitySlug, cohortsByCourse }))
-
-  const headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]> = {
-    home: [],
-    "khoa-hoc": [],
-    blog: [],
-    "lien-he": [],
-    "lop-hoc-thuc-te": [],
-  }
-  for (const r of slideRows) {
-    headbannerSlides[r.page].push({
-      id: r.slug,
-      image: r.image,
-      ...(r.mobileImage ? { mobileImage: r.mobileImage } : {}),
-      alt: r.alt,
-    })
-  }
-
-  const career = careerRows.find((r) => r.placement === "home")
-  if (!career) throw new Error("readContent: chưa có Banner nghề nghiệp (placement = home)")
-  const careerBanner: CareerBanner =
-    career.mode === "text"
-      ? {
-          mode: "text",
-          href: career.href,
-          image: career.image,
-          mobileImage: career.mobileImage,
-          label: career.label ?? "",
-          title: career.title ?? "",
-          ...(career.labelScale !== null ? { labelScale: career.labelScale } : {}),
-          ...(career.titleScale !== null ? { titleScale: career.titleScale } : {}),
-        }
-      : { mode: "image", href: career.href, image: career.image, mobileImage: career.mobileImage, alt: career.alt ?? "" }
-
-  const settings = settingsRows[0]
-  if (!settings) throw new Error("readContent: chưa có site_settings")
 
   return {
-    categories: categoryRows.map(toCategory),
-    universities: universityRows.map(toUniversity),
-    courses,
     blogCategories: blogCategoryRows.map((r) => ({ id: r.slug, label: r.label })),
     blogPosts: postRows.map((r) => {
       const tags = (hashtagsByPost.get(r.id) ?? []).map((l) => must(hashtagSlug, l.hashtagId))
@@ -219,6 +159,33 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
         body: r.body,
       }
     }),
+  }
+}
+
+/**
+ * Lớp học thực tế: Nhật ký lớp học (kèm ảnh), Cảm nhận học viên, số liệu hồ sơ lớp. Khoá/Đợt được trả về
+ * bằng slug/mã — kể cả khoá Ngừng tuyển (tên khoá lấy ở `CourseCatalog.courseTitles`).
+ */
+export type ClassJournalContent = {
+  classJournal: ClassJournalEntry[]
+  studentReviews: StudentReview[]
+  classProfileStats: ClassProfileStat[]
+}
+
+export async function readClassJournal(db: Db): Promise<ClassJournalContent> {
+  const [courseRows, cohortRows, entryRows, photoRows, reviewRows, statRows] = await Promise.all([
+    db.select({ id: s.courses.id, slug: s.courses.slug }).from(s.courses),
+    db.select({ id: s.cohorts.id, code: s.cohorts.code }).from(s.cohorts),
+    db.select().from(s.classJournalEntries).orderBy(asc(s.classJournalEntries.position)),
+    db.select().from(s.classJournalPhotos).orderBy(asc(s.classJournalPhotos.position)),
+    db.select().from(s.studentReviews).orderBy(asc(s.studentReviews.position)),
+    db.select().from(s.classProfileStats).orderBy(asc(s.classProfileStats.position)),
+  ])
+  const courseSlug = new Map(courseRows.map((r) => [r.id, r.slug]))
+  const cohortCode = new Map(cohortRows.map((r) => [r.id, r.code]))
+  const photosByEntry = groupBy(photoRows, (r) => r.entryId)
+
+  return {
     classJournal: entryRows.map((r) => ({
       slug: r.slug,
       type: r.type,
@@ -243,8 +210,75 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
       text: r.text,
     })),
     classProfileStats: statRows.map((r) => ({ label: r.label, short: r.short, value: r.value })),
-    headbannerSlides,
-    careerBanner,
+  }
+}
+
+/** Headbanner của từng trang + Banner nghề nghiệp (HOME-07). */
+export type BannerContent = {
+  headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]>
+  careerBanner: CareerBanner
+}
+
+export async function readBanners(db: Db): Promise<BannerContent> {
+  const [slideRows, careerRows] = await Promise.all([
+    db.select().from(s.headbannerSlides).orderBy(asc(s.headbannerSlides.position)),
+    db.select().from(s.careerBanners),
+  ])
+
+  const headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]> = {
+    home: [],
+    "khoa-hoc": [],
+    blog: [],
+    "lien-he": [],
+    "lop-hoc-thuc-te": [],
+  }
+  for (const r of slideRows) {
+    headbannerSlides[r.page].push({
+      id: r.slug,
+      image: r.image,
+      ...(r.mobileImage ? { mobileImage: r.mobileImage } : {}),
+      alt: r.alt,
+    })
+  }
+
+  const career = careerRows.find((r) => r.placement === "home")
+  if (!career) throw new Error("readBanners: chưa có Banner nghề nghiệp (placement = home)")
+  const careerBanner: CareerBanner =
+    career.mode === "text"
+      ? {
+          mode: "text",
+          href: career.href,
+          image: career.image,
+          mobileImage: career.mobileImage,
+          label: career.label ?? "",
+          title: career.title ?? "",
+          ...(career.labelScale !== null ? { labelScale: career.labelScale } : {}),
+          ...(career.titleScale !== null ? { titleScale: career.titleScale } : {}),
+        }
+      : { mode: "image", href: career.href, image: career.image, mobileImage: career.mobileImage, alt: career.alt ?? "" }
+
+  return { headbannerSlides, careerBanner }
+}
+
+/** Cài đặt site: thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác. */
+export type SiteSettingsContent = {
+  companyInfo: CompanyInfo
+  socialLinks: SocialLink[]
+  faqs: FaqItem[]
+  partnerBadges: PartnerBadge[]
+}
+
+export async function readSiteSettings(db: Db): Promise<SiteSettingsContent> {
+  const [settingsRows, socialRows, faqRows, badgeRows] = await Promise.all([
+    db.select().from(s.siteSettings),
+    db.select().from(s.socialLinks).orderBy(asc(s.socialLinks.position)),
+    db.select().from(s.faqs).orderBy(asc(s.faqs.position)),
+    db.select().from(s.partnerBadges).orderBy(asc(s.partnerBadges.position)),
+  ])
+  const settings = settingsRows[0]
+  if (!settings) throw new Error("readSiteSettings: chưa có site_settings")
+
+  return {
     companyInfo: { name: settings.companyName, address: settings.address, hotline: settings.hotline, website: settings.website },
     socialLinks: socialRows.map((r) => ({
       id: r.slug,
@@ -255,6 +289,51 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
     })),
     faqs: faqRows.map((r) => ({ question: r.question, answer: r.answer })),
     partnerBadges: badgeRows.map((r) => ({ label: r.label, size: r.size, background: r.background, fontSize: r.fontSize })),
-    legalDocuments: legalRows.map((r) => ({ slug: r.slug, title: r.title, updatedAt: r.updatedAt, summary: r.summary, body: r.body })),
+  }
+}
+
+/** Chính sách bảo mật, Điều khoản sử dụng. */
+export async function readLegalDocuments(db: Db): Promise<LegalDocument[]> {
+  const rows = await db.select().from(s.legalDocuments).orderBy(asc(s.legalDocuments.position))
+  return rows.map((r) => ({ slug: r.slug, title: r.title, updatedAt: r.updatedAt, summary: r.summary, body: r.body }))
+}
+
+/** Toàn bộ nội dung — Khoá học gồm cả khoá Ngừng tuyển (khác `readCatalog`). Dùng cho test seed. */
+export async function readContent(db: Db): Promise<ContentSnapshot> {
+  const [categoryRows, universityRows, courseRows, cohortRows, blog, journal, banners, settings, legalDocuments] =
+    await Promise.all([
+      db.select().from(s.categories).orderBy(asc(s.categories.position)),
+      db.select().from(s.universities).orderBy(asc(s.universities.position)),
+      db.select().from(s.courses).orderBy(asc(s.courses.position)),
+      db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)),
+      readBlog(db),
+      readClassJournal(db),
+      readBanners(db),
+      readSiteSettings(db),
+      readLegalDocuments(db),
+    ])
+
+  const refs = {
+    categorySlug: new Map(categoryRows.map((r) => [r.id, r.slug])),
+    universitySlug: new Map(universityRows.map((r) => [r.id, r.slug])),
+    cohortsByCourse: groupBy(cohortRows, (r) => r.courseId),
+  }
+
+  return {
+    categories: categoryRows.map(toCategory),
+    universities: universityRows.map(toUniversity),
+    courses: courseRows.map((r) => toCourse(r, refs)),
+    blogCategories: blog.blogCategories,
+    blogPosts: blog.blogPosts,
+    classJournal: journal.classJournal,
+    studentReviews: journal.studentReviews,
+    classProfileStats: journal.classProfileStats,
+    headbannerSlides: banners.headbannerSlides,
+    careerBanner: banners.careerBanner,
+    companyInfo: settings.companyInfo,
+    socialLinks: settings.socialLinks,
+    faqs: settings.faqs,
+    partnerBadges: settings.partnerBadges,
+    legalDocuments,
   }
 }

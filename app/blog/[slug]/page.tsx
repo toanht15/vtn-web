@@ -3,14 +3,11 @@ import { notFound } from "next/navigation"
 
 import { BlogPostPage } from "@/components/site/blog-post-page"
 import { pageMetadata } from "@/lib/seo"
-import { getBlogPost, getBlogPostPageContent, getBlogSlugs } from "@/lib/content"
+import { getBlogPost, getBlogPostPageContent } from "@/lib/content"
 
-// Pre-render tĩnh mọi bài; slug lạ → 404 thật (trước đây trang client nên tiêu đề/mô tả bài nào cũng giống nhau).
-export const dynamicParams = false
-
-export async function generateStaticParams() {
-  return (await getBlogSlugs()).map((slug) => ({ slug }))
-}
+// Render theo request từ DB (#129, ADR-0012). Slug không có trong DB → notFound() → HTTP 404 thật.
+// Không dùng generateStaticParams / dynamicParams = false: build không có DB, và danh sách slug chốt lúc
+// build sẽ làm bài mới Xuất bản sau đó bị 404 tới lần deploy kế tiếp.
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params

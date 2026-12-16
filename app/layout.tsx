@@ -8,7 +8,7 @@ import { SearchIndexProvider } from "@/components/site/search-index"
 import { SiteSettingsProvider } from "@/components/site/site-settings"
 import { getSiteSettings } from "@/lib/content"
 import { getSearchIndex } from "@/lib/search-index"
-import { siteUrl } from "@/lib/site-data"
+import { siteUrl } from "@/lib/site-config"
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo"
 
 // Font theo Dev Handoff v1.0: Roboto — Black (900) cho heading, Bold (700) cho tiêu đề dài, Regular (400) cho body.

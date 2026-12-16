@@ -1,16 +1,16 @@
 # Mô hình dữ liệu — Khoá học & Blog
 
-Toàn bộ nội dung tĩnh của site nằm trong `lib/data/`, kiểu dữ liệu trong [lib/types.ts](../lib/types.ts).
+**Nguồn dữ liệu của site là Postgres** (#128, #129). Kiểu dữ liệu nằm trong [lib/types.ts](../lib/types.ts);
+bảng, ràng buộc và cách đổi schema xem [docs/db.md](db.md).
 
-> **Database (#127):** các thực thể dưới đây đã có bảng Postgres tương ứng trong `lib/db/schema.ts`, seed từ
-> `lib/data` bằng `pnpm db:seed` — sơ đồ bảng, ràng buộc và cách đổi schema xem [docs/db.md](db.md).
-> **Khoá học, Đợt, Danh mục, Trường site đã đọc từ DB (#128)** — sửa `lib/data/courses.ts` chỉ có tác dụng
-> sau `pnpm db:seed`. Bài viết, nhật ký, banner, cài đặt site vẫn đọc `lib/data` tới #129; sau đó `lib/data`
-> chỉ còn là nguồn seed cho dev/test.
+> `lib/data/` giờ **chỉ là nguồn seed** cho DB dev/test/staging mới dựng: mọi thực thể dưới đây có bảng tương ứng
+> trong `lib/db/schema.ts`, `pnpm db:seed` ghi `lib/data` vào DB. Sửa một file trong `lib/data` chỉ hiện lên site
+> sau `pnpm db:seed`; production không seed (D6). Ngoại lệ: menu chính (`navItems`) và `siteUrl` là cấu hình code
+> trong [lib/site-config.ts](../lib/site-config.ts) — chúng trỏ vào route của `app/`, nên đổi chúng là đổi code.
 
-Server đọc qua [lib/content.ts](../lib/content.ts) (bên trong dùng barrel `@/lib/site-data`) rồi truyền xuống
-component client bằng props — component client không import dữ liệu (AGENTS.md → Seam dữ liệu). Không có CMS/API —
-thêm/sửa nội dung chỉ bằng cách chỉnh các mảng trong `lib/data/`.
+Server đọc qua [lib/content.ts](../lib/content.ts) (hàm đọc DB trong `lib/db/read-content.ts`, cache theo tag)
+rồi truyền xuống component client bằng props — component client không import dữ liệu (AGENTS.md → Seam dữ liệu).
+Chưa có Trang quản trị: hôm nay thêm/sửa nội dung = sửa `lib/data/` rồi seed (dev/staging).
 
 ## Sơ đồ quan hệ
 
@@ -93,11 +93,12 @@ bộ chọn đợt); đợt cũ vẫn giữ trong dữ liệu. Các quy tắc n�
 
 > Lượt xem và đánh giá sao **cố tình chưa có field** — chỉ thêm khi có nơi đếm/lưu thật (CONTEXT.md → BlogPost).
 
-## Dùng chung — `lib/data/site.ts`
+## Dùng chung — `lib/data/site.ts` (seed) · `lib/site-config.ts` (code)
 
-- `companyInfo: CompanyInfo` — `{ name, address, hotline, website }`. Dùng cho khối "Mọi thông tin liên hệ"
-  ở chi tiết khoá học và chi tiết blog.
-- `navItems`, `partnerBadges`, `faqs`.
+- `companyInfo: CompanyInfo` — `{ name, address, hotline, website }` (bảng `site_settings`). Dùng cho khối
+  "Mọi thông tin liên hệ" ở chi tiết khoá học và chi tiết blog.
+- `socialLinks`, `partnerBadges`, `faqs`, các mảng Headbanner theo trang và `careerBanner` — mỗi thứ một bảng.
+- `navItems`, `siteUrl` — **không** ở DB: nằm trong `lib/site-config.ts`.
 
 ## Markdown
 
@@ -117,6 +118,8 @@ map; màu/cỡ chữ điều khiển bằng `className` của container (`<stron
   render `body` Markdown; "Bài viết liên quan" = cùng `categoryId`.
 
 ## Cách thêm nội dung
+
+Trên DB dev/staging: sửa `lib/data` như dưới rồi chạy `pnpm db:seed`. (Production sẽ sửa qua Trang quản trị.)
 
 **Thêm 1 khoá học** — thêm object vào `courses` trong `lib/data/courses.ts`:
 - đặt `slug` mới, `categoryId`/`universityId` trỏ tới id có sẵn (hoặc thêm `Category`/`University` mới);

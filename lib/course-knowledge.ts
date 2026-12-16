@@ -1,9 +1,9 @@
 import type { Category, Course, University } from "@/lib/types"
 
 // Tri thức khoá học cho Trợ lý tư vấn AI (xem CONTEXT.md, PRD #75).
-// ADR-0004: nguồn dữ liệu nằm sau MỘT boundary. Hôm nay caller truyền vào
-// dữ liệu tĩnh từ lib/site-data; tương lai swap sang MySQL chỉ đổi ở caller,
-// hàm thuần này (shaping logic) giữ nguyên. Không phụ thuộc React/DOM/mạng.
+// ADR-0004: nguồn dữ liệu nằm sau MỘT boundary. Caller truyền vào danh mục
+// khoá học đọc từ Postgres (lib/content.ts → getCourseCatalog, #128); đổi nguồn
+// chỉ đổi ở caller, hàm thuần này (shaping logic) giữ nguyên. Không phụ thuộc React/DOM/mạng.
 
 export type CourseKnowledgeOptions = {
   courses: Course[]
