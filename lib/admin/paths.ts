@@ -23,6 +23,7 @@ export function signInUrl(next?: string): string {
 export const ADMIN_SECTIONS = {
   categories: "/admin/danh-muc",
   universities: "/admin/truong",
+  media: "/admin/thu-vien-anh",
 } as const
 
 export const editPath = (section: string, id: string) => `${section}/${id}`

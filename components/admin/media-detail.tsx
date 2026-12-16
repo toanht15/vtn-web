@@ -1,0 +1,75 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { toast } from "sonner"
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { deleteMediaAction, updateMediaAltAction } from "@/lib/admin/media-actions"
+import { ADMIN_SECTIONS } from "@/lib/admin/paths"
+
+import { DangerZone } from "./danger-zone"
+import { Field } from "./form-field"
+
+// Phần tương tác của trang chi tiết ảnh (#162): sửa alt mặc định, Vùng nguy hiểm (xoá ảnh).
+
+export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
+  const router = useRouter()
+  const [value, setValue] = useState(alt)
+  const [saved, setSaved] = useState(alt)
+  const [error, setError] = useState<string>()
+  const [pending, setPending] = useState(false)
+
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={async (event) => {
+        event.preventDefault()
+        setPending(true)
+        const result = await updateMediaAltAction(id, value)
+        setPending(false)
+        if (!result.ok) return setError(result.message)
+        setError(undefined)
+        setSaved(value.trim())
+        toast.success("Đã lưu alt mặc định.")
+        router.refresh()
+      }}
+    >
+      <Field
+        name="alt"
+        label="Alt mặc định"
+        error={error}
+        hint="Điền sẵn khi chọn ảnh này ở các màn khác; mỗi nơi dùng vẫn sửa được alt riêng. Ảnh có chữ thì alt ghi đúng chữ trong ảnh."
+      >
+        {(props) => <Input {...props} value={value} maxLength={300} onChange={(event) => setValue(event.target.value)} className="bg-white" />}
+      </Field>
+      <Button type="submit" variant="outline" disabled={pending || value.trim() === saved}>
+        {pending ? "Đang lưu…" : "Lưu alt"}
+      </Button>
+    </form>
+  )
+}
+
+export function MediaDangerZone({ id, filename }: { id: string; filename: string }) {
+  const router = useRouter()
+  return (
+    <DangerZone
+      itemName={filename}
+      action={{
+        label: "Xoá ảnh",
+        consequence: "Xoá ảnh khỏi thư viện và xoá mọi cỡ đã nén. Không khôi phục được.",
+        inUse: (count) => `Ảnh đang được dùng ở ${count} nơi. Bỏ ảnh khỏi các nơi này (rồi Xuất bản) trước khi xoá:`,
+        run: async () => {
+          const result = await deleteMediaAction(id)
+          if (result.ok || result.reason === "not-found") {
+            toast.success("Đã xoá ảnh.")
+            router.push(ADMIN_SECTIONS.media)
+            return null
+          }
+          return result
+        },
+      }}
+    />
+  )
+}

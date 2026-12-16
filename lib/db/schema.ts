@@ -672,3 +672,62 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_at_idx").on(t.at), index("audit_log_entity_idx").on(t.entityType, t.entityId)],
 )
+
+// ── Thư viện ảnh (#162, plan §6) ─────────────────────────────────────────
+//
+// Mỗi ảnh upload qua Trang quản trị được sharp chuyển thành WebP + AVIF ở vài chiều rộng (lib/admin-kit/
+// media). File nằm ở lớp lưu trữ chung (ổ đĩa local hoặc S3/R2 sau này), DB chỉ giữ khoá (`key`) của từng
+// biến thể. Đường dẫn công khai ổn định: `/media/<key>` (lib/media.ts).
+
+/** Một biến thể đã lưu: `{ key, width, height, format: "webp" | "avif", bytes }`. */
+export type MediaVariantRow = { key: string; width: number; height: number; format: "webp" | "avif"; bytes: number }
+
+export const media = pgTable(
+  "media",
+  {
+    id: id(),
+    /** Tiền tố khoá của mọi biến thể trên lớp lưu trữ (= id, để xoá cả thư mục một lần). */
+    key: text("key").notNull().unique(),
+    /** Tên file gốc lúc upload (để tìm). */
+    filename: text("filename").notNull(),
+    /** Định dạng file gốc (jpeg, png, webp…); file gốc không được giữ lại. */
+    sourceFormat: text("source_format").notNull(),
+    /** Dung lượng file gốc (byte). */
+    sourceBytes: integer("source_bytes").notNull(),
+    /** Kích thước ảnh gốc (đã xoay theo EXIF). */
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    variants: jsonb("variants").$type<MediaVariantRow[]>().notNull(),
+    /** Alt mặc định, điền sẵn khi chọn ảnh; mỗi nơi dùng vẫn có alt riêng. Rỗng = chưa đặt. */
+    alt: text("alt").notNull().default(""),
+    uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("media_created_at_idx").on(t.createdAt),
+    check("media_size_positive", sql`${t.width} > 0 AND ${t.height} > 0 AND ${t.sourceBytes} > 0`),
+  ],
+)
+
+/**
+ * Nơi đang dùng một ảnh: mỗi trường ảnh của một mục đã xuất bản là một dòng. Màn nào lưu ảnh (Banner,
+ * Khoá học…) ghi lại các dòng của mục khi Xuất bản và xoá khi xoá mục (`setMediaUsages` ở lib/admin/media).
+ * Khoá ngoại RESTRICT: DB tự chặn xoá ảnh còn dòng ở đây; màn Thư viện ảnh đọc bảng này để liệt kê nơi dùng.
+ */
+export const mediaUsages = pgTable(
+  "media_usages",
+  {
+    mediaId: uuid("media_id")
+      .notNull()
+      .references(() => media.id, { onDelete: "restrict" }),
+    /** Loại mục, như `drafts.entity_type` ("category", "headbanner"…). */
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    /** Tên trường trong dữ liệu của mục, vd "image", "mobileImage". */
+    field: text("field").notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "media_usages_pk", columns: [t.mediaId, t.entityType, t.entityId, t.field] }),
+    index("media_usages_entity_idx").on(t.entityType, t.entityId),
+  ],
+)

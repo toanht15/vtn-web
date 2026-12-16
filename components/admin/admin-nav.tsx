@@ -1,6 +1,6 @@
 "use client"
 
-import { GraduationCap, LayoutDashboard, type LucideIcon, Tags } from "lucide-react"
+import { GraduationCap, Images, LayoutDashboard, type LucideIcon, Tags } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -11,6 +11,7 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   overview: LayoutDashboard,
   categories: Tags,
   universities: GraduationCap,
+  media: Images,
 }
 
 export function AdminNav({ items, onNavigate }: { items: readonly AdminNavItem[]; onNavigate?: () => void }) {
