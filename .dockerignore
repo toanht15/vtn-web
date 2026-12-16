@@ -1,0 +1,44 @@
+# Chỉ gửi vào build context những gì `next build` cần (issue #126).
+# Nhỏ hơn thì build nhanh hơn và đổi file không liên quan không làm mất cache.
+
+# Dependency và kết quả build: image tự cài / tự build lại
+node_modules
+.next
+out
+build
+dist
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+next-env.d.ts
+
+# Secret: KHÔNG bao giờ đưa .env vào image. Biến môi trường đọc lúc chạy (compose.yaml).
+.env
+.env.*
+
+# Git, CI, công cụ, editor
+.git
+.github
+.claude
+.codex
+.agents
+.vscode
+.idea
+.DS_Store
+*.log
+
+# Test E2E (Playwright): không cần để build site
+e2e
+playwright.config.ts
+
+# Tài liệu và mockup tĩnh: không phải code của site
+docs
+html
+*.md
+
+# Chính các file Docker: sửa chúng không cần build lại layer code
+Dockerfile
+.dockerignore
+compose.yaml
+Caddyfile
