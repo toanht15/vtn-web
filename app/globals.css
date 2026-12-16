@@ -713,7 +713,7 @@
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     transform: translateX(-50%);
   }
 
@@ -1496,7 +1496,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 .card-rail-arrow:disabled { opacity: 0.3; }
-.card-rail-dots { display: flex; align-items: center; gap: 10px; }
+.card-rail-dots { display: flex; align-items: center; gap: 12px; }
 .card-rail-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease, background-color 300ms ease; }
 .card-rail-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
 
@@ -1666,7 +1666,7 @@ h1, h2, h3 { text-wrap: balance; }
   .stats-item { grid-area: 1 / 1; opacity: 0; transition: opacity 500ms ease; }
   .stats-item[data-active="true"] { opacity: 1; }
   .stats-item strong { font-size: 69px; }
-  .stats-dots { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+  .stats-dots { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
   .stats-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease; }
   .stats-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }}
 
@@ -1679,7 +1679,7 @@ h1, h2, h3 { text-wrap: balance; }
 .steps-track .steps-card:hover { transform: scale(1.06); filter: brightness(1.06); box-shadow: 0 22px 40px rgb(51 51 51 / 0.28); }
 .steps-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
 .steps-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--color-vtn-primary); color: var(--color-vtn-primary); }
-.steps-dots { display: flex; align-items: center; gap: 10px; }
+.steps-dots { display: flex; align-items: center; gap: 12px; }
 .steps-dots button { width: 12px; height: 12px; border-radius: 6px; background: rgb(82 70 242 / 0.25); transition: width 300ms ease, background-color 300ms ease; }
 .steps-dots button[data-active="true"] { width: 28px; background: var(--color-vtn-primary); }
 @media (prefers-reduced-motion: reduce) {
@@ -2513,4 +2513,27 @@ h1, h2, h3 { text-wrap: balance; }
   .hot-offers:focus-within,
   .class-sidebar:hover,
   .class-sidebar:focus-within { scrollbar-color: rgb(82 70 242 / 0.35) transparent; }
+}
+
+/* ── Vùng chạm ≥ 24×24px (#159, WCAG 2.2 SC 2.5.8) ──────────────────────────
+   Nới vùng bấm mà không đổi giao diện; e2e/tap-targets.mobile.spec.ts kiểm lại.
+   Phần tử nhỏ hơn 24px: thêm vào danh sách dưới hoặc gắn class .tap-target (liên kết giữa câu: .tap-inline).
+   Riêng chấm phân trang (.steps-dots, .card-rail-dots, .stats-dots, .headbanner-dots) cần gap ≥ 12px để hai vùng chạm không đè lên nhau. */
+@layer components {
+  :is(.tap-target, .site-search-submit, .steps-dots button, .card-rail-dots button, .stats-dots button, .headbanner-dots button, .about-story-progress button,
+    .footer-col a, .footer-col h3 button, .footer-legal-toggle, .footer-legal a) {
+    position: relative;
+  }
+  :is(.tap-target, .site-search-submit, .steps-dots button, .card-rail-dots button, .stats-dots button, .headbanner-dots button, .about-story-progress button,
+    .footer-col a, .footer-col h3 button, .footer-legal-toggle, .footer-legal a)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    transform: translate(-50%, -50%);
+  }
+  /* Phần tử inline: padding dọc chỉ nới vùng bấm, không đẩy dòng chữ. */
+  .tap-inline { padding-block: 4px; }
 }
