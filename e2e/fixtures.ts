@@ -1,12 +1,15 @@
 import { test as base, expect, type Page } from "@playwright/test"
 
+import { fakeTurnstile } from "./turnstile"
+
 // `test` dùng chung cho mọi smoke E2E — import từ đây, không import thẳng từ @playwright/test.
 // Mỗi test tự động được:
 // 1. Chặn mọi request ra host khác site (Google Maps, Zalo…): test kín, không phụ thuộc mạng ngoài.
 // 2. Chặn sẵn /api/chat và /api/lead ở tầng mạng: test nào chạm tới mà không tự giả lập bằng
 //    page.route (route của page được ưu tiên hơn route của context) thì FAIL — không bao giờ
 //    gọi tới Gemini hay Apps Script thật.
-// 3. FAIL nếu trang (kể cả tab/popup mở thêm) ném lỗi JS không bắt được.
+// 3. Script Cloudflare Turnstile (challenges.cloudflare.com) được thay bằng script giả — e2e/turnstile.ts.
+// 4. FAIL nếu trang (kể cả tab/popup mở thêm) ném lỗi JS không bắt được.
 
 const GUARDED_APIS = ["/api/chat", "/api/lead"]
 
@@ -21,6 +24,7 @@ export const test = base.extend<{ networkGuard: void }>({
         (url) => url.origin !== siteOrigin,
         (route) => route.abort("blockedbyclient"),
       )
+      await fakeTurnstile(context)
       await context.route(
         (url) => url.origin === siteOrigin && GUARDED_APIS.includes(url.pathname),
         async (route) => {

@@ -143,3 +143,31 @@ describe("submitLead — rate-limit theo IP (#130)", () => {
     expect(rateLimit).not.toHaveBeenCalled()
   })
 })
+
+describe("submitLead — Cloudflare Turnstile (#131)", () => {
+  it("token sai hoặc thiếu → challenge-failed, không ghi, không trừ lượt", async () => {
+    const post = vi.fn()
+    const rateLimit = vi.fn().mockResolvedValue(true)
+    const verifyHuman = vi.fn().mockResolvedValue(false)
+    const result = await submitLead({ ...body, turnstileToken: "sai" }, { ...configured(post), rateLimit, verifyHuman })
+
+    expect(result).toEqual({ ok: false, error: "challenge-failed" })
+    expect(verifyHuman).toHaveBeenCalledWith("sai")
+    expect(post).not.toHaveBeenCalled()
+    expect(rateLimit).not.toHaveBeenCalled()
+  })
+
+  it("token hợp lệ → ghi bình thường, token không lọt vào dòng Sheet", async () => {
+    const post = vi.fn().mockResolvedValue(true)
+    const verifyHuman = vi.fn().mockResolvedValue(true)
+    expect(await submitLead({ ...body, turnstileToken: "tok" }, { ...configured(post), verifyHuman })).toEqual({ ok: true })
+    expect(verifyHuman).toHaveBeenCalledWith("tok")
+    expect(post.mock.calls[0][1]).not.toHaveProperty("turnstileToken")
+  })
+
+  it("Lead sai thì báo lỗi từng ô, chưa kiểm token", async () => {
+    const verifyHuman = vi.fn().mockResolvedValue(true)
+    await submitLead({ ...body, phone: "12" }, { ...configured(vi.fn()), verifyHuman })
+    expect(verifyHuman).not.toHaveBeenCalled()
+  })
+})
