@@ -133,29 +133,29 @@ describe("submitLead — rate-limit theo IP (#130)", () => {
 })
 
 describe("submitLead — Cloudflare Turnstile (#131)", () => {
-  it("token sai hoặc thiếu → challenge-failed, không ghi, không trừ lượt", async () => {
-    const post = vi.fn()
+  it("token sai hoặc thiếu → challenge-failed, không ghi DB, không trừ lượt", async () => {
+    const save = vi.fn()
     const rateLimit = vi.fn().mockResolvedValue(true)
     const verifyHuman = vi.fn().mockResolvedValue(false)
-    const result = await submitLead({ ...body, turnstileToken: "sai" }, { ...configured(post), rateLimit, verifyHuman })
+    const result = await submitLead({ ...body, turnstileToken: "sai" }, { ...deps(save), rateLimit, verifyHuman })
 
     expect(result).toEqual({ ok: false, error: "challenge-failed" })
     expect(verifyHuman).toHaveBeenCalledWith("sai")
-    expect(post).not.toHaveBeenCalled()
+    expect(save).not.toHaveBeenCalled()
     expect(rateLimit).not.toHaveBeenCalled()
   })
 
-  it("token hợp lệ → ghi bình thường, token không lọt vào dòng Sheet", async () => {
-    const post = vi.fn().mockResolvedValue(true)
+  it("token hợp lệ → ghi bình thường, token không lọt vào DB", async () => {
+    const save = vi.fn().mockResolvedValue(undefined)
     const verifyHuman = vi.fn().mockResolvedValue(true)
-    expect(await submitLead({ ...body, turnstileToken: "tok" }, { ...configured(post), verifyHuman })).toEqual({ ok: true })
+    expect(await submitLead({ ...body, turnstileToken: "tok" }, { ...deps(save), verifyHuman })).toEqual({ ok: true })
     expect(verifyHuman).toHaveBeenCalledWith("tok")
-    expect(post.mock.calls[0][1]).not.toHaveProperty("turnstileToken")
+    expect(save.mock.calls[0][0]).not.toHaveProperty("turnstileToken")
   })
 
   it("Lead sai thì báo lỗi từng ô, chưa kiểm token", async () => {
     const verifyHuman = vi.fn().mockResolvedValue(true)
-    await submitLead({ ...body, phone: "12" }, { ...configured(vi.fn()), verifyHuman })
+    await submitLead({ ...body, phone: "12" }, { ...deps(vi.fn()), verifyHuman })
     expect(verifyHuman).not.toHaveBeenCalled()
   })
 })
