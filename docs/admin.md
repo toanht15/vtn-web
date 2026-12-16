@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Thư viện ảnh (#162)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -123,3 +123,80 @@ bằng prop `filters` của `StatusTabs`.
 - Đổi thứ tự Danh mục / Trường (kéo thả `position`): mục mới đứng cuối.
 - Trường (University) hiện chưa hiện trên trang nào của site — chỉ vào tri thức của Trợ lý tư vấn AI — nên
   E2E kiểm "site đổi ngay" bằng thanh danh mục `/khoa-hoc` (Danh mục); Trường được kiểm ở DB (`pnpm test:db`).
+
+## Thư viện ảnh (#162)
+
+Màn `/admin/thu-vien-anh`: lưới ảnh, tìm theo tên file / alt, chọn một cỡ để đánh dấu ảnh sai tỉ lệ, trang
+chi tiết (các cỡ đã nén, alt mặc định, "Hợp với chỗ nào", "Đang dùng ở", Vùng nguy hiểm). Ảnh đang được dùng
+không xoá được; hộp báo lỗi liệt kê nơi dùng kèm link.
+
+### Luồng upload
+
+`uploadMediaAction` (Server Action, `requireAdminUser()`) → `processImage` (`lib/admin-kit/media/process.ts`):
+đọc nội dung để biết có phải ảnh (không tin tên file / MIME), chỉ nhận **JPG, PNG, WebP, AVIF**, tối đa
+**10 MB** và **40 triệu điểm ảnh**, xoay theo EXIF, bỏ metadata (GPS…) → sinh **AVIF + WebP** ở 480 / 960 /
+1440 / 1920 px (không phóng to quá ảnh gốc) → ghi lên lớp lưu trữ dưới khoá `<id>/<rộng>w.<định dạng>` →
+dòng `media` + `audit_log` (`upload`). Ghi DB lỗi thì xoá file vừa ghi. File gốc không được giữ.
+
+Ảnh phục vụ ở **`/media/<khoá>`** (`app/(admin)/media/[...key]/route.ts`, không cần đăng nhập, cache
+`immutable` vì id không dùng lại). URL này không đổi khi đổi nơi lưu.
+
+### Lớp lưu trữ
+
+`MediaStorage` (`lib/admin-kit/media/storage.ts`): `put` / `get` / `deletePrefix`. Chọn theo cấu hình ở
+`lib/admin/media-storage.ts`:
+
+| `MEDIA_STORAGE` | Nơi lưu |
+|---|---|
+| `local` (mặc định) | Ổ đĩa ở `MEDIA_DIR`: `./.media` khi dev (gitignore), `/app/media` trong image = volume `media` của compose |
+| `s3` | Chưa viết (R2, plan §4). Viết một `MediaStorage` mới trong `lib/admin-kit/media`, thêm vào bộ test hợp đồng `storageContract` ở `storage.test.ts` |
+
+### Bảng
+
+- `media` (migration `0006_media`): `key`, tên file, định dạng + dung lượng gốc, `width`/`height`, `variants`
+  (jsonb: khoá, cỡ, định dạng, byte), `alt` mặc định, `uploaded_by`, `created_at`.
+- `media_usages`: một dòng cho mỗi trường ảnh của một mục **đã xuất bản** (`entity_type`, `entity_id`,
+  `field`). Khoá ngoại sang `media` là `RESTRICT`: DB tự chặn xoá ảnh còn được dùng. Nháp không tính: Xuất bản
+  một nháp trỏ tới ảnh vừa bị xoá thì khoá ngoại báo lỗi và Xuất bản rollback.
+
+### Thêm trường ảnh vào một loại mục (#164, #166–#168)
+
+1. **Dữ liệu:** trường ảnh có giá trị `MediaRef` = `{ mediaId, alt }` hoặc `null`. Schema ở
+   `lib/admin/entities/media-ref.ts`: `mediaRefDraft()` cho `draftSchema`, `mediaRefRequired()` /
+   `mediaRefOptional()` cho `publishSchema` (thiếu ảnh → "Chọn ảnh từ Thư viện ảnh.", thiếu alt → "Thiếu mô tả
+   ảnh (alt).", lỗi gắn đúng tên trường).
+2. **Bảng typed:** cột `<truong>_media_id uuid references media(id) on delete restrict` + cột alt (hoặc giữ
+   đường dẫn ảnh nếu màn đó cần). Site đọc `media.variants` qua `lib/content.ts` và vẽ bằng
+   `<MediaPicture image={…} alt={…} sizes=… />` (`components/site/media-picture.tsx`, `<picture>` AVIF/WebP,
+   có `width`/`height`; `priority` cho Headbanner).
+3. **Nơi dùng:** trong `writePublished` gọi `setMediaUsages(db, TYPE, id, { image: data.image?.mediaId,
+   mobileImage: data.mobileImage?.mediaId })`; trong `deletePublished` gọi `clearMediaUsages(db, TYPE, id)`.
+   Map lỗi khoá ngoại `MEDIA_USAGE_FK` trong `dbErrorToFields` ("Ảnh này vừa bị xoá khỏi Thư viện ảnh. Chọn
+   ảnh khác."). Thêm một dòng vào `MEDIA_USAGE_TYPES` (`lib/admin/media.ts`): tên loại, khu admin, nhãn
+   trường, để màn Thư viện ảnh nói đúng "Banner “…” · Ảnh điện thoại".
+4. **Form:** trong `tabs={({ values, setValue, errors }) => [...]}` của `EntityEditor` (khai `fields: ["image"]`
+   cho tab để tab có lỗi được đánh dấu):
+
+   ```tsx
+   <MediaField
+     name="image"
+     label="Ảnh máy tính"
+     value={values.image}
+     onChange={(image) => setValue("image", image)}
+     expected={mediaPreset("headbanner")!}   // lib/admin/media-presets.ts → "Cỡ cần: 1920 × 720", cảnh báo sai tỉ lệ
+     error={errors.image}
+   />
+   ```
+
+   Hộp chọn ảnh không upload (docs/admin-ui.md §4): có link mở Thư viện ảnh ở tab mới. Chọn ảnh khi alt còn
+   trống thì điền sẵn alt mặc định của ảnh. Phần chung (không biết VTN) là `MediaPicker` ở
+   `lib/admin-kit/ui/media-picker.tsx`.
+
+Cỡ mong muốn của từng chỗ đặt ảnh nằm ở `MEDIA_PRESETS` (`lib/admin/media-presets.ts`, lấy từ ảnh Dev Handoff
+v1.0 trong `public/`). Thêm chỗ đặt ảnh mới thì thêm một dòng.
+
+### Docker
+
+Image đặt `MEDIA_DIR=/app/media`, thư mục rỗng của user `node`; `compose.yaml` gắn volume có tên `media` vào
+đó (volume mới được chép quyền từ image, nên app ghi được). Volume sống qua các lần deploy. **Chưa có trong
+`infra/backup-db.sh`** — sao lưu volume ảnh là việc riêng.

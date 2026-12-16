@@ -15,7 +15,10 @@ Hiện có:
 - `auth/` — đăng nhập (#155).
 - `publishing/` — Nháp / Xuất bản (#161): luồng `saveDraft` / `publish` / `remove` trên `PublishingStore` +
   `EntityDefinition` do nơi dùng truyền vào, hook form `useDraftForm`, câu chữ `messages.ts`.
-- `ui/` — `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs`.
+- `media/` — Thư viện ảnh (#162): lớp lưu trữ chung `MediaStorage` (bản local + bản trong bộ nhớ), pipeline
+  sharp `processImage`, giới hạn file `limits.ts` (import được ở client), cảnh báo sai cỡ `sizeWarning`.
+- `ui/` — `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs`, `MediaPicker` (hộp
+  "Chọn từ Thư viện ảnh").
 
 Cách dùng: `docs/admin.md` → Màn nhập liệu.
 
