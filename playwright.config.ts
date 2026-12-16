@@ -20,6 +20,8 @@ const isCI = Boolean(process.env.CI)
 
 export default defineConfig({
   testDir: "./e2e",
+  // Tạo Quản trị viên E2E cho test Trang quản trị (e2e/admin.spec.ts).
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
@@ -67,6 +69,9 @@ export default defineConfig({
       // Ghi đè .env.local (nếu có): server của test không bao giờ có khoá thật.
       GEMINI_API_KEY: "",
       LEAD_SHEET_WEBHOOK_URL: "",
+      // Đăng nhập Trang quản trị: khoá ký cookie chỉ dùng cho test; URL http → cookie không có cờ Secure.
+      BETTER_AUTH_SECRET: "e2e-only-secret-not-for-any-real-environment",
+      BETTER_AUTH_URL: baseURL,
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

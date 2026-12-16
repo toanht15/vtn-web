@@ -74,12 +74,17 @@ RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
 # Seed (#128) gói cùng cách, kèm nội dung lib/data: để staging mới dựng (và smoke của docker.yml) có
 # dữ liệu, vì site đọc Khoá học từ DB. Chạy: `docker compose run --rm migrate node db/seed.mjs` — tự
 # từ chối khi APP_ENV=production.
+# Lệnh tạo Quản trị viên đầu tiên (#155) gói cùng cách (kèm better-auth, JS thuần):
+# `docker compose run --rm -it migrate node db/create-admin.mjs --email … --name "…"` — docs/admin.md.
 RUN mkdir -p /out/app/db \
  && for script in migrate seed; do \
       node_modules/.bin/esbuild "lib/db/scripts/$script.ts" --bundle --platform=node --target=node24 --format=esm \
         --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
         --log-level=warning --outfile="/out/app/db/$script.mjs" || exit 1; \
     done \
+ && node_modules/.bin/esbuild lib/admin/scripts/create-admin.ts --bundle --platform=node --target=node24 --format=esm \
+      --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
+      --log-level=warning --outfile=/out/app/db/create-admin.mjs \
  && cp -a lib/db/migrations /out/app/db/migrations
 
 # ---- runner: image cuối, chỉ có Node + bản build ----

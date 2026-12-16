@@ -140,9 +140,10 @@ Thương hiệu là **tím**, không phải xanh dương. Bảng màu xanh dươ
 
 ## Trang quản trị (CMS)
 
-**Trang quản trị** là nơi nhân viên VTN tự nhập và sửa nội dung của site: khoá học và đợt, bài viết, nhật ký lớp học, banner, thông tin công ty. Trong tài liệu của khách và anh Hiệp gọi là "CMS"; khi họ ghi "lấy từ CMS", hiểu là "lấy từ dữ liệu, VTN sửa được, không hard-code trong giao diện". (Bản demo chưa có trang quản trị: dữ liệu là file do dev sửa.)
+**Trang quản trị** là nơi nhân viên VTN tự nhập và sửa nội dung của site: khoá học và đợt, bài viết, nhật ký lớp học, banner, thông tin công ty. Trong tài liệu của khách và anh Hiệp gọi là "CMS"; khi họ ghi "lấy từ CMS", hiểu là "lấy từ dữ liệu, VTN sửa được, không hard-code trong giao diện". (Từ #155 đã có khung đăng nhập ở `/admin`; các màn sửa nội dung làm dần.)
 _Tránh_: "backend", "admin panel" trong tài liệu gửi khách — dùng "Trang quản trị".
 
+- **Quản trị viên** — người dùng Trang quản trị có toàn quyền, kể cả người dùng, cài đặt site, trang pháp lý. Quản trị viên đầu tiên được tạo bằng lệnh `pnpm admin:create` (không có trang đăng ký công khai).
 - **Biên tập viên** — nhân viên VTN đăng nhập Trang quản trị để soạn và xuất bản nội dung. Khác với **Tư vấn viên** (người gọi lại Lead); một người có thể kiêm cả hai vai.
 - **Bản nháp** — phiên bản đang soạn của một mục nội dung, khách chưa thấy. Sửa một mục đã đăng cũng tạo bản nháp; bản đang chạy trên site giữ nguyên cho tới khi xuất bản.
 - **Xuất bản** — hành động đưa bản nháp thành bản khách nhìn thấy trên site. Chỉ xuất bản mới làm site thay đổi; "Lưu" chỉ lưu bản nháp.

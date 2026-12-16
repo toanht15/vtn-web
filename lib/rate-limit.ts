@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import { isIP } from "node:net"
 
-// Rate-limit theo IP cho /api/chat và /api/lead (#130, plan §8.3, D10).
+// Rate-limit theo IP cho /api/chat, /api/lead (#130, plan §8.3, D10) và đăng nhập Trang quản trị (#155).
 // Hàm thuần: nơi lưu bộ đếm được tiêm vào (`hit`) — production dùng bảng Postgres `rate_limits`
 // (lib/db/rate-limit.ts), test dùng bộ đếm trong bộ nhớ.
 //
@@ -9,19 +9,23 @@ import { isIP } from "node:net"
 // mỗi lượt; đổi lại khách có thể dồn tối đa 2×max lượt quanh ranh giới hai cửa sổ — đủ để chặn đốt quota
 // Gemini và spam Lead, không cần chính xác tới từng giây.
 
-export type RateLimitScope = "chat" | "lead"
+export type RateLimitScope = "chat" | "lead" | "sign-in"
 
 export type RateLimitRule = { max: number; windowMs: number }
 
-/** Mức mặc định theo issue #130: chat 20 tin / 10 phút / IP, Lead 5 lần / giờ / IP. */
+/**
+ * Mức mặc định theo issue #130: chat 20 tin / 10 phút / IP, Lead 5 lần / giờ / IP. Đăng nhập Trang quản trị
+ * (#155): 10 lần thử / 15 phút / IP — đủ cho người gõ nhầm vài lần, chặn dò mật khẩu.
+ */
 export const DEFAULT_RATE_LIMITS: Record<RateLimitScope, RateLimitRule> = {
   chat: { max: 20, windowMs: 10 * 60_000 },
   lead: { max: 5, windowMs: 60 * 60_000 },
+  "sign-in": { max: 10, windowMs: 15 * 60_000 },
 }
 
 type Env = Record<string, string | undefined>
 
-const ENV_PREFIX: Record<RateLimitScope, string> = { chat: "CHAT", lead: "LEAD" }
+const ENV_PREFIX: Record<RateLimitScope, string> = { chat: "CHAT", lead: "LEAD", "sign-in": "SIGN_IN" }
 
 function readCount(env: Env, name: string, fallback: number, min: number): number {
   const raw = env[name]?.trim()
@@ -33,7 +37,7 @@ function readCount(env: Env, name: string, fallback: number, min: number): numbe
 }
 
 /**
- * Ngưỡng của một scope từ env (`CHAT_RATE_LIMIT_MAX`, `CHAT_RATE_LIMIT_WINDOW_SECONDS`, tương tự `LEAD_*`).
+ * Ngưỡng của một scope từ env (`CHAT_RATE_LIMIT_MAX`, `CHAT_RATE_LIMIT_WINDOW_SECONDS`, tương tự `LEAD_*`, `SIGN_IN_*`).
  * Không đặt hoặc sai dạng → mặc định. `*_MAX=0` → `null`: tắt rate-limit cho scope đó.
  */
 export function rateLimitRuleFromEnv(scope: RateLimitScope, env: Env = process.env): RateLimitRule | null {

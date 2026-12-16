@@ -14,6 +14,7 @@ pnpm test      # Vitest unit tests
 pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts its own `next start` on :3100 — port must be free; needs a migrated + seeded DB)
 pnpm test:db   # Schema/seed tests on a REAL Postgres (creates + drops a temp database) — see docs/db.md
 pnpm db:migrate / db:seed / db:generate / db:check   # Drizzle — see "Database" below
+pnpm admin:create --email <email> --name "<tên>"     # Tạo Quản trị viên đầu tiên (idempotent) — docs/admin.md
 ```
 
 Package manager is **pnpm** (v9.5.0). Do not use npm or yarn. Node version is pinned in `.nvmrc`.
@@ -41,7 +42,8 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Key directories
 
-- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`, `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`; Route Handlers `/api/chat`, `/api/lead`; `robots.ts`, `sitemap.ts`, `icon.svg`. Every `page.tsx` is a **server component** that exports metadata via `pageMetadata()` (`lib/seo.ts`) and renders a client page component from `components/site/*-page.tsx`, passing it data read through `lib/content.ts` as props (see Seam dữ liệu below) — don't put `"use client"` back on a `page.tsx`, or the page loses its own title/description/og tags.
+- `app/(admin)/admin/`, `lib/admin/`, `lib/admin-kit/`, `components/admin/` — Trang quản trị (#155): Better Auth login, `/admin` gated by `proxy.ts` + `requireAdminUser()`, import boundaries enforced by ESLint (site never imports admin; `lib/admin-kit` knows nothing about VTN). Read **`docs/admin.md`** before touching it. The UI is deliberately minimal until `docs/admin-ui.md` exists.
+- `app/` — App Router pages. Site routes live in the `app/(site)/` route group (its `layout.tsx` holds the site providers; `app/layout.tsx` is only `<html>`/font/CSS, shared with admin). One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`, `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`; Route Handlers `/api/chat`, `/api/lead`; `robots.ts`, `sitemap.ts`, `icon.svg`. Every `page.tsx` is a **server component** that exports metadata via `pageMetadata()` (`lib/seo.ts`) and renders a client page component from `components/site/*-page.tsx`, passing it data read through `lib/content.ts` as props (see Seam dữ liệu below) — don't put `"use client"` back on a `page.tsx`, or the page loses its own title/description/og tags.
 - `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutPage` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
