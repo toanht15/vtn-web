@@ -150,6 +150,7 @@ describe("rateLimitRuleFromEnv", () => {
     expect(rateLimitRuleFromEnv("chat", {})).toEqual({ max: 20, windowMs: 10 * MINUTE })
     expect(rateLimitRuleFromEnv("lead", {})).toEqual({ max: 5, windowMs: 60 * MINUTE })
     expect(rateLimitRuleFromEnv("sign-in", {})).toEqual({ max: 10, windowMs: 15 * MINUTE })
+    expect(rateLimitRuleFromEnv("password-reset", {})).toEqual({ max: 5, windowMs: 60 * MINUTE })
   })
 
   it("đọc ngưỡng và cửa sổ (giây) theo từng scope", () => {

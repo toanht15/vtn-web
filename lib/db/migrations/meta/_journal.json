@@ -43,6 +43,13 @@
       "when": 1797445632913,
       "tag": "0005_publishing",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797446613751,
+      "tag": "0006_users_locked",
+      "breakpoints": true
     }
   ]
 }

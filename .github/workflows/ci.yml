@@ -41,6 +41,13 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Hộp thư giả cho E2E (#160): server test gửi email lời mời / đặt lại mật khẩu qua SMTP :1025, test đọc
+      # thư qua API :8025 (e2e/mailpit.ts) — cùng Mailpit như compose.dev.yaml trên máy dev.
+      mailpit:
+        image: axllent/mailpit:v1.35
+        ports:
+          - 1025:1025
+          - 8025:8025
     steps:
       - uses: actions/checkout@v5
 

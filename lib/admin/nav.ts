@@ -1,4 +1,5 @@
 import { ADMIN_HOME, ADMIN_SECTIONS } from "./paths"
+import { can, type Permission } from "./permissions"
 import type { Role } from "./roles"
 
 // Sidebar của Trang quản trị (docs/admin-ui.md §1). Thứ tự theo plan §7.1: Tổng quan, Khoá học, Danh mục,
@@ -6,24 +7,25 @@ import type { Role } from "./roles"
 // Mỗi khu được thêm vào đúng chỗ khi có màn (#160, #162–#164…). Khu người dùng không có quyền → ẩn hẳn.
 // Nhãn tiếng Việt theo CONTEXT.md.
 
-export type AdminNavIcon = "overview" | "categories" | "universities"
+export type AdminNavIcon = "overview" | "categories" | "universities" | "users"
 
 export type AdminNavItem = {
   href: string
   label: string
   icon: AdminNavIcon
-  /** Vai trò thấy khu này; bỏ trống = mọi vai trò. */
-  roles?: readonly Role[]
+  /** Quyền cần để thấy khu này (lib/admin/permissions.ts); bỏ trống = mọi vai trò. */
+  permission?: Permission
 }
 
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: ADMIN_HOME, label: "Tổng quan", icon: "overview" },
   { href: ADMIN_SECTIONS.categories, label: "Danh mục", icon: "categories" },
   { href: ADMIN_SECTIONS.universities, label: "Trường", icon: "universities" },
+  { href: ADMIN_SECTIONS.users, label: "Người dùng", icon: "users", permission: "users.manage" },
 ]
 
 export function navFor(role: Role): AdminNavItem[] {
-  return ADMIN_NAV.filter((item) => !item.roles || item.roles.includes(role))
+  return ADMIN_NAV.filter((item) => !item.permission || can(role, item.permission))
 }
 
 /** Mục đang mở: trùng đường dẫn, hoặc trang con của khu (Tổng quan chỉ khi đúng /admin). */
