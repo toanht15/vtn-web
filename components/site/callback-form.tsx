@@ -6,6 +6,7 @@ import { Check } from "lucide-react"
 import { LeadSendError, sendLead } from "@/components/site/consult-modal"
 import { LeadConsent, useConsentShownAt } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
+import { useTurnstile } from "@/components/site/turnstile"
 import { isPhoneOrTablet } from "@/lib/device"
 import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, validateLead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
@@ -43,6 +44,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
   const [handheld, setHandheld] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const turnstile = useTurnstile("lead")
 
   // ⑤ Điện thoại & máy tính bảng: tự mở Zalo sau ~1,2 giây.
   useEffect(() => {
@@ -69,7 +71,8 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
     }
     setErrors({})
     setStatus("submitting")
-    const result = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""), consentShownAt())
+    const result = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""), consentShownAt(), await turnstile.getToken())
+    turnstile.reset()
     if (result === "success") {
       setHandheld(isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints ?? 0))
       formRef.current?.reset()
@@ -191,6 +194,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               "GỌI LẠI CHO TÔI"
             )}
           </button>
+          {turnstile.slot}
           <LeadConsent />
           <LeadSendError status={status} />
         </form>

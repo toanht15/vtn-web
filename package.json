@@ -15,7 +15,8 @@
     "db:check": "drizzle-kit check",
     "db:migrate": "tsx --env-file-if-exists=.env lib/db/scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env lib/db/scripts/seed.ts",
-    "worker": "tsx --env-file-if-exists=.env lib/db/scripts/worker.ts"
+    "worker": "tsx --env-file-if-exists=.env lib/db/scripts/worker.ts",
+    "admin:create": "tsx --env-file-if-exists=.env lib/admin/scripts/create-admin.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -23,6 +24,7 @@
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "@sentry/nextjs": "^11.27.0",
+    "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",

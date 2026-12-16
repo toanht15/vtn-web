@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test"
 
 import { LEAD_MESSAGES } from "@/lib/lead"
+import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 
 import { expect, test } from "./fixtures"
 import { consultDialog, siteFooter } from "./helpers"
+import { e2eTurnstileToken } from "./turnstile"
 
 // Popup "Nhận tư vấn ngay" (CONTEXT.md → Lead). /api/lead bị chặn ở tầng mạng — không ghi DB.
 
@@ -34,6 +36,8 @@ test("gửi Popup Nhận tư vấn ngay hợp lệ → thấy màn đã gửi", 
   const consentShownAt = Date.parse(String(leads[0].consentShownAt))
   expect(consentShownAt).toBeGreaterThanOrEqual(openedAt - 1000)
   expect(consentShownAt).toBeLessThanOrEqual(Date.now())
+  // Turnstile (#131): Lead gửi kèm token của widget.
+  expect(leads[0][TURNSTILE_FIELD]).toBe(e2eTurnstileToken(1))
 })
 
 test("Popup Nhận tư vấn ngay: dữ liệu sai → báo lỗi từng ô, không gửi", async ({ page }) => {
@@ -80,6 +84,28 @@ test("Popup Nhận tư vấn ngay: máy chủ báo gửi quá nhiều lần (429
   await expect(dialog.getByRole("alert")).toHaveText(LEAD_MESSAGES.rateLimited)
   await expect(dialog.getByRole("status")).toHaveCount(0)
   await expect(dialog.getByLabel("Họ và tên", { exact: true })).toHaveValue("Nguyễn Văn E2E")
+})
+
+test("Form Gọi lại cho tôi (/khoa-hoc): token Turnstile bị từ chối (403) → báo lỗi; gửi lại dùng token mới", async ({ page }) => {
+  const tokens: unknown[] = []
+  await page.route("**/api/lead", async (route) => {
+    tokens.push(route.request().postDataJSON()[TURNSTILE_FIELD])
+    await route.fulfill(
+      tokens.length === 1 ? { status: 403, json: { ok: false, error: "challenge-failed" } } : { json: { ok: true } },
+    )
+  })
+  await page.goto("/khoa-hoc")
+
+  const form = page.locator("form").filter({ has: page.getByRole("button", { name: "GỌI LẠI CHO TÔI" }) })
+  await form.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+  await form.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await form.getByRole("button", { name: "GỌI LẠI CHO TÔI" }).click()
+  await expect(form.getByRole("alert")).toHaveText(LEAD_MESSAGES.sendFailed)
+
+  await form.getByRole("button", { name: "GỌI LẠI CHO TÔI" }).click()
+  await expect(page.getByRole("status")).toContainText("Đã nhận!")
+  // Token dùng một lần: lần gửi sau mang token mới của widget.
+  expect(tokens).toEqual([e2eTurnstileToken(1), e2eTurnstileToken(2)])
 })
 
 test("Form Gọi lại cho tôi (/khoa-hoc): máy chủ báo gửi quá nhiều lần (429) → hiện đúng thông báo", async ({ page }) => {

@@ -8,7 +8,9 @@ import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { LeadConsent, useConsentShownAt } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
+import { useTurnstile } from "@/components/site/turnstile"
 import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, LEAD_MESSAGES, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
+import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 import { cn } from "@/lib/utils"
 
 // POPUP-FORM · Popup "Nhận tư vấn ngay" — một cách thu Lead (CONTEXT.md → Lead, ADR-0007).
@@ -58,13 +60,19 @@ export type LeadSendResult = "success" | "rate-limited" | "failed"
  * Gửi Lead tới /api/lead. `honeypot` là giá trị ô bẫy bot của form
  * (`LeadHoneypot`) — khách thật luôn để trống, máy chủ quyết định bỏ qua nếu ô có giá trị.
  * `consentShownAt`: lúc form hiện ra (`useConsentShownAt`), bằng chứng đồng ý (D22).
+ * `turnstileToken`: token Cloudflare Turnstile của form (#131); `undefined` khi Turnstile tắt.
  */
-export async function sendLead(lead: Lead, honeypot: string, consentShownAt: string): Promise<LeadSendResult> {
+export async function sendLead(
+  lead: Lead,
+  honeypot: string,
+  consentShownAt: string,
+  turnstileToken?: string,
+): Promise<LeadSendResult> {
   try {
     const response = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...lead, [LEAD_HONEYPOT]: honeypot, consentShownAt }),
+      body: JSON.stringify({ ...lead, [LEAD_HONEYPOT]: honeypot, consentShownAt, [TURNSTILE_FIELD]: turnstileToken }),
     })
     if (response.ok) return "success"
     return response.status === 429 ? "rate-limited" : "failed"
@@ -93,6 +101,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
   const consentShownAt = useConsentShownAt()
   const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({})
   const formRef = useRef<HTMLFormElement>(null)
+  const turnstile = useTurnstile("lead")
   const nameInputRef = useRef<HTMLInputElement>(null)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: nameInputRef })
   // Bàn phím ảo bật → popup co lại vừa phần màn hình còn thấy, cuộn bên trong (cùng cách với Trợ lý AI).
@@ -121,7 +130,9 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
     }
     setErrors({})
     setStatus("submitting")
-    setStatus(await sendLead(validation.lead, field(LEAD_HONEYPOT), consentShownAt()))
+    const result = await sendLead(validation.lead, field(LEAD_HONEYPOT), consentShownAt(), await turnstile.getToken())
+    turnstile.reset()
+    setStatus(result)
   }
 
   // Sửa đúng rồi rời ô → dòng nhắc tự mất.
@@ -292,6 +303,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 "NHẬN TƯ VẤN NGAY"
               )}
             </button>
+            {turnstile.slot}
             <LeadConsent />
             <LeadSendError status={status} />
           </form>

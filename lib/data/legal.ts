@@ -6,6 +6,9 @@ import type { LegalDocument } from "@/lib/types"
 // CẦN CẬP NHẬT (#132, giai đoạn 4 của docs/plan/production-plan.md): khi bật Sentry (có DSN), thêm Sentry
 // (Functional Software, Inc., máy chủ ngoài Việt Nam) vào mục "Nơi lưu và bên cùng xử lý" như một bên xử lý
 // dữ liệu kỹ thuật khi có lỗi. Dữ liệu gửi đi và những gì đã lọc: docs/ops/sentry.md. Nội dung do VTN/pháp chế viết.
+// CẦN CẬP NHẬT (#131): khi bật Cloudflare Turnstile (có TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY), thêm Cloudflare, Inc.
+// vào mục 1 (chống gửi tự động: trình duyệt gửi tín hiệu kỹ thuật và IP cho Cloudflare khi mở form/Trợ lý) và mục 3;
+// nhắc cookie kỹ thuật vtn_chat_pass của Trợ lý (không theo dõi). Chi tiết: docs/ops/turnstile.md.
 
 export const privacyPolicy: LegalDocument = {
   slug: "chinh-sach-bao-mat",

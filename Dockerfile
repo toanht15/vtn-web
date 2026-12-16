@@ -76,12 +76,17 @@ RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
 # từ chối khi APP_ENV=production.
 # Worker nền (#157) gói cùng cách: xử lý bảng outbox (chép Lead sang Google Sheet). Chạy: service
 # `worker` trong compose.yaml (`node db/worker.mjs`).
+# Lệnh tạo Quản trị viên đầu tiên (#155) gói cùng cách (kèm better-auth, JS thuần):
+# `docker compose run --rm -it migrate node db/create-admin.mjs --email … --name "…"` — docs/admin.md.
 RUN mkdir -p /out/app/db \
  && for script in migrate seed worker; do \
       node_modules/.bin/esbuild "lib/db/scripts/$script.ts" --bundle --platform=node --target=node24 --format=esm \
         --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
         --log-level=warning --outfile="/out/app/db/$script.mjs" || exit 1; \
     done \
+ && node_modules/.bin/esbuild lib/admin/scripts/create-admin.ts --bundle --platform=node --target=node24 --format=esm \
+      --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
+      --log-level=warning --outfile=/out/app/db/create-admin.mjs \
  && cp -a lib/db/migrations /out/app/db/migrations
 
 # ---- runner: image cuối, chỉ có Node + bản build ----

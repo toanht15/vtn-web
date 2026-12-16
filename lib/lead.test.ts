@@ -111,6 +111,13 @@ describe("leadSource — Nguồn của Lead", () => {
     expect(leadSource("/blog/giam-200k-khoa-hoc", "Nút Nhận tư vấn ngay")).toBe("Bài viết · Nút Nhận tư vấn ngay · giam-200k-khoa-hoc")
   })
 
+  it("trang riêng của khoá (/khoa-hoc/<slug>) ghi là Khoá học, cùng nguồn như Course Detail View trên /khoa-hoc", () => {
+    expect(leadSource("/khoa-hoc/nghiep-vu-su-pham-hcm", "Form gọi lại", "nghiep-vu-su-pham-hcm")).toBe(
+      leadSource("/khoa-hoc", "Form gọi lại", "nghiep-vu-su-pham-hcm"),
+    )
+    expect(leadSource("/khoa-hoc/nghiep-vu-su-pham-hcm", "Nút Nhận tư vấn ngay")).toBe("Khoá học · Nút Nhận tư vấn ngay · nghiep-vu-su-pham-hcm")
+  })
+
   it("trang chủ và đường dẫn lạ", () => {
     expect(leadSource("/", "Chân trang")).toBe("Trang chủ · Chân trang")
     expect(leadSource("/khac", "Nút")).toBe("/khac · Nút")

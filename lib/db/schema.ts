@@ -436,7 +436,7 @@ export const legalDocuments = pgTable(
 export const rateLimits = pgTable(
   "rate_limits",
   {
-    /** "chat" | "lead" — RateLimitScope trong lib/rate-limit.ts. */
+    /** "chat" | "lead" | "sign-in" — RateLimitScope trong lib/rate-limit.ts. */
     scope: text("scope").notNull(),
     windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
     key: text("key").notNull(),
@@ -445,6 +445,91 @@ export const rateLimits = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.scope, t.windowStart, t.key] }), index("rate_limits_expires_at_idx").on(t.expiresAt)],
+)
+
+// ── Trang quản trị: đăng nhập (Better Auth, #155) ────────────────────────
+//
+// Bốn bảng theo mô hình của Better Auth (user / session / account / verification), đặt tên số nhiều như
+// các bảng khác (`usePlural` trong lib/admin-kit/auth). Tên cột (camelCase trong TS) là tên trường mà
+// Better Auth đọc/ghi — đừng đổi tên khoá TS. Mật khẩu chỉ nằm ở `accounts.password` dưới dạng băm (scrypt
+// của Better Auth); app không tự băm hay so mật khẩu.
+
+/** Vai trò trong Trang quản trị (plan §7.3, mặc định theo O5 — chờ owner). Nhãn tiếng Việt: lib/admin/roles.ts. */
+export const userRole = pgEnum("user_role", ["admin", "editor"])
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date())
+
+/** Người dùng Trang quản trị (Quản trị viên, Biên tập viên). Không có trang đăng ký công khai. */
+export const users = pgTable("users", {
+  id: id(),
+  name: text("name").notNull(),
+  /** Better Auth lưu email đã chuyển chữ thường. */
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  role: userRole("role").notNull().default("editor"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+/** Phiên đăng nhập. Cookie chỉ giữ `token` đã ký; xoá dòng = đăng xuất phiên đó. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: id(),
+    token: text("token").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("sessions_user_id_idx").on(t.userId)],
+)
+
+/** Cách đăng nhập của người dùng. Hiện chỉ có `providerId = "credential"` (email + mật khẩu băm). */
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: id(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("accounts_user_id_idx").on(t.userId)],
+)
+
+/** Mã dùng một lần (đặt lại mật khẩu, lời mời — #160). */
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: id(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verifications_identifier_idx").on(t.identifier)],
 )
 
 // ── Lead (ADR-0010) ──────────────────────────────────────────────────────

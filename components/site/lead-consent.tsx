@@ -14,7 +14,7 @@ export function LeadConsent() {
         href={PRIVACY_POLICY_PATH}
         target="_blank"
         rel="noopener"
-        className="font-bold underline underline-offset-2 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
+        className="tap-inline font-bold underline underline-offset-2 hover:no-underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary"
       >
         Chính sách bảo mật
       </a>

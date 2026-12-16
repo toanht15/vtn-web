@@ -27,7 +27,7 @@ export function Markdown({ source, className }: MarkdownProps) {
           ol: ({ children }) => <ol className="list-decimal space-y-1 pl-5">{children}</ol>,
           li: ({ children }) => <li>{children}</li>,
           a: ({ href, children }) => (
-            <a href={href} className="font-semibold text-vtn-primary underline">
+            <a href={href} className="tap-inline font-semibold text-vtn-primary underline">
               {children}
             </a>
           ),
