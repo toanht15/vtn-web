@@ -251,7 +251,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               Đừng nhập số điện thoại hay thông tin cá nhân vào khung chat — để được tư vấn viên gọi lại, hãy dùng{" "}
               <button
                 type="button"
-                className="font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
+                className="tap-target font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
                 onClick={() => openConsultForm({ position: "Trợ lý AI" })}
               >
                 form Nhận tư vấn
