@@ -1,0 +1,10 @@
+# Chỉ dùng trên máy dev: mở Postgres của compose ra localhost để chạy `pnpm db:migrate`, `pnpm db:seed`,
+# `pnpm test:db` từ máy (issue #127). Staging/production KHÔNG dùng file này — db không mở cổng ra ngoài.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d db
+#
+# Chỉ bind 127.0.0.1. Cổng đổi bằng POSTGRES_HOST_PORT trong .env nếu 5432 đã bận.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"

@@ -1,6 +1,10 @@
 # Mô hình dữ liệu — Khoá học & Blog
 
 Toàn bộ nội dung tĩnh của site nằm trong `lib/data/`, kiểu dữ liệu trong [lib/types.ts](../lib/types.ts).
+
+> **Database (#127):** các thực thể dưới đây đã có bảng Postgres tương ứng trong `lib/db/schema.ts`, seed từ
+> `lib/data` bằng `pnpm db:seed` — sơ đồ bảng, ràng buộc và cách đổi schema xem [docs/db.md](db.md).
+> Site vẫn đọc `lib/data` cho tới #128/#129; tới lúc đó `lib/data` chỉ còn là nguồn seed cho dev/test.
 Các trang import qua barrel [lib/site-data.ts](../lib/site-data.ts) (`@/lib/site-data`). Không có CMS/API —
 thêm/sửa nội dung chỉ bằng cách chỉnh các mảng trong `lib/data/`.
 

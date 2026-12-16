@@ -1,0 +1,421 @@
+// Schema Postgres cho nội dung site (issue #127, plan §6). Thuật ngữ theo CONTEXT.md:
+// Course = Khoá học, Cohort = Đợt, "Ngừng tuyển", "khoá đại diện", Nhật ký lớp học, Cảm nhận học viên.
+//
+// Quy ước:
+// - Mỗi bảng có `id` uuid nội bộ để quan hệ không gãy khi đổi slug. ID công khai vẫn là `slug` (ADR-0006).
+// - `position` giữ đúng thứ tự như file `lib/data` (thứ tự hiện trên site).
+// - Ngày là `date` (chuỗi ISO YYYY-MM-DD), giống kiểu trong lib/types.ts.
+// - Ràng buộc nghiệp vụ nằm trong DB khi được: khoá ngoại ON DELETE RESTRICT, partial unique index,
+//   CHECK. Riêng "hotOffer chỉ cho chuyên mục Ưu đãi" cần nhìn sang bảng khác nên là trigger, viết tay
+//   trong migration 0001 (drizzle-kit không sinh trigger).
+//
+// Đổi file này → `pnpm db:generate` để sinh migration mới, commit cả hai. CI kiểm tra không lệch.
+import { sql } from "drizzle-orm"
+import {
+  type AnyPgColumn,
+  boolean,
+  check,
+  date,
+  foreignKey,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  unique,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core"
+
+/** Slug kebab-case: chữ thường không dấu, số, gạch nối đơn. */
+const slugCheck = (name: string, column: AnyPgColumn) => check(name, sql`${column} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`)
+
+const id = () => uuid("id").primaryKey().defaultRandom()
+const position = () => integer("position").notNull()
+
+// ── Khoá học ─────────────────────────────────────────────────────────────
+
+export const categories = pgTable(
+  "categories",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    label: text("label").notNull(),
+    /** Tên ngắn chia dòng sẵn ("\n") cho thanh danh mục. */
+    shortLabel: text("short_label"),
+    /** false = không hiện trên thanh danh mục; khoá vẫn tìm được. */
+    listed: boolean("listed").notNull().default(true),
+    position: position(),
+  },
+  (t) => [slugCheck("categories_slug_format", t.slug)],
+)
+
+export const universities = pgTable(
+  "universities",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    /** Tên ngắn cho tab, có thể chứa "\n". */
+    shortName: text("short_name").notNull(),
+    fullName: text("full_name").notNull(),
+    position: position(),
+  },
+  (t) => [slugCheck("universities_slug_format", t.slug)],
+)
+
+/** Trạng thái tuyển sinh của khoá (CONTEXT.md → Ngừng tuyển). Khoá không xoá cứng, chỉ ngừng tuyển. */
+export const courseStatus = pgEnum("course_status", ["dang_tuyen", "ngung_tuyen"])
+
+export const courses = pgTable(
+  "courses",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    universityId: uuid("university_id")
+      .notNull()
+      .references(() => universities.id, { onDelete: "restrict" }),
+    status: courseStatus("status").notNull().default("dang_tuyen"),
+    /** Khoá đại diện của danh mục — tối đa 1 khoá / danh mục (index courses_one_featured_per_category). */
+    featured: boolean("featured").notNull().default(false),
+    summary: text("summary").notNull(),
+    image: text("image").notNull(),
+    /** Văn bản thuần — Đối tượng học. */
+    audience: text("audience").notNull(),
+    /** Văn bản thuần — Chứng chỉ (viết tay). */
+    certificate: text("certificate").notNull(),
+    /** Markdown. */
+    instructors: text("instructors").notNull(),
+    /** Markdown — hình thức, học phí. */
+    info: text("info").notNull(),
+    /** Markdown. */
+    syllabus: text("syllabus").notNull(),
+    position: position(),
+  },
+  (t) => [
+    slugCheck("courses_slug_format", t.slug),
+    uniqueIndex("courses_one_featured_per_category").on(t.categoryId).where(sql`${t.featured}`),
+    index("courses_category_idx").on(t.categoryId),
+  ],
+)
+
+/** Đợt khai giảng của một khoá (CONTEXT.md → Cohort). Đợt đã qua vẫn giữ: nhật ký lớp học trỏ tới. */
+export const cohorts = pgTable(
+  "cohorts",
+  {
+    id: id(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    /** Mã đợt, vd "K34". */
+    code: text("code").notNull(),
+    startDate: date("start_date").notNull(),
+    registrationDeadline: date("registration_deadline"),
+    sessionCount: integer("session_count").notNull(),
+    /** Lịch học, free text. */
+    schedule: text("schedule").notNull(),
+    position: position(),
+  },
+  (t) => [
+    unique("cohorts_course_code_unique").on(t.courseId, t.code),
+    // Đích của khoá ngoại ghép (course_id, cohort_id) từ nhật ký / cảm nhận: buộc đợt thuộc đúng khoá.
+    unique("cohorts_course_id_unique").on(t.courseId, t.id),
+    check("cohorts_session_count_positive", sql`${t.sessionCount} > 0`),
+  ],
+)
+
+// ── Blog ─────────────────────────────────────────────────────────────────
+
+/** 5 chuyên mục cố định (CONTEXT.md → BlogPost). `uu-dai` là chuyên mục duy nhất được có hotOffer. */
+export const blogCategories = pgTable(
+  "blog_categories",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    label: text("label").notNull(),
+    position: position(),
+  },
+  (t) => [slugCheck("blog_categories_slug_format", t.slug)],
+)
+
+export const blogPosts = pgTable(
+  "blog_posts",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => blogCategories.id, { onDelete: "restrict" }),
+    excerpt: text("excerpt").notNull(),
+    publishedAt: date("published_at").notNull(),
+    image: text("image").notNull(),
+    /** Chỉ hợp lệ khi chuyên mục là `uu-dai` — trigger blog_posts_hot_offer_only_uu_dai (migration 0001). */
+    hotOffer: boolean("hot_offer").notNull().default(false),
+    /** Markdown. */
+    body: text("body").notNull(),
+    position: position(),
+  },
+  (t) => [
+    slugCheck("blog_posts_slug_format", t.slug),
+    index("blog_posts_category_idx").on(t.categoryId),
+    index("blog_posts_published_at_idx").on(t.publishedAt),
+  ],
+)
+
+/** Hashtag gắn tay cho bài viết, lưu không có dấu # (vd "nvsp"). */
+export const hashtags = pgTable(
+  "hashtags",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+  },
+  (t) => [check("hashtags_slug_format", sql`${t.slug} ~ '^[a-z0-9]+$'`)],
+)
+
+export const blogPostHashtags = pgTable(
+  "blog_post_hashtags",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => blogPosts.id, { onDelete: "cascade" }),
+    hashtagId: uuid("hashtag_id")
+      .notNull()
+      .references(() => hashtags.id, { onDelete: "restrict" }),
+    position: position(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.hashtagId] }), index("blog_post_hashtags_hashtag_idx").on(t.hashtagId)],
+)
+
+// ── Lớp học thực tế ──────────────────────────────────────────────────────
+
+export const classJournalType = pgEnum("class_journal_type", ["Khai giảng", "Bế giảng", "Trao chứng chỉ", "Buổi học"])
+
+/**
+ * Nhật ký lớp học — sự kiện thật của một lớp. Phải trỏ tới khoá + đợt có thật:
+ * khoá ngoại ghép (course_id, cohort_id) → cohorts(course_id, id) buộc đợt thuộc đúng khoá đó.
+ * ON DELETE RESTRICT: không xoá được khoá / đợt còn nhật ký trỏ tới (chỉ Ngừng tuyển được).
+ */
+export const classJournalEntries = pgTable(
+  "class_journal_entries",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    type: classJournalType("type").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "restrict" }),
+    cohortId: uuid("cohort_id").notNull(),
+    date: date("date").notNull(),
+    place: text("place").notNull(),
+    /** Hình thức học, vd "Trực tuyến qua Google Meet". */
+    mode: text("mode").notNull(),
+    students: integer("students").notNull(),
+    certificate: text("certificate").notNull(),
+    title: text("title").notNull(),
+    /** Markdown. */
+    body: text("body").notNull(),
+    position: position(),
+  },
+  (t) => [
+    slugCheck("class_journal_entries_slug_format", t.slug),
+    foreignKey({
+      name: "class_journal_entries_cohort_fk",
+      columns: [t.courseId, t.cohortId],
+      foreignColumns: [cohorts.courseId, cohorts.id],
+    }).onDelete("restrict"),
+    check("class_journal_entries_students_non_negative", sql`${t.students} >= 0`),
+    index("class_journal_entries_course_idx").on(t.courseId),
+  ],
+)
+
+export const classJournalPhotos = pgTable(
+  "class_journal_photos",
+  {
+    id: id(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => classJournalEntries.id, { onDelete: "cascade" }),
+    /** Đường dẫn ảnh (bảng media làm ở issue sau). */
+    src: text("src").notNull(),
+    position: position(),
+  },
+  (t) => [unique("class_journal_photos_entry_position_unique").on(t.entryId, t.position)],
+)
+
+/** Cảm nhận học viên — chỉ đăng khi học viên đã đồng ý (`consent`). Trỏ tới khoá + đợt như nhật ký. */
+export const studentReviews = pgTable(
+  "student_reviews",
+  {
+    id: id(),
+    /** Tên viết tắt, vd "Chị N.T.H". */
+    name: text("name").notNull(),
+    job: text("job").notNull(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "restrict" }),
+    cohortId: uuid("cohort_id").notNull(),
+    date: date("date").notNull(),
+    text: text("text").notNull(),
+    /** Học viên đã đồng ý đăng. Bắt buộc khai báo, không có giá trị mặc định. */
+    consent: boolean("consent").notNull(),
+    position: position(),
+  },
+  (t) => [
+    foreignKey({
+      name: "student_reviews_cohort_fk",
+      columns: [t.courseId, t.cohortId],
+      foreignColumns: [cohorts.courseId, cohorts.id],
+    }).onDelete("restrict"),
+  ],
+)
+
+/** Số liệu khối giới thiệu VTN (CLASS-03). `value` null = VTN chưa cung cấp. */
+export const classProfileStats = pgTable(
+  "class_profile_stats",
+  {
+    id: id(),
+    label: text("label").notNull(),
+    short: text("short").notNull(),
+    value: integer("value"),
+    position: position(),
+  },
+  (t) => [check("class_profile_stats_value_non_negative", sql`${t.value} IS NULL OR ${t.value} >= 0`)],
+)
+
+// ── Banner ───────────────────────────────────────────────────────────────
+
+/** Trang có Headbanner (mọi trang trừ Giới thiệu; Bài viết dùng chung banner Blog). */
+export const headbannerPage = pgEnum("headbanner_page", ["home", "khoa-hoc", "blog", "lien-he", "lop-hoc-thuc-te"])
+
+export const headbannerSlides = pgTable(
+  "headbanner_slides",
+  {
+    id: id(),
+    page: headbannerPage("page").notNull(),
+    slug: text("slug").notNull(),
+    /** Ảnh website/tablet. */
+    image: text("image").notNull(),
+    /** Ảnh riêng cho điện thoại (≤ 767px). */
+    mobileImage: text("mobile_image"),
+    /** Phải khớp chữ đã bake trong ảnh. Rỗng = ảnh trang trí. */
+    alt: text("alt").notNull(),
+    position: position(),
+  },
+  (t) => [unique("headbanner_slides_page_slug_unique").on(t.page, t.slug), slugCheck("headbanner_slides_slug_format", t.slug)],
+)
+
+/** Chế độ Banner nghề nghiệp: "Hình + chữ" (`text`) hoặc "Chỉ hình" (`image`). */
+export const careerBannerMode = pgEnum("career_banner_mode", ["text", "image"])
+
+/** Banner nghề nghiệp (HOME-07). Hiện chỉ có một chỗ đặt: `placement = 'home'`. */
+export const careerBanners = pgTable(
+  "career_banners",
+  {
+    id: id(),
+    placement: text("placement").notNull().unique(),
+    mode: careerBannerMode("mode").notNull(),
+    href: text("href").notNull(),
+    /** Ảnh website/tablet 1920×384. */
+    image: text("image").notNull(),
+    /** Ảnh điện thoại 1080×1080. */
+    mobileImage: text("mobile_image").notNull(),
+    /** Chế độ text. */
+    label: text("label"),
+    /** Chế độ text — tối đa 2 dòng, xuống dòng bằng "\n". */
+    title: text("title"),
+    /** Chế độ text — cỡ nhãn % (70–140). */
+    labelScale: smallint("label_scale"),
+    /** Chế độ text — cỡ tiêu đề % (70–140). */
+    titleScale: smallint("title_scale"),
+    /** Chế độ image — mô tả đúng chữ trong ảnh. */
+    alt: text("alt"),
+  },
+  (t) => [
+    // Mỗi chế độ có đúng bộ field của nó (giống union CareerBanner trong lib/career-banner.ts).
+    check(
+      "career_banners_mode_fields",
+      sql`(${t.mode} = 'text' AND ${t.label} IS NOT NULL AND ${t.title} IS NOT NULL AND ${t.alt} IS NULL)
+        OR (${t.mode} = 'image' AND ${t.alt} IS NOT NULL AND ${t.label} IS NULL AND ${t.title} IS NULL
+            AND ${t.labelScale} IS NULL AND ${t.titleScale} IS NULL)`,
+    ),
+    check("career_banners_label_scale_range", sql`${t.labelScale} IS NULL OR ${t.labelScale} BETWEEN 70 AND 140`),
+    check("career_banners_title_scale_range", sql`${t.titleScale} IS NULL OR ${t.titleScale} BETWEEN 70 AND 140`),
+  ],
+)
+
+// ── Cài đặt site ─────────────────────────────────────────────────────────
+
+/** Một dòng duy nhất (id = 1): thông tin công ty. */
+export const siteSettings = pgTable(
+  "site_settings",
+  {
+    id: smallint("id").primaryKey().default(1),
+    companyName: text("company_name").notNull(),
+    address: text("address").notNull(),
+    hotline: text("hotline").notNull(),
+    website: text("website").notNull(),
+  },
+  (t) => [check("site_settings_singleton", sql`${t.id} = 1`)],
+)
+
+export const socialLinks = pgTable(
+  "social_links",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    label: text("label").notNull(),
+    icon: text("icon").notNull(),
+    /** Rỗng = chưa có URL thật, icon không render. */
+    href: text("href").notNull(),
+    /** Link tạm (trỏ nội bộ) trong khi chờ URL thật. */
+    isPlaceholder: boolean("is_placeholder").notNull().default(false),
+    position: position(),
+  },
+  (t) => [slugCheck("social_links_slug_format", t.slug)],
+)
+
+export const faqs = pgTable("faqs", {
+  id: id(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  position: position(),
+})
+
+export const partnerBadges = pgTable(
+  "partner_badges",
+  {
+    id: id(),
+    label: text("label").notNull(),
+    size: integer("size").notNull(),
+    background: text("background").notNull(),
+    fontSize: integer("font_size").notNull(),
+    position: position(),
+  },
+  (t) => [
+    check("partner_badges_size_positive", sql`${t.size} > 0 AND ${t.fontSize} > 0`),
+    check("partner_badges_background_hex", sql`${t.background} ~ '^#[0-9a-fA-F]{6}$'`),
+  ],
+)
+
+/** Trang pháp lý (Chính sách bảo mật, Điều khoản sử dụng) — route `/<slug>`. */
+export const legalDocuments = pgTable(
+  "legal_documents",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    updatedAt: date("updated_at").notNull(),
+    /** Một câu tóm tắt — meta description. */
+    summary: text("summary").notNull(),
+    /** Markdown. */
+    body: text("body").notNull(),
+    position: position(),
+  },
+  (t) => [slugCheck("legal_documents_slug_format", t.slug)],
+)

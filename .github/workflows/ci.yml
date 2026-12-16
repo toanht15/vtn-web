@@ -1,4 +1,4 @@
-# Cổng chất lượng cho mọi pull request (issue #120, plan D13 / §10) + smoke E2E (#121).
+# Cổng chất lượng cho mọi pull request (issue #120, plan D13 / §10) + smoke E2E (#121) + test DB (#127).
 # Bước nào lỗi thì job đỏ; sau khi bật branch protection, PR đỏ không merge được.
 name: CI
 
@@ -24,6 +24,21 @@ jobs:
     runs-on: ubuntu-latest
     # Tên job giữ nguyên dù đã thêm E2E: branch protection bám theo tên check này.
     timeout-minutes: 15
+    # Postgres thật cho `pnpm test:db` (issue #127): cùng image với compose.yaml. Test tự tạo database tạm.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: vtn
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: vtn_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vtn -d vtn_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
 
@@ -46,6 +61,23 @@ jobs:
 
       - name: Unit test
         run: pnpm test
+
+      # Schema Drizzle và migration SQL đã commit phải khớp: sinh lại mà ra file mới là quên `pnpm db:generate`.
+      - name: Migration khớp schema
+        run: |
+          pnpm db:check
+          pnpm db:generate
+          if [ -n "$(git status --porcelain lib/db/migrations)" ]; then
+            git status --porcelain lib/db/migrations
+            echo "::error::lib/db/schema.ts đã đổi nhưng chưa sinh migration — chạy pnpm db:generate rồi commit."
+            exit 1
+          fi
+
+      # Migration trên DB trống + seed chạy 2 lần + đọc lại khớp lib/data + ràng buộc nghiệp vụ.
+      - name: DB test (Postgres 17)
+        env:
+          TEST_DATABASE_URL: postgres://vtn:ci@localhost:5432/vtn_ci
+        run: pnpm test:db
 
       # Cache build của Next giữa các lượt chạy để build nhanh hơn.
       - uses: actions/cache@v4
