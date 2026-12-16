@@ -5,7 +5,7 @@
 #   → http://localhost (cổng đổi bằng HTTP_PORT trong .env)
 #
 # app      Next.js standalone (Dockerfile), chạy user không phải root, có healthcheck
-# db       Postgres 17. Chưa có code nào dùng; schema sẽ thêm ở issue #127
+# db       Postgres 17. Schema + seed: lib/db, docs/db.md (#127). Máy dev mở cổng DB bằng compose.dev.yaml
 # caddy    reverse proxy, cổng duy nhất mở ra ngoài
 name: vtn-web
 

@@ -12,6 +12,8 @@ pnpm lint      # ESLint check — fails on any warning (--max-warnings=0)
 pnpm typecheck # next typegen + tsc --noEmit
 pnpm test      # Vitest unit tests
 pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts its own `next start` on :3100 — port must be free)
+pnpm test:db   # Schema/seed tests on a REAL Postgres (creates + drops a temp database) — see docs/db.md
+pnpm db:migrate / db:seed / db:generate / db:check   # Drizzle — see "Database" below
 ```
 
 Package manager is **pnpm** (v9.5.0). Do not use npm or yarn. Node version is pinned in `.nvmrc`.
@@ -29,7 +31,7 @@ Smoke tests live in `e2e/` (config: `playwright.config.ts`). They run against th
 
 ### CI
 
-Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → build → E2E. **A PR must have a green CI run before it is merged** — run the same five commands locally before pushing (`pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e`). When E2E fails in CI, download the `playwright-report` artifact for the trace and screenshots. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check — the job keeps this name even though it now runs E2E too) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
+Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → migration drift check → DB test (Postgres 17 service) → build → E2E. **A PR must have a green CI run before it is merged** — run the same commands locally before pushing (`pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e`, plus `pnpm test:db` when you touch `lib/db` or `lib/data`). When E2E fails in CI, download the `playwright-report` artifact for the trace and screenshots. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check — the job keeps this name even though it now runs E2E too) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
 
 ## Architecture
 
@@ -64,6 +66,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `public/{navigation,home,course,footer}/` — Assets delivered with Dev Handoff v1.0, named `<section code>-<purpose>`. Several rasters (the Headbanners, the 8 HOME-09 step cards) have their text **baked into the pixels** — keep each `alt` in sync with what the image actually says, and remember such a page needs its own hidden `<h1>`.
 - `html/` — Original static HTML mockups used as design reference. Not served by Next.js.
 - `e2e/` — Playwright smoke E2E (see Commands → E2E). Unit tests stay next to their module in `lib/` (Vitest).
+- `lib/db/` — Postgres schema (Drizzle), migrations, seed from `lib/data`, `readContent`. See **Database** below and `docs/db.md`.
 
 ### Page shell pattern
 
@@ -144,6 +147,21 @@ Client components never import content data. The flow is always: **server compon
 All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). Types for those data structures are in `lib/types.ts`. Server pages read them through `lib/content.ts` and pass them down as props (see Seam dữ liệu) — there is no CMS or API layer yet.
 
 The courses/blog data model (entities, fields, relationships, which fields are Markdown, and how to add a course or blog post) is documented in **`docs/data-model.md`** — read it before changing data shapes. Key points: entity IDs are kebab-case slugs; `Course.instructors/info/syllabus` and `BlogPost.body` are Markdown; a course appears on the homepage with a countdown when its `registrationDeadline` is in the future; blog posts with `hotOffer` feed the "Ưu đãi" spots.
+
+## Database
+
+Postgres 17 + Drizzle ORM (plan D14, issue #127). **The site still reads `lib/data`** — switching pages to the DB is #128/#129. Full reference: `docs/db.md`.
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d db   # dev only: exposes compose Postgres on 127.0.0.1
+pnpm db:migrate && pnpm db:seed                                # seed is idempotent
+```
+
+- `lib/db/schema.ts` is the source of truth. After changing it run `pnpm db:generate` and **commit the generated SQL in `lib/db/migrations/`**; CI fails if they drift. Never edit a merged migration — add a new one. Triggers / hand-written SQL go in a `pnpm db:generate --custom` migration.
+- Business rules live in the DB where possible: one featured course per category (partial unique index), Nhật ký lớp học / Cảm nhận học viên point at a real course + cohort of that course (composite FK, `RESTRICT`), a referenced course can't be deleted (only Ngừng tuyển — `courses.status`), `hot_offer` only in `uu-dai` (trigger). Keep names in the schema aligned with `CONTEXT.md`.
+- Adding a content field means updating `schema.ts`, `seed.ts` and `read-content.ts` together; `pnpm test:db` asserts DB read-back equals `lib/data` for every entity.
+- `pnpm db:seed` overwrites content with the file data and refuses to run with `APP_ENV=production`.
+- `*.db.test.ts` files run only under `pnpm test:db` (`vitest.db.config.ts`), never under `pnpm test`.
 
 ## Docker
 
