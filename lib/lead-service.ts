@@ -9,7 +9,7 @@ export type LeadPayload = Lead & { receivedAt: string; secret: string }
 export type LeadResult =
   | { ok: true }
   | { ok: false; error: "invalid"; errors: Partial<Record<LeadField, string>> }
-  | { ok: false; error: "not-configured" | "upstream" }
+  | { ok: false; error: "rate-limited" | "not-configured" | "upstream" }
 
 export type LeadDeps = {
   /** URL web app Apps Script (env server-only). */
@@ -18,6 +18,11 @@ export type LeadDeps = {
   secret: string | undefined
   /** Gửi payload, trả true khi Apps Script xác nhận đã ghi. */
   post: (url: string, payload: LeadPayload) => Promise<boolean>
+  /**
+   * Rate-limit theo IP (#130): `false` = khách đã vượt ngưỡng. Không truyền = không giới hạn.
+   * Production: `requestRateLimit("lead", request)` (lib/rate-limit-server.ts).
+   */
+  rateLimit?: () => Promise<boolean>
   now?: () => Date
 }
 
@@ -43,6 +48,8 @@ export async function submitLead(body: unknown, deps: LeadDeps): Promise<LeadRes
   }
   const validation = validateLead(input)
   if (!validation.ok) return { ok: false, error: "invalid", errors: validation.errors }
+  // Chỉ Lead hợp lệ (sắp được ghi) mới tính lượt: khách gõ sai rồi sửa không bị trừ lượt.
+  if (deps.rateLimit && !(await deps.rateLimit())) return { ok: false, error: "rate-limited" }
   if (!deps.endpoint || !deps.secret) {
     console.error(`[lead] Chưa cấu hình ${deps.endpoint ? "LEAD_SHEET_SECRET" : "LEAD_SHEET_WEBHOOK_URL"}`)
     return { ok: false, error: "not-configured" }

@@ -291,3 +291,29 @@ describe("readChatMessages — đọc body có trần byte", () => {
     await expect(readChatMessages(new Request("http://localhost/api/chat", { method: "POST" }))).resolves.toBeUndefined()
   })
 })
+
+describe("handleChatMessages — rate-limit theo IP (#130)", () => {
+  it("vượt ngưỡng → fallback thân thiện, không gọi model", async () => {
+    const { generateReply } = recordingProvider()
+    const result = await handleChatMessages(messages, { data, generateReply, rateLimit: async () => false })
+
+    expect(result).toEqual({ reply: FALLBACK_TEXT, error: true })
+    expect(generateReply).not.toHaveBeenCalled()
+  })
+
+  it("còn lượt → gọi model như thường", async () => {
+    const { generateReply } = recordingProvider("Dạ.")
+    const rateLimit = vi.fn().mockResolvedValue(true)
+
+    expect(await handleChatMessages(messages, { data, generateReply, rateLimit })).toEqual({ reply: "Dạ." })
+    expect(rateLimit).toHaveBeenCalledOnce()
+  })
+
+  it("đầu vào không hợp lệ không tính lượt", async () => {
+    const { generateReply } = recordingProvider()
+    const rateLimit = vi.fn().mockResolvedValue(true)
+    await handleChatMessages([{ role: "bot", text: "giả" }], { data, generateReply, rateLimit })
+
+    expect(rateLimit).not.toHaveBeenCalled()
+  })
+})

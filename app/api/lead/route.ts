@@ -1,13 +1,14 @@
 import { submitLead, type LeadPayload } from "@/lib/lead-service"
+import { requestRateLimit } from "@/lib/rate-limit-server"
 
 // Route Handler nhận Lead từ mọi form tư vấn (ADR-0007).
 // Contract: POST Lead (JSON) -> 200 { ok: true } | 400 { ok: false, error: "invalid", errors }
-//           | 503 not-configured | 502 upstream. Ô bẫy bot có giá trị -> 200 { ok: true } nhưng không ghi.
+//           | 429 rate-limited (vượt ngưỡng theo IP, #130) | 503 not-configured | 502 upstream. Ô bẫy bot có giá trị -> 200 { ok: true } nhưng không ghi.
 // Logic nằm ở lib/lead-service để test được.
 
 export const runtime = "nodejs"
 
-const STATUS = { invalid: 400, "not-configured": 503, upstream: 502 } as const
+const STATUS = { invalid: 400, "rate-limited": 429, "not-configured": 503, upstream: 502 } as const
 
 /**
  * Gửi Lead sang Apps Script web app; Apps Script trả { ok: true } khi đã ghi dòng mới.
@@ -33,6 +34,7 @@ export async function POST(request: Request): Promise<Response> {
     endpoint: process.env.LEAD_SHEET_WEBHOOK_URL,
     secret: process.env.LEAD_SHEET_SECRET,
     post: postToAppsScript,
+    rateLimit: requestRateLimit("lead", request),
   })
   return Response.json(result, { status: result.ok ? 200 : STATUS[result.error] })
 }

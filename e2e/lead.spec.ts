@@ -61,3 +61,31 @@ test("Popup Nhận tư vấn ngay: dữ liệu sai → báo lỗi từng ô, kh�
   await expect(dialog.getByRole("status")).toHaveCount(0)
   expect(sent).toBe(0)
 })
+
+test("Popup Nhận tư vấn ngay: máy chủ báo gửi quá nhiều lần (429) → hiện đúng thông báo, giữ form", async ({ page }) => {
+  await page.route("**/api/lead", (route) => route.fulfill({ status: 429, json: { ok: false, error: "rate-limited" } }))
+  await page.goto("/")
+  await openFromFooter(page)
+
+  const dialog = consultDialog(page)
+  await dialog.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+  await dialog.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await dialog.getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).click()
+
+  await expect(dialog.getByRole("alert")).toHaveText(LEAD_MESSAGES.rateLimited)
+  await expect(dialog.getByRole("status")).toHaveCount(0)
+  await expect(dialog.getByLabel("Họ và tên", { exact: true })).toHaveValue("Nguyễn Văn E2E")
+})
+
+test("Form Gọi lại cho tôi (/khoa-hoc): máy chủ báo gửi quá nhiều lần (429) → hiện đúng thông báo", async ({ page }) => {
+  await page.route("**/api/lead", (route) => route.fulfill({ status: 429, json: { ok: false, error: "rate-limited" } }))
+  await page.goto("/khoa-hoc")
+
+  const form = page.locator("form").filter({ has: page.getByRole("button", { name: "GỌI LẠI CHO TÔI" }) })
+  await form.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+  await form.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await form.getByRole("button", { name: "GỌI LẠI CHO TÔI" }).click()
+
+  await expect(form.getByRole("alert")).toHaveText(LEAD_MESSAGES.rateLimited)
+  await expect(form.getByLabel("Họ và tên", { exact: true })).toHaveValue("Nguyễn Văn E2E")
+})

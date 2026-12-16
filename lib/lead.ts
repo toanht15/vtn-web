@@ -31,6 +31,10 @@ export const LEAD_MESSAGES = {
   phone: "Số điện thoại gồm 9–11 chữ số",
   email: "Email chưa đúng định dạng",
   courseTooLong: `Khoá học tối đa ${LEAD_MAX_LENGTH.course} ký tự`,
+  /** /api/lead trả 429: IP đã gửi quá ngưỡng (#130). */
+  rateLimited: "Bạn gửi quá nhiều lần, vui lòng thử lại sau.",
+  /** Mọi lỗi gửi khác (mạng, 5xx). */
+  sendFailed: "Gửi chưa được, vui lòng thử lại.",
 } as const
 
 const GENDERS = ["Nam", "Nữ"]

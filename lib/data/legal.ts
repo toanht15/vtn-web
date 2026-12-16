@@ -10,7 +10,7 @@ import type { LegalDocument } from "@/lib/types"
 export const privacyPolicy: LegalDocument = {
   slug: "chinh-sach-bao-mat",
   title: "Chính sách bảo mật",
-  updatedAt: "2026-11-23",
+  updatedAt: "2026-12-16",
   summary:
     "Việt Tinh Nguyên thu thập những thông tin nào khi bạn để lại yêu cầu tư vấn hoặc hỏi Trợ lý AI, dùng vào việc gì và bạn có những quyền gì.",
   body: `Chính sách này áp dụng cho website của **Công ty TNHH Giáo dục Việt Tinh Nguyên** (mã số thuế 0318813550, trụ sở chính 243/4/25 Hoàng Diệu, Phường Khánh Hội, TP. Hồ Chí Minh) — sau đây gọi là "Việt Tinh Nguyên" hoặc "chúng tôi". Chúng tôi xử lý dữ liệu cá nhân theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.
@@ -21,6 +21,8 @@ Bạn có thể xem toàn bộ website mà không cần cung cấp thông tin g�
 
 - **Khi để lại yêu cầu tư vấn** (form "Gọi lại cho tôi", popup "Nhận tư vấn ngay", form ở trang Lớp học thực tế): họ tên và số điện thoại (bắt buộc); ngày sinh, giới tính, email và khoá học quan tâm (không bắt buộc). Kèm theo đó là thời điểm gửi và vị trí nút bạn đã bấm (ví dụ "Trang khoá học · Form gọi lại") để chúng tôi biết bạn quan tâm nội dung nào.
 - **Khi hỏi Trợ lý tư vấn AI**: nội dung câu hỏi bạn gõ. Lịch sử trò chuyện chỉ nằm trong cửa sổ chat đang mở và mất đi khi bạn tải lại trang — website không lưu lại.
+
+Để chống gửi tự động (spam), khi bạn gửi yêu cầu tư vấn hoặc hỏi Trợ lý AI, máy chủ ghi tạm số lần gửi kèm một mã băm tạo từ địa chỉ IP của bạn, thay cho chính địa chỉ IP. Bản ghi chỉ dùng trong khung thời gian đếm (mặc định 10 phút với Trợ lý AI, 1 giờ với yêu cầu tư vấn) và được xoá khi khung đó kết thúc.
 
 Website không dùng cookie quảng cáo hay công cụ theo dõi hành vi.
 

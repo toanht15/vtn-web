@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Check } from "lucide-react"
 
-import { sendLead } from "@/components/site/consult-modal"
+import { LeadSendError, sendLead } from "@/components/site/consult-modal"
 import { LeadConsent } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
 import { isPhoneOrTablet } from "@/lib/device"
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 const ZALO_URL = "https://zalo.me/0382602840"
 const ZALO_REDIRECT_MS = 1200
 
-type Status = "idle" | "submitting" | "success" | "failed"
+type Status = "idle" | "submitting" | "success" | "failed" | "rate-limited"
 
 type CallbackFormProps = {
   /** Tên khoá đang xem — hiện trên nhãn "Khoá: …" và ghi vào Lead. */
@@ -68,12 +68,12 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
     }
     setErrors({})
     setStatus("submitting")
-    const saved = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""))
-    if (saved) {
+    const result = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""))
+    if (result === "success") {
       setHandheld(isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints ?? 0))
       formRef.current?.reset()
     }
-    setStatus(saved ? "success" : "failed")
+    setStatus(result)
   }
 
   // Rời một ô đã gõ → kiểm tra lại ô đó (dòng nhắc tự mất khi đã đúng).
@@ -191,11 +191,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
             )}
           </button>
           <LeadConsent />
-          {status === "failed" ? (
-            <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
-              Gửi chưa được, vui lòng thử lại.
-            </p>
-          ) : null}
+          <LeadSendError status={status} />
         </form>
       )}
     </div>

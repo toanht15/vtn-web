@@ -24,6 +24,7 @@ import {
   primaryKey,
   smallint,
   text,
+  timestamp,
   unique,
   uniqueIndex,
   uuid,
@@ -421,4 +422,26 @@ export const legalDocuments = pgTable(
     position: position(),
   },
   (t) => [slugCheck("legal_documents_slug_format", t.slug)],
+)
+
+// ── Hệ thống ─────────────────────────────────────────────────────────────
+
+/**
+ * Bộ đếm rate-limit theo IP cho `/api/chat` và `/api/lead` (#130, plan §8.3). Cửa sổ cố định: mỗi
+ * (scope, đầu cửa sổ, khách) một dòng, `hits` tăng nguyên tử bằng upsert. `key` là mã băm của IP, không
+ * phải IP thô. Lượt đếm nào (của bất kỳ scope nào) cũng xoá mọi dòng đã quá `expires_at`
+ * (lib/db/rate-limit.ts), nên bảng chỉ giữ các cửa sổ còn hiệu lực — kể cả khi scope bị tắt hay đổi cửa sổ.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    /** "chat" | "lead" — RateLimitScope trong lib/rate-limit.ts. */
+    scope: text("scope").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    key: text("key").notNull(),
+    hits: integer("hits").notNull().default(1),
+    /** Hết cửa sổ: đầu cửa sổ + độ dài cửa sổ. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.scope, t.windowStart, t.key] }), index("rate_limits_expires_at_idx").on(t.expiresAt)],
 )
