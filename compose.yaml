@@ -1,0 +1,77 @@
+# Toàn bộ site chạy bằng một lệnh, giống nhau ở local / staging / production (ADR-0008):
+#
+#   cp .env.example .env      # lần đầu, rồi điền giá trị
+#   docker compose up --build
+#   → http://localhost (cổng đổi bằng HTTP_PORT trong .env)
+#
+# app      Next.js standalone (Dockerfile), chạy user không phải root, có healthcheck
+# db       Postgres 17. Chưa có code nào dùng; schema sẽ thêm ở issue #127
+# caddy    reverse proxy, cổng duy nhất mở ra ngoài
+name: vtn-web
+
+services:
+  app:
+    build:
+      context: .
+      # Biến NEXT_PUBLIC_* nhúng vào bundle lúc build (xem Dockerfile). Lấy từ .env, để trống được.
+      args:
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_RELEASE: ${NEXT_PUBLIC_SENTRY_RELEASE:-}
+    # Staging/production đặt APP_IMAGE = image đã build sẵn (vd ghcr.io/…/vtn-web:<sha>).
+    image: ${APP_IMAGE:-vtn-web:local}
+    restart: unless-stopped
+    # Mọi biến của app (GEMINI_API_KEY, …) đọc lúc chạy từ .env, không nằm trong image.
+    env_file: .env
+    environment:
+      # Ghép từ biến POSTGRES_* để app luôn trỏ vào service db trong compose.
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    # Không mở cổng ra host: mọi request đi qua Caddy.
+    expose:
+      - "3000"
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Chỉ đưa vào đúng các biến Postgres cần, không đưa cả file .env (có key Gemini, …).
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Thiếu POSTGRES_USER trong .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Thiếu POSTGRES_DB trong .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    # Gọi health của app đi qua chính Caddy: healthy nghĩa là cả chuỗi Caddy → app đã thông,
+    # nên `docker compose up --wait` chỉ trả về khi site đã phục vụ được.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

@@ -46,6 +46,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `lib/data/` — Static content split by domain: `courses.ts` (`categories`, `universities`, `courses` with nested `cohorts`), `blog.ts` (`blogCategories`, `blogPosts`), `site.ts` (`companyInfo`, `navItems`, `socialLinks`, `homeHeadbannerSlides`, `courseHeadbannerSlides`, `faqs`).
 - `lib/course-catalog.ts` — Course/Cohort rules as pure functions (ADR-0006): `currentCohort` (đợt đang tuyển), `courseDisplayTitle`, `registrationDeadline`, `featuredCourse`, `defaultCategoryId`, `courseBySlug`, `listedCategories`. Pages pass `useToday()` (`lib/use-today.ts`).
 - `lib/site-search.ts` — Ô tìm kiếm as pure functions: `searchSite` (courses ≤ 5 by title only, posts ≤ 3; syllable-level matching, question words dropped, NVSP/CDNN/KTT/TLHD expanded) and `resolveSubmit` (exact course title → course, otherwise ask the AI assistant).
+- `lib/search-index.ts` — `getSearchIndex()`: dựng **chỉ mục rút gọn** (`buildSearchIndex` — slug, tên, nhãn, đường dẫn; không Markdown) ở server. `app/layout.tsx` truyền nó qua `SearchIndexProvider` (`components/site/search-index.tsx`); Ô tìm kiếm và Trợ lý đọc bằng `useSearchIndex()` — đừng import `lib/site-data` vào hai component này (#124). Chỉ gọi `getSearchIndex` ở server.
 - `lib/class-journal.ts` — Nhật ký lớp học (Lớp học thực tế) rules: `journalFeed`, `journalCourseFilters`, `relatedJournal`, `photoAlbums`, `publishedReviews`, `journalEventSchema` (schema.org Event). Data in `lib/data/class-journal.ts`; every entry must point at a real course + cohort (tested).
 - `lib/lead.ts` / `lib/lead-service.ts` — Lead validation + `leadSource`, and `submitLead` behind `/api/lead` (ADR-0007, setup in `docs/ops/lead-google-sheet.md`).
 - `lib/sentry-*.ts`, `instrumentation.ts`, `instrumentation-client.ts`, `app/global-error.tsx` — Sentry error tracking, off without a DSN. Every event goes through `scrubEvent` (`lib/sentry-scrub.ts`): no Lead/chat bodies, phone numbers, emails, names or cookies leave the system. Never import `@sentry/nextjs` from code that runs on page load — the browser SDK is lazy-loaded via `lib/sentry-client.ts`. Setup: `docs/ops/sentry.md`.
@@ -131,6 +132,24 @@ Pages/components that use client hooks (state, effects, IntersectionObserver, GS
 All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). Types for those data structures are in `lib/types.ts`. Pages import from `@/lib/site-data` and render directly — there is no CMS or API layer.
 
 The courses/blog data model (entities, fields, relationships, which fields are Markdown, and how to add a course or blog post) is documented in **`docs/data-model.md`** — read it before changing data shapes. Key points: entity IDs are kebab-case slugs; `Course.instructors/info/syllabus` and `BlogPost.body` are Markdown; a course appears on the homepage with a countdown when its `registrationDeadline` is in the future; blog posts with `hotOffer` feed the "Ưu đãi" spots.
+
+## Docker
+
+The site ships as one Docker image that runs the same way locally, on staging (Oracle **ARM**) and in production ([ADR-0008](docs/adr/0008-one-docker-image-staging-free-vps-production-owner-vps.md)). Human-facing run instructions are in `README.md` → Chạy bằng Docker.
+
+```bash
+cp .env.example .env        # first time
+docker compose up --build   # app + Postgres 17 + Caddy → http://localhost
+```
+
+- `Dockerfile` — multi-stage, `node:24-alpine`, pnpm via corepack. The `deps`/`builder` stages run on `$BUILDPLATFORM` (cross-build: running Node under QEMU is very slow and crashed with SIGILL in CI), installing the sharp binary for `$TARGETARCH` via `pnpm.supportedArchitectures` and pruning the others from the trace; the `runner` stage has no `RUN`. `next.config.ts` sets `output: "standalone"`; the runner stage copies only `.next/standalone` + `.next/static` + `public`. It runs as the `node` user (uid 1000): code is root-owned and read-only, only `.next` is writable (Next writes its image/ISR cache there). `HEALTHCHECK` hits `/api/health`.
+- `app/api/health/route.ts` — returns `200 {"status":"ok"}`. Used by the Docker healthcheck, Caddy's `depends_on`, and post-deploy smoke tests. When the app gets a database (#127), add the DB check here and return 503 when it fails.
+- `compose.yaml` — compose project `vtn-web`. Only Caddy publishes a port (`HTTP_PORT`, default 80); `app` and `db` are internal. The app gets every variable from `.env` at **runtime** (`env_file`) plus a `DATABASE_URL` built from `POSTGRES_*`; `db` gets only the `POSTGRES_*` variables. Never bake secrets into the image (`--build-arg`, `ENV`) — `.env` is in `.dockerignore`.
+- `NEXT_PUBLIC_*` variables are inlined into the bundle at **build** time, so they reach the image only as build args (`ARG` → `ENV` in the `builder` stage), never through `.env` at runtime. Today that is `NEXT_PUBLIC_SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_RELEASE`: `compose.yaml` passes them from `.env`, `docker.yml` passes the repo variable `NEXT_PUBLIC_SENTRY_DSN` and `github.sha`. Adding another `NEXT_PUBLIC_*` variable means adding it in all three places. Only public values may be build args.
+- `Caddyfile` — plain HTTP reverse proxy on `:80`; Cloudflare in front terminates TLS. Caddy's healthcheck requests `/api/health` through Caddy itself, so `docker compose up --wait` returns only once the whole chain serves.
+- `.github/workflows/docker.yml` — builds the image for `linux/amd64` and `linux/arm64` (arm64 is cross-built; only running its container uses QEMU), boots the whole compose stack on each and curls every sitemap URL through Caddy. It does not push. On PRs it only runs when Docker-relevant files change (`Dockerfile`, `compose.yaml`, `package.json`, `pnpm-lock.yaml`, `next.config.ts`, …), and always on pushes to `main`.
+- Because of `output: "standalone"`, `pnpm start` prints "next start does not work with output: standalone". The warning is expected: `pnpm start` still serves the build. Don't remove `standalone` to silence it, or the image breaks.
+- Adding a dependency with a native binary? Make sure it has `linux-x64-musl` and `linux-arm64-musl` builds (Alpine), or the image breaks on one architecture.
 
 ## Agent skills
 

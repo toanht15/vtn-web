@@ -14,6 +14,7 @@ export function normalizeVietnamese(value: string): string {
     .trim()
 }
 
+/** Dữ liệu nội dung đầy đủ — chỉ server cầm; trình duyệt nhận `SearchIndex`. */
 export type SiteSearchData = {
   courses: Course[]
   posts: BlogPost[]
@@ -32,8 +33,20 @@ export type SearchArticle = {
   href: string
 }
 
+/** Một khoá trong chỉ mục: Ô tìm kiếm chỉ khớp trên tên khoá. */
+export type SearchCourse = { slug: string; title: string }
+
+/**
+ * Chỉ mục rút gọn (#124, production-plan D17): server dựng bằng `buildSearchIndex` rồi truyền
+ * xuống Ô tìm kiếm và Trợ lý — chỉ trường để khớp và hiển thị gợi ý, không Markdown body.
+ */
+export type SearchIndex = {
+  courses: SearchCourse[]
+  articles: SearchArticle[]
+}
+
 export type SiteSearchResults = {
-  courses: Course[]
+  courses: SearchCourse[]
   posts: SearchArticle[]
 }
 
@@ -95,7 +108,7 @@ function rank<T>(items: T[], score: (item: T) => { score: number; hits: number }
     .map((entry) => entry.item)
 }
 
-function scoreCourse(course: Course, query: Query) {
+function scoreCourse(course: SearchCourse, query: Query) {
   const titleTokens = tokens(expand(normalizeVietnamese(course.title)))
   let score = containsPhrase(titleTokens, query.phrase) ? 10 : 0
   let hits = 0
@@ -124,31 +137,34 @@ function scoreArticle(article: SearchArticle, query: Query) {
   return { score, hits }
 }
 
-function articlesOf(data: SiteSearchData): SearchArticle[] {
-  return [
-    ...data.posts.map<SearchArticle>((post) => ({
-      kind: "post",
-      slug: post.slug,
-      title: post.title,
-      label: data.blogCategories.find((item) => item.id === post.categoryId)?.label ?? "",
-      href: `/blog/${post.slug}`,
-    })),
-    ...(data.journal ?? []).map<SearchArticle>((entry) => ({
-      kind: "journal",
-      slug: entry.slug,
-      title: entry.title,
-      label: "Lớp học thực tế",
-      href: `/lop-hoc-thuc-te/${entry.slug}`,
-    })),
-  ]
+export function buildSearchIndex(data: SiteSearchData): SearchIndex {
+  return {
+    courses: data.courses.map(({ slug, title }) => ({ slug, title })),
+    articles: [
+      ...data.posts.map<SearchArticle>((post) => ({
+        kind: "post",
+        slug: post.slug,
+        title: post.title,
+        label: data.blogCategories.find((item) => item.id === post.categoryId)?.label ?? "",
+        href: `/blog/${post.slug}`,
+      })),
+      ...(data.journal ?? []).map<SearchArticle>((entry) => ({
+        kind: "journal",
+        slug: entry.slug,
+        title: entry.title,
+        label: "Lớp học thực tế",
+        href: `/lop-hoc-thuc-te/${entry.slug}`,
+      })),
+    ],
+  }
 }
 
-export function searchSite(query: string, data: SiteSearchData): SiteSearchResults {
+export function searchSite(query: string, index: SearchIndex): SiteSearchResults {
   const parsed = parseQuery(query)
   if (!parsed) return { courses: [], posts: [] }
   return {
-    courses: rank(data.courses, (course) => scoreCourse(course, parsed), parsed, MAX_COURSE_RESULTS),
-    posts: rank(articlesOf(data), (article) => scoreArticle(article, parsed), parsed, MAX_POST_RESULTS),
+    courses: rank(index.courses, (course) => scoreCourse(course, parsed), parsed, MAX_COURSE_RESULTS),
+    posts: rank(index.articles, (article) => scoreArticle(article, parsed), parsed, MAX_POST_RESULTS),
   }
 }
 
@@ -158,10 +174,10 @@ export type SubmitTarget = { type: "course"; slug: string } | { type: "ask"; que
  * Submit khi không có dòng gợi ý nào đang được chọn bằng ↑↓ (dòng đang chọn do
  * dropdown tự mở): trùng chính xác tên khoá → tới khoá; còn lại → hỏi Trợ lý AI.
  */
-export function resolveSubmit(query: string, data: SiteSearchData): SubmitTarget {
+export function resolveSubmit(query: string, index: SearchIndex): SubmitTarget {
   const question = query.trim()
   if (!question) return { type: "none" }
   const typed = normalizeVietnamese(question)
-  const exact = data.courses.find((course) => normalizeVietnamese(course.title) === typed)
+  const exact = index.courses.find((course) => normalizeVietnamese(course.title) === typed)
   return exact ? { type: "course", slug: exact.slug } : { type: "ask", question }
 }
