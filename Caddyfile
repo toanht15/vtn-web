@@ -7,15 +7,29 @@
 {
 	# Không có domain nên không xin cert, không tự chuyển sang HTTPS.
 	auto_https off
+
+	# IP thật của khách (#130, rate-limit theo IP). Chỉ khi kết nối đến từ dải IP của Cloudflare mới tin
+	# header CF-Connecting-IP; kết nối khác (gọi thẳng IP máy, máy dev) dùng IP kết nối — nên khách không
+	# giả IP được bằng cách tự gửi header. Kết quả nằm ở {client_ip}, ghi vào X-Real-IP bên dưới.
+	# Dải IP lấy từ https://www.cloudflare.com/ips-v4 và /ips-v6 (16/12/2026); Cloudflare hiếm khi đổi,
+	# nhưng nên đối chiếu lại khi bảo trì (cùng lúc với `bootstrap.sh --reset-firewall`).
+	# `private_ranges`: với Cloudflare Tunnel, cloudflared trên máy nối vào localhost:80 nên Caddy thấy IP
+	# nội bộ (gateway Docker). Tin dải nội bộ là an toàn vì firewall (infra/bootstrap.sh) chỉ cho Cloudflare
+	# vào cổng 80 (chế độ `cloudflare`) hoặc không cho ai (chế độ `tunnel`).
+	servers {
+		trusted_proxies static private_ranges 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
 }
 
 :80 {
 	encode zstd gzip
 
-	# Lưu ý: chưa khai báo trusted_proxies, nên sau Cloudflare app thấy IP của Cloudflare
-	# trong X-Forwarded-For. IP thật của khách nằm ở header CF-Connecting-IP (Caddy giữ
-	# nguyên). Xử lý trước khi có rate-limit theo IP.
-	reverse_proxy app:3000
+	reverse_proxy app:3000 {
+		# LUÔN ghi đè (không nối thêm) X-Real-IP khách tự gửi. App chỉ đọc header này
+		# (CLIENT_IP_HEADER trong lib/rate-limit.ts), không đọc CF-Connecting-IP/X-Forwarded-For.
+		header_up X-Real-IP {client_ip}
+	}
 
 	# Log truy cập ra stdout, xem bằng `docker compose logs caddy`.
 	log

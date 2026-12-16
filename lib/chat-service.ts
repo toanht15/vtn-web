@@ -26,6 +26,11 @@ export type ChatDeps = {
   generateReply: (request: ChatRequest, signal: AbortSignal) => Promise<string>
   /** Mặc định CHAT_TIMEOUT_MS; test truyền số nhỏ. */
   timeoutMs?: number
+  /**
+   * Rate-limit theo IP (#130): `false` = khách đã vượt ngưỡng. Không truyền = không giới hạn.
+   * Production: `requestRateLimit("chat", request)` (lib/rate-limit-server.ts).
+   */
+  rateLimit?: () => Promise<boolean>
 }
 
 function isChatMessage(value: unknown): value is ChatMessage {
@@ -119,11 +124,13 @@ async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms: numb
 
 /**
  * Nhận body `messages` thô từ client (chưa kiểm tra kiểu) và trả lời.
- * Đầu vào không hợp lệ → fallback ngay, không tốn một lần gọi model.
+ * Đầu vào không hợp lệ → fallback ngay, không tốn một lần gọi model (cũng không tính vào rate-limit).
+ * Vượt rate-limit → cùng fallback thân thiện, không gọi model.
  */
 export async function handleChatMessages(rawMessages: unknown, deps: ChatDeps): Promise<ChatResponse> {
   const messages = sanitizeHistory(rawMessages)
   if (messages.length === 0) return { reply: FALLBACK_TEXT, error: true }
+  if (deps.rateLimit && !(await deps.rateLimit())) return { reply: FALLBACK_TEXT, error: true }
 
   try {
     const request = buildChatRequestFromData(messages, deps.data)

@@ -115,3 +115,31 @@ describe("chống chèn công thức vào Google Sheet (báo cáo review P0-2)",
     })
   })
 })
+
+describe("submitLead — rate-limit theo IP (#130)", () => {
+  it("vượt ngưỡng → rate-limited, không gửi sang Apps Script", async () => {
+    const post = vi.fn()
+    const result = await submitLead(body, { ...configured(post), rateLimit: async () => false })
+
+    expect(result).toEqual({ ok: false, error: "rate-limited" })
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it("còn lượt → ghi bình thường", async () => {
+    const post = vi.fn().mockResolvedValue(true)
+    const rateLimit = vi.fn().mockResolvedValue(true)
+    expect(await submitLead(body, { ...configured(post), rateLimit })).toEqual({ ok: true })
+    expect(rateLimit).toHaveBeenCalledOnce()
+  })
+
+  it("Lead sai và ô bẫy bot không tính lượt", async () => {
+    const rateLimit = vi.fn().mockResolvedValue(true)
+    const post = vi.fn().mockResolvedValue(true)
+    await submitLead({ ...body, phone: "12" }, { ...configured(post), rateLimit })
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    await submitLead({ ...body, [LEAD_HONEYPOT]: "bot" }, { ...configured(post), rateLimit })
+    vi.restoreAllMocks()
+
+    expect(rateLimit).not.toHaveBeenCalled()
+  })
+})

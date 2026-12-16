@@ -15,6 +15,13 @@
       "when": 1797382392885,
       "tag": "0001_blog_hot_offer_only_uu_dai",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797385586438,
+      "tag": "0002_rate_limits",
+      "breakpoints": true
     }
   ]
 }

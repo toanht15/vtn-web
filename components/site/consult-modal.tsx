@@ -8,7 +8,7 @@ import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { LeadConsent } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
-import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
+import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, LEAD_MESSAGES, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
 
 // POPUP-FORM · Popup "Nhận tư vấn ngay" — một cách thu Lead (CONTEXT.md → Lead, ADR-0007).
@@ -49,23 +49,37 @@ export function ConsultModalProvider({ children }: { children: ReactNode }) {
   )
 }
 
-type Status = "idle" | "submitting" | "success" | "failed"
+type Status = "idle" | "submitting" | "success" | "failed" | "rate-limited"
+
+/** Kết quả gửi Lead: đã ghi, vượt rate-limit theo IP (429, #130), hoặc lỗi khác. */
+export type LeadSendResult = "success" | "rate-limited" | "failed"
 
 /**
- * Gửi Lead tới /api/lead; true khi máy chủ báo đã ghi. `honeypot` là giá trị ô bẫy bot của form
+ * Gửi Lead tới /api/lead. `honeypot` là giá trị ô bẫy bot của form
  * (`LeadHoneypot`) — khách thật luôn để trống, máy chủ quyết định bỏ qua nếu ô có giá trị.
  */
-export async function sendLead(lead: Lead, honeypot: string): Promise<boolean> {
+export async function sendLead(lead: Lead, honeypot: string): Promise<LeadSendResult> {
   try {
     const response = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...lead, [LEAD_HONEYPOT]: honeypot }),
     })
-    return response.ok
+    if (response.ok) return "success"
+    return response.status === 429 ? "rate-limited" : "failed"
   } catch {
-    return false
+    return "failed"
   }
+}
+
+/** Dòng báo lỗi dưới nút gửi, dùng chung cho mọi form Lead. */
+export function LeadSendError({ status }: { status: string }) {
+  if (status !== "failed" && status !== "rate-limited") return null
+  return (
+    <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
+      {status === "rate-limited" ? LEAD_MESSAGES.rateLimited : LEAD_MESSAGES.sendFailed}
+    </p>
+  )
 }
 
 const inputClass =
@@ -105,8 +119,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
     }
     setErrors({})
     setStatus("submitting")
-    const saved = await sendLead(validation.lead, field(LEAD_HONEYPOT))
-    setStatus(saved ? "success" : "failed")
+    setStatus(await sendLead(validation.lead, field(LEAD_HONEYPOT)))
   }
 
   // Sửa đúng rồi rời ô → dòng nhắc tự mất.
@@ -278,11 +291,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
               )}
             </button>
             <LeadConsent />
-            {status === "failed" ? (
-              <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
-                Gửi chưa được, vui lòng thử lại.
-              </p>
-            ) : null}
+            <LeadSendError status={status} />
           </form>
         )}
       </div>

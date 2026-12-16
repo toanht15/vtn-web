@@ -13,7 +13,9 @@ Schema nội dung của site (issue #127, plan §6). **Hiện site vẫn đọc 
 | `lib/db/seed.ts` | `seedContent(db, snapshot)` — ghi snapshot vào DB trong một transaction |
 | `lib/db/read-content.ts` | `readContent(db)` — đọc DB ra lại đúng hình dạng `ContentSnapshot` (kiểu trong `lib/types.ts`) |
 | `lib/db/client.ts` | `createDb(url)`, `databaseUrlFromEnv()` |
-| `lib/db/seed.db.test.ts` | Test trên Postgres thật (`pnpm test:db`) |
+| `lib/db/server.ts` | `getServerDb()` — một pool dùng chung cho Route Handler; `null` khi không có `DATABASE_URL` |
+| `lib/db/rate-limit.ts` | `hitRateLimit(db, hit)` — bộ đếm rate-limit trên bảng `rate_limits` (#130) |
+| `lib/db/*.db.test.ts` | Test trên Postgres thật (`pnpm test:db`) |
 
 ## Lệnh
 
@@ -48,6 +50,8 @@ blog_categories ──< blog_posts ──< blog_post_hashtags >── hashtags
 
 headbanner_slides (theo trang)   career_banners (placement)   class_profile_stats
 site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
+
+rate_limits (hệ thống, không phải nội dung — seed không đụng)
 ```
 
 ## Quy ước & ràng buộc
@@ -62,6 +66,7 @@ site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 - **Ưu đãi:** `hot_offer` chỉ cho bài thuộc chuyên mục `uu-dai` — trigger trong `0001_blog_hot_offer_only_uu_dai.sql` (CHECK không nhìn sang bảng khác được).
 - **Banner nghề nghiệp:** `CHECK` mỗi chế độ có đúng bộ field của nó (`text`: nhãn + tiêu đề; `image`: alt), cỡ chữ 70–140%.
 - **Cài đặt site:** đúng một dòng (`id = 1`).
+- **Rate-limit (#130):** `rate_limits` khoá chính `(scope, window_start, key)`, `key` là mã băm IP (không lưu IP thô). Mỗi lượt đếm là một upsert `hits + 1`; cùng lúc xoá mọi dòng (mọi scope) đã quá `expires_at`, nên bảng chỉ giữ cửa sổ còn hiệu lực. Không có request nào thì không có lệnh xoá, nhưng khi đó bảng cũng không lớn thêm. `key` là SHA-256 của IP (không có khoá bí mật): chỉ là bút danh hoá, không phải ẩn danh. Ngưỡng đặt bằng env `CHAT_RATE_LIMIT_*` / `LEAD_RATE_LIMIT_*` (`.env.example`). Bảng chưa có (chưa migrate) hoặc DB lỗi → rate-limit cho qua và log `[rate-limit]`, không chặn khách.
 
 ## Seed
 

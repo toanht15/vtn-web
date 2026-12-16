@@ -98,6 +98,12 @@ docker login ghcr.io -u <github-user> --password-stdin   # dán token, Enter, Ct
 Đổi máy (khác IP): sửa bản ghi DNS `A` trên Cloudflare (proxied) sang IP mới, hoặc với Tunnel thì token
 cũ vẫn dùng được (Cloudflare chuyển sang connector mới).
 
+> **IP khách cho rate-limit (#130):** `Caddyfile` chỉ tin header `CF-Connecting-IP` khi kết nối đến từ
+> dải IP Cloudflare (hoặc dải nội bộ — cloudflared của chế độ Tunnel) và ghi IP đó vào `X-Real-IP` cho app.
+> Cloudflare đổi dải IP thì sửa cả `trusted_proxies` trong `Caddyfile` lẫn firewall. Kiểm tra: gửi vài
+> request rồi xem `docker compose exec db psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c 'table rate_limits'`
+> — mỗi khách một `key` riêng; nếu mọi request dồn vào một `key` thì app đang thấy IP của proxy.
+
 > **SSL mode của Cloudflare:** Caddy hiện chỉ nghe HTTP cổng 80 (xem comment trong `Caddyfile`). Với DNS
 > trỏ thẳng IP, phải để SSL mode **Flexible** cho tới khi có cert Origin CA ở Caddy (plan §9 muốn
 > Full (strict)). Tunnel thì không có vấn đề này.
