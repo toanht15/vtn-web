@@ -74,8 +74,10 @@ RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
 # Seed (#128) gói cùng cách, kèm nội dung lib/data: để staging mới dựng (và smoke của docker.yml) có
 # dữ liệu, vì site đọc Khoá học từ DB. Chạy: `docker compose run --rm migrate node db/seed.mjs` — tự
 # từ chối khi APP_ENV=production.
+# Worker nền (#157) gói cùng cách: xử lý bảng outbox (chép Lead sang Google Sheet). Chạy: service
+# `worker` trong compose.yaml (`node db/worker.mjs`).
 RUN mkdir -p /out/app/db \
- && for script in migrate seed; do \
+ && for script in migrate seed worker; do \
       node_modules/.bin/esbuild "lib/db/scripts/$script.ts" --bundle --platform=node --target=node24 --format=esm \
         --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
         --log-level=warning --outfile="/out/app/db/$script.mjs" || exit 1; \

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 
 // Chạy đúng đoạn Apps Script mẫu trong docs/ops/lead-google-sheet.md (đoạn ```js đầu tiên) với Sheet giả,
 // để script người vận hành dán vào không lệch khỏi báo cáo review P0-2/P0-3: sai secret thì không ghi,
-// mọi giá trị được bọc chống chèn công thức.
+// mọi giá trị được bọc chống chèn công thức, cùng một mã Lead gửi lại không ghi trùng (#157).
 
 const doc = readFileSync(new URL("../docs/ops/lead-google-sheet.md", import.meta.url), "utf8")
 const script = /```js\n([\s\S]*?)```/.exec(doc)?.[1] ?? ""
@@ -13,12 +13,40 @@ type Row = [Date, ...string[]]
 
 function deployScript(secretProperty: string | null) {
   const rows: Row[] = []
+  const locks = { held: 0, waited: 0 }
+  const sheet = {
+    appendRow: (row: Row) => rows.push(row),
+    getRange: (a1: string) => {
+      if (a1 !== "I:I") throw new Error(`Sheet giả chỉ hỗ trợ cột I, nhận ${a1}`)
+      return {
+        createTextFinder: (text: string) => {
+          let entireCell = false
+          const finder = {
+            matchEntireCell: (value: boolean) => ((entireCell = value), finder),
+            findNext: () => (rows.some((row) => (entireCell ? row[8] === text : String(row[8] ?? "").includes(text))) ? {} : null),
+          }
+          return finder
+        },
+      }
+    },
+  }
   const context = {
+    LockService: {
+      getScriptLock: () => ({
+        waitLock: () => {
+          locks.waited++
+          locks.held++
+        },
+        releaseLock: () => {
+          locks.held--
+        },
+      }),
+    },
     PropertiesService: {
       getScriptProperties: () => ({ getProperty: (key: string) => (key === "LEAD_SHEET_SECRET" ? secretProperty : null) }),
     },
     SpreadsheetApp: {
-      getActive: () => ({ getSheetByName: (name: string) => (name === "Lead" ? { appendRow: (row: Row) => rows.push(row) } : null) }),
+      getActive: () => ({ getSheetByName: (name: string) => (name === "Lead" ? sheet : null) }),
     },
     ContentService: {
       MimeType: { JSON: "application/json" },
@@ -29,11 +57,13 @@ function deployScript(secretProperty: string | null) {
   const { doPost } = context as unknown as { doPost: (e: unknown) => { ok: boolean } }
   return {
     rows,
+    locks,
     post: (body: unknown) => doPost({ postData: { contents: typeof body === "string" ? body : JSON.stringify(body) } }),
   }
 }
 
 const lead = {
+  id: "0b6f3c1e-8d2a-4f5b-9c7e-1a2b3c4d5e6f",
   name: "Nguyễn Văn An",
   phone: "0382602840",
   source: "Trang chủ · Chân trang",
@@ -46,14 +76,33 @@ describe("Apps Script mẫu (docs/ops/lead-google-sheet.md)", () => {
     expect(script).toContain("function doPost(e)")
   })
 
-  it("đúng secret → ghi một dòng đủ 8 cột, số điện thoại giữ số 0 ở đầu", () => {
+  it("đúng secret → ghi một dòng đủ 9 cột (cột cuối là mã Lead), số điện thoại giữ số 0 ở đầu", () => {
     const sheet = deployScript("s3cret")
 
     expect(sheet.post(lead)).toEqual({ ok: true })
     expect(sheet.rows).toHaveLength(1)
     const [receivedAt, ...cells] = sheet.rows[0]
     expect(receivedAt.toISOString()).toBe(lead.receivedAt)
-    expect(cells).toEqual(["Nguyễn Văn An", "'0382602840", "", "", "", "", "Trang chủ · Chân trang"])
+    expect(cells).toEqual(["Nguyễn Văn An", "'0382602840", "", "", "", "", "Trang chủ · Chân trang", lead.id])
+  })
+
+  it("cùng mã Lead gửi lại (worker thử lại sau khi mất phản hồi) → báo đã ghi, không thêm dòng", () => {
+    const sheet = deployScript("s3cret")
+    expect(sheet.post(lead)).toEqual({ ok: true })
+    expect(sheet.post(lead)).toEqual({ ok: true })
+    expect(sheet.post({ ...lead, id: "a1b2c3d4-0000-4000-8000-000000000000" })).toEqual({ ok: true })
+
+    expect(sheet.rows.map((row) => row[8])).toEqual([lead.id, "a1b2c3d4-0000-4000-8000-000000000000"])
+    expect(sheet.locks).toEqual({ held: 0, waited: 3 }) // khoá luôn được nhả, kể cả nhánh bỏ qua
+  })
+
+  it("không có mã Lead (bản site cũ) → vẫn ghi, cột mã để trống", () => {
+    const sheet = deployScript("s3cret")
+    sheet.post({ ...lead, id: undefined })
+    sheet.post({ ...lead, id: undefined })
+
+    expect(sheet.rows).toHaveLength(2)
+    expect(sheet.rows[0][8]).toBe("")
   })
 
   it("thiếu hoặc sai thời điểm nhận → lấy giờ script nhận, không ghi Invalid Date", () => {
@@ -95,6 +144,7 @@ describe("Apps Script mẫu (docs/ops/lead-google-sheet.md)", () => {
     sheet.post({ ...lead, name: evil, birthday: evil, gender: evil, email: evil, course: evil, source: evil })
 
     const [, name, phone, ...rest] = sheet.rows[0]
+    rest.pop() // mã Lead
     expect(phone).toBe("'0382602840")
     for (const value of [name, ...rest]) expect(value).toBe(`'${evil}`)
   })

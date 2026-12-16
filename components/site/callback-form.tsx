@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Check } from "lucide-react"
 
 import { LeadSendError, sendLead } from "@/components/site/consult-modal"
-import { LeadConsent } from "@/components/site/lead-consent"
+import { LeadConsent, useConsentShownAt } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
 import { isPhoneOrTablet } from "@/lib/device"
 import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, validateLead, type LeadField } from "@/lib/lead"
@@ -38,6 +38,7 @@ const inputClass =
 
 export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá học", editableCourse = false, className }: CallbackFormProps) {
   const [status, setStatus] = useState<Status>("idle")
+  const consentShownAt = useConsentShownAt()
   const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({})
   const [handheld, setHandheld] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
@@ -68,7 +69,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
     }
     setErrors({})
     setStatus("submitting")
-    const result = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""))
+    const result = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""), consentShownAt())
     if (result === "success") {
       setHandheld(isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints ?? 0))
       formRef.current?.reset()

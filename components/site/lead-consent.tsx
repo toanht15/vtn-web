@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react"
+
 import { PRIVACY_POLICY_PATH } from "@/lib/seo"
 
 // Dòng đồng ý xử lý dữ liệu cá nhân (NĐ 13/2023) dưới nút gửi của mọi form Lead.
@@ -19,4 +21,16 @@ export function LeadConsent() {
       .
     </p>
   )
+}
+
+/**
+ * Lúc form (cùng dòng `LeadConsent`) hiện ra với khách — gửi kèm Lead thành `consentShownAt`, DB lưu làm
+ * bằng chứng đồng ý (D22, lib/lead-service.ts). Trả hàm đọc giá trị lúc gửi; chưa kịp ghi thì lấy giờ hiện tại.
+ */
+export function useConsentShownAt(): () => string {
+  const shownAt = useRef<string | null>(null)
+  useEffect(() => {
+    shownAt.current ??= new Date().toISOString()
+  }, [])
+  return () => shownAt.current ?? new Date().toISOString()
 }
