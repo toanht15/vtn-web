@@ -5,17 +5,24 @@ import { ConsultButton } from "@/components/site/consult-button"
 import { Container } from "@/components/site/container"
 import { PageBanner } from "@/components/site/page-banner"
 import { SitePageShell } from "@/components/site/site-page-shell"
-import { contactHeadbannerSlides, faqs, socialLinks } from "@/lib/site-data"
+import { useSiteSettings } from "@/components/site/site-settings"
+import type { FaqItem, HeadbannerSlide } from "@/lib/types"
 
 // CONTACT-01 → CONTACT-04 (Feedback v1).
 
 const HEAD_OFFICE = "243/4/25 Hoàng Diệu, Phường Khánh Hội, TP. Hồ Chí Minh"
 const MAP_SRC = `https://www.google.com/maps?q=${encodeURIComponent(HEAD_OFFICE)}&output=embed`
 
-export function ContactPage() {
+type ContactPageProps = {
+  headbannerSlides: HeadbannerSlide[]
+  faqs: FaqItem[]
+}
+
+export function ContactPage({ headbannerSlides, faqs }: ContactPageProps) {
+  const { socialLinks } = useSiteSettings()
   return (
     <SitePageShell>
-      <PageBanner slides={contactHeadbannerSlides} title="Liên hệ Việt Tinh Nguyên" />
+      <PageBanner slides={headbannerSlides} title="Liên hệ Việt Tinh Nguyên" />
 
       {/* CONTACT-02 · Câu hỏi thường gặp */}
       <section className="vtn-section-lead">

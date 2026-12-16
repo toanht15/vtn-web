@@ -14,13 +14,12 @@ import {
   listedCategories,
   registrationDeadline,
 } from "@/lib/course-catalog"
-import { categories, courses } from "@/lib/site-data"
+import type { Category, ExplorerCourse } from "@/lib/types"
 import { useToday } from "@/lib/use-today"
 import { vnNoBreak } from "@/lib/vn-text"
 
 // HOME-04 · Khám phá các khoá học — cột danh mục + thẻ tím khoá đại diện (CONTEXT.md → Khoá đại diện).
-
-const barCategories = listedCategories(categories)
+// Server truyền danh mục + Khoá đại diện của từng danh mục (lib/content.ts → getHomeContent).
 
 /** Đồng hồ chạy thật tới hết ngày hạn đăng ký (23:59:59 giờ người xem). */
 function useCountdownText(deadline: string | null): string | null {
@@ -36,7 +35,13 @@ function useCountdownText(deadline: string | null): string | null {
   return formatCountdown(new Date(`${deadline}T23:59:59`).getTime() - now)
 }
 
-export function CourseExplorer() {
+type CourseExplorerProps = {
+  categories: Category[]
+  courses: ExplorerCourse[]
+}
+
+export function CourseExplorer({ categories, courses }: CourseExplorerProps) {
+  const barCategories = listedCategories(categories)
   const { openModal } = useConsultModal()
   const today = useToday()
   const [pickedCategoryId, setPickedCategoryId] = useState<string | null>(null)

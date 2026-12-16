@@ -1,7 +1,8 @@
 # Mô hình dữ liệu — Khoá học & Blog
 
 Toàn bộ nội dung tĩnh của site nằm trong `lib/data/`, kiểu dữ liệu trong [lib/types.ts](../lib/types.ts).
-Các trang import qua barrel [lib/site-data.ts](../lib/site-data.ts) (`@/lib/site-data`). Không có CMS/API —
+Server đọc qua [lib/content.ts](../lib/content.ts) (bên trong dùng barrel `@/lib/site-data`) rồi truyền xuống
+component client bằng props — component client không import dữ liệu (AGENTS.md → Seam dữ liệu). Không có CMS/API —
 thêm/sửa nội dung chỉ bằng cách chỉnh các mảng trong `lib/data/`.
 
 ## Sơ đồ quan hệ

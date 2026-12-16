@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { notFound } from "next/navigation"
 
 import { BlogCard, HotOffersColumn, formatDate } from "@/components/site/blog-cards"
 import { BlogHeader } from "@/components/site/blog-header"
@@ -10,20 +9,25 @@ import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { PagedSlider } from "@/components/site/paged-slider"
 import { SitePageShell } from "@/components/site/site-page-shell"
-import { relatedPosts } from "@/lib/blog"
-import { blogCategories, blogPosts, companyInfo } from "@/lib/site-data"
+import { useSiteSettings } from "@/components/site/site-settings"
+import type { BlogCategory, BlogPost, BlogPostSummary, HeadbannerSlide } from "@/lib/types"
 
 // POST-01 → POST-05. Lượt xem và đánh giá sao cố tình chưa hiển thị (CONTEXT.md → BlogPost).
 
-export function BlogPostPage({ slug }: { slug: string }) {
-  const post = blogPosts.find((item) => item.slug === slug)
+type BlogPostPageProps = {
+  headbannerSlides: HeadbannerSlide[]
+  blogCategories: BlogCategory[]
+  post: BlogPost
+  /** Bài liên quan (relatedPosts, tối đa 6) — server đã chọn. */
+  related: BlogPostSummary[]
+  hotOffers: BlogPostSummary[]
+}
+
+export function BlogPostPage({ headbannerSlides, blogCategories, post, related, hotOffers }: BlogPostPageProps) {
+  const { companyInfo } = useSiteSettings()
   const [copied, setCopied] = useState(false)
 
-  if (!post) notFound()
-
   const category = blogCategories.find((item) => item.id === post.categoryId)
-  const hotOffers = blogPosts.filter((item) => item.hotOffer)
-  const related = relatedPosts(post, blogPosts).slice(0, 6)
 
   async function share() {
     try {
@@ -37,7 +41,7 @@ export function BlogPostPage({ slug }: { slug: string }) {
 
   return (
     <SitePageShell>
-      <BlogHeader activeCategoryId={post.categoryId} />
+      <BlogHeader headbannerSlides={headbannerSlides} blogCategories={blogCategories} activeCategoryId={post.categoryId} />
 
       <section className="vtn-section">
         <Container>

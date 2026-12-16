@@ -15,10 +15,10 @@ import { leadSource } from "@/lib/lead"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { courseBySlug, courseDisplayTitle, currentCohort, featuredCourse, listedCategories, relatedCourses } from "@/lib/course-catalog"
 import { PagedSlider } from "@/components/site/paged-slider"
-import { categories, companyInfo, courseHeadbannerSlides, courses } from "@/lib/site-data"
+import { useSiteSettings } from "@/components/site/site-settings"
 import { useToday } from "@/lib/use-today"
 import { vnNoBreak } from "@/lib/vn-text"
-import type { Course } from "@/lib/types"
+import type { Category, Course, HeadbannerSlide } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 function formatDate(iso: string) {
@@ -26,10 +26,16 @@ function formatDate(iso: string) {
   return `${day}/${month}/${year}`
 }
 
-const barCategories = listedCategories(categories)
-const defaultCategoryId = barCategories[0]?.id ?? ""
+type CoursesPageProps = {
+  headbannerSlides: HeadbannerSlide[]
+  categories: Category[]
+  courses: Course[]
+}
 
-export function CoursesPage() {
+export function CoursesPage({ headbannerSlides, categories, courses }: CoursesPageProps) {
+  const barCategories = listedCategories(categories)
+  const defaultCategoryId = barCategories[0]?.id ?? ""
+  const { companyInfo } = useSiteSettings()
   const { openModal } = useConsultModal()
   const today = useToday()
   // Khoá đang xem — định danh bằng slug (ADR-0006). Danh mục đang chọn suy từ khoá,
@@ -58,6 +64,8 @@ export function CoursesPage() {
         categoryBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
       }
     })
+    // Chỉ đọc URL một lần lúc mount; danh mục/khoá là props tĩnh của trang (server truyền).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function selectCourse(course: Course) {
@@ -88,7 +96,7 @@ export function CoursesPage() {
 
   return (
     <SitePageShell>
-      <Headbanner slides={courseHeadbannerSlides} title="Danh mục khoá học" />
+      <Headbanner slides={headbannerSlides} title="Danh mục khoá học" />
       <SiteSearch
         className="-mt-[37px] max-[860px]:-mt-[48px]"
         onSelectCourse={(slug) => {

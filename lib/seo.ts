@@ -4,6 +4,9 @@ import type { Metadata } from "next"
 // là thay CẢ object của layout (mất siteName, locale…) — nên mọi trang đi qua hàm này thay vì tự viết.
 
 export const SITE_NAME = "Việt Tinh Nguyên"
+
+/** Đường dẫn Chính sách bảo mật cho component client (dòng đồng ý dưới form Lead) — test giữ nó khớp `privacyPolicy.slug`. */
+export const PRIVACY_POLICY_PATH = "/chinh-sach-bao-mat"
 export const SITE_DESCRIPTION =
   "Tư vấn tuyển sinh các khoá bồi dưỡng, cấp chứng chỉ nghiệp vụ ngắn hạn cùng các trường đại học, học viện uy tín."
 

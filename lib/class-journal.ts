@@ -1,4 +1,5 @@
-import type { ClassJournalEntry, StudentReview } from "@/lib/types"
+import { cohortLabel } from "@/lib/course-catalog"
+import type { ClassJournalEntry, CourseTitles, RecentClass, StudentReview } from "@/lib/types"
 
 // Quy tắc Lớp học thực tế (CONTEXT.md → Nhật ký lớp học). Hàm thuần.
 
@@ -62,4 +63,36 @@ export function photoAlbums(entries: ClassJournalEntry[], by: "course" | "month"
 /** Cảm nhận học viên được phép đăng (đã đồng ý), mới nhất trước. */
 export function publishedReviews(reviews: StudentReview[]): StudentReview[] {
   return reviews.filter((item) => item.consent).sort((a, b) => b.date.localeCompare(a.date))
+}
+
+/**
+ * Tên khoá của một slug, hoặc undefined nếu khoá không có trong danh mục.
+ * Chỉ đọc thuộc tính riêng: slug có thể đến từ URL (?khoa=constructor) — không được trả về thuộc tính của Object.prototype.
+ */
+export function courseTitle(slug: string, courseTitles: CourseTitles): string | undefined {
+  return Object.prototype.hasOwnProperty.call(courseTitles, slug) ? courseTitles[slug] : undefined
+}
+
+/** Tên khoá của một slug; khoá không còn trong danh mục → giữ slug. */
+export function courseTitleOf(slug: string, courseTitles: CourseTitles): string {
+  return courseTitle(slug, courseTitles) ?? slug
+}
+
+/** "Văn thư – Lưu trữ · Khóa 37" */
+export function journalCourseLabel(entry: Pick<ClassJournalEntry, "courseSlug" | "cohortCode">, courseTitles: CourseTitles): string {
+  return `${courseTitleOf(entry.courseSlug, courseTitles)} · ${cohortLabel(entry.cohortCode)}`
+}
+
+/** HOME-08 · "Lớp học gần đây": các Nhật ký lớp học mới nhất, chỉ giữ trường dải ảnh cần. */
+export function recentClasses(entries: ClassJournalEntry[], courseTitles: CourseTitles, limit = 4): RecentClass[] {
+  return journalFeed(entries)
+    .slice(0, limit)
+    .map((entry) => ({
+      slug: entry.slug,
+      title: entry.title,
+      type: entry.type,
+      date: entry.date,
+      photo: entry.photos[0],
+      courseLabel: journalCourseLabel(entry, courseTitles),
+    }))
 }

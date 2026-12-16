@@ -1,3 +1,5 @@
+import "server-only"
+
 import { blogCategories, blogPosts, classJournal, courses } from "@/lib/site-data"
 import { buildSearchIndex, type SearchIndex } from "@/lib/site-search"
 

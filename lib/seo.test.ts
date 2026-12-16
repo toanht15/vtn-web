@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { DEFAULT_OG_IMAGE, SITE_NAME, pageMetadata } from "@/lib/seo"
+import { privacyPolicy } from "@/lib/data/legal"
+import { DEFAULT_OG_IMAGE, PRIVACY_POLICY_PATH, SITE_NAME, pageMetadata } from "@/lib/seo"
+
+describe("PRIVACY_POLICY_PATH", () => {
+  it("khớp slug của Chính sách bảo mật — link đồng ý dưới form Lead không trỏ vào 404", () => {
+    expect(PRIVACY_POLICY_PATH).toBe(`/${privacyPolicy.slug}`)
+  })
+})
 
 describe("pageMetadata", () => {
   it("luôn có ảnh chia sẻ — trang con khai báo openGraph là mất ảnh của layout", () => {

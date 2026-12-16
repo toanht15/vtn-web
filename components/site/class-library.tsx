@@ -5,17 +5,15 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { cohortLabel } from "@/lib/course-catalog"
-import { photoAlbums, publishedReviews, type PhotoAlbum } from "@/lib/class-journal"
+import { courseTitleOf, photoAlbums, type PhotoAlbum } from "@/lib/class-journal"
 import { wrapIndex } from "@/lib/carousel"
-import { classJournal, courses, studentReviews } from "@/lib/site-data"
+import type { ClassJournalEntry, CourseTitles, StudentReview } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 // CLASS-02 · Thư viện ảnh (album theo khoá / tháng → lưới ảnh → xem ảnh lớn) và Cảm nhận học viên.
 
-const courseTitle = (slug: string) => courses.find((item) => item.slug === slug)?.title ?? slug
-
-function albumTitle(album: PhotoAlbum, by: "course" | "month") {
-  if (by === "course") return courseTitle(album.key)
+function albumTitle(album: PhotoAlbum, by: "course" | "month", courseTitles: CourseTitles) {
+  if (by === "course") return courseTitleOf(album.key, courseTitles)
   const [year, month] = album.key.split("-")
   return `Tháng ${Number(month)}/${year}`
 }
@@ -54,11 +52,17 @@ function Lightbox({ photos, start, onClose }: { photos: string[]; start: number;
   )
 }
 
-export function PhotoLibrary({ onAlbumCourse }: { onAlbumCourse?: (courseSlug: string | undefined) => void }) {
+type PhotoLibraryProps = {
+  entries: ClassJournalEntry[]
+  courseTitles: CourseTitles
+  onAlbumCourse?: (courseSlug: string | undefined) => void
+}
+
+export function PhotoLibrary({ entries, courseTitles, onAlbumCourse }: PhotoLibraryProps) {
   const [by, setBy] = useState<"course" | "month">("course")
   const [openAlbum, setOpenAlbum] = useState<string | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)
-  const albums = photoAlbums(classJournal, by)
+  const albums = photoAlbums(entries, by)
   const album = albums.find((item) => item.key === openAlbum)
 
   // Album theo khoá đang mở → form tư vấn tự điền khoá đó.
@@ -91,7 +95,7 @@ export function PhotoLibrary({ onAlbumCourse }: { onAlbumCourse?: (courseSlug: s
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             Tất cả album
           </button>
-          <h3 className="mt-4 text-[25px] font-bold">{albumTitle(album, by)}</h3>
+          <h3 className="mt-4 text-[25px] font-bold">{albumTitle(album, by, courseTitles)}</h3>
           <ul className="photo-grid mt-6">
             {album.photos.map((src, index) => (
               <li key={src + index}>
@@ -112,7 +116,7 @@ export function PhotoLibrary({ onAlbumCourse }: { onAlbumCourse?: (courseSlug: s
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.photos[0]} alt="" loading="lazy" />
                 <span className="album-card-body">
-                  <strong>{albumTitle(item, by)}</strong>
+                  <strong>{albumTitle(item, by, courseTitles)}</strong>
                   <span>{item.photos.length} ảnh</span>
                 </span>
               </button>
@@ -124,8 +128,8 @@ export function PhotoLibrary({ onAlbumCourse }: { onAlbumCourse?: (courseSlug: s
   )
 }
 
-export function ReviewList() {
-  const reviews = publishedReviews(studentReviews)
+/** `reviews`: Cảm nhận đã được phép đăng (publishedReviews), server đã lọc. */
+export function ReviewList({ reviews, courseTitles }: { reviews: StudentReview[]; courseTitles: CourseTitles }) {
   return (
     <ul className={cn("review-list")}>
       {reviews.map((review) => (
@@ -133,7 +137,7 @@ export function ReviewList() {
           <blockquote>“{review.text}”</blockquote>
           <p className="mt-4 font-bold">{review.name}</p>
           <p className="text-[15px] text-vtn-ink/75">
-            {review.job} · {courseTitle(review.courseSlug)} · {cohortLabel(review.cohortCode)}
+            {review.job} · {courseTitleOf(review.courseSlug, courseTitles)} · {cohortLabel(review.cohortCode)}
           </p>
         </li>
       ))}

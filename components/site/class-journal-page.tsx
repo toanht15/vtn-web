@@ -9,8 +9,8 @@ import { PhotoLibrary, ReviewList } from "@/components/site/class-library"
 import { Container } from "@/components/site/container"
 import { PageBanner } from "@/components/site/page-banner"
 import { SitePageShell } from "@/components/site/site-page-shell"
-import { journalCourseFilters, journalFeed } from "@/lib/class-journal"
-import { classHeadbannerSlides, classJournal, courses } from "@/lib/site-data"
+import { courseTitle, courseTitleOf, journalCourseFilters, journalFeed } from "@/lib/class-journal"
+import type { ClassJournalEntry, ClassProfileStat, CourseTitles, HeadbannerSlide, StudentReview } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 // /lop-hoc-thuc-te — CLASS-01, CLASS-02 (Bảng tin · Thư viện ảnh · Cảm nhận học viên).
@@ -23,7 +23,16 @@ const TABS: { id: Tab; label: string; extra?: string }[] = [
   { id: "reviews", label: "Cảm nhận", extra: " học viên" },
 ]
 
-export function ClassJournalPage() {
+type ClassJournalPageProps = {
+  headbannerSlides: HeadbannerSlide[]
+  entries: ClassJournalEntry[]
+  courseTitles: CourseTitles
+  /** Cảm nhận đã được phép đăng (publishedReviews) — server đã lọc. */
+  reviews: StudentReview[]
+  profileStats: ClassProfileStat[]
+}
+
+export function ClassJournalPage({ headbannerSlides, entries, courseTitles, reviews, profileStats }: ClassJournalPageProps) {
   const [tab, setTab] = useState<Tab>("feed")
   const [courseSlug, setCourseSlug] = useState<string | undefined>(undefined)
 
@@ -52,15 +61,16 @@ export function ClassJournalPage() {
   const [albumCourse, setAlbumCourse] = useState<string | undefined>(undefined)
   const onAlbumCourse = useCallback((slug: string | undefined) => setAlbumCourse(slug), [])
   // Khoá tự điền vào form tư vấn: đang lọc 1 khoá hoặc đang xem album theo khoá.
-  const contextCourse = courses.find((item) => item.slug === (tab === "photos" ? albumCourse : courseSlug))?.title
+  const contextSlug = tab === "photos" ? albumCourse : courseSlug
+  const contextCourse = contextSlug ? courseTitle(contextSlug, courseTitles) : undefined
 
-  const feed = journalFeed(classJournal, courseSlug)
-  const filters = journalCourseFilters(classJournal)
+  const feed = journalFeed(entries, courseSlug)
+  const filters = journalCourseFilters(entries)
 
   return (
     <ClassConsultProvider defaultCourse={contextCourse}>
       <SitePageShell>
-        <PageBanner slides={classHeadbannerSlides} title="Lớp học thực tế" />
+        <PageBanner slides={headbannerSlides} title="Lớp học thực tế" />
 
         <Container className="class-intro">
           <p className="font-bold">Nhật ký các lớp học của Việt Tinh Nguyên:</p>
@@ -69,7 +79,7 @@ export function ClassJournalPage() {
 
         <section className="class-section">
           <Container className="class-layout">
-            <ClassProfile onOpenAlbum={() => update({ tab: "photos" })} />
+            <ClassProfile entries={entries} courseTitles={courseTitles} stats={profileStats} onOpenAlbum={() => update({ tab: "photos" })} />
             <div className="min-w-0">
               <div className="class-tabs" role="tablist" aria-label="Lớp học thực tế">
                 {TABS.map((item) => (
@@ -98,25 +108,22 @@ export function ClassJournalPage() {
                     >
                       Tất cả
                     </button>
-                    {filters.map((filter) => {
-                      const course = courses.find((item) => item.slug === filter.courseSlug)
-                      return (
-                        <button
-                          key={filter.courseSlug}
-                          type="button"
-                          aria-pressed={courseSlug === filter.courseSlug}
-                          className="class-filter"
-                          onClick={() => update({ khoa: filter.courseSlug })}
-                        >
-                          {course?.title ?? filter.courseSlug} ({filter.count})
-                        </button>
-                      )
-                    })}
+                    {filters.map((filter) => (
+                      <button
+                        key={filter.courseSlug}
+                        type="button"
+                        aria-pressed={courseSlug === filter.courseSlug}
+                        className="class-filter"
+                        onClick={() => update({ khoa: filter.courseSlug })}
+                      >
+                        {courseTitleOf(filter.courseSlug, courseTitles)} ({filter.count})
+                      </button>
+                    ))}
                   </div>
                   <div className="class-feed-list">
                     {feed.map((entry, index) => (
                       <Fragment key={entry.slug}>
-                        <JournalCard entry={entry} />
+                        <JournalCard entry={entry} courseTitles={courseTitles} />
                         {index === 2 ? <ConsultSuggestionCard /> : null}
                       </Fragment>
                     ))}
@@ -126,12 +133,12 @@ export function ClassJournalPage() {
                   </div>
                 </div>
               ) : tab === "photos" ? (
-                <PhotoLibrary onAlbumCourse={onAlbumCourse} />
+                <PhotoLibrary entries={entries} courseTitles={courseTitles} onAlbumCourse={onAlbumCourse} />
               ) : (
-                <ReviewList />
+                <ReviewList reviews={reviews} courseTitles={courseTitles} />
               )}
             </div>
-            <ClassSidebar onFilterCourse={(slug) => update({ tab: "feed", khoa: slug })} onOpenLibrary={() => update({ tab: "photos" })} />
+            <ClassSidebar entries={entries} courseTitles={courseTitles} stats={profileStats} onFilterCourse={(slug) => update({ tab: "feed", khoa: slug })} onOpenLibrary={() => update({ tab: "photos" })} />
           </Container>
         </section>
       </SitePageShell>

@@ -39,7 +39,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 
 ### Key directories
 
-- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`, `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`; Route Handlers `/api/chat`, `/api/lead`; `robots.ts`, `sitemap.ts`, `icon.svg`. Every `page.tsx` is a **server component** that exports metadata via `pageMetadata()` (`lib/seo.ts`) and renders a client page component from `components/site/*-page.tsx` — don't put `"use client"` back on a `page.tsx`, or the page loses its own title/description/og tags.
+- `app/` — App Router pages. One file per route: `/`, `/khoa-hoc`, `/blog`, `/blog/[slug]`, `/lien-he`, `/gioi-thieu`, `/lop-hoc-thuc-te`, `/lop-hoc-thuc-te/[slug]`, `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`; Route Handlers `/api/chat`, `/api/lead`; `robots.ts`, `sitemap.ts`, `icon.svg`. Every `page.tsx` is a **server component** that exports metadata via `pageMetadata()` (`lib/seo.ts`) and renders a client page component from `components/site/*-page.tsx`, passing it data read through `lib/content.ts` as props (see Seam dữ liệu below) — don't put `"use client"` back on a `page.tsx`, or the page loses its own title/description/og tags.
 - `components/site/` — Site-specific layout primitives: `SitePageShell` (wraps every page with header + footer), `SiteHeader`, `SiteFooter`, `Container`. Also `Headbanner` (full-bleed banner carousel that keeps the image's aspect ratio, swaps to a phone-only image ≤ 767px, plus the visually-hidden `<h1>`), `SiteSearch` (the site's single search box — see `CONTEXT.md` → Ô tìm kiếm), feature components like `AboutPage` (the `/gioi-thieu` page), modals, and cards.
 - `components/ui/` — shadcn/ui components (accordion, button, card, input, label). Add new ones via `npx shadcn@latest add <component>`.
 - `lib/types.ts` — All shared TypeScript types (`Category`, `University`, `Course`, `Cohort`, `BlogCategory`, `BlogPost`, `CompanyInfo`, `FaqItem`, etc.).
@@ -54,7 +54,9 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
 - `lib/seo.ts` — `pageMetadata()` (title, description, canonical, full `openGraph` incl. default share image `public/og-image.jpg`) and `SITE_NAME`. `siteUrl` lives in `lib/data/site.ts`.
 - `lib/data/legal.ts` — Chính sách bảo mật / Điều khoản sử dụng as Markdown. It describes how Lead and chat data are actually handled (Google Sheet, Gemini) — change it whenever that handling changes. Every Lead form shows `LeadConsent` (`components/site/lead-consent.tsx`) under its submit button.
-- `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Pages import from `@/lib/site-data`.
+- `lib/content.ts` — **Server-only** content access layer (`import "server-only"`): `getSiteSettings`, `getHomeContent`, `getCoursesPageContent`, `getBlogPageContent`, `getBlogPostPageContent`, `getClassJournalPageContent`, `getJournalDetailContent`, `getContactPageContent`, `getLegalDocument`, `getSitemapContent`, `getCourseCatalog` (/api/chat). Async on purpose: #128/#129 swap their bodies to Postgres without touching UI. Each returns data already trimmed to what its page renders (e.g. `BlogPostSummary` without `body`, `ExplorerCourse`, `RecentClass` in `lib/types.ts`).
+- `components/site/site-settings.tsx` — `SiteSettingsProvider` / `useSiteSettings()`: site-wide settings (`navItems`, `socialLinks`, `companyInfo`) from `getSiteSettings()`, provided by `app/layout.tsx` (same pattern as `SearchIndexProvider`). Header, footer and pages read them here.
+- `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Only server code imports it: `lib/content.ts`, `lib/search-index.ts`, a few config reads of `siteUrl` in `app/`, tests and E2E — **never a client component** (see Seam dữ liệu).
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
 - `components/site/markdown.tsx` — `<Markdown>` wrapper (react-markdown + remark-gfm) for Markdown content fields (`Course.instructors/info/syllabus`, `BlogPost.body`).
 - `docs/data-model.md` — Full data-model reference: entities, fields, relationships, display logic, and how to add courses/posts.
@@ -127,9 +129,19 @@ Defined in `@layer components` in `globals.css`: `.section-title`, `.section-sub
 
 Pages/components that use client hooks (state, effects, IntersectionObserver, GSAP) must declare `"use client"` at the top.
 
+### Seam dữ liệu (#124, #125 · production-plan D17)
+
+Client components never import content data. The flow is always: **server component → `lib/content.ts` → props → client component.**
+
+- A `page.tsx` calls one `get…Content()` from `lib/content.ts` and spreads the result into its `*-page.tsx` client component. Child components get what they need as props from that page component.
+- Site-wide settings come from `useSiteSettings()`; the trimmed search index from `useSearchIndex()`. Both providers are filled in `app/layout.tsx`.
+- Send only what the page renders. If a client component needs a new field or a new entity, add it to the matching `lib/content.ts` function (trim it there — the RSC payload ends up in the HTML), not an import in the component.
+- Enforced by ESLint: `no-restricted-imports` in `components/**` and the local rule `vtn/no-data-in-client` for any `"use client"` file forbid `lib/site-data`, `lib/data/*`, `lib/content` and `lib/search-index`. `lib/content.ts` and `lib/search-index.ts` also `import "server-only"`, so pulling them into a client bundle fails the build.
+- Pure rules (`lib/course-catalog.ts`, `lib/class-journal.ts`, `lib/news-tabs.ts`, `lib/blog.ts`) stay importable from both sides; they take data as arguments and accept trimmed types via `Pick<…>` generics.
+
 ## Content updates
 
-All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). Types for those data structures are in `lib/types.ts`. Pages import from `@/lib/site-data` and render directly — there is no CMS or API layer.
+All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). Types for those data structures are in `lib/types.ts`. Server pages read them through `lib/content.ts` and pass them down as props (see Seam dữ liệu) — there is no CMS or API layer yet.
 
 The courses/blog data model (entities, fields, relationships, which fields are Markdown, and how to add a course or blog post) is documented in **`docs/data-model.md`** — read it before changing data shapes. Key points: entity IDs are kebab-case slugs; `Course.instructors/info/syllabus` and `BlogPost.body` are Markdown; a course appears on the homepage with a countdown when its `registrationDeadline` is in the future; blog posts with `hotOffer` feed the "Ưu đãi" spots.
 

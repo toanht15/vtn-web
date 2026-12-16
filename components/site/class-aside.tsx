@@ -4,23 +4,26 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 
 import { useClassConsult } from "@/components/site/class-consult"
-import { journalFeed, photoAlbums } from "@/lib/class-journal"
-import { classJournal, classProfileStats, courses } from "@/lib/site-data"
+import { courseTitleOf, journalFeed, photoAlbums } from "@/lib/class-journal"
+import type { ClassJournalEntry, ClassProfileStat, CourseTitles } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 // CLASS-03 · website: cột phải 340px đứng yên, cuộn riêng · điện thoại: khối giới thiệu kiểu trang cá nhân
 // + thanh thu gọn trượt xuống khi cuộn qua rồi cuộn lên.
 
 /** Số liệu do VTN cung cấp (#97). Còn số nào chưa có thì ẩn cả khối — không hiện chữ giữ chỗ. */
-const HAS_STATS = classProfileStats.every((stat) => stat.value !== null)
+const hasStats = (stats: ClassProfileStat[]) => stats.every((stat) => stat.value !== null)
+
+/** Dữ liệu chung của cột phải và khối giới thiệu — trang /lop-hoc-thuc-te truyền xuống. */
+type AsideData = { entries: ClassJournalEntry[]; courseTitles: CourseTitles; stats: ClassProfileStat[] }
 
 const BIO = "Đơn vị tuyển sinh & tổ chức các khoá bồi dưỡng, cấp chứng chỉ nghề nghiệp cùng các trường đại học, học viện đối tác."
 
-function Stats({ short = false }: { short?: boolean }) {
-  if (!HAS_STATS) return null
+function Stats({ stats, short = false }: { stats: ClassProfileStat[]; short?: boolean }) {
+  if (!hasStats(stats)) return null
   return (
     <ul className="class-stats">
-      {classProfileStats.map((stat) => (
+      {stats.map((stat) => (
         <li key={stat.label}>
           <b>{stat.value?.toLocaleString("vi-VN")}</b>
           <span>{short ? stat.short : stat.label}</span>
@@ -30,12 +33,16 @@ function Stats({ short = false }: { short?: boolean }) {
   )
 }
 
-const courseTitle = (slug: string) => courses.find((item) => item.slug === slug)?.title ?? slug
-
 /** Cột phải (website). */
-export function ClassSidebar({ onFilterCourse, onOpenLibrary }: { onFilterCourse: (slug: string) => void; onOpenLibrary: () => void }) {
+export function ClassSidebar({
+  entries,
+  courseTitles,
+  stats,
+  onFilterCourse,
+  onOpenLibrary,
+}: AsideData & { onFilterCourse: (slug: string) => void; onOpenLibrary: () => void }) {
   const consult = useClassConsult()
-  const feed = journalFeed(classJournal)
+  const feed = journalFeed(entries)
   const recentPhotos = feed.flatMap((entry) => entry.photos.map((src) => ({ src, slug: entry.slug }))).slice(0, 6)
   const recentCourses = [...new Set(feed.map((entry) => entry.courseSlug))].slice(0, 4)
 
@@ -46,7 +53,7 @@ export function ClassSidebar({ onFilterCourse, onOpenLibrary }: { onFilterCourse
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/navigation/logo-nav.svg" alt="Việt Tinh Nguyên" width={175} height={32} className="h-8 w-auto self-start" />
         <p className="class-box-bio">{BIO}</p>
-        <Stats />
+        <Stats stats={stats} />
         <button type="button" className="class-box-cta" onClick={() => consult("Cột phải", "Giới thiệu VTN")}>
           NHẬN TƯ VẤN NGAY
         </button>
@@ -75,7 +82,7 @@ export function ClassSidebar({ onFilterCourse, onOpenLibrary }: { onFilterCourse
           {recentCourses.map((slug) => (
             <li key={slug}>
               <button type="button" onClick={() => onFilterCourse(slug)}>
-                {courseTitle(slug)}
+                {courseTitleOf(slug, courseTitles)}
               </button>
             </li>
           ))}
@@ -86,11 +93,12 @@ export function ClassSidebar({ onFilterCourse, onOpenLibrary }: { onFilterCourse
 }
 
 /** Khối giới thiệu kiểu trang cá nhân (điện thoại) + thanh thu gọn khi cuộn lên. */
-export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
+export function ClassProfile({ entries, courseTitles, stats, onOpenAlbum }: AsideData & { onOpenAlbum: () => void }) {
   const consult = useClassConsult()
   const ref = useRef<HTMLDivElement>(null)
   const [compact, setCompact] = useState(false)
-  const albums = photoAlbums(classJournal, "course")
+  const albums = photoAlbums(entries, "course")
+  const showStats = hasStats(stats)
 
   useEffect(() => {
     let lastY = window.scrollY
@@ -115,9 +123,9 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
             <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
           </span>
           {/* Chưa có số liệu: tên đứng cạnh avatar thay chỗ hàng số, để hàng trên không trống. */}
-          {HAS_STATS ? <Stats short /> : <b className="class-profile-name">Việt Tinh Nguyên</b>}
+          {showStats ? <Stats stats={stats} short /> : <b className="class-profile-name">Việt Tinh Nguyên</b>}
         </div>
-        {HAS_STATS ? <b className="class-profile-name">Việt Tinh Nguyên</b> : null}
+        {showStats ? <b className="class-profile-name">Việt Tinh Nguyên</b> : null}
         <p className="class-profile-bio">{BIO.replace("Đơn vị tuyển sinh", "Tuyển sinh")}</p>
         <div className="class-profile-btns">
           <button type="button" className="class-profile-btn" onClick={() => consult("Khối giới thiệu đầu trang (mobile)", "Giới thiệu VTN")}>
@@ -133,7 +141,7 @@ export function ClassProfile({ onOpenAlbum }: { onOpenAlbum: () => void }) {
               <button type="button" onClick={onOpenAlbum}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={album.photos[0]} alt="" />
-                <span>{courseTitle(album.key)}</span>
+                <span>{courseTitleOf(album.key, courseTitles)}</span>
               </button>
             </li>
           ))}

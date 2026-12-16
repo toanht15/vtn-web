@@ -1,13 +1,14 @@
+import type { Metadata } from "next"
+
 import { LegalPage } from "@/components/site/legal-page"
+import { getLegalDocument } from "@/lib/content"
 import { pageMetadata } from "@/lib/seo"
-import { privacyPolicy } from "@/lib/site-data"
 
-export const metadata = pageMetadata({
-  title: privacyPolicy.title,
-  description: privacyPolicy.summary,
-  path: `/${privacyPolicy.slug}`,
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const doc = await getLegalDocument("privacy")
+  return pageMetadata({ title: doc.title, description: doc.summary, path: `/${doc.slug}` })
+}
 
-export default function Page() {
-  return <LegalPage doc={privacyPolicy} />
+export default async function Page() {
+  return <LegalPage doc={await getLegalDocument("privacy")} />
 }

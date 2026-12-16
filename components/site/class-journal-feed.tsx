@@ -3,9 +3,8 @@
 import Link from "next/link"
 
 import { useClassConsult } from "@/components/site/class-consult"
-import { cohortLabel } from "@/lib/course-catalog"
-import { courses } from "@/lib/site-data"
-import type { ClassJournalEntry } from "@/lib/types"
+import { courseTitle, journalCourseLabel } from "@/lib/class-journal"
+import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 // CLASS-02 · Bảng tin — mỗi Nhật ký lớp học là một thẻ kiểu Facebook.
@@ -13,15 +12,6 @@ import { cn } from "@/lib/utils"
 export function formatJournalDate(iso: string) {
   const [year, month, day] = iso.split("-")
   return `${day}/${month}/${year}`
-}
-
-export function courseOf(entry: ClassJournalEntry) {
-  return courses.find((item) => item.slug === entry.courseSlug)
-}
-
-/** "Văn thư – Lưu trữ · Khóa 37" */
-export function journalCourseLabel(entry: ClassJournalEntry) {
-  return `${courseOf(entry)?.title ?? entry.courseSlug} · ${cohortLabel(entry.cohortCode)}`
 }
 
 function PhotoGrid({ photos, title, href }: { photos: string[]; title: string; href: string }) {
@@ -40,9 +30,10 @@ function PhotoGrid({ photos, title, href }: { photos: string[]; title: string; h
   )
 }
 
-export function JournalCard({ entry }: { entry: ClassJournalEntry }) {
+/** `courseTitles`: tên các khoá trang cha có (server truyền) — khoá không còn trong danh mục thì không có link khoá. */
+export function JournalCard({ entry, courseTitles }: { entry: ClassJournalEntry; courseTitles: CourseTitles }) {
   const consult = useClassConsult()
-  const course = courseOf(entry)
+  const title = courseTitle(entry.courseSlug, courseTitles)
   const excerpt = entry.body.split("\n\n")[0]
   const href = `/lop-hoc-thuc-te/${entry.slug}`
   return (
@@ -66,7 +57,7 @@ export function JournalCard({ entry }: { entry: ClassJournalEntry }) {
       <ul className="journal-facts">
         <li>
           <span>Khoá</span>
-          {journalCourseLabel(entry)}
+          {journalCourseLabel(entry, courseTitles)}
         </li>
         <li>
           <span>Học viên</span>
@@ -80,8 +71,8 @@ export function JournalCard({ entry }: { entry: ClassJournalEntry }) {
       <PhotoGrid photos={entry.photos} title={entry.title} href={href} />
       <footer className="journal-card-foot">
         <Link href={href}>Xem chi tiết</Link>
-        {course ? <Link href={`/khoa-hoc?course=${course.slug}`}>Khoá học này</Link> : null}
-        <button type="button" onClick={() => consult("Bảng tin", entry.slug, course?.title)}>
+        {title ? <Link href={`/khoa-hoc?course=${entry.courseSlug}`}>Khoá học này</Link> : null}
+        <button type="button" onClick={() => consult("Bảng tin", entry.slug, title)}>
           Nhận tư vấn
         </button>
       </footer>

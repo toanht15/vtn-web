@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest"
 
 import type { ClassJournalEntry, StudentReview } from "@/lib/types"
-import { journalCourseFilters, journalEventSchema, journalFeed, photoAlbums, publishedReviews, relatedJournal } from "@/lib/class-journal"
+import {
+  courseTitle,
+  journalCourseFilters,
+  journalCourseLabel,
+  journalEventSchema,
+  journalFeed,
+  photoAlbums,
+  publishedReviews,
+  recentClasses,
+  relatedJournal,
+} from "@/lib/class-journal"
 
 function entry(slug: string, courseSlug: string, date: string): ClassJournalEntry {
   return {
@@ -101,5 +111,26 @@ describe("publishedReviews — Cảm nhận học viên", () => {
       name, job: "", courseSlug: "", cohortCode: "", date, text: "", consent,
     })
     expect(publishedReviews([review("A", "2026-01-01", true), review("B", "2026-03-01", false), review("C", "2026-02-01", true)]).map((item) => item.name)).toEqual(["C", "A"])
+  })
+})
+
+describe("recentClasses — dải Lớp học gần đây (HOME-08)", () => {
+  const titles = { "van-thu": "Văn thư – Lưu trữ" }
+
+  it("4 nhật ký mới nhất, mỗi thẻ chỉ giữ ảnh đầu và nhãn khoá", () => {
+    const withPhotos = entries.map((item) => ({ ...item, photos: [`/${item.slug}-1.jpg`, `/${item.slug}-2.jpg`] }))
+    expect(recentClasses(withPhotos, titles, 2)).toEqual([
+      { slug: "c", title: "c", type: "Bế giảng", date: "2026-10-20", photo: "/c-1.jpg", courseLabel: "Văn thư – Lưu trữ · Khóa 1" },
+      { slug: "b", title: "b", type: "Bế giảng", date: "2026-10-01", photo: "/b-1.jpg", courseLabel: "nvsp · Khóa 1" },
+    ])
+  })
+
+  it("khoá không có trong danh mục → nhãn giữ slug", () => {
+    expect(journalCourseLabel(entry("x", "khoa-cu", "2026-01-01"), titles)).toBe("khoa-cu · Khóa 1")
+  })
+
+  it("slug từ URL trùng tên thuộc tính của Object.prototype không ra tên khoá", () => {
+    expect(courseTitle("constructor", titles)).toBeUndefined()
+    expect(courseTitle("van-thu", titles)).toBe("Văn thư – Lưu trữ")
   })
 })

@@ -1,4 +1,4 @@
-import { categories, courses, universities } from "@/lib/site-data"
+import { getCourseCatalog } from "@/lib/content"
 import { handleChatMessages, readChatMessages } from "@/lib/chat-service"
 import { generateReply } from "@/lib/gemini"
 
@@ -15,7 +15,7 @@ export const maxDuration = 30
 
 export async function POST(request: Request): Promise<Response> {
   const result = await handleChatMessages(await readChatMessages(request), {
-    data: { courses, categories, universities },
+    data: await getCourseCatalog(),
     generateReply,
   })
 

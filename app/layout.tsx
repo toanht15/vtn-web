@@ -5,6 +5,8 @@ import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
 import { ChatModalProvider } from "@/components/site/chat-modal"
 import { SearchIndexProvider } from "@/components/site/search-index"
+import { SiteSettingsProvider } from "@/components/site/site-settings"
+import { getSiteSettings } from "@/lib/content"
 import { getSearchIndex } from "@/lib/search-index"
 import { siteUrl } from "@/lib/site-data"
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo"
@@ -37,7 +39,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
@@ -45,12 +47,15 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body className={`${roboto.className} ${roboto.variable}`}>
-        {/* Ô tìm kiếm và Trợ lý nhận chỉ mục rút gọn từ server, không import dữ liệu nội dung (#124). */}
-        <SearchIndexProvider index={getSearchIndex()}>
-          <ConsultModalProvider>
-            <ChatModalProvider>{children}</ChatModalProvider>
-          </ConsultModalProvider>
-        </SearchIndexProvider>
+        {/* Component client không import dữ liệu nội dung: server đọc rồi truyền xuống (#124, #125).
+            Cấu hình chung (header, footer) và chỉ mục rút gọn của Ô tìm kiếm/Trợ lý đi qua context. */}
+        <SiteSettingsProvider settings={await getSiteSettings()}>
+          <SearchIndexProvider index={getSearchIndex()}>
+            <ConsultModalProvider>
+              <ChatModalProvider>{children}</ChatModalProvider>
+            </ConsultModalProvider>
+          </SearchIndexProvider>
+        </SiteSettingsProvider>
       </body>
     </html>
   )
