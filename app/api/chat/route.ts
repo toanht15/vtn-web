@@ -1,4 +1,5 @@
 import { getCourseCatalog } from "@/lib/content"
+import { FALLBACK_TEXT } from "@/lib/chat-prompt"
 import { handleChatMessages, readChatMessages } from "@/lib/chat-service"
 import { generateReply } from "@/lib/gemini"
 import { requestRateLimit } from "@/lib/rate-limit-server"
@@ -15,8 +16,17 @@ export const runtime = "nodejs"
 export const maxDuration = 30
 
 export async function POST(request: Request): Promise<Response> {
+  // Danh mục khoá học đọc từ DB (#128). DB không truy cập được (và chưa có cache) → câu fallback như mọi
+  // lỗi khác của Trợ lý, thay vì 500 (lỗi ghi vào log server).
+  let data: Awaited<ReturnType<typeof getCourseCatalog>>
+  try {
+    data = await getCourseCatalog()
+  } catch (error) {
+    console.error("[chat] không đọc được danh mục khoá học", error)
+    return Response.json({ reply: FALLBACK_TEXT, error: true })
+  }
   const result = await handleChatMessages(await readChatMessages(request), {
-    data: await getCourseCatalog(),
+    data,
     generateReply,
     rateLimit: requestRateLimit("chat", request),
   })

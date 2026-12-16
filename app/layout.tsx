@@ -27,6 +27,12 @@ const roboto = localFont({
   variable: "--font-roboto",
 })
 
+// Render theo từng request (#128): nội dung đọc từ Postgres, mà lúc `next build` (Docker builder, CI) không
+// có DB. Layout này đọc DB (chỉ mục Ô tìm kiếm), nên mọi trang bên dưới đều động; dữ liệu vẫn được cache
+// theo tag trong Data Cache (lib/content.ts) nên phần lớn request không chạm DB. Lý do và hướng đi tiếp:
+// docs/adr/0012-site-renders-per-request-with-tagged-data-cache.md.
+export const dynamic = "force-dynamic"
+
 // Từng trang khai báo metadata riêng qua pageMetadata() (lib/seo.ts); đây là giá trị nền.
 // Favicon: app/icon.svg (file convention của Next) · ảnh chia sẻ mặc định: DEFAULT_OG_IMAGE.
 export const metadata: Metadata = {
@@ -58,7 +64,7 @@ export default async function RootLayout({
         {/* Component client không import dữ liệu nội dung: server đọc rồi truyền xuống (#124, #125).
             Cấu hình chung (header, footer) và chỉ mục rút gọn của Ô tìm kiếm/Trợ lý đi qua context. */}
         <SiteSettingsProvider settings={await getSiteSettings()}>
-          <SearchIndexProvider index={getSearchIndex()}>
+          <SearchIndexProvider index={await getSearchIndex()}>
             <ConsultModalProvider>
               <ChatModalProvider>{children}</ChatModalProvider>
             </ConsultModalProvider>

@@ -11,7 +11,7 @@ pnpm start     # Run production server
 pnpm lint      # ESLint check — fails on any warning (--max-warnings=0)
 pnpm typecheck # next typegen + tsc --noEmit
 pnpm test      # Vitest unit tests
-pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts its own `next start` on :3100 — port must be free)
+pnpm test:e2e  # Playwright smoke E2E against the LAST `pnpm build` (starts its own `next start` on :3100 — port must be free; needs a migrated + seeded DB)
 pnpm test:db   # Schema/seed tests on a REAL Postgres (creates + drops a temp database) — see docs/db.md
 pnpm db:migrate / db:seed / db:generate / db:check   # Drizzle — see "Database" below
 ```
@@ -22,7 +22,7 @@ Package manager is **pnpm** (v9.5.0). Do not use npm or yarn. Node version is pi
 
 ### E2E (Playwright)
 
-Smoke tests live in `e2e/` (config: `playwright.config.ts`). They run against the production build, so always `pnpm build` first — otherwise you are testing stale code. First time on a machine: `pnpm exec playwright install chromium`. Failures leave a trace + screenshot in `test-results/` (`pnpm exec playwright show-trace <trace.zip>`).
+Smoke tests live in `e2e/` (config: `playwright.config.ts`). They run against the production build, so always `pnpm build` first — otherwise you are testing stale code. The site reads courses from Postgres, so the test server needs a migrated + seeded DB (`DATABASE_URL`, or `POSTGRES_*` in `.env` — see Database); the config wipes `.next/cache/fetch-cache` first so no cached data from an earlier run leaks in. First time on a machine: `pnpm exec playwright install chromium`. Failures leave a trace + screenshot in `test-results/` (`pnpm exec playwright show-trace <trace.zip>`).
 
 - Import `test`/`expect` from `e2e/fixtures.ts`, not `@playwright/test`. The fixture blocks every non-site host and **fails any test that reaches `/api/chat` or `/api/lead` without mocking it** with `page.route` — E2E never calls Gemini or Apps Script. The test server also runs with `GEMINI_API_KEY` / `LEAD_SHEET_WEBHOOK_URL` blanked.
 - Select by role / label / visible text (shared locators in `e2e/helpers.ts`), never by CSS class or DOM shape. Pull expected copy (titles, `LEAD_MESSAGES`, `FALLBACK_TEXT`) from `lib/` instead of retyping it.
@@ -31,7 +31,7 @@ Smoke tests live in `e2e/` (config: `playwright.config.ts`). They run against th
 
 ### CI
 
-Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → migration drift check → DB test (Postgres 17 service) → build → E2E. **A PR must have a green CI run before it is merged** — run the same commands locally before pushing (`pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e`, plus `pnpm test:db` when you touch `lib/db` or `lib/data`). When E2E fails in CI, download the `playwright-report` artifact for the trace and screenshots. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check — the job keeps this name even though it now runs E2E too) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
+Every pull request runs `.github/workflows/ci.yml`: lint → typecheck → test → migration drift check → DB test (Postgres 17 service) → build → migrate + seed `vtn_ci` → E2E. **A PR must have a green CI run before it is merged** — run the same commands locally before pushing (`pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e`, plus `pnpm test:db` when you touch `lib/db` or `lib/data`). When E2E fails in CI, download the `playwright-report` artifact for the trace and screenshots. Branch protection on `main` (require the "Lint · Typecheck · Test · Build" check — the job keeps this name even though it now runs E2E too) is turned on by the repo admin in GitHub settings; agents must not change repository settings.
 
 ## Architecture
 
@@ -57,7 +57,7 @@ This is a **Next.js 16 / React 19** marketing site for "Việt Tinh Nguyên" (VT
 - `lib/palette.ts` — Brand palette as data plus `contrastRatio()`. `lib/palette.test.ts` asserts every text pair clears its AA threshold; treat it as the executable form of the contrast table below.
 - `lib/seo.ts` — `pageMetadata()` (title, description, canonical, full `openGraph` incl. default share image `public/og-image.jpg`) and `SITE_NAME`. `siteUrl` lives in `lib/data/site.ts`.
 - `lib/data/legal.ts` — Chính sách bảo mật / Điều khoản sử dụng as Markdown. It describes how Lead and chat data are actually handled (Google Sheet, Gemini) — change it whenever that handling changes. Every Lead form shows `LeadConsent` (`components/site/lead-consent.tsx`) under its submit button.
-- `lib/content.ts` — **Server-only** content access layer (`import "server-only"`): `getSiteSettings`, `getHomeContent`, `getCoursesPageContent`, `getBlogPageContent`, `getBlogPostPageContent`, `getClassJournalPageContent`, `getJournalDetailContent`, `getContactPageContent`, `getLegalDocument`, `getSitemapContent`, `getCourseCatalog` (/api/chat). Async on purpose: #128/#129 swap their bodies to Postgres without touching UI. Each returns data already trimmed to what its page renders (e.g. `BlogPostSummary` without `body`, `ExplorerCourse`, `RecentClass` in `lib/types.ts`).
+- `lib/content.ts` — **Server-only** content access layer (`import "server-only"`): `getSiteSettings`, `getHomeContent`, `getCoursesPageContent`, `getBlogPageContent`, `getBlogPostPageContent`, `getClassJournalPageContent`, `getJournalDetailContent`, `getContactPageContent`, `getLegalDocument`, `getSitemapContent`, `getCourseCatalog` (/api/chat). Courses, cohorts, categories and universities come from Postgres via `getCatalog()` (`readCatalog` wrapped in `unstable_cache`, tag `CONTENT_TAGS.courses` from `lib/content-tags.ts`; Ngừng tuyển courses are left out, `courseTitles` keeps every course for the journal) — #128; the rest still reads `lib/data` until #129. Each returns data already trimmed to what its page renders (e.g. `BlogPostSummary` without `body`, `ExplorerCourse`, `RecentClass` in `lib/types.ts`).
 - `components/site/site-settings.tsx` — `SiteSettingsProvider` / `useSiteSettings()`: site-wide settings (`navItems`, `socialLinks`, `companyInfo`) from `getSiteSettings()`, provided by `app/layout.tsx` (same pattern as `SearchIndexProvider`). Header, footer and pages read them here.
 - `lib/site-data.ts` — Barrel re-exporting everything from `lib/data/`. Only server code imports it: `lib/content.ts`, `lib/search-index.ts`, a few config reads of `siteUrl` in `app/`, tests and E2E — **never a client component** (see Seam dữ liệu).
 - `lib/utils.ts` — `cn()` helper (clsx + tailwind-merge).
@@ -145,13 +145,16 @@ Client components never import content data. The flow is always: **server compon
 
 ## Content updates
 
-All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). Types for those data structures are in `lib/types.ts`. Server pages read them through `lib/content.ts` and pass them down as props (see Seam dữ liệu) — there is no CMS or API layer yet.
+All visible text, data arrays, and static copy live in `lib/data/` (re-exported via `lib/site-data.ts`). **Courses/cohorts/categories/universities are now read from Postgres** (#128): `lib/data/courses.ts` only reaches the site through `pnpm db:seed`. Types for those data structures are in `lib/types.ts`. Server pages read them through `lib/content.ts` and pass them down as props (see Seam dữ liệu) — there is no CMS or API layer yet.
 
 The courses/blog data model (entities, fields, relationships, which fields are Markdown, and how to add a course or blog post) is documented in **`docs/data-model.md`** — read it before changing data shapes. Key points: entity IDs are kebab-case slugs; `Course.instructors/info/syllabus` and `BlogPost.body` are Markdown; a course appears on the homepage with a countdown when its `registrationDeadline` is in the future; blog posts with `hotOffer` feed the "Ưu đãi" spots.
 
 ## Database
 
-Postgres 17 + Drizzle ORM (plan D14, issue #127). **The site still reads `lib/data`** — switching pages to the DB is #128/#129. Full reference: `docs/db.md`.
+Postgres 17 + Drizzle ORM (plan D14, issue #127). **The site reads courses, cohorts, categories and universities from the DB** (#128); blog, journal, banners and site settings move in #129. Full reference: `docs/db.md`.
+
+- **Rendering ([ADR-0012](docs/adr/0012-site-renders-per-request-with-tagged-data-cache.md)):** `app/layout.tsx` sets `dynamic = "force-dynamic"` — `next build` has no DB, so nothing is prerendered and the build needs no DB. DB reads are cached by tag in Next's Data Cache (`lib/content.ts`); after writing content, call `revalidateTag(CONTENT_TAGS.<x>, "max")`. Don't add a page-level `revalidate`/`force-static`, and don't read the DB outside `lib/content.ts` / `lib/search-index.ts`.
+- `pnpm dev`, `pnpm start` and E2E need a migrated + seeded DB; `pnpm build` does not.
 
 ```bash
 docker compose -f compose.yaml -f compose.dev.yaml up -d db   # dev only: exposes compose Postgres on 127.0.0.1
@@ -173,8 +176,8 @@ cp .env.example .env        # first time
 docker compose up --build   # app + Postgres 17 + Caddy → http://localhost
 ```
 
-- `Dockerfile` — multi-stage, `node:24-alpine`, pnpm via corepack. The `deps`/`builder` stages run on `$BUILDPLATFORM` (cross-build: running Node under QEMU is very slow and crashed with SIGILL in CI), installing the sharp binary for `$TARGETARCH` via `pnpm.supportedArchitectures` and pruning the others from the trace; the `runner` stage has no `RUN`. `next.config.ts` sets `output: "standalone"`; the runner stage copies only `.next/standalone` + `.next/static` + `public`. It runs as the `node` user (uid 1000): code is root-owned and read-only, only `.next` is writable (Next writes its image/ISR cache there). `HEALTHCHECK` hits `/api/health`.
-- `compose.yaml` → service `migrate`: runs `node db/migrate.mjs` (esbuild bundle of `lib/db/scripts/migrate.ts` + `lib/db/migrations`, built in the Dockerfile) and exits; `app` waits for it (`service_completed_successfully`). A new migration therefore ships inside the image — no extra step.
+- `Dockerfile` — multi-stage, `node:24-alpine`, pnpm via corepack. The `deps`/`builder` stages run on `$BUILDPLATFORM` (cross-build: running Node under QEMU is very slow and crashed with SIGILL in CI), installing the sharp binary for `$TARGETARCH` via `pnpm.supportedArchitectures` and pruning the others from the trace; the `runner` stage has no `RUN`. `next.config.ts` sets `output: "standalone"`; the runner stage copies only `.next/standalone` + `.next/static` + `public`. It runs as the `node` user (uid 1000): code is root-owned and read-only, only `.next` is writable (Next writes its image cache and the Data Cache of `lib/content.ts` there). `HEALTHCHECK` hits `/api/health`.
+- `compose.yaml` → service `migrate`: runs `node db/migrate.mjs` (esbuild bundle of `lib/db/scripts/migrate.ts` + `lib/db/migrations`, built in the Dockerfile) and exits; `app` waits for it (`service_completed_successfully`). A new migration therefore ships inside the image — no extra step. The image also carries `db/seed.mjs` for a freshly built staging (`docker compose run --rm migrate node db/seed.mjs`; refuses `APP_ENV=production`) — `docker.yml` seeds with it before its smoke test.
 - `APP_ENV` (runtime, from `.env`): `staging` makes `proxy.ts` add `X-Robots-Tag: noindex, nofollow` to every response and `app/robots.ts` (force-dynamic) disallow everything (`lib/site-env.ts`). Pages are prerendered at build time, so never gate noindex on a build-time value — one image serves staging and production.
 - `app/api/health/route.ts` — returns `200 {"status":"ok"}`. Used by the Docker healthcheck, Caddy's `depends_on`, and post-deploy smoke tests. When the app gets a database (#127), add the DB check here and return 503 when it fails.
 - `compose.yaml` — compose project `vtn-web`. Only Caddy publishes a port (`HTTP_PORT`, default 80); `app` and `db` are internal. The app gets every variable from `.env` at **runtime** (`env_file`) plus a `DATABASE_URL` built from `POSTGRES_*`; `db` gets only the `POSTGRES_*` variables. Never bake secrets into the image (`--build-arg`, `ENV`) — `.env` is in `.dockerignore`.

@@ -1,10 +1,11 @@
 // Đọc toàn bộ nội dung từ DB ra đúng hình dạng `ContentSnapshot` (kiểu trong lib/types.ts), theo `position`.
 // Field tuỳ chọn mang giá trị mặc định (featured=false, listed=true, hotOffer=false, NULL…) được bỏ đi
-// để khớp cách viết trong lib/data. Hiện dùng cho test seed; site chuyển sang đọc DB ở #128/#129.
-import { asc } from "drizzle-orm"
+// để khớp cách viết trong lib/data. `readContent` dùng cho test seed; site đọc Khoá học qua `readCatalog`
+// (#128), phần nội dung còn lại chuyển ở #129.
+import { asc, eq } from "drizzle-orm"
 
 import type { CareerBanner } from "@/lib/career-banner"
-import type { Course, HeadbannerSlide } from "@/lib/types"
+import type { Category, Course, CourseTitles, HeadbannerSlide, University } from "@/lib/types"
 
 import type { Db } from "./client"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
@@ -25,6 +26,88 @@ function must<K, V>(map: Map<K, V>, key: K): V {
   const value = map.get(key)
   if (value === undefined) throw new Error(`readContent: thiếu bản ghi ${String(key)}`)
   return value
+}
+
+type CategoryRow = typeof s.categories.$inferSelect
+type UniversityRow = typeof s.universities.$inferSelect
+type CourseRow = typeof s.courses.$inferSelect
+type CohortRow = typeof s.cohorts.$inferSelect
+
+function toCategory(r: CategoryRow): Category {
+  return {
+    id: r.slug,
+    label: r.label,
+    ...(r.shortLabel !== null ? { shortLabel: r.shortLabel } : {}),
+    ...(r.listed ? {} : { listed: false }),
+  }
+}
+
+function toUniversity(r: UniversityRow): University {
+  return { id: r.slug, shortName: r.shortName, fullName: r.fullName }
+}
+
+function toCourse(
+  r: CourseRow,
+  refs: { categorySlug: Map<string, string>; universitySlug: Map<string, string>; cohortsByCourse: Map<string, CohortRow[]> },
+): Course {
+  return {
+    slug: r.slug,
+    title: r.title,
+    categoryId: must(refs.categorySlug, r.categoryId),
+    ...(r.featured ? { featured: true } : {}),
+    universityId: must(refs.universitySlug, r.universityId),
+    summary: r.summary,
+    image: r.image,
+    audience: r.audience,
+    certificate: r.certificate,
+    instructors: r.instructors,
+    info: r.info,
+    syllabus: r.syllabus,
+    cohorts: (refs.cohortsByCourse.get(r.id) ?? []).map((k) => ({
+      code: k.code,
+      startDate: k.startDate,
+      ...(k.registrationDeadline ? { registrationDeadline: k.registrationDeadline } : {}),
+      sessionCount: k.sessionCount,
+      schedule: k.schedule,
+    })),
+  }
+}
+
+/** Danh mục khoá học mà site công khai hiển thị (#128). */
+export type CourseCatalog = {
+  categories: Category[]
+  universities: University[]
+  /** Chỉ khoá **đang tuyển**: khoá Ngừng tuyển rời danh mục, Ô tìm kiếm, sitemap và Trợ lý (D18). */
+  courses: Course[]
+  /**
+   * Tên của MỌI khoá, kể cả khoá Ngừng tuyển: Nhật ký lớp học / Cảm nhận học viên trỏ tới khoá đó
+   * vẫn phải ghi được tên khoá (CONTEXT.md → Ngừng tuyển).
+   */
+  courseTitles: CourseTitles
+}
+
+/** Khoá học, Đợt, Danh mục, Trường cho site — theo `position`, cùng hình dạng như `lib/data`. */
+export async function readCatalog(db: Db): Promise<CourseCatalog> {
+  const [categoryRows, universityRows, courseRows, cohortRows, titleRows] = await Promise.all([
+    db.select().from(s.categories).orderBy(asc(s.categories.position)),
+    db.select().from(s.universities).orderBy(asc(s.universities.position)),
+    db.select().from(s.courses).where(eq(s.courses.status, "dang_tuyen")).orderBy(asc(s.courses.position)),
+    db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)),
+    db.select({ slug: s.courses.slug, title: s.courses.title }).from(s.courses).orderBy(asc(s.courses.position)),
+  ])
+
+  const refs = {
+    categorySlug: new Map(categoryRows.map((r) => [r.id, r.slug])),
+    universitySlug: new Map(universityRows.map((r) => [r.id, r.slug])),
+    cohortsByCourse: groupBy(cohortRows, (r) => r.courseId),
+  }
+
+  return {
+    categories: categoryRows.map(toCategory),
+    universities: universityRows.map(toUniversity),
+    courses: courseRows.map((r) => toCourse(r, refs)),
+    courseTitles: Object.fromEntries(titleRows.map((r) => [r.slug, r.title])),
+  }
 }
 
 export async function readContent(db: Db): Promise<ContentSnapshot> {
@@ -80,27 +163,7 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
   const hashtagsByPost = groupBy(postHashtagRows, (r) => r.postId)
   const photosByEntry = groupBy(photoRows, (r) => r.entryId)
 
-  const courses: Course[] = courseRows.map((r) => ({
-    slug: r.slug,
-    title: r.title,
-    categoryId: must(categorySlug, r.categoryId),
-    ...(r.featured ? { featured: true } : {}),
-    universityId: must(universitySlug, r.universityId),
-    summary: r.summary,
-    image: r.image,
-    audience: r.audience,
-    certificate: r.certificate,
-    instructors: r.instructors,
-    info: r.info,
-    syllabus: r.syllabus,
-    cohorts: (cohortsByCourse.get(r.id) ?? []).map((k) => ({
-      code: k.code,
-      startDate: k.startDate,
-      ...(k.registrationDeadline ? { registrationDeadline: k.registrationDeadline } : {}),
-      sessionCount: k.sessionCount,
-      schedule: k.schedule,
-    })),
-  }))
+  const courses = courseRows.map((r) => toCourse(r, { categorySlug, universitySlug, cohortsByCourse }))
 
   const headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]> = {
     home: [],
@@ -138,13 +201,8 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
   if (!settings) throw new Error("readContent: chưa có site_settings")
 
   return {
-    categories: categoryRows.map((r) => ({
-      id: r.slug,
-      label: r.label,
-      ...(r.shortLabel !== null ? { shortLabel: r.shortLabel } : {}),
-      ...(r.listed ? {} : { listed: false }),
-    })),
-    universities: universityRows.map((r) => ({ id: r.slug, shortName: r.shortName, fullName: r.fullName })),
+    categories: categoryRows.map(toCategory),
+    universities: universityRows.map(toUniversity),
     courses,
     blogCategories: blogCategoryRows.map((r) => ({ id: r.slug, label: r.label })),
     blogPosts: postRows.map((r) => {

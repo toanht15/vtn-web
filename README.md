@@ -8,13 +8,18 @@ Hướng dẫn cho người và AI agent viết code nằm ở [`AGENTS.md`](AGE
 
 Cần Node theo `.nvmrc` và pnpm 9 (`corepack enable` là có đúng phiên bản trong `package.json`).
 
+Site đọc Khoá học từ Postgres, nên `pnpm dev` cần một DB đã migrate + seed (Postgres của compose; máy đã
+có Postgres chiếm cổng 5432 thì đặt `POSTGRES_HOST_PORT` trong `.env`, xem [`docs/db.md`](docs/db.md)):
+
 ```bash
 pnpm install
 cp .env.example .env   # rồi điền giá trị cần dùng
+docker compose -f compose.yaml -f compose.dev.yaml up -d db
+pnpm db:migrate && pnpm db:seed
 pnpm dev               # http://localhost:3000
 ```
 
-Trước khi mở PR, chạy giống CI: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+Trước khi mở PR, chạy giống CI: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:db && pnpm build && pnpm test:e2e`.
 
 ## Chạy bằng Docker
 

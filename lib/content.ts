@@ -1,5 +1,7 @@
 import "server-only"
 
+import { unstable_cache } from "next/cache"
+
 import { recentClasses, publishedReviews, relatedJournal } from "@/lib/class-journal"
 import { featuredCourse, listedCategories } from "@/lib/course-catalog"
 import { relatedPosts } from "@/lib/blog"
@@ -9,14 +11,12 @@ import {
   blogHeadbannerSlides,
   blogPosts,
   careerBanner,
-  categories,
   classHeadbannerSlides,
   classJournal,
   classProfileStats,
   companyInfo,
   contactHeadbannerSlides,
   courseHeadbannerSlides,
-  courses,
   faqs,
   homeHeadbannerSlides,
   navItems,
@@ -24,8 +24,10 @@ import {
   socialLinks,
   studentReviews,
   termsOfUse,
-  universities,
 } from "@/lib/site-data"
+import { CONTENT_REVALIDATE_SECONDS, CONTENT_TAGS } from "@/lib/content-tags"
+import { readCatalog, type CourseCatalog } from "@/lib/db/read-content"
+import { getContentDb } from "@/lib/db/server"
 import type {
   BlogPost,
   BlogPostSummary,
@@ -44,8 +46,21 @@ import type {
 // lib/data (luật ESLint chặn) — nhờ vậy nội dung đầy đủ không bị đóng vào JS trình duyệt, và khi
 // #128/#129 chuyển sang Postgres chỉ thân các hàm dưới đây đổi, UI giữ nguyên.
 //
-// Các hàm là async dù hiện đọc dữ liệu tĩnh: chữ ký đã sẵn cho lúc đọc DB.
+// Nguồn: Khoá học, Đợt, Danh mục, Trường đọc từ Postgres (#128) qua `getCatalog()`, có cache theo tag
+// (lib/content-tags.ts). Bài viết, nhật ký lớp học, banner, cài đặt site vẫn đọc lib/data — #129.
 // `import "server-only"`: lỡ import từ file client thì build báo lỗi ngay.
+
+/**
+ * Danh mục khoá học từ DB, cache trong Data Cache của Next với tag `CONTENT_TAGS.courses`: mọi trang và
+ * Route Handler trong cùng tiến trình dùng chung một bản, chỉ đọc lại DB khi tag bị revalidate hoặc quá
+ * CONTENT_REVALIDATE_SECONDS. Đổi hình dạng `CourseCatalog` thì tăng phần "v…" của key để không đọc
+ * nhầm bản cache cũ.
+ */
+export const getCatalog: () => Promise<CourseCatalog> = unstable_cache(
+  async () => readCatalog(getContentDb()),
+  ["content", "catalog", "v1"],
+  { tags: [CONTENT_TAGS.courses], revalidate: CONTENT_REVALIDATE_SECONDS },
+)
 
 // ---- Dùng chung ----
 
@@ -70,13 +85,10 @@ function explorerCourse(course: Course): ExplorerCourse {
 /** Ưu đãi hot của /blog và trang bài: cột chỉ hiện 3 thẻ (HotOffersColumn). */
 const hotOfferCards = () => blogPosts.filter((post) => post.hotOffer).slice(0, 3).map(summary)
 
-function courseTitles(): CourseTitles {
-  return Object.fromEntries(courses.map((course) => [course.slug, course.title]))
-}
-
 // ---- Trang chủ ----
 
 export async function getHomeContent() {
+  const { categories, courses, courseTitles } = await getCatalog()
   const explorerCategories = listedCategories(categories)
   return {
     headbannerSlides: homeHeadbannerSlides,
@@ -92,19 +104,21 @@ export async function getHomeContent() {
         return course ? [explorerCourse(course)] : []
       }),
     },
-    recentClasses: recentClasses(classJournal, courseTitles()),
+    recentClasses: recentClasses(classJournal, courseTitles),
   }
 }
 
 // ---- Khoá học ----
 
-/** /khoa-hoc: Course Detail View cần đủ mọi trường của mọi khoá. */
+/** /khoa-hoc: Course Detail View cần đủ mọi trường của mọi khoá đang tuyển. */
 export async function getCoursesPageContent() {
+  const { categories, courses } = await getCatalog()
   return { headbannerSlides: courseHeadbannerSlides, categories, courses }
 }
 
-/** Dữ liệu cho Trợ lý tư vấn AI (/api/chat). */
+/** Dữ liệu cho Trợ lý tư vấn AI (/api/chat) — chỉ khoá đang tuyển (ADR-0004: điểm đọc tri thức duy nhất). */
 export async function getCourseCatalog() {
+  const { courses, categories, universities } = await getCatalog()
   return { courses, categories, universities }
 }
 
@@ -150,7 +164,7 @@ export async function getClassJournalPageContent() {
   return {
     headbannerSlides: classHeadbannerSlides,
     entries: classJournal,
-    courseTitles: courseTitles(),
+    courseTitles: (await getCatalog()).courseTitles,
     reviews: publishedReviews(studentReviews),
     profileStats: classProfileStats,
   }
@@ -164,7 +178,7 @@ export async function getJournalDetailContent(slug: string) {
   const entry = await getJournalEntry(slug)
   if (!entry) return null
   const related = relatedJournal(entry, classJournal)
-  const titles = courseTitles()
+  const titles = (await getCatalog()).courseTitles
   // Chỉ tên các khoá trang này nhắc tới.
   const shownTitles: CourseTitles = Object.fromEntries(
     [entry, ...related].filter((item) => titles[item.courseSlug]).map((item) => [item.courseSlug, titles[item.courseSlug]]),

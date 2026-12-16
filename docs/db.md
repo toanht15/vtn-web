@@ -1,6 +1,6 @@
 # Database — Postgres 17 + Drizzle
 
-Schema nội dung của site (issue #127, plan §6). **Hiện site vẫn đọc từ `lib/data`**; chuyển sang đọc DB là việc của #128/#129. Bảng cho bản nháp, lịch sử, media, Lead, người dùng làm ở các issue sau.
+Schema nội dung của site (issue #127, plan §6). **Site đọc Khoá học, Đợt, Danh mục, Trường từ DB (#128)**; bài viết, nhật ký lớp học, banner, cài đặt site còn đọc `lib/data` tới #129. Bảng cho bản nháp, lịch sử, media, Lead, người dùng làm ở các issue sau.
 
 ## Code
 
@@ -11,9 +11,11 @@ Schema nội dung của site (issue #127, plan §6). **Hiện site vẫn đọc 
 | `lib/db/migrate.ts` | `runMigrations(db)` — chạy migration chưa chạy (bảng theo dõi `drizzle.__drizzle_migrations`) |
 | `lib/db/content.ts` | `ContentSnapshot` + `contentFromFiles()` — toàn bộ nội dung `lib/data` trong một object |
 | `lib/db/seed.ts` | `seedContent(db, snapshot)` — ghi snapshot vào DB trong một transaction |
-| `lib/db/read-content.ts` | `readContent(db)` — đọc DB ra lại đúng hình dạng `ContentSnapshot` (kiểu trong `lib/types.ts`) |
+| `lib/db/read-content.ts` | `readContent(db)` — đọc DB ra lại đúng hình dạng `ContentSnapshot` (kiểu trong `lib/types.ts`); `readCatalog(db)` — Khoá học (chỉ đang tuyển) + Đợt + Danh mục + Trường + tên mọi khoá, cho site |
 | `lib/db/client.ts` | `createDb(url)`, `databaseUrlFromEnv()` |
-| `lib/db/server.ts` | `getServerDb()` — một pool dùng chung cho Route Handler; `null` khi không có `DATABASE_URL` |
+| `lib/db/server.ts` | `getServerDb()` — một pool dùng chung cho Route Handler; `null` khi không có `DATABASE_URL`. `getContentDb()` — cùng pool cho nội dung site, ghép URL từ `POSTGRES_*` nếu thiếu `DATABASE_URL`, không bao giờ `null` |
+| `lib/content.ts` | Lớp đọc nội dung của site (`server-only`): `getCatalog()` = `readCatalog` bọc `unstable_cache` có tag |
+| `lib/content-tags.ts` | `CONTENT_TAGS`, `CONTENT_REVALIDATE_SECONDS` — xem [Cache theo tag](#site-đọc-db-cache-theo-tag) |
 | `lib/db/rate-limit.ts` | `hitRateLimit(db, hit)` — bộ đếm rate-limit trên bảng `rate_limits` (#130) |
 | `lib/db/*.db.test.ts` | Test trên Postgres thật (`pnpm test:db`) |
 
@@ -32,9 +34,20 @@ pnpm db:check     # kiểm tra thư mục migration nhất quán
 
 `pnpm test:db` dùng server của `TEST_DATABASE_URL` (không có thì như trên), tạo database `vtn_test_<ngẫu nhiên>`, chạy hết rồi xoá, nên không đụng dữ liệu dev. User cần quyền `CREATEDB` (user của compose là superuser). `pnpm test` không chạy file `*.db.test.ts`.
 
-CI (`.github/workflows/ci.yml`) có service `postgres:17-alpine`, chạy `pnpm db:check` + `pnpm db:generate` (đỏ nếu schema đổi mà chưa sinh migration) rồi `pnpm test:db`.
+CI (`.github/workflows/ci.yml`) có service `postgres:17-alpine`, chạy `pnpm db:check` + `pnpm db:generate` (đỏ nếu schema đổi mà chưa sinh migration), `pnpm test:db`, rồi migrate + seed database `vtn_ci` cho E2E.
 
-**Migration trong Docker (#134):** image không có `tsx`, nên Dockerfile gói `lib/db/scripts/migrate.ts` (kèm drizzle-orm + postgres) bằng esbuild thành `db/migrate.mjs`, đặt cạnh `db/migrations/`. Service `migrate` trong `compose.yaml` chạy nó rồi thoát; `app` chỉ lên sau khi `migrate` xong (`service_completed_successfully`). `infra/deploy.sh` chạy `docker compose run --rm migrate` trước khi đổi app, nên migration lỗi thì app đang chạy không bị đụng tới. Chạy tay: `docker compose run --rm migrate`. Seed không có trong image (chỉ dùng cho dev/test).
+**Migration trong Docker (#134):** image không có `tsx`, nên Dockerfile gói `lib/db/scripts/migrate.ts` (kèm drizzle-orm + postgres) bằng esbuild thành `db/migrate.mjs`, đặt cạnh `db/migrations/` (seed cũng vậy: `db/seed.mjs`, xem [Seed](#seed)). Service `migrate` trong `compose.yaml` chạy nó rồi thoát; `app` chỉ lên sau khi `migrate` xong (`service_completed_successfully`). `infra/deploy.sh` chạy `docker compose run --rm migrate` trước khi đổi app, nên migration lỗi thì app đang chạy không bị đụng tới. Chạy tay: `docker compose run --rm migrate`.
+
+## Site đọc DB, cache theo tag
+
+Quyết định và lý do: [ADR-0012](adr/0012-site-renders-per-request-with-tagged-data-cache.md). Tóm tắt:
+
+- **Render theo request.** `app/layout.tsx` đặt `dynamic = "force-dynamic"`: `next build` (CI, Docker builder) không có DB, nên không trang nào được prerender lúc build. Build vì vậy không cần DB.
+- **Dữ liệu cache theo tag.** `getCatalog()` trong `lib/content.ts` bọc `readCatalog` bằng `unstable_cache` với tag `CONTENT_TAGS.courses` (`"content:courses"`). Các trang và `/api/chat` dùng bản cache (Data Cache của Next, ghi ở `.next/cache/fetch-cache` trong container), không query DB mỗi request. Mỗi bundle (trang / Route Handler) giữ một mục cache riêng, cùng tag.
+- **Làm mới theo tag.** Sau khi ghi DB (Xuất bản ở Trang quản trị, sau này), code server gọi `revalidateTag(CONTENT_TAGS.courses, "max")` — hoặc `updateTag(CONTENT_TAGS.courses)` trong Server Action để người sửa thấy ngay. Request kế tiếp đọc lại DB; phần nội dung khác giữ cache. Chưa có Trang quản trị: dữ liệu cũ quá `CONTENT_REVALIDATE_SECONDS` (300 giây) thì tự đọc lại ở nền, nên sửa DB bằng tay trên staging hiện ra sau tối đa ~5 phút (hoặc restart app).
+- **Ngừng tuyển** (`courses.status = 'ngung_tuyen'`): `readCatalog` bỏ khoá khỏi `courses`, nên khoá rời thanh danh mục, `/khoa-hoc`, slider liên quan, Ô tìm kiếm, tri thức Trợ lý (sitemap chưa bao giờ liệt kê khoá — chưa có route riêng, ADR-0011). Tên khoá vẫn có trong `courseTitles` cho Nhật ký lớp học / Cảm nhận học viên. Test: `lib/db/catalog.db.test.ts`.
+- **DB không truy cập được:** cache còn → site vẫn phục vụ bản đang có (đọc lại ở nền lỗi thì giữ bản cũ). Cache trống (container vừa khởi động) → trang trả 500 và lỗi lên Sentry; `/api/chat` trả 500, khung chat hiện câu fallback. `/api/health` chưa kiểm tra DB, nhưng smoke của `infra/deploy.sh` mở `/` và `/khoa-hoc` nên deploy lên DB hỏng sẽ tự quay về.
+- **Máy dev / E2E** cần DB đã migrate + seed (`pnpm db:migrate && pnpm db:seed`). `playwright.config.ts` xoá `.next/cache/fetch-cache` trước mỗi lượt để không đọc dữ liệu cache của lần trước. CI seed DB `vtn_ci` của service postgres trước E2E; `docker.yml` seed bằng `node db/seed.mjs` trong image rồi kiểm tra `/khoa-hoc` có khoá.
 
 ## Sơ đồ bảng
 
@@ -76,6 +89,8 @@ rate_limits (hệ thống, không phải nội dung — seed không đụng)
 - Mục chỉ có trong DB (không có trong file) được giữ nguyên.
 
 Seed **ghi đè** nội dung bằng dữ liệu file: chỉ dùng cho DB dev/test hoặc staging mới dựng. Script từ chối chạy khi `APP_ENV=production` (D6: production là nguồn nội dung thật).
+
+Trong Docker, seed được gói thành `db/seed.mjs` (cùng cách với `db/migrate.mjs`): `docker compose run --rm migrate node db/seed.mjs`. Service `migrate` nhận `APP_ENV` từ `.env` nên chặn production vẫn có hiệu lực.
 
 ## Đổi schema
 
