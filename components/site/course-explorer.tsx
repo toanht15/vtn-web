@@ -146,7 +146,7 @@ export function CourseExplorer({ categories, courses }: CourseExplorerProps) {
           </div>
           <div className="course-explorer-media">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={course.image} alt={course.title} />
+            <img src={course.image} alt={course.title} width={330} height={495} loading="lazy" />
           </div>
         </article>
       ) : (

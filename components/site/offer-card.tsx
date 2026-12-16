@@ -39,6 +39,9 @@ export function OfferCard({ title, imageUrl, tooltipTitle, iconSrc = "/home/arro
           <img
             src={imageUrl}
             alt={title}
+            width={600}
+            height={400}
+            loading="lazy"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-vtn-primary/22 via-transparent to-transparent opacity-80" />

@@ -23,6 +23,15 @@ type HeadbannerProps = {
   className?: string
 }
 
+/**
+ * `width`/`height` của ảnh lấy từ tỉ lệ khung ("1920 / 720" → 1920×720): trình
+ * duyệt biết tỉ lệ ngay từ HTML nên không giật layout khi ảnh về (#158).
+ */
+function ratioSize(ratio: string): { width?: number; height?: number } {
+  const [width, height] = ratio.split("/").map((part) => Number(part.trim()))
+  return width > 0 && height > 0 ? { width, height } : {}
+}
+
 const AUTOPLAY_MS = 5000
 const SWIPE_THRESHOLD = 40
 
@@ -80,10 +89,13 @@ export function Headbanner({ slides, title, ratio = "1920 / 720", mobileRatio = 
             aria-roledescription={hasCarousel ? "slide" : undefined}
           >
             <picture>
-              {slide.mobileImage ? <source media="(max-width: 767px)" srcSet={slide.mobileImage} /> : null}
+              {slide.mobileImage ? (
+                <source media="(max-width: 767px)" srcSet={slide.mobileImage} {...ratioSize(mobileRatio)} />
+              ) : null}
               <img
                 src={slide.image}
                 alt={slide.alt}
+                {...ratioSize(ratio)}
                 loading={slideIndex === 0 ? "eager" : "lazy"}
                 fetchPriority={slideIndex === 0 ? "high" : undefined}
               />

@@ -136,7 +136,7 @@ export function CoursesPage({ headbannerSlides, categories, courses }: CoursesPa
           {selectedCourse ? (
             <div className="aspect-[3/1] w-full overflow-hidden max-[600px]:aspect-[2/1]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={selectedCourse.image} alt={selectedCourse.title} className="h-full w-full object-cover" />
+              <img src={selectedCourse.image} alt={selectedCourse.title} width={1200} height={400} loading="lazy" className="h-full w-full object-cover" />
             </div>
           ) : null}
           <div className="course-detail-grid">

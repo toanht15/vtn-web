@@ -39,7 +39,7 @@ export function SharedHero({
     >
       <div className="shared-hero-bg">
         <Image
-          src="/images/hero-education.png"
+          src="/images/hero-education.webp"
           alt=""
           fill
           priority

@@ -32,11 +32,11 @@ const FIELDS: { label: string; href: string }[] = [
 ]
 
 const STORY = [
-  { src: "/about/minhhoa1-about03-story.jpg", alt: "Học viên đặt viên gạch đầu tiên — bắt đầu hành trình học tập" },
-  { src: "/about/minhhoa2-about03-story.jpg", alt: "Hai học viên cùng ghép nối — kết nối và hợp tác" },
-  { src: "/about/minhhoa3-about03-story.jpg", alt: "Nhóm học viên cùng trao đổi, học tập" },
-  { src: "/about/minhhoa4-about03-story.jpg", alt: "Cộng đồng cùng nhau phát triển kỹ năng" },
-  { src: "/about/minhhoa5-about03-story.jpg", alt: "Cộng đồng học tập cùng tiến lên đỉnh mục tiêu" },
+  { src: "/about/minhhoa1-about03-story.webp", alt: "Học viên đặt viên gạch đầu tiên — bắt đầu hành trình học tập" },
+  { src: "/about/minhhoa2-about03-story.webp", alt: "Hai học viên cùng ghép nối — kết nối và hợp tác" },
+  { src: "/about/minhhoa3-about03-story.webp", alt: "Nhóm học viên cùng trao đổi, học tập" },
+  { src: "/about/minhhoa4-about03-story.webp", alt: "Cộng đồng cùng nhau phát triển kỹ năng" },
+  { src: "/about/minhhoa5-about03-story.webp", alt: "Cộng đồng học tập cùng tiến lên đỉnh mục tiêu" },
 ]
 
 const STORY_AUTOPLAY_MS = 5000
@@ -175,7 +175,7 @@ export function AboutPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="about-hero-art"
-            src="/about/minhhoa-about01-intro.png"
+            src="/about/minhhoa-about01-intro.webp"
             alt="Minh hoạ: người ngồi tên lửa bay lên cầu thang — tượng trưng cho phát triển sự nghiệp"
             width={1185}
             height={788}
@@ -228,8 +228,10 @@ export function AboutPage() {
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/about/minhhoa-about05-quote.jpg"
+          src="/about/minhhoa-about05-quote.webp"
           alt="Hai người ghép hai mảnh ghép lại với nhau — người học và người dạy không còn rào cản"
+          width={1024}
+          height={1536}
           loading="lazy"
           decoding="async"
         />
