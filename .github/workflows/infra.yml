@@ -1,0 +1,56 @@
+# Kiểm script dựng VPS (issue #133): shellcheck, rồi chạy infra/bootstrap.sh hai lần trên một
+# "máy Ubuntu 24.04 trống" (container systemd, xem infra/test/run.sh) và kiểm SSH, firewall,
+# backup/khôi phục. Workflow riêng, không đụng ci.yml.
+name: Infra
+
+on:
+  pull_request:
+    paths:
+      - infra/**
+      - compose.yaml
+      - Caddyfile
+      - .env.example
+      - .github/workflows/infra.yml
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - compose.yaml
+      - Caddyfile
+      - .env.example
+      - .github/workflows/infra.yml
+  workflow_dispatch:
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      # Runner có sẵn shellcheck.
+      - run: shellcheck --version && shellcheck infra/*.sh infra/test/*.sh
+
+  bootstrap:
+    name: Bootstrap chạy 2 lần (Ubuntu 24.04, amd64)
+    needs: shellcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: infra/test/run.sh
+        run: LOG_DIR="$RUNNER_TEMP" infra/test/run.sh
+      - name: Log bootstrap
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-logs
+          path: ${{ runner.temp }}/run*.log
+          if-no-files-found: ignore
