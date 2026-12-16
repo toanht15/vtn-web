@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test"
 // Smoke E2E (issue #121): lưới an toàn cho các luồng chính trước đợt tách seam dữ liệu (D17).
 // Chạy trên BẢN PRODUCTION BUILD (`next start`) — luôn `pnpm build` trước `pnpm test:e2e`.
 // Mạng: e2e/fixtures.ts chặn mọi host ngoài site và chặn sẵn /api/chat, /api/lead;
-// không test nào gọi Gemini hay Apps Script thật.
+// không test nào gọi Gemini, Apps Script hay Cloudflare thật (script Turnstile giả: e2e/turnstile.ts).
 
 // Site đọc Khoá học từ Postgres (#128): server của test cần một DB đã migrate + seed — `DATABASE_URL`
 // trong môi trường, hoặc POSTGRES_* trong .env (xem docs/db.md). CI chạy service postgres rồi seed trước.
@@ -67,6 +67,10 @@ export default defineConfig({
       // Ghi đè .env.local (nếu có): server của test không bao giờ có khoá thật.
       GEMINI_API_KEY: "",
       LEAD_SHEET_WEBHOOK_URL: "",
+      // Turnstile (#131) luôn BẬT với khoá test chính thức của Cloudflare (sitekey/secret "luôn qua", công khai),
+      // bất kể .env máy dev — form và Trợ lý luôn chạy đúng nhánh có token như production.
+      TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+      TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

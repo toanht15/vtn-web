@@ -6,9 +6,11 @@ import { ConsultModalProvider } from "@/components/site/consult-modal"
 import { ChatModalProvider } from "@/components/site/chat-modal"
 import { SearchIndexProvider } from "@/components/site/search-index"
 import { SiteSettingsProvider } from "@/components/site/site-settings"
+import { TurnstileProvider } from "@/components/site/turnstile"
 import { getSiteSettings } from "@/lib/content"
 import { getSearchIndex } from "@/lib/search-index"
 import { siteUrl } from "@/lib/site-config"
+import { turnstileSiteKey } from "@/lib/turnstile-server"
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo"
 
 // Font theo Dev Handoff v1.0: Roboto — Black (900) cho heading, Bold (700) cho tiêu đề dài, Regular (400) cho body.
@@ -62,12 +64,15 @@ export default async function RootLayout({
     <html lang="vi">
       <body className={`${roboto.className} ${roboto.variable}`}>
         {/* Component client không import dữ liệu nội dung: server đọc rồi truyền xuống (#124, #125).
-            Cấu hình chung (header, footer) và chỉ mục rút gọn của Ô tìm kiếm/Trợ lý đi qua context. */}
+            Cấu hình chung (header, footer) và chỉ mục rút gọn của Ô tìm kiếm/Trợ lý đi qua context.
+            Sitekey Turnstile (#131) đọc từ env lúc chạy — null = tắt. */}
         <SiteSettingsProvider settings={await getSiteSettings()}>
           <SearchIndexProvider index={await getSearchIndex()}>
-            <ConsultModalProvider>
-              <ChatModalProvider>{children}</ChatModalProvider>
-            </ConsultModalProvider>
+            <TurnstileProvider siteKey={turnstileSiteKey()}>
+              <ConsultModalProvider>
+                <ChatModalProvider>{children}</ChatModalProvider>
+              </ConsultModalProvider>
+            </TurnstileProvider>
           </SearchIndexProvider>
         </SiteSettingsProvider>
       </body>

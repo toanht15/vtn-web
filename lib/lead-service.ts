@@ -1,4 +1,5 @@
 import { isHoneypotFilled, validateLead, type Lead, type LeadField } from "@/lib/lead"
+import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 
 // Ghi Lead vào Google Sheet qua Apps Script (ADR-0007).
 // Tách khỏi Route Handler để test được: `post` được tiêm vào, không gọi mạng trong test.
@@ -9,7 +10,7 @@ export type LeadPayload = Lead & { receivedAt: string; secret: string }
 export type LeadResult =
   | { ok: true }
   | { ok: false; error: "invalid"; errors: Partial<Record<LeadField, string>> }
-  | { ok: false; error: "rate-limited" | "not-configured" | "upstream" }
+  | { ok: false; error: "challenge-failed" | "rate-limited" | "not-configured" | "upstream" }
 
 export type LeadDeps = {
   /** URL web app Apps Script (env server-only). */
@@ -23,6 +24,11 @@ export type LeadDeps = {
    * Production: `requestRateLimit("lead", request)` (lib/rate-limit-server.ts).
    */
   rateLimit?: () => Promise<boolean>
+  /**
+   * Kiểm token Cloudflare Turnstile (#131, trường TURNSTILE_FIELD của body): `false` = token thiếu/sai.
+   * Không truyền = Turnstile tắt (chưa cấu hình khoá). Production: `requestTurnstile(request)` (lib/turnstile-server.ts).
+   */
+  verifyHuman?: (token: unknown) => Promise<boolean>
   now?: () => Date
 }
 
@@ -48,6 +54,8 @@ export async function submitLead(body: unknown, deps: LeadDeps): Promise<LeadRes
   }
   const validation = validateLead(input)
   if (!validation.ok) return { ok: false, error: "invalid", errors: validation.errors }
+  // Bước kiểm Turnstile (#131): sau validate (form báo lỗi ô trước), trước rate-limit (bot không trừ lượt của IP).
+  if (deps.verifyHuman && !(await deps.verifyHuman(input[TURNSTILE_FIELD]))) return { ok: false, error: "challenge-failed" }
   // Chỉ Lead hợp lệ (sắp được ghi) mới tính lượt: khách gõ sai rồi sửa không bị trừ lượt.
   if (deps.rateLimit && !(await deps.rateLimit())) return { ok: false, error: "rate-limited" }
   if (!deps.endpoint || !deps.secret) {
