@@ -3,15 +3,15 @@
 import { updateTag } from "next/cache"
 import { z } from "zod"
 
-import type { DeleteResult, EntityData, PublishResult, SaveDraftResult } from "@/lib/admin-kit/publishing/types"
-import { publish, remove, saveDraft } from "@/lib/admin-kit/publishing/workflow"
+import type { DeleteResult, EntityData, PublishResult, RestoreResult, SaveDraftResult } from "@/lib/admin-kit/publishing/types"
+import { publish, remove, restore, saveDraft } from "@/lib/admin-kit/publishing/workflow"
 import { getContentDb } from "@/lib/db/server"
 
 import { requireAdminUser } from "./auth"
 import { ENTITIES, type EntityType, isEntityType } from "./entities"
 import { createPublishingStore } from "./publishing-store"
 
-// Server Action Lưu nháp / Xuất bản / Xoá cho mọi loại mục trong lib/admin/entities (#161). Mỗi action tự
+// Server Action Lưu nháp / Xuất bản / Khôi phục / Xoá cho mọi loại mục trong lib/admin/entities (#161). Mỗi action tự
 // kiểm tra phiên (layout không chặn được action — docs/admin.md). Sau khi Xuất bản / Xoá commit: updateTag
 // đúng cache tag của site, để request kế tiếp đọc lại DB ngay (không chờ CONTENT_REVALIDATE_SECONDS).
 
@@ -45,6 +45,12 @@ export async function publishAction(target: Target, data: EntityData): Promise<P
   const result = await publish(store, definition, { ...input, data })
   if (result.ok && result.changedFields.length) tags.forEach((tag) => updateTag(tag))
   return result
+}
+
+/** Khôi phục một revision thành nháp (#163). Site không đổi — không cần updateTag. */
+export async function restoreAction(target: Target, revisionId: string): Promise<RestoreResult> {
+  const { store, definition, input } = await prepare(target)
+  return restore(store, definition, { ...input, revisionId: z.uuid().parse(revisionId) })
 }
 
 export async function deleteAction(target: Target): Promise<DeleteResult> {

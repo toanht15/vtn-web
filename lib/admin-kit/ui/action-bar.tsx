@@ -43,10 +43,10 @@ export function ActionBar({
   formatTime: (date: Date) => string
   canSave: boolean
   canPublish: boolean
-  pending: "save" | "publish" | null
+  pending: "save" | "publish" | "restore" | null
   onSave: () => void
   onPublish: () => void
-  /** Xem trước: `href` mở tab mới; chưa có thì nút mờ kèm lời giải thích. */
+  /** Xem trước: `onClick` (mở tab mới); loại mục không có trang nào trên site thì nút mờ kèm lời giải thích. */
   preview?: { onClick: () => void } | { disabledReason: string }
 }) {
   return (

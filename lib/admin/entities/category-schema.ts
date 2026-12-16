@@ -1,13 +1,15 @@
 import { z } from "zod"
 
+import { CATEGORY_ENTITY, type CategoryValues } from "@/lib/db/catalog-entities"
+
 import { draftText, multilineText, requiredText, slugText } from "./fields"
 
 // Danh mục (Category, bảng `categories`) — phần dùng được ở client: schema zod của form và của Xuất bản,
 // nhãn trường. Đọc/ghi DB: ./category.ts.
 
-export const CATEGORY_TYPE = "category"
+export const CATEGORY_TYPE = CATEGORY_ENTITY
 
-export type CategoryData = { slug: string; label: string; shortLabel: string; listed: boolean }
+export type CategoryData = CategoryValues
 
 export const EMPTY_CATEGORY: CategoryData = { slug: "", label: "", shortLabel: "", listed: true }
 

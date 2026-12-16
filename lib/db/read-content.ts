@@ -26,7 +26,9 @@ import type {
   University,
 } from "@/lib/types"
 
+import { categoryOverlay, universityOverlay } from "./catalog-entities"
 import type { Db } from "./client"
+import { overlayRows, type PreviewDraft } from "./draft-overlay"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
 import * as s from "./schema"
 
@@ -110,11 +112,14 @@ export type CourseCatalog = {
   courseTitles: CourseTitles
 }
 
-/** Khoá học, Đợt, Danh mục, Trường cho site — theo `position`, cùng hình dạng như `lib/data`. */
-export async function readCatalog(db: Db): Promise<CourseCatalog> {
+/**
+ * Khoá học, Đợt, Danh mục, Trường cho site — theo `position`, cùng hình dạng như `lib/data`. `drafts` (chỉ
+ * khi Xem trước, #163): nháp chồng lên bản đang chạy trước khi đổi hình dạng — lib/db/draft-overlay.ts.
+ */
+export async function readCatalog(db: Db, drafts: readonly PreviewDraft[] = []): Promise<CourseCatalog> {
   const [categoryRows, universityRows, courseRows, cohortRows] = await Promise.all([
-    db.select().from(s.categories).orderBy(asc(s.categories.position)),
-    db.select().from(s.universities).orderBy(asc(s.universities.position)),
+    db.select().from(s.categories).orderBy(asc(s.categories.position)).then((rows) => overlayRows(rows, drafts, categoryOverlay)),
+    db.select().from(s.universities).orderBy(asc(s.universities.position)).then((rows) => overlayRows(rows, drafts, universityOverlay)),
     db.select().from(s.courses).orderBy(asc(s.courses.position)),
     db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)),
   ])
