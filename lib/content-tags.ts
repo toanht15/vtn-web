@@ -1,4 +1,4 @@
-// Cache tag của nội dung site (#128, production-plan §8 mục 1).
+// Cache tag của nội dung site (#128, #129, production-plan §8 mục 1).
 //
 // lib/content.ts gắn tag vào dữ liệu đọc từ DB (unstable_cache). Khi nội dung trong DB đổi — sau này là
 // lúc Xuất bản trong Trang quản trị — code server gọi `revalidateTag(tag, "max")` (hoặc `updateTag(tag)`
@@ -10,6 +10,16 @@
 export const CONTENT_TAGS = {
   /** Khoá học + Đợt + Danh mục + Trường: luôn đọc và Xuất bản cùng nhau. */
   courses: "content:courses",
+  /** Danh mục bài viết + Bài viết + hashtag (#129). */
+  blog: "content:blog",
+  /** Nhật ký lớp học + ảnh, Cảm nhận học viên, số liệu hồ sơ lớp (#129). */
+  journal: "content:journal",
+  /** Headbanner mọi trang + Banner nghề nghiệp (#129). */
+  banners: "content:banners",
+  /** Thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác (#129). */
+  settings: "content:settings",
+  /** Chính sách bảo mật, Điều khoản sử dụng (#129). */
+  legal: "content:legal",
 } as const
 
 export type ContentTag = (typeof CONTENT_TAGS)[keyof typeof CONTENT_TAGS]

@@ -4,16 +4,11 @@ import { notFound } from "next/navigation"
 import { JournalDetail } from "@/components/site/journal-detail"
 import { courseTitle, journalEventSchema } from "@/lib/class-journal"
 import { pageMetadata } from "@/lib/seo"
-import { getJournalDetailContent, getJournalEntry, getJournalSlugs } from "@/lib/content"
-import { siteUrl } from "@/lib/site-data"
+import { getJournalDetailContent, getJournalEntry } from "@/lib/content"
+import { siteUrl } from "@/lib/site-config"
 
-// Trang riêng của một Nhật ký lớp học (CLASS-02 · #107). Pre-render tĩnh mọi slug; slug lạ → 404.
-
-export const dynamicParams = false
-
-export async function generateStaticParams() {
-  return (await getJournalSlugs()).map((slug) => ({ slug }))
-}
+// Trang riêng của một Nhật ký lớp học (CLASS-02 · #107). Render theo request từ DB (#129, ADR-0012);
+// slug không có trong DB → notFound() → HTTP 404. Không có generateStaticParams: build không có DB.
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params

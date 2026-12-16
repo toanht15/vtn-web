@@ -1,7 +1,11 @@
 import type { MetadataRoute } from "next"
 
 import { getSitemapContent } from "@/lib/content"
-import { siteUrl } from "@/lib/site-data"
+import { siteUrl } from "@/lib/site-config"
+
+// Đọc bài viết, nhật ký, văn bản pháp lý từ DB (#129) theo request: app/layout.tsx không bao route này,
+// và build không có DB (ADR-0012). Dữ liệu vẫn được cache theo tag trong lib/content.ts.
+export const dynamic = "force-dynamic"
 
 // Mọi trang có route riêng. Khoá học chưa có route detail (chỉ /khoa-hoc?course=<slug>, ADR-0006) nên không liệt kê riêng.
 // Khi có /khoa-hoc/[slug] (ADR-0011): lấy danh sách từ getCatalog() — chỉ khoá đang tuyển, khoá Ngừng tuyển không vào sitemap (D18).

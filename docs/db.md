@@ -1,6 +1,6 @@
 # Database — Postgres 17 + Drizzle
 
-Schema nội dung của site (issue #127, plan §6). **Site đọc Khoá học, Đợt, Danh mục, Trường từ DB (#128)**; bài viết, nhật ký lớp học, banner, cài đặt site còn đọc `lib/data` tới #129. Bảng cho bản nháp, lịch sử, media, Lead, người dùng làm ở các issue sau.
+Schema nội dung của site (issue #127, plan §6). **Site đọc toàn bộ nội dung từ DB**: Khoá học, Đợt, Danh mục, Trường (#128); Bài viết, Nhật ký lớp học, Cảm nhận học viên, banner, cài đặt site, văn bản pháp lý (#129). `lib/data` chỉ còn là nguồn seed cho dev/test/staging mới dựng. Menu chính (`navItems`) và `siteUrl` là cấu hình code, nằm ở `lib/site-config.ts`, không có trong DB. Bảng cho bản nháp, lịch sử, media, Lead, người dùng làm ở các issue sau.
 
 ## Code
 
@@ -14,7 +14,7 @@ Schema nội dung của site (issue #127, plan §6). **Site đọc Khoá học, 
 | `lib/db/read-content.ts` | `readContent(db)` — đọc DB ra lại đúng hình dạng `ContentSnapshot` (kiểu trong `lib/types.ts`); `readCatalog(db)` — Khoá học (chỉ đang tuyển) + Đợt + Danh mục + Trường + tên mọi khoá, cho site |
 | `lib/db/client.ts` | `createDb(url)`, `databaseUrlFromEnv()` |
 | `lib/db/server.ts` | `getServerDb()` — một pool dùng chung cho Route Handler; `null` khi không có `DATABASE_URL`. `getContentDb()` — cùng pool cho nội dung site, ghép URL từ `POSTGRES_*` nếu thiếu `DATABASE_URL`, không bao giờ `null` |
-| `lib/content.ts` | Lớp đọc nội dung của site (`server-only`): `getCatalog()` = `readCatalog` bọc `unstable_cache` có tag |
+| `lib/content.ts` | Lớp đọc nội dung của site (`server-only`): mỗi hàm `read…` bọc `unstable_cache` với tag riêng — `getCatalog()`, `getBlog()`, `getClassJournal()`, và (nội bộ) banner, cài đặt, pháp lý |
 | `lib/content-tags.ts` | `CONTENT_TAGS`, `CONTENT_REVALIDATE_SECONDS` — xem [Cache theo tag](#site-đọc-db-cache-theo-tag) |
 | `lib/db/rate-limit.ts` | `hitRateLimit(db, hit)` — bộ đếm rate-limit trên bảng `rate_limits` (#130) |
 | `lib/db/*.db.test.ts` | Test trên Postgres thật (`pnpm test:db`) |
@@ -43,8 +43,20 @@ CI (`.github/workflows/ci.yml`) có service `postgres:17-alpine`, chạy `pnpm d
 Quyết định và lý do: [ADR-0012](adr/0012-site-renders-per-request-with-tagged-data-cache.md). Tóm tắt:
 
 - **Render theo request.** `app/layout.tsx` đặt `dynamic = "force-dynamic"`: `next build` (CI, Docker builder) không có DB, nên không trang nào được prerender lúc build. Build vì vậy không cần DB.
-- **Dữ liệu cache theo tag.** `getCatalog()` trong `lib/content.ts` bọc `readCatalog` bằng `unstable_cache` với tag `CONTENT_TAGS.courses` (`"content:courses"`). Các trang và `/api/chat` dùng bản cache (Data Cache của Next, ghi ở `.next/cache/fetch-cache` trong container), không query DB mỗi request. Mỗi bundle (trang / Route Handler) giữ một mục cache riêng, cùng tag.
+- **Dữ liệu cache theo tag.** Mỗi phần nội dung một hàm đọc trong `lib/db/read-content.ts`, được `lib/content.ts` bọc bằng `unstable_cache` với một tag trong `CONTENT_TAGS`:
+
+  | Tag | Hàm đọc | Gồm |
+  |---|---|---|
+  | `content:courses` | `readCatalog` | Khoá học (chỉ đang tuyển) + Đợt, Danh mục, Trường; `courseTitles` của mọi khoá |
+  | `content:blog` | `readBlog` | Danh mục bài viết, Bài viết, hashtag |
+  | `content:journal` | `readClassJournal` | Nhật ký lớp học + ảnh, Cảm nhận học viên, số liệu hồ sơ lớp |
+  | `content:banners` | `readBanners` | Headbanner mọi trang, Banner nghề nghiệp |
+  | `content:settings` | `readSiteSettings` | Thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác |
+  | `content:legal` | `readLegalDocuments` | Chính sách bảo mật, Điều khoản sử dụng |
+
+  `readContent` (test seed) ghép đúng các hàm này, nên `pnpm test:db` kiểm chính đường đọc của site. Các trang, sitemap và `/api/chat` dùng bản cache (Data Cache của Next, ghi ở `.next/cache/fetch-cache` trong container), không query DB mỗi request. Mỗi bundle (trang / Route Handler) giữ một mục cache riêng, cùng tag.
 - **Làm mới theo tag.** Sau khi ghi DB (Xuất bản ở Trang quản trị, sau này), code server gọi `revalidateTag(CONTENT_TAGS.courses, "max")` — hoặc `updateTag(CONTENT_TAGS.courses)` trong Server Action để người sửa thấy ngay. Request kế tiếp đọc lại DB; phần nội dung khác giữ cache. Chưa có Trang quản trị: dữ liệu cũ quá `CONTENT_REVALIDATE_SECONDS` (300 giây) thì tự đọc lại ở nền, nên sửa DB bằng tay trên staging hiện ra sau tối đa ~5 phút (hoặc restart app).
+- **Route có slug** (`/blog/[slug]`, `/lop-hoc-thuc-te/[slug]`) không có `generateStaticParams` / `dynamicParams = false`: chúng chạy lúc build (không có DB) và sẽ chốt danh sách slug tới lần deploy sau. Slug không có trong DB → `notFound()` → HTTP 404 (E2E `pages.spec.ts` kiểm). `app/sitemap.ts` đặt `dynamic = "force-dynamic"` vì route này không nằm dưới layout.
 - **Ngừng tuyển** (`courses.status = 'ngung_tuyen'`): `readCatalog` bỏ khoá khỏi `courses`, nên khoá rời thanh danh mục, `/khoa-hoc`, slider liên quan, Ô tìm kiếm, tri thức Trợ lý (sitemap chưa bao giờ liệt kê khoá — chưa có route riêng, ADR-0011). Tên khoá vẫn có trong `courseTitles` cho Nhật ký lớp học / Cảm nhận học viên. Test: `lib/db/catalog.db.test.ts`.
 - **DB không truy cập được:** cache còn → site vẫn phục vụ bản đang có (đọc lại ở nền lỗi thì giữ bản cũ). Cache trống (container vừa khởi động) → trang trả 500 và lỗi lên Sentry; `/api/chat` trả 500, khung chat hiện câu fallback. `/api/health` chạy `select 1`, DB không trả lời thì trả 503 (container unhealthy); smoke của `infra/deploy.sh` cũng mở `/` và `/khoa-hoc`, nên deploy lên DB hỏng sẽ tự quay về.
 - **Máy dev / E2E** cần DB đã migrate + seed (`pnpm db:migrate && pnpm db:seed`). `playwright.config.ts` xoá `.next/cache/fetch-cache` trước mỗi lượt để không đọc dữ liệu cache của lần trước. CI seed DB `vtn_ci` của service postgres trước E2E; `docker.yml` seed bằng `node db/seed.mjs` trong image rồi kiểm tra `/khoa-hoc` có khoá.

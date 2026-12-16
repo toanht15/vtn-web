@@ -1,17 +1,5 @@
 import type { CareerBanner } from "@/lib/career-banner"
-import type { CompanyInfo, FaqItem, HeadbannerSlide, NavItem, PartnerBadge, SocialLink } from "@/lib/types"
-
-export const navItems: NavItem[] = [
-  { label: "Trang chủ", href: "/" },
-  { label: "Khoá học", href: "/khoa-hoc" },
-  { label: "Blog", href: "/blog" },
-  { label: "Lớp học thực tế", href: "/lop-hoc-thuc-te" },
-  { label: "Liên hệ", href: "/lien-he" },
-  { label: "Giới thiệu", href: "/gioi-thieu" },
-]
-
-// Địa chỉ gốc của site thật — dùng cho metadataBase (canonical, og:url), sitemap, robots và JSON-LD.
-export const siteUrl = "https://www.viettinhnguyen.vn"
+import type { CompanyInfo, FaqItem, HeadbannerSlide, PartnerBadge, SocialLink } from "@/lib/types"
 
 export const companyInfo: CompanyInfo = {
   name: "Công ty Giáo dục Việt Tinh Nguyên",
