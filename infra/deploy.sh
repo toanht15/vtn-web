@@ -10,7 +10,7 @@
 #   1. (--config DIR) chép compose.yaml, Caddyfile, infra/*.sh mới từ DIR vào thư mục app
 #   2. kéo image (bỏ qua nếu đã có trên máy)
 #   3. (--backup, hoặc APP_ENV=production trong .env) backup DB
-#   4. chạy migration của image MỚI (`docker compose run --rm migrate`)
+#   4. chạy migration của image MỚI (`docker compose run --rm migrate`); --seed: nạp nội dung mẫu sau đó
 #   5. ghi APP_IMAGE mới vào .env, `docker compose up -d --wait`
 #   6. smoke test qua Caddy: /api/health, /, /khoa-hoc
 # Lỗi ở bước 1–4: dừng, app đang chạy không bị đụng tới (file cấu hình được trả lại).
@@ -24,6 +24,9 @@
 # Tuỳ chọn:
 #   --config DIR    thư mục chứa compose.yaml, Caddyfile, infra/ của bản mới (job deploy của CI chép lên)
 #   --backup        backup DB trước khi migrate (mặc định bật khi APP_ENV=production)
+#   --seed          sau migration, nạp nội dung mẫu từ lib/data (`node db/seed.mjs`). Chỉ cho staging
+#                   mới dựng, DB trống: site cần nội dung (cài đặt site, banner) mới trả 200. Script
+#                   seed từ chối khi APP_ENV=production
 #   --app-dir DIR   thư mục app (mặc định: thư mục cha của infra/ chứa script này, hoặc $VTN_APP_DIR)
 #   --ghcr-login USER  đọc token từ stdin, đăng nhập ghcr.io vào một DOCKER_CONFIG tạm, xoá khi xong
 #                   (job CI truyền GITHUB_TOKEN như vậy: không để lại token nào trên máy)
@@ -32,7 +35,7 @@
 
 set -Eeuo pipefail
 
-usage() { sed -n '3,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,35p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 die() { echo "[deploy] LỖI: $*" >&2; exit 1; }
 log() { echo "[deploy] $*"; }
@@ -41,6 +44,7 @@ MODE=deploy
 IMAGE=
 CONFIG_DIR=
 BACKUP=
+SEED=
 GHCR_USER=
 APP_DIR=${VTN_APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 while [ $# -gt 0 ]; do
@@ -49,6 +53,7 @@ while [ $# -gt 0 ]; do
 	--smoke) MODE=smoke; shift ;;
 	--config) CONFIG_DIR=$(cd "${2:?--config cần thư mục}" && pwd); shift 2 ;;
 	--backup) BACKUP=1; shift ;;
+	--seed) SEED=1; shift ;;
 	--app-dir) APP_DIR=${2:?--app-dir cần thư mục}; shift 2 ;;
 	--ghcr-login) GHCR_USER=${2:?--ghcr-login cần user GitHub}; shift 2 ;;
 	-h | --help) usage; exit 0 ;;
@@ -171,6 +176,14 @@ deploy() {
 		restore_config
 		record "$action" failed "$new"
 		die "migration lỗi: chưa đổi gì ở app đang chạy"
+	fi
+	if [ -n "$SEED" ]; then
+		log "nạp nội dung mẫu (--seed)…"
+		if ! APP_IMAGE=$new docker compose run --rm migrate node db/seed.mjs; then
+			restore_config
+			record "$action" failed "$new"
+			die "seed lỗi: chưa đổi gì ở app đang chạy"
+		fi
 	fi
 	trap - ERR
 
