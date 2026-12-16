@@ -1,6 +1,6 @@
 {
-  "id": "8318328b-68cf-4e12-bb51-6c1a63d7950d",
-  "prevId": "536abfa4-8bbb-4669-aa8f-92ab535c3383",
+  "id": "78fbef19-9a96-487c-ab12-33280a51a35f",
+  "prevId": "486a85de-5534-4663-861e-f79f286e9413",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -621,7 +621,23 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "class_journal_photos_entry_idx": {
+          "name": "class_journal_photos_entry_idx",
+          "columns": [
+            {
+              "expression": "entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
       "foreignKeys": {
         "class_journal_photos_entry_id_class_journal_entries_id_fk": {
           "name": "class_journal_photos_entry_id_class_journal_entries_id_fk",
@@ -638,16 +654,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "class_journal_photos_entry_position_unique": {
-          "name": "class_journal_photos_entry_position_unique",
-          "columns": [
-            "entry_id",
-            "position"
-          ],
-          "nullsNotDistinct": false
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -974,6 +981,10 @@
         "courses_slug_format": {
           "name": "courses_slug_format",
           "value": "\"courses\".\"slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
+        },
+        "courses_featured_not_ngung_tuyen": {
+          "name": "courses_featured_not_ngung_tuyen",
+          "value": "NOT (\"courses\".\"featured\" AND \"courses\".\"status\" = 'ngung_tuyen')"
         }
       },
       "isRLSEnabled": false

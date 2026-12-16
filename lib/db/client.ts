@@ -22,7 +22,8 @@ export function databaseUrlFromEnv(env: NodeJS.ProcessEnv = process.env): string
   const { POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB } = env
   if (POSTGRES_USER && POSTGRES_PASSWORD && POSTGRES_DB) {
     const port = env.POSTGRES_HOST_PORT || "5432"
-    return `postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:${port}/${POSTGRES_DB}`
+    const auth = `${encodeURIComponent(POSTGRES_USER)}:${encodeURIComponent(POSTGRES_PASSWORD)}`
+    return `postgres://${auth}@localhost:${port}/${encodeURIComponent(POSTGRES_DB)}`
   }
   throw new Error(
     "Thiếu DATABASE_URL (hoặc bộ POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB trong .env). Xem docs/db.md.",

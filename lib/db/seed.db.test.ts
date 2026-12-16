@@ -148,7 +148,7 @@ describe("seed", () => {
   })
 
   it("giữ trạng thái Ngừng tuyển đã đặt trong DB khi seed lại", async () => {
-    const slug = files.courses[0].slug
+    const slug = files.courses.find((c) => !c.featured)!.slug
     await db.update(s.courses).set({ status: "ngung_tuyen" }).where(eq(s.courses.slug, slug))
     await seedContent(db, files)
     const [row] = await db.select({ status: s.courses.status }).from(s.courses).where(eq(s.courses.slug, slug))
@@ -275,6 +275,12 @@ describe("ràng buộc nghiệp vụ trong DB", () => {
     expect(imageWithoutAlt.constraint_name).toBe("career_banners_mode_fields")
     const tooBig = await pgError(db.update(s.careerBanners).set({ labelScale: 200 }))
     expect(tooBig.constraint_name).toBe("career_banners_label_scale_range")
+  })
+
+  it("từ chối khoá đại diện ở trạng thái Ngừng tuyển", async () => {
+    const featured = files.courses.find((c) => c.featured)!
+    const error = await pgError(db.update(s.courses).set({ status: "ngung_tuyen" }).where(eq(s.courses.slug, featured.slug)))
+    expect(error.constraint_name).toBe("courses_featured_not_ngung_tuyen")
   })
 
   it("từ chối slug không phải kebab-case", async () => {

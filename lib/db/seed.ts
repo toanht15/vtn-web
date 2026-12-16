@@ -8,7 +8,7 @@
 //
 // Seed GHI ĐÈ nội dung bằng dữ liệu file → chỉ dùng cho DB dev/test/staging mới dựng, không cho production
 // đã có nội dung thật (scripts/seed.ts chặn khi APP_ENV=production).
-import { getTableColumns, inArray, sql, type SQL } from "drizzle-orm"
+import { and, getTableColumns, inArray, sql, type SQL } from "drizzle-orm"
 import type { PgTable } from "drizzle-orm/pg-core"
 
 import type { Db } from "./client"
@@ -89,7 +89,11 @@ async function seedCourses(
 ) {
   // Gỡ cờ đại diện trước: nếu file chuyển khoá đại diện sang khoá khác cùng danh mục, upsert theo thứ tự
   // sẽ đụng index "tối đa 1 khoá đại diện / danh mục" giữa chừng.
-  await tx.update(s.courses).set({ featured: false }).where(sql`${s.courses.featured}`)
+  // Chỉ gỡ ở khoá có trong file: khoá chỉ có trong DB giữ nguyên cờ của nó.
+  await tx
+    .update(s.courses)
+    .set({ featured: false })
+    .where(and(sql`${s.courses.featured}`, inArray(s.courses.slug, content.courses.map((c) => c.slug))))
 
   const courseRows = await tx
     .insert(s.courses)

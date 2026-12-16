@@ -54,7 +54,7 @@ site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 
 - Mỗi bảng có `id` uuid nội bộ; ID công khai vẫn là `slug` (ADR-0006), `UNIQUE` + `CHECK` kebab-case. Field `id` trong `lib/types` (Category, University, BlogCategory, SocialLink, HeadbannerSlide) nằm ở cột `slug`.
 - `position` giữ thứ tự như trong file (thứ tự hiện trên site). Ngày là `date` ↔ chuỗi `YYYY-MM-DD`.
-- **Ngừng tuyển:** `courses.status` (`dang_tuyen` / `ngung_tuyen`, mặc định `dang_tuyen`). Seed không ghi đè trạng thái đã đặt trong DB.
+- **Ngừng tuyển:** `courses.status` (`dang_tuyen` / `ngung_tuyen`, mặc định `dang_tuyen`). Khoá ngừng tuyển không được là khoá đại diện (`CHECK`). Seed không ghi đè trạng thái đã đặt trong DB.
 - **Khoá đại diện:** partial unique index `courses_one_featured_per_category` trên `category_id WHERE featured` → tối đa 1 khoá đại diện / danh mục.
 - **Không xoá được khoá còn bị trỏ tới:** `class_journal_entries.course_id`, `student_reviews.course_id` → `courses` `ON DELETE RESTRICT`. Danh mục / trường / chuyên mục blog còn khoá / bài cũng không xoá được. Khoá không còn gì trỏ tới thì xoá được, đợt xoá theo (`cohorts` `ON DELETE CASCADE`).
 - **Nhật ký / cảm nhận phải trỏ tới khoá + đợt có thật, và đợt phải thuộc đúng khoá đó:** khoá ngoại ghép `(course_id, cohort_id)` → `cohorts(course_id, id)`, `RESTRICT` — không xoá được đợt còn nhật ký.

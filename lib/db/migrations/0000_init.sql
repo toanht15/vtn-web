@@ -87,8 +87,7 @@ CREATE TABLE "class_journal_photos" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"entry_id" uuid NOT NULL,
 	"src" text NOT NULL,
-	"position" integer NOT NULL,
-	CONSTRAINT "class_journal_photos_entry_position_unique" UNIQUE("entry_id","position")
+	"position" integer NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "class_profile_stats" (
@@ -131,7 +130,8 @@ CREATE TABLE "courses" (
 	"syllabus" text NOT NULL,
 	"position" integer NOT NULL,
 	CONSTRAINT "courses_slug_unique" UNIQUE("slug"),
-	CONSTRAINT "courses_slug_format" CHECK ("courses"."slug" ~ '^[a-z0-9]+(-[a-z0-9]+)*$')
+	CONSTRAINT "courses_slug_format" CHECK ("courses"."slug" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+	CONSTRAINT "courses_featured_not_ngung_tuyen" CHECK (NOT ("courses"."featured" AND "courses"."status" = 'ngung_tuyen'))
 );
 --> statement-breakpoint
 CREATE TABLE "faqs" (
@@ -241,5 +241,6 @@ CREATE INDEX "blog_post_hashtags_hashtag_idx" ON "blog_post_hashtags" USING btre
 CREATE INDEX "blog_posts_category_idx" ON "blog_posts" USING btree ("category_id");--> statement-breakpoint
 CREATE INDEX "blog_posts_published_at_idx" ON "blog_posts" USING btree ("published_at");--> statement-breakpoint
 CREATE INDEX "class_journal_entries_course_idx" ON "class_journal_entries" USING btree ("course_id");--> statement-breakpoint
+CREATE INDEX "class_journal_photos_entry_idx" ON "class_journal_photos" USING btree ("entry_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "courses_one_featured_per_category" ON "courses" USING btree ("category_id") WHERE "courses"."featured";--> statement-breakpoint
 CREATE INDEX "courses_category_idx" ON "courses" USING btree ("category_id");

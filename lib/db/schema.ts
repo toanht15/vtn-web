@@ -100,6 +100,8 @@ export const courses = pgTable(
   (t) => [
     slugCheck("courses_slug_format", t.slug),
     uniqueIndex("courses_one_featured_per_category").on(t.categoryId).where(sql`${t.featured}`),
+    // Khoá Ngừng tuyển rời dãy danh mục (CONTEXT.md) nên không thể là khoá đại diện.
+    check("courses_featured_not_ngung_tuyen", sql`NOT (${t.featured} AND ${t.status} = 'ngung_tuyen')`),
     index("courses_category_idx").on(t.categoryId),
   ],
 )
@@ -245,7 +247,8 @@ export const classJournalPhotos = pgTable(
     src: text("src").notNull(),
     position: position(),
   },
-  (t) => [unique("class_journal_photos_entry_position_unique").on(t.entryId, t.position)],
+  // Không UNIQUE (entry_id, position): kéo thả đổi thứ tự cập nhật từng dòng sẽ trùng vị trí giữa chừng.
+  (t) => [index("class_journal_photos_entry_idx").on(t.entryId)],
 )
 
 /** Cảm nhận học viên — chỉ đăng khi học viên đã đồng ý (`consent`). Trỏ tới khoá + đợt như nhật ký. */
