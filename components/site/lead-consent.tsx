@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 
 import { PRIVACY_POLICY_PATH } from "@/lib/seo"
 
-// Dòng đồng ý xử lý dữ liệu cá nhân (NĐ 13/2023) dưới nút gửi của mọi form Lead.
+// Dòng đồng ý xử lý dữ liệu cá nhân (Luật Bảo vệ dữ liệu cá nhân) dưới nút gửi của mọi form Lead.
 // Các form Lead đều nằm trên nền tím → chữ trắng đặc (5.97:1). Không dùng chữ lime trên tím (AGENTS.md).
 // Link mở tab mới để khách không mất phần đã điền (popup đóng nếu điều hướng đi).
 // Đường dẫn là hằng số (lib/seo.ts, có test khớp slug) — component client không import dữ liệu pháp lý (#125).

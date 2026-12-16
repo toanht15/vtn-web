@@ -46,9 +46,9 @@ Giới hạn còn lại: họ tên nằm lẫn trong một chuỗi tự do (vd m
 
 ## Chính sách bảo mật
 
-Bật Sentry là thêm một **bên xử lý dữ liệu** (Functional Software, Inc., máy chủ ngoài Việt Nam). Trước khi đặt
-DSN ở production, mục "Nơi lưu và bên cùng xử lý" của Chính sách bảo mật (`lib/data/legal.ts`) phải được
-VTN/pháp chế cập nhật (giai đoạn 4 của plan). PR #132 chỉ để lại ghi chú, không sửa nội dung pháp lý.
+Sentry là một **bên xử lý dữ liệu** (Functional Software, Inc., máy chủ ngoài Việt Nam). Chính sách bảo mật
+(`lib/data/legal.ts`, #173) đã nêu; bản đó phải được VTN/pháp chế duyệt (O13) trước khi đặt DSN ở production.
+Đổi những gì gửi đi hoặc cách lọc thì sửa văn bản cùng lúc.
 
 ## Kiểm thử thủ công khi có DSN
 
