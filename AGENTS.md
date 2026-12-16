@@ -90,7 +90,7 @@ Tailwind CSS v4 with CSS-variable-based theming defined in `app/globals.css`. Br
 
 ### Typography
 
-Font family is **Roboto** (`next/font/google`, subsets `latin` + `vietnamese`) — Black (900) for section titles, card titles and button labels; **Bold (700) for long-form titles** — the course name in the Course Detail View and blog post titles (POST-03, BLOG-03 featured), per bản dựng v0.3; Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
+Font family is **Roboto**, self-hosted with `next/font/local` from `app/fonts/` (one variable woff2, subsets latin + latin-ext + vietnamese, OFL — source, licence and rebuild steps in `app/fonts/README.md`). **Don't switch back to `next/font/google`**: it downloads the font from `fonts.gstatic.com` during `next build`, so CI / Docker / VPS builds break whenever Google is unreachable (PR #145, 16/12/2026). It is declared at exactly weights 400 / 500 / 700 / 900, as before, so `font-semibold` (600) still renders as 700 and `font-extrabold` (800) as 900; CSS variable `--font-roboto`. Black (900) for section titles, card titles and button labels; **Bold (700) for long-form titles** — the course name in the Course Detail View and blog post titles (POST-03, BLOG-03 featured), per bản dựng v0.3; Regular (400) for body. Scale: H1 50px · H2 25px · Body 18px · Caption 13px · Button label 18px.
 
 ### Layout metrics
 
