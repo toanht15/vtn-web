@@ -1,7 +1,7 @@
 import type { LegalDocument } from "@/lib/types"
 
 // Văn bản pháp lý mở từ footer. Nội dung mô tả đúng những gì site đang làm với dữ liệu
-// (Lead → Google Sheet qua /api/lead — ADR-0007; Trợ lý AI → Google Gemini qua /api/chat, không lưu lịch sử).
+// (Lead → DB của site qua /api/lead, chép sang Google Sheet bằng worker nền — ADR-0010; Trợ lý AI → Google Gemini qua /api/chat, không lưu lịch sử).
 // Đổi cách lưu/xử lý dữ liệu thì phải sửa văn bản này cùng lúc. Bản này cần VTN/pháp chế duyệt trước khi chạy thật.
 // CẦN CẬP NHẬT (#132, giai đoạn 4 của docs/plan/production-plan.md): khi bật Sentry (có DSN), thêm Sentry
 // (Functional Software, Inc., máy chủ ngoài Việt Nam) vào mục "Nơi lưu và bên cùng xử lý" như một bên xử lý
@@ -39,7 +39,7 @@ Chúng tôi **không bán, không cho thuê** dữ liệu của bạn và không
 
 ## 3. Nơi lưu và bên cùng xử lý
 
-- Yêu cầu tư vấn được lưu trên **Google Sheets** (Google LLC) của Việt Tinh Nguyên; chỉ nhân sự tư vấn được phân quyền mới xem được.
+- Yêu cầu tư vấn được lưu trong cơ sở dữ liệu của website Việt Tinh Nguyên, kèm thời điểm bạn được xem dòng đồng ý và phiên bản chính sách này, rồi được chép sang **Google Sheets** (Google LLC) của Việt Tinh Nguyên; chỉ nhân sự tư vấn được phân quyền mới xem được.
 - Câu hỏi gửi cho Trợ lý AI được chuyển tới dịch vụ **Google Gemini** (Google LLC) để tạo câu trả lời. Vì vậy bạn không nên gõ số giấy tờ tuỳ thân, mật khẩu hay thông tin nhạy cảm vào ô chat.
 
 Máy chủ của Google có thể đặt ngoài lãnh thổ Việt Nam.
