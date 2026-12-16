@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 
-import { Card, CardContent } from "@/components/ui/card"
 import { requireAdminUser } from "@/lib/admin/auth"
 import { roleLabel } from "@/lib/admin/roles"
 
@@ -9,17 +8,15 @@ export const metadata: Metadata = { title: "Tổng quan" }
 export default async function AdminHomePage() {
   const user = await requireAdminUser()
   return (
-    <div className="max-w-3xl space-y-6">
-      <h1 className="text-3xl font-black text-vtn-primary">Tổng quan</h1>
-      <Card>
-        <CardContent className="space-y-2">
-          <p className="text-lg font-semibold">Xin chào, {user.name}</p>
-          <p className="text-muted-foreground">
-            Bạn đang đăng nhập với vai trò {roleLabel(user.role)}. Các màn quản lý nội dung (Khoá học, Bài viết, Lớp học
-            thực tế, Banner, Lead…) sẽ lần lượt xuất hiện ở menu bên trái.
-          </p>
-        </CardContent>
-      </Card>
+    <div className="mx-auto max-w-6xl space-y-6 pb-12">
+      <h1 className="text-2xl font-black text-vtn-ink">Tổng quan</h1>
+      <div className="space-y-2 rounded-xl border border-neutral-200 bg-white p-6 text-sm">
+        <p className="text-base font-medium">Xin chào, {user.name}</p>
+        <p className="text-neutral-600">
+          Bạn đang đăng nhập với vai trò {roleLabel(user.role)}. Các khu nhập liệu nằm ở menu bên trái; sửa xong bấm
+          Xuất bản thì khách mới thấy.
+        </p>
+      </div>
     </div>
   )
 }

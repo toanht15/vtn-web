@@ -1,8 +1,33 @@
-import { ADMIN_HOME } from "./paths"
+import { ADMIN_HOME, ADMIN_SECTIONS } from "./paths"
+import type { Role } from "./roles"
 
-// Menu bên trái của Trang quản trị. Mỗi màn mới (Khoá học, Bài viết, Lead… — plan §7.1) thêm một mục ở
-// đây khi có route. Nhãn tiếng Việt theo CONTEXT.md ("Đợt", không "Cohort").
+// Sidebar của Trang quản trị (docs/admin-ui.md §1). Thứ tự theo plan §7.1: Tổng quan, Khoá học, Danh mục,
+// Trường, Bài viết, Lớp học thực tế, Banner, Thư viện ảnh, Lead, Cài đặt site, Người dùng, Nhật ký hoạt động.
+// Mỗi khu được thêm vào đúng chỗ khi có màn (#160, #162–#164…). Khu người dùng không có quyền → ẩn hẳn.
+// Nhãn tiếng Việt theo CONTEXT.md.
 
-export type AdminNavItem = { href: string; label: string }
+export type AdminNavIcon = "overview" | "categories" | "universities"
 
-export const ADMIN_NAV: readonly AdminNavItem[] = [{ href: ADMIN_HOME, label: "Tổng quan" }]
+export type AdminNavItem = {
+  href: string
+  label: string
+  icon: AdminNavIcon
+  /** Vai trò thấy khu này; bỏ trống = mọi vai trò. */
+  roles?: readonly Role[]
+}
+
+export const ADMIN_NAV: readonly AdminNavItem[] = [
+  { href: ADMIN_HOME, label: "Tổng quan", icon: "overview" },
+  { href: ADMIN_SECTIONS.categories, label: "Danh mục", icon: "categories" },
+  { href: ADMIN_SECTIONS.universities, label: "Trường", icon: "universities" },
+]
+
+export function navFor(role: Role): AdminNavItem[] {
+  return ADMIN_NAV.filter((item) => !item.roles || item.roles.includes(role))
+}
+
+/** Mục đang mở: trùng đường dẫn, hoặc trang con của khu (Tổng quan chỉ khi đúng /admin). */
+export function isActiveNav(item: Pick<AdminNavItem, "href">, pathname: string): boolean {
+  if (item.href === ADMIN_HOME) return pathname === ADMIN_HOME
+  return pathname === item.href || pathname.startsWith(`${item.href}/`)
+}

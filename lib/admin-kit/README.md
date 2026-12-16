@@ -10,4 +10,13 @@ Ranh giới (ESLint `vtn/import-boundaries`, xem `eslint.config.mjs`):
   `lib/utils`. Không import `lib/admin`, nghiệp vụ VTN (`lib/course-catalog`…), `lib/db`, `app/`.
 - Site (mọi file ngoài khu admin) không import `lib/admin*`, `components/admin`, `app/(admin)`.
 
+Hiện có:
+
+- `auth/` — đăng nhập (#155).
+- `publishing/` — Nháp / Xuất bản (#161): luồng `saveDraft` / `publish` / `remove` trên `PublishingStore` +
+  `EntityDefinition` do nơi dùng truyền vào, hook form `useDraftForm`, câu chữ `messages.ts`.
+- `ui/` — `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs`.
+
+Cách dùng: `docs/admin.md` → Màn nhập liệu.
+
 Khi tách sang monorepo (có khách hàng thứ hai), thư mục này thành một package.

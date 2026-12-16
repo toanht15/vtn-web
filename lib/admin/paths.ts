@@ -18,3 +18,12 @@ export function signInUrl(next?: string): string {
   if (!next || next === ADMIN_HOME) return ADMIN_SIGN_IN_PATH
   return `${ADMIN_SIGN_IN_PATH}?next=${encodeURIComponent(next)}`
 }
+
+/** Các khu nhập liệu (plan §7.1). Trang sửa: `<khu>/<id uuid>`; mục mới: `<khu>/moi`. */
+export const ADMIN_SECTIONS = {
+  categories: "/admin/danh-muc",
+  universities: "/admin/truong",
+} as const
+
+export const editPath = (section: string, id: string) => `${section}/${id}`
+export const newPath = (section: string) => `${section}/moi`
