@@ -9,6 +9,7 @@ import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { courseTitle, journalCourseLabel } from "@/lib/class-journal"
+import { coursePath } from "@/lib/course-catalog"
 import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 
 type JournalDetailProps = {
@@ -67,7 +68,7 @@ function JournalDetailBody({ entry, related, courseTitles }: JournalDetailProps)
               NHẬN TƯ VẤN NGAY
             </button>
             {title ? (
-              <Link href={`/khoa-hoc?course=${entry.courseSlug}`} className="journal-btn journal-btn-ghost">
+              <Link href={coursePath(entry.courseSlug)} className="journal-btn journal-btn-ghost">
                 Xem khoá học
               </Link>
             ) : null}

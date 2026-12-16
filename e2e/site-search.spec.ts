@@ -1,26 +1,26 @@
 import { FALLBACK_TEXT } from "@/lib/chat-prompt"
-import { courseBySlug } from "@/lib/course-catalog"
+import { courseBySlug, coursePath } from "@/lib/course-catalog"
 import { courses } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
 import { askedQuestion, chatDialog, siteSearch } from "./helpers"
 
-// Ô tìm kiếm (CONTEXT.md → Ô tìm kiếm): chọn gợi ý khoá → đúng khoá; Enter với chữ không trùng tên khoá
+// Ô tìm kiếm (CONTEXT.md → Ô tìm kiếm): chọn gợi ý khoá → trang riêng của khoá (/khoa-hoc/<slug>); Enter với chữ không trùng tên khoá
 // → Trợ lý tư vấn AI mở và tự gửi đúng chuỗi đã gõ. /api/chat luôn được giả lập — không gọi Gemini.
 
 // Một khoá KHÔNG phải khoá đại diện, để chắc chắn trang đang hiện đúng khoá đã chọn chứ không phải khoá mặc định.
 const course = courseBySlug("nghiep-vu-su-pham-hcm", courses)!
 const QUESTION = "Lớp buổi tối có học online được không ạ?"
 
-test("chọn một khoá trong gợi ý → sang /khoa-hoc và hiện đúng khoá đó", async ({ page }) => {
+test("chọn một khoá trong gợi ý → sang trang riêng của khoá đó", async ({ page }) => {
   expect(course.featured, "khoá dùng để test không được là khoá đại diện").toBeFalsy()
   await page.goto("/")
 
   await siteSearch(page).fill("sư phạm")
   await page.getByRole("option", { name: course.title }).click()
 
-  await expect(page).toHaveURL(`/khoa-hoc?course=${course.slug}`)
-  await expect(page.getByRole("heading", { level: 2, name: course.title })).toBeVisible()
+  await expect(page).toHaveURL(coursePath(course.slug))
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(course.title)
 })
 
 test("gõ đúng tên một khoá rồi Enter → tới khoá đó, không hỏi trợ lý", async ({ page }) => {
@@ -29,8 +29,8 @@ test("gõ đúng tên một khoá rồi Enter → tới khoá đó, không hỏi
   await siteSearch(page).fill(course.title.toLowerCase())
   await siteSearch(page).press("Enter")
 
-  await expect(page).toHaveURL(`/khoa-hoc?course=${course.slug}`)
-  await expect(page.getByRole("heading", { level: 2, name: course.title })).toBeVisible()
+  await expect(page).toHaveURL(coursePath(course.slug))
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(course.title)
   await expect(chatDialog(page)).toHaveCount(0)
 })
 
