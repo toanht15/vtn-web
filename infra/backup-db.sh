@@ -33,6 +33,12 @@ env_get() {
 }
 
 [ -f .env ] || die "không thấy $APP_DIR/.env"
+if [ -z "$(docker compose ps --all -q db)" ]; then
+	# Máy vừa dựng, chưa deploy lần nào: chưa có gì để backup. Không coi là lỗi để timer
+	# không báo failed mỗi đêm trước lần deploy đầu.
+	log "chưa có container db (chưa deploy lần nào): bỏ qua"
+	exit 0
+fi
 [ -n "$(docker compose ps --status running -q db)" ] || die "service db không chạy (docker compose ps)"
 
 keep_days=$(env_get BACKUP_KEEP_LOCAL_DAYS)

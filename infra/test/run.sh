@@ -127,6 +127,7 @@ check "POSTGRES_PASSWORD ngẫu nhiên" vm grep -qE '^POSTGRES_PASSWORD=[0-9a-f]
 step "Firewall"
 check "ufw active" has 'Status: active' "$(vm ufw status)"
 check "DOCKER-USER chuyển qua ufw-user-forward" has 'ufw-user-forward' "$(vm iptables -S DOCKER-USER)"
+check "cổng SSH 22 mở trong ufw" has '22/tcp .*ALLOW' "$(vm ufw status)"
 check "luật route cho Cloudflare đã nạp" has '173.245.48.0/20' "$(vm iptables -S ufw-user-forward)"
 vm_deploy docker run -d --name fwweb -p 80:80 busybox httpd -f -p 80 -h /etc >/dev/null
 vm_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$NAME")
@@ -145,6 +146,7 @@ vm_deploy docker rm -f fwweb >/dev/null
 step "Backup / khôi phục Postgres"
 # shellcheck disable=SC2016 # biến được container db mở rộng, không phải shell này
 psql() { vm_deploy docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "$0"' "$1"; }
+check "máy chưa deploy: backup bỏ qua, không lỗi" vm systemctl start vtn-web-backup.service
 vm_deploy docker compose up -d --wait db >/dev/null 2>&1
 psql "create table t(v text); insert into t values ('v1');" >/dev/null
 vm_deploy infra/backup-db.sh

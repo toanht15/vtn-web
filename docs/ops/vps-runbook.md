@@ -40,7 +40,7 @@ Dùng khi có máy mới, hoặc máy cũ mất (Oracle thu hồi, VPS hỏng) v
    | `tunnel` | không ai | Dùng Cloudflare Tunnel (máy không có IP công khai, hoặc máy dev dự phòng) |
    | `open` | mọi nơi | Thử nghiệm trước khi có domain, truy cập thẳng bằng IP |
 
-   SSH (22) luôn mở, có giới hạn tần suất (`ufw limit`). Script cũng chặn được cổng do Docker publish
+   Cổng SSH (cổng sshd đang nghe, đọc từ `sshd -T`) luôn mở. Script cũng chặn được cổng do Docker publish
    (Docker tự ghi iptables nên bình thường vượt qua ufw).
 
 ### 1.2 Chạy script
@@ -125,17 +125,21 @@ NEW=ghcr.io/toanht15/vtn-web:<tag>
 # 1. Ghi lại image đang chạy để rollback
 echo "$(date -Is) $(grep '^APP_IMAGE=' .env)" >> deploy-history.log
 
-# 2. Kéo image mới trước, chưa đụng container đang chạy
-sed -i "s|^#\? \?APP_IMAGE=.*|APP_IMAGE=$NEW|" .env
-docker compose pull app
+# 2. Kéo image mới trước, chưa đụng container đang chạy lẫn .env (pull lỗi thì dừng ở đây)
+APP_IMAGE=$NEW docker compose pull app
 
-# 3. (Khi đã có migration DB, #127) chạy migration ở đây, trước khi khởi động app mới.
+# 3. Ghi image mới vào .env (thêm dòng nếu chưa có) rồi kiểm tra
+grep -q '^#\? \?APP_IMAGE=' .env || echo 'APP_IMAGE=' >> .env
+sed -i "s|^#\? \?APP_IMAGE=.*|APP_IMAGE=$NEW|" .env
+grep '^APP_IMAGE=' .env
+
+# 4. (Khi đã có migration DB, #127) chạy migration ở đây, trước khi khởi động app mới.
 #    Production: backup trước khi migrate: infra/backup-db.sh
 
-# 4. Khởi động lại, đợi healthcheck của app và Caddy
+# 5. Khởi động lại, đợi healthcheck của app và Caddy
 docker compose up -d --no-build --wait --wait-timeout 180
 
-# 5. Smoke test
+# 6. Smoke test
 curl -fsS http://localhost/api/health && curl -fsSo /dev/null -w '%{http_code} /\n' http://localhost/ \
   && curl -fsSo /dev/null -w '%{http_code} /khoa-hoc\n' http://localhost/khoa-hoc
 ```
@@ -195,8 +199,8 @@ docker images ghcr.io/toanht15/vtn-web    # image còn trên máy (không cần 
 
 OLD=ghcr.io/toanht15/vtn-web:<tag-cũ>
 echo "$(date -Is) $(grep '^APP_IMAGE=' .env) (rollback)" >> deploy-history.log
+APP_IMAGE=$OLD docker compose pull app    # bỏ qua nếu image còn trên máy
 sed -i "s|^#\? \?APP_IMAGE=.*|APP_IMAGE=$OLD|" .env
-docker compose pull app                   # bỏ qua nếu image còn trên máy
 docker compose up -d --no-build --wait --wait-timeout 180
 curl -fsS http://localhost/api/health
 ```
@@ -215,6 +219,7 @@ Rollback file compose/Caddy: chép bản ở commit cũ (`git show <commit>:comp
 
 - `vtn-web-backup.timer` gọi `infra/backup-db.sh` **02:30 mỗi ngày** (giờ máy, Asia/Ho_Chi_Minh; trễ ngẫu
   nhiên tới 15 phút; máy tắt lúc đó thì chạy bù khi bật).
+- Máy chưa deploy lần nào (chưa có container `db`) thì script bỏ qua, không báo lỗi.
 - Script `pg_dump -Fc` ngay trong container `db` → `/var/backups/vtn-web/`, đọc lại file để chắc không
   hỏng, xoá bản trên máy cũ hơn `BACKUP_KEEP_LOCAL_DAYS` (mặc định 7).
 - Có `BACKUP_R2_BUCKET` trong `.env` thì chép lên R2: `db/daily/<file>`, và thêm `db/monthly/<file>` vào

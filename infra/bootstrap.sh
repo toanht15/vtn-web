@@ -11,7 +11,7 @@
 #   2. Cài Docker Engine + compose plugin từ repo apt chính thức của Docker, xoay vòng log container
 #   3. Tạo user deploy (nhóm docker + sudo không mật khẩu), chỉ đăng nhập bằng khoá SSH
 #   4. Tắt SSH bằng mật khẩu và đăng nhập root
-#   5. Firewall ufw: chỉ mở 22, cộng 80/443 cho Cloudflare (mặc định), cho mọi nơi, hoặc không
+#   5. Firewall ufw: chỉ mở cổng SSH, cộng 80/443 cho Cloudflare (mặc định), cho mọi nơi, hoặc không
 #      mở 80/443 nếu dùng Cloudflare Tunnel. Chặn cả cổng Docker publish (Docker vượt qua ufw)
 #   6. Thư mục app (/opt/vtn-web): compose.yaml, Caddyfile, script backup, .env (chỉ tạo nếu chưa có)
 #   7. Timer backup Postgres hằng ngày (infra/backup-db.sh)
@@ -28,7 +28,7 @@ Cách dùng: sudo infra/bootstrap.sh [tuỳ chọn]
   --firewall MODE          cloudflare (mặc định): 80/443 chỉ mở cho dải IP Cloudflare
                            open: 80/443 mở cho mọi nơi
                            tunnel: không mở 80/443 (dùng Cloudflare Tunnel)
-                           Cổng 22 (SSH) luôn mở, có giới hạn tần suất.
+                           Cổng SSH (cổng sshd đang nghe, thường là 22) luôn mở.
   --reset-firewall         Xoá hết luật ufw rồi đặt lại. Dùng khi đổi --firewall hoặc
                            Cloudflare đổi dải IP.
   --authorized-keys FILE   File khoá SSH công khai cho user deploy (mỗi dòng một khoá).
@@ -400,22 +400,31 @@ setup_firewall() {
 	install_docker_ufw_block /etc/ufw/after.rules ufw-user-forward && reload=yes
 	install_docker_ufw_block /etc/ufw/after6.rules ufw6-user-forward && reload=yes
 
-	# SSH luôn mở (giới hạn 6 kết nối / 30 giây mỗi IP). Thêm trước khi bật ufw để không tự khoá.
-	ufw limit 22/tcp comment 'vtn-web ssh' >/dev/null
+	# SSH luôn mở, đúng (các) cổng sshd đang nghe. Thêm trước khi bật ufw để không tự khoá.
+	# Dùng allow chứ không limit: deploy tự động (#134) mở nhiều kết nối liền nhau từ một IP,
+	# và SSH đã chỉ nhận khoá nên dò mật khẩu không có tác dụng.
+	local port ssh_ports
+	ssh_ports=$(sshd -T 2>/dev/null | awk '$1 == "port" {print $2}')
+	[ -n "$ssh_ports" ] || die "Không đọc được cổng SSH từ sshd -T"
+	for port in $ssh_ports; do
+		ufw allow "$port/tcp" comment 'vtn-web ssh' >/dev/null
+	done
 
 	# "allow" cho tiến trình trên máy (cloudflared, docker-proxy IPv6); "route allow" cho gói
 	# tin Docker NAT vào container. Cần cả hai.
-	local cidr
+	local cidr ranges
 	case "$FIREWALL_MODE" in
 	open)
 		ufw allow proto tcp to any port 80,443 comment 'vtn-web web' >/dev/null
 		ufw route allow proto tcp to any port 80,443 comment 'vtn-web web' >/dev/null
 		;;
 	cloudflare)
-		while IFS= read -r cidr; do
+		# Lấy hết danh sách trước (không dùng process substitution: die trong đó không dừng script).
+		ranges=$(cloudflare_ranges) || die "Không lấy được dải IP Cloudflare"
+		for cidr in $ranges; do
 			ufw allow proto tcp from "$cidr" to any port 80,443 comment 'vtn-web cloudflare' >/dev/null
 			ufw route allow proto tcp from "$cidr" to any port 80,443 comment 'vtn-web cloudflare' >/dev/null
-		done < <(cloudflare_ranges)
+		done
 		;;
 	tunnel) info "không mở 80/443: Cloudflare Tunnel đi ra từ máy, không cần cổng vào" ;;
 	esac
@@ -427,7 +436,7 @@ setup_firewall() {
 	fi
 	systemctl enable ufw.service >/dev/null 2>&1 || true
 	iptables -S DOCKER-USER >/dev/null 2>&1 || die "Chuỗi DOCKER-USER chưa được nạp"
-	info "$(ufw status | grep -c ' ALLOW\| LIMIT') luật đang bật; xem: sudo ufw status verbose"
+	info "SSH: cổng $(echo "$ssh_ports" | tr '\n' ' ')· $(ufw status | grep -c ' ALLOW') luật đang bật; xem: sudo ufw status verbose"
 }
 
 # ---------- 6. thư mục app ----------

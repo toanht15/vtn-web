@@ -36,6 +36,8 @@ r2_setup() {
 	RCLONE_CONFIG_R2_ACCESS_KEY_ID=$(env_get R2_ACCESS_KEY_ID)
 	RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$(env_get R2_SECRET_ACCESS_KEY)
 	export RCLONE_CONFIG_R2_ACCESS_KEY_ID RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+	[ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] && [ -n "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ] ||
+		die "thiếu R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY trong .env"
 }
 
 assume_yes=no
@@ -48,7 +50,7 @@ while [ $# -gt 0 ]; do
 	--list-r2)
 		[ -f .env ] || die "không thấy $APP_DIR/.env"
 		r2_setup
-		rclone lsl "r2:$bucket/db/" | sort -k2,3
+		rclone lsl "r2:$bucket/db/"
 		exit 0
 		;;
 	-h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
