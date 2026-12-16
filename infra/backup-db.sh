@@ -78,8 +78,9 @@ RCLONE_CONFIG_R2_ACCESS_KEY_ID=$(env_get R2_ACCESS_KEY_ID)
 RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$(env_get R2_SECRET_ACCESS_KEY)
 export RCLONE_CONFIG_R2_ACCESS_KEY_ID RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
 export RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
-[ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] && [ -n "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ] ||
+if [ -z "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || [ -z "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ]; then
 	die "thiếu R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY"
+fi
 
 rclone copyto --s3-no-check-bucket "$file" "r2:$bucket/db/daily/$name"
 log "đã chép lên r2:$bucket/db/daily/$name"

@@ -29,15 +29,18 @@ r2_setup() {
 	bucket=$(env_get BACKUP_R2_BUCKET)
 	local account
 	account=$(env_get R2_ACCOUNT_ID)
-	[ -n "$bucket" ] && [ -n "$account" ] || die "cần BACKUP_R2_BUCKET và R2_ACCOUNT_ID trong .env"
+	if [ -z "$bucket" ] || [ -z "$account" ]; then
+		die "cần BACKUP_R2_BUCKET và R2_ACCOUNT_ID trong .env"
+	fi
 	export RCLONE_CONFIG_R2_TYPE=s3
 	export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
 	export RCLONE_CONFIG_R2_ENDPOINT="https://$account.r2.cloudflarestorage.com"
 	RCLONE_CONFIG_R2_ACCESS_KEY_ID=$(env_get R2_ACCESS_KEY_ID)
 	RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$(env_get R2_SECRET_ACCESS_KEY)
 	export RCLONE_CONFIG_R2_ACCESS_KEY_ID RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
-	[ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] && [ -n "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ] ||
+	if [ -z "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || [ -z "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ]; then
 		die "thiếu R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY trong .env"
+	fi
 }
 
 assume_yes=no
