@@ -37,7 +37,7 @@ export function CoursesPage({ headbannerSlides, categories, courses }: CoursesPa
 
   // ?cat=<categoryId> (link "Khoá học nổi bật" ở chân trang) → chọn sẵn danh mục đó, đọc lúc mount.
   // Áp lựa chọn sau frame đầu (rAF) để tránh setState đồng bộ trong effect.
-  // Link cũ ?course=<slug> không tới đây: app/khoa-hoc/page.tsx chuyển hướng 308 sang /khoa-hoc/<slug> (ADR-0011).
+  // Link cũ ?course=<slug> không tới đây: app/(site)/khoa-hoc/page.tsx chuyển hướng 308 sang /khoa-hoc/<slug> (ADR-0011).
   useEffect(() => {
     const cat = barCategories.find((item) => item.id === new URLSearchParams(window.location.search).get("cat"))
     if (!cat) return

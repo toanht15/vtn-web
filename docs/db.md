@@ -79,6 +79,12 @@ site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 rate_limits (hệ thống, không phải nội dung — seed không đụng)
 ```
 
+### Đăng nhập Trang quản trị (#155)
+
+`users` (+ `role` enum `user_role`: `admin` / `editor`), `sessions`, `accounts` (mật khẩu băm ở `password`,
+`provider_id = 'credential'`), `verifications` — mô hình của Better Auth, tên số nhiều (`usePlural`). Seed
+không đụng các bảng này. Xem `docs/admin.md`.
+
 ## Quy ước & ràng buộc
 
 - Mỗi bảng có `id` uuid nội bộ; ID công khai vẫn là `slug` (ADR-0006), `UNIQUE` + `CHECK` kebab-case. Field `id` trong `lib/types` (Category, University, BlogCategory, SocialLink, HeadbannerSlide) nằm ở cột `slug`.

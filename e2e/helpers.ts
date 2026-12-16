@@ -37,3 +37,13 @@ export function askedQuestion(body: unknown): string | undefined {
   const messages = (body as { messages?: { role: string; text: string }[] } | null)?.messages ?? []
   return messages.filter((message) => message.role === "user").at(-1)?.text
 }
+
+/**
+ * Quản trị viên dùng cho E2E (Trang quản trị, #155). e2e/global-setup.ts tạo bằng `pnpm admin:create`
+ * (idempotent) trên DB của server test — chỉ là DB dev/CI, không bao giờ staging/production.
+ */
+export const E2E_ADMIN = {
+  email: "e2e-admin@vtn.test",
+  name: "Quản trị E2E",
+  password: "e2e-mat-khau-dai",
+} as const

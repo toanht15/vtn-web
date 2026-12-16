@@ -20,7 +20,7 @@ const isCI = Boolean(process.env.CI)
 
 export default defineConfig({
   testDir: "./e2e",
-  // Chuyển một khoá sang Ngừng tuyển cho test trang khoá (e2e/stopped-course.ts), trả lại khi xong.
+  // Chuẩn bị DB cho E2E (e2e/global-setup.ts): khoá Ngừng tuyển cho test trang khoá, Quản trị viên E2E.
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: isCI,
@@ -71,6 +71,9 @@ export default defineConfig({
       // Ghi đè .env.local (nếu có): server của test không bao giờ có khoá thật.
       GEMINI_API_KEY: "",
       LEAD_SHEET_WEBHOOK_URL: "",
+      // Đăng nhập Trang quản trị: khoá ký cookie chỉ dùng cho test; URL http → cookie không có cờ Secure.
+      BETTER_AUTH_SECRET: "e2e-only-secret-not-for-any-real-environment",
+      BETTER_AUTH_URL: baseURL,
       // Turnstile (#131) luôn BẬT với khoá test chính thức của Cloudflare (sitekey/secret "luôn qua", công khai),
       // bất kể .env máy dev — form và Trợ lý luôn chạy đúng nhánh có token như production.
       TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
