@@ -10,6 +10,7 @@ import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
 import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 import { useSearchIndex } from "@/components/site/search-index"
+import { coursePath } from "@/lib/course-catalog"
 import { searchSite } from "@/lib/site-search"
 
 type Message = ChatMessage
@@ -275,7 +276,7 @@ function BotActions({ question, onConsult }: { question: string; onConsult: (cou
       {suggestions.map((course) => (
         <Link
           key={course.slug}
-          href={`/khoa-hoc?course=${course.slug}`}
+          href={coursePath(course.slug)}
           className="rounded-full border border-vtn-primary/30 px-3 py-1.5 text-[14px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white"
         >
           {course.title}

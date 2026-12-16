@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import { useClassConsult } from "@/components/site/class-consult"
 import { courseTitle, journalCourseLabel } from "@/lib/class-journal"
+import { coursePath } from "@/lib/course-catalog"
 import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -71,7 +72,7 @@ export function JournalCard({ entry, courseTitles }: { entry: ClassJournalEntry;
       <PhotoGrid photos={entry.photos} title={entry.title} href={href} />
       <footer className="journal-card-foot">
         <Link href={href}>Xem chi tiết</Link>
-        {title ? <Link href={`/khoa-hoc?course=${entry.courseSlug}`}>Khoá học này</Link> : null}
+        {title ? <Link href={coursePath(entry.courseSlug)}>Khoá học này</Link> : null}
         <button type="button" onClick={() => consult("Bảng tin", entry.slug, title)}>
           Nhận tư vấn
         </button>

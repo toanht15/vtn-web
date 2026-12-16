@@ -44,7 +44,7 @@ ID là **slug string kebab-case** (đọc được, dùng được cho URL), kh�
 ### `Course`
 | Field | Kiểu | Ghi chú |
 |---|---|---|
-| `slug` | string | **định danh duy nhất** của khoá; deep-link `/khoa-hoc?course=<slug>` |
+| `slug` | string | **định danh duy nhất** của khoá; URL công khai `/khoa-hoc/<slug>` (ADR-0011) — đổi slug là gãy link đã chia sẻ |
 | `title` | string | tên khoá |
 | `categoryId` | string | → `Category.id` |
 | `universityId` | string | → `University.id` |
