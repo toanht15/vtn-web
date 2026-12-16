@@ -3,6 +3,9 @@ import type { LegalDocument } from "@/lib/types"
 // Văn bản pháp lý mở từ footer. Nội dung mô tả đúng những gì site đang làm với dữ liệu
 // (Lead → Google Sheet qua /api/lead — ADR-0007; Trợ lý AI → Google Gemini qua /api/chat, không lưu lịch sử).
 // Đổi cách lưu/xử lý dữ liệu thì phải sửa văn bản này cùng lúc. Bản này cần VTN/pháp chế duyệt trước khi chạy thật.
+// CẦN CẬP NHẬT (#132, giai đoạn 4 của docs/plan/production-plan.md): khi bật Sentry (có DSN), thêm Sentry
+// (Functional Software, Inc., máy chủ ngoài Việt Nam) vào mục "Nơi lưu và bên cùng xử lý" như một bên xử lý
+// dữ liệu kỹ thuật khi có lỗi. Dữ liệu gửi đi và những gì đã lọc: docs/ops/sentry.md. Nội dung do VTN/pháp chế viết.
 
 export const privacyPolicy: LegalDocument = {
   slug: "chinh-sach-bao-mat",
