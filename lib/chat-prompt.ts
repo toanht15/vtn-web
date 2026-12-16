@@ -13,6 +13,10 @@ export const WELCOME_TEXT =
 export const FALLBACK_TEXT =
   "Xin lỗi, hệ thống tư vấn đang bận. Bạn vui lòng gọi hotline 038.260.2840 hoặc để lại thông tin để tư vấn viên liên hệ nhé."
 
+/** Trả lời khi token Turnstile thiếu/sai (#131): khung chat làm mới bước kiểm, khách gửi lại là được. */
+export const CHALLENGE_FAILED_TEXT =
+  "Mình chưa xác minh được trình duyệt của bạn. Bạn vui lòng gửi lại câu hỏi sau vài giây nhé."
+
 /** Số lượt gần nhất tối đa gửi cho model — chặn lịch sử giả dài đốt quota (P0-1, plan §8.3). */
 export const MAX_CHAT_TURNS = 20
 

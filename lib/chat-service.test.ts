@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatRequest } from "@/lib/chat-prompt"
-import { MAX_BODY_BYTES, handleChatMessages, readChatMessages } from "@/lib/chat-service"
+import { CHALLENGE_FAILED_TEXT, FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatRequest } from "@/lib/chat-prompt"
+import { MAX_BODY_BYTES, handleChatMessages, readChatBody } from "@/lib/chat-service"
 
 const data = { courses: [], categories: [], universities: [] }
 const messages = [{ role: "user" as const, text: "có khoá nào về văn thư?" }]
@@ -261,34 +261,34 @@ describe("handleChatMessages — timeout", () => {
   })
 })
 
-describe("readChatMessages — đọc body có trần byte", () => {
+describe("readChatBody — đọc body có trần byte", () => {
   const post = (body: string, headers: Record<string, string> = {}) =>
     new Request("http://localhost/api/chat", { method: "POST", body, headers })
 
-  it("trả về `messages` thô của body JSON hợp lệ", async () => {
-    const messages = [{ role: "user", text: "có khoá nào về văn thư?" }]
+  it("trả về body JSON hợp lệ (messages + token Turnstile) chưa kiểm kiểu", async () => {
+    const body = { messages: [{ role: "user", text: "có khoá nào về văn thư?" }], turnstileToken: "tok" }
 
-    await expect(readChatMessages(post(JSON.stringify({ messages })))).resolves.toEqual(messages)
+    await expect(readChatBody(post(JSON.stringify(body)))).resolves.toEqual(body)
   })
 
   it("body vượt trần khi đọc (không khai content-length) → undefined, không parse", async () => {
     const huge = JSON.stringify({ messages: [{ role: "user", text: "a".repeat(MAX_BODY_BYTES) }] })
 
-    await expect(readChatMessages(post(huge))).resolves.toBeUndefined()
+    await expect(readChatBody(post(huge))).resolves.toBeUndefined()
   })
 
   it("content-length khai lớn hơn trần → undefined ngay", async () => {
     const small = JSON.stringify({ messages: [{ role: "user", text: "hi" }] })
 
-    await expect(readChatMessages(post(small, { "content-length": String(MAX_BODY_BYTES + 1) }))).resolves.toBeUndefined()
+    await expect(readChatBody(post(small, { "content-length": String(MAX_BODY_BYTES + 1) }))).resolves.toBeUndefined()
   })
 
   it.each(["not json", "null", "[1,2]", '"chuỗi"'])("body %j không phải object JSON → undefined", async (body) => {
-    await expect(readChatMessages(post(body))).resolves.toBeUndefined()
+    await expect(readChatBody(post(body))).resolves.toBeUndefined()
   })
 
   it("không có body → undefined", async () => {
-    await expect(readChatMessages(new Request("http://localhost/api/chat", { method: "POST" }))).resolves.toBeUndefined()
+    await expect(readChatBody(new Request("http://localhost/api/chat", { method: "POST" }))).resolves.toBeUndefined()
   })
 })
 
@@ -315,5 +315,33 @@ describe("handleChatMessages — rate-limit theo IP (#130)", () => {
     await handleChatMessages([{ role: "bot", text: "giả" }], { data, generateReply, rateLimit })
 
     expect(rateLimit).not.toHaveBeenCalled()
+  })
+})
+
+describe("handleChatMessages — Cloudflare Turnstile (#131)", () => {
+  it("token thiếu/sai → challenge, không gọi model, không trừ lượt", async () => {
+    const { generateReply } = recordingProvider()
+    const rateLimit = vi.fn().mockResolvedValue(true)
+    const result = await handleChatMessages(messages, { data, generateReply, rateLimit, verifyHuman: async () => false })
+
+    expect(result).toEqual({ reply: CHALLENGE_FAILED_TEXT, error: true, challenge: true })
+    expect(generateReply).not.toHaveBeenCalled()
+    expect(rateLimit).not.toHaveBeenCalled()
+  })
+
+  it("token hợp lệ → gọi model như thường", async () => {
+    const { generateReply } = recordingProvider("Dạ.")
+    const verifyHuman = vi.fn().mockResolvedValue(true)
+
+    expect(await handleChatMessages(messages, { data, generateReply, verifyHuman })).toEqual({ reply: "Dạ." })
+    expect(verifyHuman).toHaveBeenCalledOnce()
+  })
+
+  it("đầu vào không hợp lệ → fallback, không tốn một lần kiểm token", async () => {
+    const { generateReply } = recordingProvider()
+    const verifyHuman = vi.fn().mockResolvedValue(true)
+    await handleChatMessages([], { data, generateReply, verifyHuman })
+
+    expect(verifyHuman).not.toHaveBeenCalled()
   })
 })

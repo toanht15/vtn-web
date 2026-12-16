@@ -5,7 +5,7 @@ supersedes: 0001-no-course-detail-route (phần bất biến `(categoryId, unive
 
 # Khoá học định danh bằng `slug`; mỗi danh mục có một khoá đại diện
 
-Feedback v1 (bản dựng v0.3 của anh Hiệp — "chuẩn duy nhất") bỏ bộ chọn Trường và bộ chọn Đợt (K34–K39) trên `/khoa-hoc` và HOME-04, chỉ giữ một dãy danh mục; bản dựng giả định mỗi danh mục có đúng một khoá. Dữ liệu thật thì 7/12 danh mục có ≥ 2 khoá (Văn thư lưu trữ có 5). Ta chốt: **`slug` là định danh duy nhất của Course**, mỗi **Category** đánh dấu một **khoá đại diện** hiện khi bấm danh mục; các khoá còn lại chỉ tới được qua Ô tìm kiếm, deep-link `?course=<slug>` và slider "Khoá học liên quan". Vẫn **không** có route `/khoa-hoc/[slug]` — phần đó của ADR-0001/0002 giữ nguyên.
+Feedback v1 (bản dựng v0.3 của anh Hiệp — "chuẩn duy nhất") bỏ bộ chọn Trường và bộ chọn Đợt (K34–K39) trên `/khoa-hoc` và HOME-04, chỉ giữ một dãy danh mục; bản dựng giả định mỗi danh mục có đúng một khoá. Dữ liệu thật thì 7/12 danh mục có ≥ 2 khoá (Văn thư lưu trữ có 5). Ta chốt: **`slug` là định danh duy nhất của Course**, mỗi **Category** đánh dấu một **khoá đại diện** hiện khi bấm danh mục; các khoá còn lại chỉ tới được qua Ô tìm kiếm, deep-link `?course=<slug>` và slider "Khoá học liên quan". Vẫn **không** có route `/khoa-hoc/[slug]` — phần đó của ADR-0001/0002 giữ nguyên. _(Cập nhật: [ADR-0011](0011-course-detail-route.md) thêm route `/khoa-hoc/[slug]`; khoá đại diện và dãy danh mục giữ nguyên.)_
 
 ## Considered Options
 
