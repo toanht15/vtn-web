@@ -4,6 +4,8 @@ import { Roboto } from "next/font/google"
 import "./globals.css"
 import { ConsultModalProvider } from "@/components/site/consult-modal"
 import { ChatModalProvider } from "@/components/site/chat-modal"
+import { SearchIndexProvider } from "@/components/site/search-index"
+import { getSearchIndex } from "@/lib/search-index"
 import { siteUrl } from "@/lib/site-data"
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo"
 
@@ -43,9 +45,12 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body className={`${roboto.className} ${roboto.variable}`}>
-        <ConsultModalProvider>
-          <ChatModalProvider>{children}</ChatModalProvider>
-        </ConsultModalProvider>
+        {/* Ô tìm kiếm và Trợ lý nhận chỉ mục rút gọn từ server, không import dữ liệu nội dung (#124). */}
+        <SearchIndexProvider index={getSearchIndex()}>
+          <ConsultModalProvider>
+            <ChatModalProvider>{children}</ChatModalProvider>
+          </ConsultModalProvider>
+        </SearchIndexProvider>
       </body>
     </html>
   )
