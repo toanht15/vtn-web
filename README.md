@@ -40,7 +40,7 @@ Mở <http://localhost>. Cổng 80 bận thì đặt `HTTP_PORT=8080` trong `.en
 |---|---|---|
 | `caddy` | `caddy:2-alpine` | Reverse proxy, cổng duy nhất mở ra máy host. Cấu hình ở `Caddyfile` |
 | `app` | build từ `Dockerfile` | Next.js `output: "standalone"`, chạy user `node` (không phải root), có `HEALTHCHECK` gọi `/api/health` |
-| `db` | `postgres:17-alpine` | Database, dữ liệu nằm ở volume `pgdata`. Hiện site **chưa dùng DB**, vẫn đọc dữ liệu từ `lib/data` |
+| `db` | `postgres:17-alpine` | Database, dữ liệu nằm ở volume `pgdata`. Site đọc Khoá học, Đợt, Danh mục, Trường từ đây; DB mới dựng cần `migrate` + seed (xem [`docs/db.md`](docs/db.md)) |
 
 Lệnh hay dùng:
 
