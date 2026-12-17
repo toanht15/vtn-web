@@ -271,8 +271,8 @@ ADR-0011 → Consequences: slug của Khoá học / Bài viết là một phần
 link đã chia sẻ và mất thứ hạng tìm kiếm.
 
 - **Trang sửa:** ô Đường dẫn (`SlugField` với prop `redirect`) vẫn sửa được sau khi đã xuất bản; gợi ý dưới ô nói
-  trước "Khi Xuất bản, link cũ /khoa-hoc/a tự chuyển sang /khoa-hoc/b." Danh mục, Trường, Nhật ký lớp học vẫn khoá slug (chưa có
-  trang riêng, `checkPublish`).
+  trước "Khi Xuất bản, link cũ /khoa-hoc/a tự chuyển sang /khoa-hoc/b." Danh mục, Trường, Nhật ký lớp học vẫn khoá slug sau lần
+  Xuất bản đầu (`checkPublish`; Nhật ký có trang riêng nhưng chưa ghi chuyển hướng — xem cách thêm ở dưới).
 - **Xuất bản:** `writePublished` của `courseEntity` / `blogPostEntity` gọi `syncRedirect(db, đường dẫn cũ | null,
   đường dẫn mới)` (`lib/db/redirects.ts`) trong **cùng transaction** — trùng slug với mục khác thì rollback cả
   chuyển hướng. Ba quy tắc giữ bảng `redirects` luôn rút gọn (không chuỗi, không vòng):
