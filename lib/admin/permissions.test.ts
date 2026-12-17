@@ -6,6 +6,11 @@ import { can, PERMISSIONS } from "./permissions"
 import { ROLES } from "./roles"
 
 describe("phân quyền theo vai trò", () => {
+  it("chỉ Quản trị viên xem Nhật ký hoạt động (#172)", () => {
+    expect(can("admin", "audit.view")).toBe(true)
+    expect(can("editor", "audit.view")).toBe(false)
+  })
+
   it("chỉ Quản trị viên quản lý Người dùng và sửa trang pháp lý", () => {
     expect(can("admin", "users.manage")).toBe(true)
     expect(can("editor", "users.manage")).toBe(false)

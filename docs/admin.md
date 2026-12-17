@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Đổi đường dẫn (#165), Lớp học thực tế (#167)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Đổi đường dẫn (#165), Lớp học thực tế (#167), Tổng quan + Nhật ký hoạt động (#172)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -23,7 +23,7 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 | `lib/admin-kit/email/` | Lớp gửi email chung (#160): `createMailer(env)` → `send({ to, subject, text, html })`; `renderEmail` (khung thư) |
 | `lib/admin-kit/auth/password-tokens.ts`, `permissions.ts` | Link đặt mật khẩu dùng một lần (mời + quên mật khẩu); bảng quyền theo vai trò |
 | `lib/admin/users.ts`, `user-actions.ts`, `password-actions.ts` | Màn Người dùng (mời, vai trò, khoá) và Quên / Đặt mật khẩu |
-| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit`, `leads.manage` |
+| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit`, `leads.manage`, `audit.view` |
 | `lib/db/schema.ts` | Bảng `users` (+ `role`: `admin` = Quản trị viên, `editor` = Biên tập viên — mặc định O5), `sessions`, `accounts`, `verifications` — migration `0003_auth` |
 
 Kiểm tra phiên có hai lớp: proxy chỉ xem có cookie (lọc sớm, không đọc DB); layout `(khung)` đọc phiên thật
@@ -553,5 +553,40 @@ khi đăng nhập. Code: `lib/lead-email.ts` (topic, luật 24 giờ), `lib/db/l
 ### Chưa làm
 
 - Phân Lead cho từng Tư vấn viên (O6 vế hai chưa trả lời), xoá Lead theo yêu cầu khách / hết hạn lưu (O7).
-- Nhật ký Xuất CSV (ai xuất, lúc nào): `audit_log.entity_id` bắt buộc là một mục, chưa có chỗ cho thao tác hàng loạt —
-  làm cùng Nhật ký hoạt động (#172).
+- Nhật ký Xuất CSV (ai xuất, lúc nào): `audit_log.entity_id` bắt buộc là một mục, chưa có chỗ cho thao tác hàng loạt.
+  Nhật ký hoạt động (#172) chưa làm phần này — cần quyết định chỗ ghi (cột `entity_id` cho phép NULL, hoặc bảng riêng).
+
+## Tổng quan và Nhật ký hoạt động (#172)
+
+### Tổng quan (`/admin`)
+
+Ba khối (plan §7.1), mỗi khối một hàm đọc ở `lib/admin/overview.ts` (`pnpm test:db`: `overview.db.test.ts`). Trang chỉ
+**gọi** khối người dùng có quyền — không chỉ ẩn: khối không có quyền thì không đọc DB.
+
+| Khối | Quyền | Dữ liệu | Link |
+|---|---|---|---|
+| Lead mới | `leads.manage` | `newLeadsSummary`: số Lead trạng thái Mới + 5 Lead Mới gần nhất | từng Lead; "Xem mọi Lead mới" → `/admin/lead?trang-thai=moi` |
+| Nháp đang dở | `content.edit` | `pendingDrafts`: mọi dòng `drafts` (của mọi người), lưu gần nhất trước; badge Nháp (chưa từng xuất bản) / Có thay đổi | trang sửa của mục |
+| Đợt sắp hết hạn đăng ký | `content.edit` | `closingCohorts`: Đợt đang tuyển (bản trên site, bỏ khoá Ngừng tuyển) có hạn đăng ký trong `DEADLINE_WINDOW_DAYS` (14) ngày tới — tính bằng đúng `currentCohort` / `registrationDeadline` của site, "hôm nay" giờ Việt Nam | trang sửa khoá; "Xem mọi khoá học" |
+
+### Nhật ký hoạt động (`/admin/nhat-ky-hoat-dong`)
+
+Chỉ Quản trị viên: quyền `audit.view` (sidebar ẩn với Biên tập viên; trang gọi `requirePermission("audit.view")`, gõ URL
+thì về Tổng quan kèm "không đủ quyền"). Chỉ đọc `audit_log`, mới nhất trước, 50 dòng một trang; lọc theo **người làm**
+(`?nguoi=<id người dùng>`) và **loại nội dung** (`?loai=<entity_type>`), giữ khi phân trang (`lib/admin/activity.ts`).
+Cột: Lúc · Người (tên lúc làm — đọc được cả khi tài khoản đã xoá) · Hành động · Nội dung (loại + tên, link tới trang của
+mục trừ khi đã xoá) · Chi tiết (các trường đổi theo nhãn của form, vai trò cũ → mới, trạng thái Lead…).
+
+Ghi vào nhật ký (không đổi gì ở #172): Xuất bản / Khôi phục / Xoá của mọi loại mục Nháp–Xuất bản, Thư viện ảnh (tải lên,
+sửa alt, xoá), Người dùng (mời, gửi lại lời mời, đổi vai trò, khoá / mở khoá), Lead (đổi trạng thái, ghi chú, gửi lại
+sang Sheet). **Lưu nháp không ghi** — khách chưa thấy gì; nháp đang dở xem ở Tổng quan.
+
+**Thêm loại mục / loại nhật ký mới** (vd Nhật ký lớp học #167, Cài đặt site #169): thêm một dòng vào `ACTIVITY_TYPES`
+(`lib/admin/activity-types.ts`: tên loại, khu admin, nhãn trường `…_FIELDS`); hành động mới thì thêm nhãn vào
+`ACTION_LABELS` và (nếu `detail` có gì đáng đọc) một nhánh trong `activityDetail`. `activity-types.test.ts` báo thiếu
+cho mọi loại trong `ENTITIES`. Loại chưa khai báo vẫn hiện (tên mã, không link), không làm vỡ trang.
+
+Dữ liệu cá nhân: dòng Lead có họ tên (`entity_label`) và ghi chú (`detail`) — vì vậy màn này chỉ dành cho Quản trị viên.
+
+E2E: `e2e/admin-overview.spec.ts` (Lưu nháp Trường mới → Tổng quan → Xuất bản → Tổng quan → Nhật ký, lọc; xoá ở cuối);
+Biên tập viên bị chặn: `e2e/admin-users.spec.ts`.
