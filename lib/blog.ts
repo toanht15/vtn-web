@@ -2,6 +2,9 @@ import type { BlogPost } from "@/lib/types"
 
 // Quy tắc Blog (CONTEXT.md → BlogPost). Hàm thuần.
 
+/** Trang riêng của một bài trên site: `/blog/<slug>`. */
+export const blogPostPath = (slug: string) => `/blog/${encodeURIComponent(slug)}`
+
 type Taggable = Pick<BlogPost, "slug" | "categoryId" | "publishedAt" | "hashtags">
 
 const byNewest = (a: Taggable, b: Taggable) => b.publishedAt.localeCompare(a.publishedAt)

@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Lớp học thực tế (#167), Cài đặt site + Pháp lý (#169)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Đổi đường dẫn (#165), Lớp học thực tế (#167), Tổng quan + Nhật ký hoạt động (#172), Cài đặt site + Pháp lý (#169)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -23,7 +23,7 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 | `lib/admin-kit/email/` | Lớp gửi email chung (#160): `createMailer(env)` → `send({ to, subject, text, html })`; `renderEmail` (khung thư) |
 | `lib/admin-kit/auth/password-tokens.ts`, `permissions.ts` | Link đặt mật khẩu dùng một lần (mời + quên mật khẩu); bảng quyền theo vai trò |
 | `lib/admin/users.ts`, `user-actions.ts`, `password-actions.ts` | Màn Người dùng (mời, vai trò, khoá) và Quên / Đặt mật khẩu |
-| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit`, `leads.manage` |
+| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit`, `leads.manage`, `audit.view` |
 | `lib/db/schema.ts` | Bảng `users` (+ `role`: `admin` = Quản trị viên, `editor` = Biên tập viên — mặc định O5), `sessions`, `accounts`, `verifications` — migration `0003_auth` |
 
 Kiểm tra phiên có hai lớp: proxy chỉ xem có cookie (lọc sớm, không đọc DB); layout `(khung)` đọc phiên thật
@@ -107,7 +107,9 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 - **Hai người cùng sửa:** client giữ mốc `{ draftVersion, revisionId }`. Lưu / Xuất bản / Xoá với mốc cũ →
   `conflict` (ai, lúc nào) → hộp "… vừa lưu bản mới hơn lúc HH:MM". Mọi thao tác trên một mục chạy lần
   lượt nhờ `pg_advisory_xact_lock` theo (loại, id).
-- **Đường dẫn (slug)** sửa được tới lần Xuất bản đầu, sau đó khoá (`checkPublish`) — slug là ID công khai.
+- **Đường dẫn (slug)** của Danh mục, Trường, Nhật ký lớp học sửa được tới lần Xuất bản đầu, sau đó khoá (`checkPublish`) — slug là
+  ID công khai. Khoá học và Bài viết (có trang riêng trên site) **đổi được**: Xuất bản tự ghi chuyển hướng 308 từ
+  link cũ — [Đổi đường dẫn](#đổi-đường-dẫn--chuyển-hướng-165).
 
 ### Các mảnh
 
@@ -230,7 +232,7 @@ Xem trước / Lịch sử ở trên.
   **`0009_course_image_media`**, FK RESTRICT sang `media`) + `media_usages`. Khoá seed giữ ảnh `public/` ở cột
   `image` (`imagePath` trên form, chỉ để xem); chọn ảnh Thư viện thì thay. Site: `Course.image` là biến thể WebP
   960px, thêm `imageMedia` (trang khoá vẽ bằng `<MediaPicture>`) và `imageAlt`.
-- Đổi slug + chuyển hướng: #165. Sau lần Xuất bản đầu slug bị khoá (`checkPublish`).
+- Đổi đường dẫn sau khi đã xuất bản: link cũ tự chuyển 308 sang link mới — [Đổi đường dẫn](#đổi-đường-dẫn--chuyển-hướng-165).
 
 ## Bài viết (#166)
 
@@ -263,6 +265,32 @@ Xuất bản làm mới tag `blog` — /blog, trang bài, trang chủ (HOME-05/0
 - Test: `lib/admin/entities/blog-post-schema.test.ts`, `lib/db/blog-entity.test.ts`, `lib/admin/blog-post.db.test.ts`,
   E2E `e2e/admin-blog.spec.ts` (bài mới có đường dẫn riêng mỗi lần chạy, kết thúc ở Gỡ xuống).
 
+## Đổi đường dẫn → chuyển hướng (#165)
+
+ADR-0011 → Consequences: slug của Khoá học / Bài viết là một phần URL công khai, đổi mà không chuyển hướng thì gãy
+link đã chia sẻ và mất thứ hạng tìm kiếm.
+
+- **Trang sửa:** ô Đường dẫn (`SlugField` với prop `redirect`) vẫn sửa được sau khi đã xuất bản; gợi ý dưới ô nói
+  trước "Khi Xuất bản, link cũ /khoa-hoc/a tự chuyển sang /khoa-hoc/b." Danh mục, Trường, Nhật ký lớp học vẫn khoá slug sau lần
+  Xuất bản đầu (`checkPublish`; Nhật ký có trang riêng nhưng chưa ghi chuyển hướng — xem cách thêm ở dưới).
+- **Xuất bản:** `writePublished` của `courseEntity` / `blogPostEntity` gọi `syncRedirect(db, đường dẫn cũ | null,
+  đường dẫn mới)` (`lib/db/redirects.ts`) trong **cùng transaction** — trùng slug với mục khác thì rollback cả
+  chuyển hướng. Ba quy tắc giữ bảng `redirects` luôn rút gọn (không chuỗi, không vòng):
+  1. đường dẫn mới có trang → gỡ dòng chuyển hướng **đi từ** nó (đổi về slug cũ, hoặc mục mới lấy lại slug cũ);
+  2. các dòng đang trỏ tới đường dẫn cũ trỏ thẳng tới đường dẫn mới (đổi hai lần: link đầu đi thẳng tới link cuối);
+  3. thêm dòng cũ → mới.
+  Xoá hẳn một khoá (chỉ khi không còn gì trỏ tới) gỡ luôn các chuyển hướng tới nó (`dropRedirectsTo`).
+- **Site:** `/khoa-hoc/[slug]`, `/blog/[slug]` và link cũ `/khoa-hoc?course=<slug>` tra bảng **chỉ khi** slug không
+  còn trang nào (`getRedirect`, `lib/content.ts`, cache tag `redirects` — làm mới khi Xuất bản Khoá học / Bài viết)
+  → `permanentRedirect` (308). Trang đang sống luôn thắng chuyển hướng. Sitemap, Ô tìm kiếm, Trợ lý đọc slug hiện tại
+  nên không bao giờ chứa link cũ.
+- Bài **Gỡ xuống** giữ chuyển hướng tới nó: link cũ 308 sang trang bài, trang bài 404 như mọi bài Gỡ xuống.
+- Thêm cho loại mục khác có trang riêng (vd Nhật ký lớp học `/lop-hoc-thuc-te/<slug>`): gọi `syncRedirect` trong
+  `writePublished`, thêm `CONTENT_TAGS.redirects` vào dòng `ENTITIES`, tra `getRedirect` trước `notFound()` ở trang,
+  truyền `redirect` cho `SlugField`.
+- Test: `lib/db/redirects.test.ts` (quy tắc thuần, mọi dãy 5 lần đổi slug), `lib/admin/course.db.test.ts` +
+  `blog-post.db.test.ts` (SQL thật), E2E `e2e/slug-redirect.spec.ts` (khoá Ngừng tuyển riêng mỗi lần chạy) +
+  `e2e/admin-blog.spec.ts` bước 6.
 ## Lớp học thực tế: Nhật ký, bộ ảnh, Cảm nhận học viên (#167)
 
 Khu `/admin/lop-hoc-thuc-te` (quyền `content.edit`) có hai danh sách, chuyển bằng hàng nút đầu trang
@@ -319,7 +347,7 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
 - **Quyền theo loại mục:** `ENTITIES` (`lib/admin/entities/index.ts`) có thêm `permission` (mặc định `content.edit`;
   `legal-document` là `legal.edit`). `publishing-actions.ts` gọi `requirePermission(permission)` ở mọi action, nên
   Biên tập viên gọi thẳng Server Action cũng bị chặn.
-- **Thông tin công ty** (migration **`0013_site_settings_admin`**): thêm `email`, `zalo_url`, `head_office`,
+- **Thông tin công ty** (migration **`0014_site_settings_admin`**): thêm `email`, `zalo_url`, `head_office`,
   `office_address` (nhiều dòng), `partner_phone`, `partner_email` — trước đây viết cứng trong footer, trang Liên hệ,
   trang Giới thiệu, popup Gọi lại. Migration điền đúng giá trị đang hiện cho dòng đã có và đổi `hotline` thành chỉ
   số (`038.260.2840`; nhãn "Phòng Đào tạo" nằm ở chỗ hiện). Số điện thoại: chỉ số, dấu chấm, khoảng trắng, 9–12 chữ
@@ -567,5 +595,40 @@ khi đăng nhập. Code: `lib/lead-email.ts` (topic, luật 24 giờ), `lib/db/l
 ### Chưa làm
 
 - Phân Lead cho từng Tư vấn viên (O6 vế hai chưa trả lời), xoá Lead theo yêu cầu khách / hết hạn lưu (O7).
-- Nhật ký Xuất CSV (ai xuất, lúc nào): `audit_log.entity_id` bắt buộc là một mục, chưa có chỗ cho thao tác hàng loạt —
-  làm cùng Nhật ký hoạt động (#172).
+- Nhật ký Xuất CSV (ai xuất, lúc nào): `audit_log.entity_id` bắt buộc là một mục, chưa có chỗ cho thao tác hàng loạt.
+  Nhật ký hoạt động (#172) chưa làm phần này — cần quyết định chỗ ghi (cột `entity_id` cho phép NULL, hoặc bảng riêng).
+
+## Tổng quan và Nhật ký hoạt động (#172)
+
+### Tổng quan (`/admin`)
+
+Ba khối (plan §7.1), mỗi khối một hàm đọc ở `lib/admin/overview.ts` (`pnpm test:db`: `overview.db.test.ts`). Trang chỉ
+**gọi** khối người dùng có quyền — không chỉ ẩn: khối không có quyền thì không đọc DB.
+
+| Khối | Quyền | Dữ liệu | Link |
+|---|---|---|---|
+| Lead mới | `leads.manage` | `newLeadsSummary`: số Lead trạng thái Mới + 5 Lead Mới gần nhất | từng Lead; "Xem mọi Lead mới" → `/admin/lead?trang-thai=moi` |
+| Nháp đang dở | `content.edit` | `pendingDrafts`: mọi dòng `drafts` (của mọi người), lưu gần nhất trước; badge Nháp (chưa từng xuất bản) / Có thay đổi | trang sửa của mục |
+| Đợt sắp hết hạn đăng ký | `content.edit` | `closingCohorts`: Đợt đang tuyển (bản trên site, bỏ khoá Ngừng tuyển) có hạn đăng ký trong `DEADLINE_WINDOW_DAYS` (14) ngày tới — tính bằng đúng `currentCohort` / `registrationDeadline` của site, "hôm nay" giờ Việt Nam | trang sửa khoá; "Xem mọi khoá học" |
+
+### Nhật ký hoạt động (`/admin/nhat-ky-hoat-dong`)
+
+Chỉ Quản trị viên: quyền `audit.view` (sidebar ẩn với Biên tập viên; trang gọi `requirePermission("audit.view")`, gõ URL
+thì về Tổng quan kèm "không đủ quyền"). Chỉ đọc `audit_log`, mới nhất trước, 50 dòng một trang; lọc theo **người làm**
+(`?nguoi=<id người dùng>`) và **loại nội dung** (`?loai=<entity_type>`), giữ khi phân trang (`lib/admin/activity.ts`).
+Cột: Lúc · Người (tên lúc làm — đọc được cả khi tài khoản đã xoá) · Hành động · Nội dung (loại + tên, link tới trang của
+mục trừ khi đã xoá) · Chi tiết (các trường đổi theo nhãn của form, vai trò cũ → mới, trạng thái Lead…).
+
+Ghi vào nhật ký (không đổi gì ở #172): Xuất bản / Khôi phục / Xoá của mọi loại mục Nháp–Xuất bản, Thư viện ảnh (tải lên,
+sửa alt, xoá), Người dùng (mời, gửi lại lời mời, đổi vai trò, khoá / mở khoá), Lead (đổi trạng thái, ghi chú, gửi lại
+sang Sheet). **Lưu nháp không ghi** — khách chưa thấy gì; nháp đang dở xem ở Tổng quan.
+
+**Thêm loại mục / loại nhật ký mới** (vd Nhật ký lớp học #167, Cài đặt site #169): thêm một dòng vào `ACTIVITY_TYPES`
+(`lib/admin/activity-types.ts`: tên loại, khu admin, nhãn trường `…_FIELDS`); hành động mới thì thêm nhãn vào
+`ACTION_LABELS` và (nếu `detail` có gì đáng đọc) một nhánh trong `activityDetail`. `activity-types.test.ts` báo thiếu
+cho mọi loại trong `ENTITIES`. Loại chưa khai báo vẫn hiện (tên mã, không link), không làm vỡ trang.
+
+Dữ liệu cá nhân: dòng Lead có họ tên (`entity_label`) và ghi chú (`detail`) — vì vậy màn này chỉ dành cho Quản trị viên.
+
+E2E: `e2e/admin-overview.spec.ts` (Lưu nháp Trường mới → Tổng quan → Xuất bản → Tổng quan → Nhật ký, lọc; xoá ở cuối);
+Biên tập viên bị chặn: `e2e/admin-users.spec.ts`.

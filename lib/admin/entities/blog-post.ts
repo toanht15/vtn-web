@@ -1,7 +1,9 @@
 import { asc, eq, inArray, sql } from "drizzle-orm"
 
 import type { EntityDefinition } from "@/lib/admin-kit/publishing/types"
+import { blogPostPath } from "@/lib/blog"
 import { blogPostColumns } from "@/lib/db/blog-entity"
+import { syncRedirect } from "@/lib/db/redirects"
 import { blogCategories, blogPostHashtags, blogPosts, hashtags } from "@/lib/db/schema"
 
 import { MEDIA_USAGE_FK, setMediaUsages } from "../media-usages"
@@ -97,9 +99,9 @@ export const blogPostEntity: EntityDefinition<BlogPostData, DbOrTx> = {
     }
     await writeHashtags(db, id, data.hashtags)
     await setMediaUsages(db as DbTx, BLOG_POST_TYPE, id, { image: data.image?.mediaId })
+    // Đổi đường dẫn → link cũ chuyển 308 sang link mới (#165); đường dẫn mới không còn là nguồn chuyển hướng.
+    await syncRedirect(db, before ? blogPostPath(before.slug) : null, blogPostPath(data.slug))
   },
-  checkPublish: (data, before) =>
-    before && before.slug !== data.slug ? { slug: "Bài đã xuất bản thì không đổi đường dẫn được." } : null,
   dbErrorToFields: (error) =>
     error instanceof UnknownBlogCategoryError ? { category: "Chuyên mục này không còn. Chọn chuyên mục khác." } : FIELD_ERRORS(error),
   // Không có `deletePublished`: bài đã lên site chỉ Gỡ xuống (D18). Xoá chỉ dùng cho bài chưa từng Xuất bản.

@@ -9,7 +9,7 @@ ADR-0001 chọn không làm route riêng cho khoá học và tự ghi là "chấ
 
 ## Consequences
 
-- `slug` của Course thành một phần của URL công khai. Đổi slug trong Trang quản trị phải tạo chuyển hướng từ slug cũ, nếu không sẽ gãy link đã chia sẻ và mất thứ hạng tìm kiếm.
+- `slug` của Course thành một phần của URL công khai. Đổi slug trong Trang quản trị phải tạo chuyển hướng từ slug cũ, nếu không sẽ gãy link đã chia sẻ và mất thứ hạng tìm kiếm. → Làm ở #165: bảng `redirects`, 308, không chuỗi / không vòng (docs/admin.md → Đổi đường dẫn).
 - `CONTEXT.md` → Course Detail View phải sửa lại khi route mới chạy: "Course không có route detail riêng" không còn đúng.
 - Bấm danh mục trên `/khoa-hoc` vẫn hiện khoá đại diện inline như trước (ADR-0006); hành vi này cần chốt lại với thiết kế khi làm.
 

@@ -7,7 +7,7 @@ import type { Role } from "./roles"
 // Mỗi khu được thêm vào đúng chỗ khi có màn (#160, #162–#164…). Khu người dùng không có quyền → ẩn hẳn.
 // Nhãn tiếng Việt theo CONTEXT.md.
 
-export type AdminNavIcon = "overview" | "courses" | "categories" | "universities" | "blog-posts" | "journal" | "banners" | "media" | "leads" | "settings" | "users"
+export type AdminNavIcon = "overview" | "courses" | "categories" | "universities" | "blog-posts" | "journal" | "banners" | "media" | "leads" | "settings" | "users" | "activity"
 
 export type AdminNavItem = {
   href: string
@@ -30,6 +30,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   // Cài đặt site (#169): mọi vai trò; trang Pháp lý bên trong chỉ Quản trị viên (`legal.edit`).
   { href: ADMIN_SECTIONS.settings, label: "Cài đặt site", icon: "settings", permission: "content.edit" },
   { href: ADMIN_SECTIONS.users, label: "Người dùng", icon: "users", permission: "users.manage" },
+  { href: ADMIN_SECTIONS.activity, label: "Nhật ký hoạt động", icon: "activity", permission: "audit.view" },
 ]
 
 export function navFor(role: Role): AdminNavItem[] {

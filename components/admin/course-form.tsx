@@ -111,7 +111,7 @@ export function CourseForm({
                   <Field name="title" label={COURSE_FIELDS.title} error={errors.title} hint="Tên khoá trên site. Site tự thêm số đợt đang tuyển, vd “(Khóa 39)”.">
                     {(control) => <Input {...control} value={values.title} onChange={(e) => setValue("title", e.target.value)} />}
                   </Field>
-                  <SlugField value={values.slug} onChange={(slug) => setValue("slug", slug)} source={values.title} locked={published !== null} error={errors.slug} />
+                  <SlugField value={values.slug} onChange={(slug) => setValue("slug", slug)} source={values.title} redirect={{ published: published?.slug ?? null, path: coursePath }} error={errors.slug} />
                   <div className="grid gap-6 sm:grid-cols-2">
                     <Field name="categoryId" label={COURSE_FIELDS.categoryId} error={errors.categoryId}>
                       {(control) => (

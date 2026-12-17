@@ -40,6 +40,8 @@ export const ADMIN_SECTIONS = {
   leads: "/admin/lead",
   settings: "/admin/cai-dat",
   users: "/admin/nguoi-dung",
+  /** Nhật ký hoạt động (#172): chỉ đọc `audit_log`, không có trang sửa. */
+  activity: "/admin/nhat-ky-hoat-dong",
 } as const
 
 /** Xuất CSV của màn Lead theo bộ lọc đang chọn (#171) — Route Handler, cùng query string với danh sách. */

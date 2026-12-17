@@ -36,6 +36,7 @@ describe("sidebar Trang quản trị", () => {
       "Lead",
       "Cài đặt site",
       "Người dùng",
+      "Nhật ký hoạt động",
     ])
   })
 })

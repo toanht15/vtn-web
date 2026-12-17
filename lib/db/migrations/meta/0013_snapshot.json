@@ -1,5 +1,5 @@
 {
-  "id": "f8a776c8-bdab-44df-bc23-b8e12f19e567",
+  "id": "1b412869-1ca8-4395-89b7-9fbdda1e5591",
   "prevId": "bcc9e1e7-0a44-4910-a7bc-31dcaa6e8fd8",
   "version": "7",
   "dialect": "postgresql",
@@ -2353,6 +2353,70 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.redirects": {
+      "name": "redirects",
+      "schema": "",
+      "columns": {
+        "from_path": {
+          "name": "from_path",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "to_path": {
+          "name": "to_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "redirects_to_path_idx": {
+          "name": "redirects_to_path_idx",
+          "columns": [
+            {
+              "expression": "to_path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "redirects_not_self": {
+          "name": "redirects_not_self",
+          "value": "\"redirects\".\"from_path\" <> \"redirects\".\"to_path\""
+        },
+        "redirects_paths_absolute": {
+          "name": "redirects_paths_absolute",
+          "value": "\"redirects\".\"from_path\" LIKE '/%' AND \"redirects\".\"to_path\" LIKE '/%'"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.revisions": {
       "name": "revisions",
       "schema": "",
@@ -2585,42 +2649,6 @@
         },
         "website": {
           "name": "website",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "zalo_url": {
-          "name": "zalo_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "head_office": {
-          "name": "head_office",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "office_address": {
-          "name": "office_address",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "partner_phone": {
-          "name": "partner_phone",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "partner_email": {
-          "name": "partner_email",
           "type": "text",
           "primaryKey": false,
           "notNull": true

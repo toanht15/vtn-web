@@ -1,6 +1,6 @@
 "use client"
 
-import { BookOpen, Camera, GalleryHorizontal, GraduationCap, Images, Inbox, LayoutDashboard, type LucideIcon, Newspaper, Settings, Tags, Users } from "lucide-react"
+import { BookOpen, Camera, GalleryHorizontal, GraduationCap, History, Images, Inbox, LayoutDashboard, type LucideIcon, Newspaper, Settings, Tags, Users } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -19,6 +19,7 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   leads: Inbox,
   settings: Settings,
   users: Users,
+  activity: History,
 }
 
 export function AdminNav({ items, onNavigate }: { items: readonly AdminNavItem[]; onNavigate?: () => void }) {

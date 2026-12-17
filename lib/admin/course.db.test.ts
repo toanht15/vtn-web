@@ -13,6 +13,7 @@ import { createDb, databaseUrlFromEnv, type Db } from "@/lib/db/client"
 import { contentFromFiles } from "@/lib/db/content"
 import { runMigrations } from "@/lib/db/migrate"
 import { readCatalog } from "@/lib/db/read-content"
+import { readRedirects } from "@/lib/db/redirects"
 import { readPreviewDrafts } from "@/lib/db/read-drafts"
 import * as s from "@/lib/db/schema"
 import { seedContent } from "@/lib/db/seed"
@@ -203,9 +204,53 @@ describe("ràng buộc DB có sẵn", () => {
     expect(await db.select().from(s.cohorts).where(eq(s.cohorts.courseId, id))).toEqual([])
   })
 
-  it("không đổi đường dẫn của khoá đã xuất bản", async () => {
+  it("đổi đường dẫn khoá đã xuất bản → ghi chuyển hướng rút gọn, đổi về thì không tạo vòng (#165)", async () => {
     const id = await courseId("nghiep-vu-bao-chi")
-    expect(await publishCourse(id, (data) => ({ ...data, slug: "bao-chi-moi" }))).toMatchObject({ ok: false, errors: { slug: expect.any(String) } })
+    expect(await publishCourse(id, (data) => ({ ...data, slug: "bao-chi-moi" }))).toMatchObject({ ok: true })
+    expect(await catalogCourse("bao-chi-moi")).toBeDefined()
+    expect(await readRedirects(db)).toEqual({ "/khoa-hoc/nghiep-vu-bao-chi": "/khoa-hoc/bao-chi-moi" })
+
+    // Đổi lần hai: link đầu tiên đi thẳng tới link cuối.
+    expect(await publishCourse(id, (data) => ({ ...data, slug: "bao-chi-2" }))).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({
+      "/khoa-hoc/nghiep-vu-bao-chi": "/khoa-hoc/bao-chi-2",
+      "/khoa-hoc/bao-chi-moi": "/khoa-hoc/bao-chi-2",
+    })
+
+    // Trùng đường dẫn của khoá khác → lỗi ở ô Đường dẫn, rollback cả chuyển hướng.
+    expect(await publishCourse(id, (data) => ({ ...data, slug: "tam-ly-hoc-duong" }))).toMatchObject({
+      ok: false,
+      errors: { slug: expect.any(String) },
+    })
+    expect(Object.keys(await readRedirects(db))).toHaveLength(2)
+
+    // Đổi về slug đầu: chuyển hướng đi từ nó bị gỡ, không vòng.
+    expect(await publishCourse(id, (data) => ({ ...data, slug: "nghiep-vu-bao-chi" }))).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({
+      "/khoa-hoc/bao-chi-moi": "/khoa-hoc/nghiep-vu-bao-chi",
+      "/khoa-hoc/bao-chi-2": "/khoa-hoc/nghiep-vu-bao-chi",
+    })
+  })
+
+  it("khoá mới lấy lại một đường dẫn cũ → gỡ chuyển hướng đi từ nó; xoá khoá → gỡ chuyển hướng tới nó (#165)", async () => {
+    const id = randomUUID()
+    const base = (await loadEditState(db, courseEntity, await courseId("nghiep-vu-bao-chi"))).published!
+    const created: CourseData = {
+      ...base,
+      slug: "bao-chi-moi",
+      title: "Khoá lấy lại đường dẫn",
+      featured: false,
+      cohorts: [{ ...emptyCohort(randomUUID()), code: "K1", startDate: "2099-03-01", schedule: "Tối", sessionCount: 10 }],
+    }
+    expect(await publish(store, courseEntity, { id, data: created, expected: fresh, actor })).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({ "/khoa-hoc/bao-chi-2": "/khoa-hoc/nghiep-vu-bao-chi" })
+
+    expect(await publishCourse(id, (data) => ({ ...data, slug: "bao-chi-lay-lai" }))).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toMatchObject({ "/khoa-hoc/bao-chi-moi": "/khoa-hoc/bao-chi-lay-lai" })
+    const after = await loadEditState(db, courseEntity, id)
+    expect(await remove(store, courseEntity, { id, expected: after.token, actor })).toEqual({ ok: true })
+    expect(await readRedirects(db)).toEqual({ "/khoa-hoc/bao-chi-2": "/khoa-hoc/nghiep-vu-bao-chi" })
+    await db.delete(s.redirects)
   })
 })
 

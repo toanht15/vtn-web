@@ -22,6 +22,8 @@ export const PERMISSIONS = {
   "leads.manage": ALL_ROLES,
   /** Sửa Chính sách bảo mật / Điều khoản sử dụng (#169). */
   "legal.edit": ["admin"],
+  /** Nhật ký hoạt động (#172): ai sửa / xuất bản gì, lúc nào — chỉ Quản trị viên (plan §7.1). */
+  "audit.view": ["admin"],
 } as const satisfies Record<string, readonly Role[]>
 
 export type Permission = keyof typeof PERMISSIONS

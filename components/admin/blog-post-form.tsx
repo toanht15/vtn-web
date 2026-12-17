@@ -110,7 +110,7 @@ export function BlogPostForm({
                 <Field name="title" label={BLOG_POST_FIELDS.title} error={errors.title}>
                   {(control) => <Input {...control} value={values.title} onChange={(e) => setValue("title", e.target.value)} />}
                 </Field>
-                <SlugField value={values.slug} onChange={(slug) => setValue("slug", slug)} source={values.title} locked={published !== null} error={errors.slug} />
+                <SlugField value={values.slug} onChange={(slug) => setValue("slug", slug)} source={values.title} redirect={{ published: published?.slug ?? null, path: blogPostPath }} error={errors.slug} />
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field name="category" label={BLOG_POST_FIELDS.category} error={errors.category}>
                     {(control) => (
