@@ -32,8 +32,12 @@ export const ADMIN_SECTIONS = {
   categories: "/admin/danh-muc",
   universities: "/admin/truong",
   media: "/admin/thu-vien-anh",
+  leads: "/admin/lead",
   users: "/admin/nguoi-dung",
 } as const
+
+/** Xuất CSV của màn Lead theo bộ lọc đang chọn (#171) — Route Handler, cùng query string với danh sách. */
+export const LEAD_EXPORT_PATH = `${ADMIN_SECTIONS.leads}/xuat-csv`
 
 export const editPath = (section: string, id: string) => `${section}/${id}`
 export const newPath = (section: string) => `${section}/moi`

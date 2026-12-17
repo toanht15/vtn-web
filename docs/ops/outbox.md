@@ -8,6 +8,7 @@ vẫn lỗi → `status = 'dead'`. Topic chưa có handler (vd Sheet chưa cấu
 
 - Log: `docker compose logs -f worker` (`[outbox] … lần N lỗi …`, `[outbox] … dừng sau …`).
 - Xem hàng chờ: `docker compose exec db psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "select topic, status, attempts, run_at, last_error from outbox where status <> 'done' order by created_at"`
-- Chạy lại việc dead sau khi sửa nguyên nhân:
+- Chạy lại việc dead sau khi sửa nguyên nhân: với một Lead, bấm **Gửi lại sang Sheet** trên trang Lead ở Trang quản
+  trị (#171, có ghi nhật ký); hàng loạt thì chạy SQL:
   `update outbox set status = 'pending', attempts = 0, run_at = now(), last_error = null where status = 'dead';`
 - Thêm loại việc mới: một topic + handler (`OutboxHandler`, lib/outbox.ts), `enqueueOutbox(tx, …)` trong transaction ghi dữ liệu, đăng ký handler trong worker. Payload chỉ chứa khoá; `last_error` không được chứa dữ liệu khách.

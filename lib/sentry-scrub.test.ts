@@ -17,6 +17,12 @@ describe("scrubString", () => {
     expect(scrubString(input)).toBe(output)
   })
 
+  it("giá trị ô tìm ?q= (màn Lead tìm theo họ tên, #171) luôn bị thay", () => {
+    expect(scrubString("/admin/lead?trang-thai=moi&q=Nguy%E1%BB%85n%20An&trang=2")).toBe(`/admin/lead?trang-thai=moi&q=${FILTERED}&trang=2`)
+    expect(scrubString("q=Tr%E1%BA%A7n")).toBe(`q=${FILTERED}`)
+    expect(scrubString("faq=1")).toBe("faq=1")
+  })
+
   it("giữ nguyên số không phải SĐT: mã lỗi, timestamp, số dòng", () => {
     for (const text of ["HTTP 503", "at chunk.js:12:4031", "1734567890123", "id 12345678", "phí 1.500.000đ", "v1.123456789"]) {
       expect(scrubString(text)).toBe(text)
@@ -123,6 +129,15 @@ describe("scrubEvent", () => {
       message: "Lead %s lỗi",
       params: ["[phone]", FILTERED],
     })
+  })
+
+  it("màn Lead (#171): ô tìm ?q= dạng mảng / object và ghi chú của Tư vấn viên không lọt ra", () => {
+    const pairs = scrubEvent({ request: { query_string: [["q", "Nguyễn An"], ["trang", "2"]] } })
+    expect(pairs.request?.query_string).toEqual([["q", FILTERED], ["trang", "2"]])
+    const object = scrubEvent({ request: { query_string: { q: "Nguyễn An" } } })
+    expect(object.request?.query_string).toEqual({ q: FILTERED })
+    const note = scrubEvent({ extra: { lead: { note: "Hẹn gọi lại chiều mai" }, ghiChu: "Nhà ở Quận 3" } })
+    expect(JSON.stringify(note)).not.toMatch(/Hẹn gọi|Quận 3/)
   })
 
   it("sự kiện không có request/exception vẫn đi qua được", () => {
