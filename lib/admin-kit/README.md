@@ -18,8 +18,9 @@ Hiện có:
   `EntityDefinition` do nơi dùng truyền vào, hook form `useDraftForm`, câu chữ `messages.ts`.
 - `media/` — Thư viện ảnh (#162): lớp lưu trữ chung `MediaStorage` (bản local + bản trong bộ nhớ), pipeline
   sharp `processImage`, giới hạn file `limits.ts` (import được ở client), cảnh báo sai cỡ `sizeWarning`.
+- `markdown/` — Markdown ↔ tài liệu Tiptap (`markdownToDoc`, `docToMarkdown`, `markdownMeaning`) (#164).
 - `ui/` — `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs`, `MediaPicker` (hộp
-  "Chọn từ Thư viện ảnh").
+  "Chọn từ Thư viện ảnh"), `MarkdownEditor` (trình soạn Markdown, #164).
 
 Cách dùng: `docs/admin.md` → Màn nhập liệu.
 

@@ -4,6 +4,7 @@ import { CONTENT_TAGS, type ContentTag } from "@/lib/content-tags"
 import type { DbOrTx } from "../publishing-store"
 import { careerBannerEntity } from "./career-banner"
 import { categoryEntity } from "./category"
+import { courseEntity } from "./course"
 import { headbannerEntity } from "./headbanner"
 import { universityEntity } from "./university"
 
@@ -24,6 +25,9 @@ export const ENTITIES = {
   // Headbanner mọi trang + Banner nghề nghiệp: một tag (#168).
   headbanner: reg(headbannerEntity, [CONTENT_TAGS.banners]),
   "career-banner": reg(careerBannerEntity, [CONTENT_TAGS.banners]),
+  // Khoá học + Đợt (#164): site, Ô tìm kiếm, sitemap và Trợ lý đều đọc qua tag courses. Nhật ký lớp học
+  // ghi tên khoá lấy từ catalog (cùng tag), nên không cần làm mới tag journal.
+  course: reg(courseEntity, [CONTENT_TAGS.courses]),
 } as const satisfies Record<string, Registered>
 
 export type EntityType = keyof typeof ENTITIES

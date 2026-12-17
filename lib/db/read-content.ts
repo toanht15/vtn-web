@@ -8,7 +8,7 @@
 import { asc, inArray } from "drizzle-orm"
 
 import type { CareerBanner } from "@/lib/career-banner"
-import type { MediaImage, SiteImage } from "@/lib/media"
+import { type MediaImage, mediaUrl, mediaVariant, type SiteImage } from "@/lib/media"
 import type {
   BlogCategory,
   BlogPost,
@@ -32,6 +32,7 @@ import { categoryOverlay, universityOverlay } from "./catalog-entities"
 import type { Db } from "./client"
 import { overlayRows, type PreviewDraft } from "./draft-overlay"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
+import { courseOverlay, overlayCohorts } from "./course-entity"
 import * as s from "./schema"
 
 function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
@@ -69,10 +70,20 @@ function toUniversity(r: UniversityRow): University {
   return { id: r.slug, shortName: r.shortName, fullName: r.fullName }
 }
 
+/** Cỡ WebP dùng làm `Course.image` khi khoá dùng ảnh từ Thư viện ảnh (thẻ khoá, JSON-LD). */
+export const COURSE_IMAGE_WIDTH = 960
+
 function toCourse(
   r: CourseRow,
-  refs: { categorySlug: Map<string, string>; universitySlug: Map<string, string>; cohortsByCourse: Map<string, CohortRow[]> },
+  refs: {
+    categorySlug: Map<string, string>
+    universitySlug: Map<string, string>
+    cohortsByCourse: Map<string, CohortRow[]>
+    media: Map<string, MediaImage>
+  },
 ): Course {
+  const media = r.imageMediaId ? refs.media.get(r.imageMediaId) : undefined
+  const variant = media ? mediaVariant(media, COURSE_IMAGE_WIDTH) : null
   return {
     slug: r.slug,
     title: r.title,
@@ -80,7 +91,8 @@ function toCourse(
     ...(r.featured ? { featured: true } : {}),
     universityId: must(refs.universitySlug, r.universityId),
     summary: r.summary,
-    image: r.image,
+    image: media && variant ? mediaUrl(variant.key) : r.image,
+    ...(media && variant ? { imageMedia: media, ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}) } : {}),
     audience: r.audience,
     certificate: r.certificate,
     instructors: r.instructors,
@@ -119,17 +131,32 @@ export type CourseCatalog = {
  * khi Xem trước, #163): nháp chồng lên bản đang chạy trước khi đổi hình dạng — lib/db/draft-overlay.ts.
  */
 export async function readCatalog(db: Db, drafts: readonly PreviewDraft[] = []): Promise<CourseCatalog> {
-  const [categoryRows, universityRows, courseRows, cohortRows] = await Promise.all([
+  const [categoryRows, universityRows, allCourseRows, cohortRows] = await Promise.all([
     db.select().from(s.categories).orderBy(asc(s.categories.position)).then((rows) => overlayRows(rows, drafts, categoryOverlay)),
     db.select().from(s.universities).orderBy(asc(s.universities.position)).then((rows) => overlayRows(rows, drafts, universityOverlay)),
-    db.select().from(s.courses).orderBy(asc(s.courses.position)),
-    db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)),
+    db.select().from(s.courses).orderBy(asc(s.courses.position)).then((rows) => overlayRows(rows, drafts, courseOverlay)),
+    db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)).then((rows) => overlayCohorts(rows, drafts)),
   ])
 
+  const categorySlug = new Map(categoryRows.map((r) => [r.id, r.slug]))
+  const universitySlug = new Map(universityRows.map((r) => [r.id, r.slug]))
+  // Xem trước: nháp có thể trỏ tới Danh mục / Trường chưa có (hoặc nháp Danh mục bị bỏ qua) — bỏ khoá đó.
+  const courseRows = drafts.length
+    ? allCourseRows.filter((r) => categorySlug.has(r.categoryId) && universitySlug.has(r.universityId))
+    : allCourseRows
+  const mediaIds = [...new Set(courseRows.flatMap((r) => (r.imageMediaId ? [r.imageMediaId] : [])))]
+  const mediaRows = mediaIds.length
+    ? await db
+        .select({ id: s.media.id, width: s.media.width, height: s.media.height, variants: s.media.variants })
+        .from(s.media)
+        .where(inArray(s.media.id, mediaIds))
+    : []
+
   const refs = {
-    categorySlug: new Map(categoryRows.map((r) => [r.id, r.slug])),
-    universitySlug: new Map(universityRows.map((r) => [r.id, r.slug])),
+    categorySlug,
+    universitySlug,
     cohortsByCourse: groupBy(cohortRows, (r) => r.courseId),
+    media: new Map(mediaRows.map((r) => [r.id, { width: r.width, height: r.height, variants: r.variants }])),
   }
 
   return {
@@ -366,6 +393,8 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
     categorySlug: new Map(categoryRows.map((r) => [r.id, r.slug])),
     universitySlug: new Map(universityRows.map((r) => [r.id, r.slug])),
     cohortsByCourse: groupBy(cohortRows, (r) => r.courseId),
+    // Test seed: khoá seed không dùng ảnh Thư viện ảnh.
+    media: new Map<string, MediaImage>(),
   }
 
   return {

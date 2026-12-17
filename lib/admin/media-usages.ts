@@ -4,9 +4,9 @@ import { mediaUsages } from "@/lib/db/schema"
 
 import type { DbTx } from "./publishing-store"
 
-// Nơi đang dùng ảnh của Thư viện ảnh (#162), phía ghi: EntityDefinition có trường ảnh gọi trong writePublished /
-// deletePublished. Tách khỏi ./media.ts vì file đó import sổ đăng ký loại mục (./entities) — loại mục import
-// file này mà không tạo vòng import.
+// Ghi "nơi đang dùng ảnh" (bảng `media_usages`, #162) từ `writePublished` / `deletePublished` của một loại mục
+// có trường ảnh. Tách khỏi ./media.ts vì file đó đọc sổ đăng ký ./entities (để ghi tên nơi dùng), còn các
+// EntityDefinition trong ./entities lại cần các hàm này — để chung một file là import vòng.
 
 /**
  * Ghi lại các ảnh một mục đang dùng (thay toàn bộ dòng cũ của mục). Gọi trong `writePublished` của

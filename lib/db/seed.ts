@@ -8,7 +8,7 @@
 //
 // Seed GHI ĐÈ nội dung bằng dữ liệu file → chỉ dùng cho DB dev/test/staging mới dựng, không cho production
 // đã có nội dung thật (scripts/seed.ts chặn khi APP_ENV=production).
-import { and, getTableColumns, inArray, sql, type SQL } from "drizzle-orm"
+import { and, eq, getTableColumns, inArray, sql, type SQL } from "drizzle-orm"
 import type { PgTable } from "drizzle-orm/pg-core"
 
 import type { SiteImage } from "@/lib/media"
@@ -109,6 +109,8 @@ async function seedCourses(
         featured: c.featured ?? false,
         summary: c.summary,
         image: c.image,
+        imageMediaId: null,
+        imageAlt: "",
         audience: c.audience,
         certificate: c.certificate,
         instructors: c.instructors,
@@ -127,6 +129,8 @@ async function seedCourses(
         "featured",
         "summary",
         "image",
+        "imageMediaId",
+        "imageAlt",
         "audience",
         "certificate",
         "instructors",
@@ -137,6 +141,12 @@ async function seedCourses(
     })
     .returning({ id: s.courses.id, slug: s.courses.slug })
   const courseIds = new Map(courseRows.map((r) => [r.slug, r.id]))
+  // Seed trả ảnh khoá về ảnh `public/` trong file: bỏ luôn dòng "đang dùng ảnh" của Thư viện ảnh (#164).
+  if (courseRows.length) {
+    await tx
+      .delete(s.mediaUsages)
+      .where(and(eq(s.mediaUsages.entityType, "course"), inArray(s.mediaUsages.entityId, courseRows.map((r) => r.id))))
+  }
 
   const cohortValues = content.courses.flatMap((c) =>
     c.cohorts.map((k, i) => ({

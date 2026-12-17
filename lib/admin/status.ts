@@ -21,10 +21,13 @@ export const STATUS_FILTERS = [
   { slug: "da-xuat-ban", label: "Đã xuất bản", status: "published" },
 ] as const satisfies readonly { slug: string; label: string; status: AdminStatus | null }[]
 
-export type StatusFilter = (typeof STATUS_FILTERS)[number]
+export type StatusFilter = { slug: string; label: string; status: AdminStatus | null }
 
-export function statusFilter(slug: unknown): StatusFilter {
-  return STATUS_FILTERS.find((f) => f.slug === slug) ?? STATUS_FILTERS[0]
+/** Khoá học thêm tab Ngừng tuyển (docs/admin-ui.md §3). */
+export const COURSE_STATUS_FILTERS: readonly StatusFilter[] = [...STATUS_FILTERS, { slug: "ngung-tuyen", label: "Ngừng tuyển", status: "stopped" }]
+
+export function statusFilter(slug: unknown, filters: readonly StatusFilter[] = STATUS_FILTERS): StatusFilter {
+  return filters.find((f) => f.slug === slug) ?? filters[0]
 }
 
 /** So tên không phân biệt hoa thường và dấu ("van thu" khớp "Văn thư"). */
@@ -37,11 +40,16 @@ export function matchesQuery(text: string, query: string): boolean {
 /** Đếm theo tab (đã áp ô tìm) và lọc theo tab đang mở + ô tìm, cho màn danh sách. */
 export function filterList<Row extends { status: AdminStatus }>(
   rows: readonly Row[],
-  { filter, query, name }: { filter: StatusFilter; query: string; name: (row: Row) => string },
+  {
+    filter,
+    query,
+    name,
+    filters = STATUS_FILTERS,
+  }: { filter: StatusFilter; query: string; name: (row: Row) => string; filters?: readonly StatusFilter[] },
 ): { rows: Row[]; counts: Record<string, number> } {
   const found = rows.filter((row) => matchesQuery(name(row), query))
   const counts = Object.fromEntries(
-    STATUS_FILTERS.map((f) => [f.slug, f.status ? found.filter((row) => row.status === f.status).length : found.length]),
+    filters.map((f) => [f.slug, f.status ? found.filter((row) => row.status === f.status).length : found.length]),
   )
   return { rows: filter.status ? found.filter((row) => row.status === filter.status) : found, counts }
 }

@@ -1,5 +1,5 @@
 {
-  "id": "297d596c-e094-4e3f-9463-e12be1de07db",
+  "id": "85cd8afa-4155-4254-a17f-8200c28b5981",
   "prevId": "44957fff-c90e-4321-8773-5320764a8d5d",
   "version": "7",
   "dialect": "postgresql",
@@ -548,25 +548,13 @@
           "name": "image",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
-        },
-        "image_media_id": {
-          "name": "image_media_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "mobile_image": {
           "name": "mobile_image",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
-        },
-        "mobile_image_media_id": {
-          "name": "mobile_image_media_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "label": {
           "name": "label",
@@ -600,34 +588,7 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "career_banners_image_media_id_media_id_fk": {
-          "name": "career_banners_image_media_id_media_id_fk",
-          "tableFrom": "career_banners",
-          "tableTo": "media",
-          "columnsFrom": [
-            "image_media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "career_banners_mobile_image_media_id_media_id_fk": {
-          "name": "career_banners_mobile_image_media_id_media_id_fk",
-          "tableFrom": "career_banners",
-          "tableTo": "media",
-          "columnsFrom": [
-            "mobile_image_media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "career_banners_placement_unique": {
@@ -651,14 +612,6 @@
         "career_banners_title_scale_range": {
           "name": "career_banners_title_scale_range",
           "value": "\"career_banners\".\"title_scale\" IS NULL OR \"career_banners\".\"title_scale\" BETWEEN 70 AND 140"
-        },
-        "career_banners_image_source": {
-          "name": "career_banners_image_source",
-          "value": "(\"career_banners\".\"image\" IS NULL) <> (\"career_banners\".\"image_media_id\" IS NULL)"
-        },
-        "career_banners_mobile_image_source": {
-          "name": "career_banners_mobile_image_source",
-          "value": "(\"career_banners\".\"mobile_image\" IS NULL) <> (\"career_banners\".\"mobile_image_media_id\" IS NULL)"
         }
       },
       "isRLSEnabled": false
@@ -1159,6 +1112,19 @@
           "primaryKey": false,
           "notNull": true
         },
+        "image_media_id": {
+          "name": "image_media_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_alt": {
+          "name": "image_alt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "audience": {
           "name": "audience",
           "type": "text",
@@ -1249,6 +1215,19 @@
           "tableTo": "universities",
           "columnsFrom": [
             "university_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "courses_image_media_id_media_id_fk": {
+          "name": "courses_image_media_id_media_id_fk",
+          "tableFrom": "courses",
+          "tableTo": "media",
+          "columnsFrom": [
+            "image_media_id"
           ],
           "columnsTo": [
             "id"
@@ -1443,47 +1422,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.headbanner_pages": {
-      "name": "headbanner_pages",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "page": {
-          "name": "page",
-          "type": "headbanner_page",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "headbanner_pages_page_unique": {
-          "name": "headbanner_pages_page_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "page"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.headbanner_slides": {
       "name": "headbanner_slides",
       "schema": "",
@@ -1512,23 +1450,11 @@
           "name": "image",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
-        },
-        "image_media_id": {
-          "name": "image_media_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "mobile_image": {
           "name": "mobile_image",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mobile_image_media_id": {
-          "name": "mobile_image_media_id",
-          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -1538,12 +1464,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "href": {
-          "name": "href",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "position": {
           "name": "position",
           "type": "integer",
@@ -1552,34 +1472,7 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "headbanner_slides_image_media_id_media_id_fk": {
-          "name": "headbanner_slides_image_media_id_media_id_fk",
-          "tableFrom": "headbanner_slides",
-          "tableTo": "media",
-          "columnsFrom": [
-            "image_media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "headbanner_slides_mobile_image_media_id_media_id_fk": {
-          "name": "headbanner_slides_mobile_image_media_id_media_id_fk",
-          "tableFrom": "headbanner_slides",
-          "tableTo": "media",
-          "columnsFrom": [
-            "mobile_image_media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "headbanner_slides_page_slug_unique": {
@@ -1596,14 +1489,6 @@
         "headbanner_slides_slug_format": {
           "name": "headbanner_slides_slug_format",
           "value": "\"headbanner_slides\".\"slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"
-        },
-        "headbanner_slides_image_source": {
-          "name": "headbanner_slides_image_source",
-          "value": "(\"headbanner_slides\".\"image\" IS NULL) <> (\"headbanner_slides\".\"image_media_id\" IS NULL)"
-        },
-        "headbanner_slides_mobile_image_source": {
-          "name": "headbanner_slides_mobile_image_source",
-          "value": "\"headbanner_slides\".\"mobile_image\" IS NULL OR \"headbanner_slides\".\"mobile_image_media_id\" IS NULL"
         }
       },
       "isRLSEnabled": false

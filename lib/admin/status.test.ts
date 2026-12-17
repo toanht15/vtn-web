@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { filterList, matchesQuery, statusFilter } from "./status"
+import { COURSE_STATUS_FILTERS, filterList, matchesQuery, statusFilter } from "./status"
 
 describe("màn danh sách: tab trạng thái + ô tìm", () => {
   const rows = [
@@ -25,5 +25,14 @@ describe("màn danh sách: tab trạng thái + ô tìm", () => {
     const result = filterList(rows, { filter: statusFilter("?"), query: "a", name: (r) => r.name })
     expect(result.rows.map((r) => r.name)).toEqual(["Văn thư lưu trữ", "Báo chí"])
     expect(result.counts["tat-ca"]).toBe(2)
+  })
+
+  it("Khoá học có thêm tab Ngừng tuyển", () => {
+    const courses = [...rows, { name: "Kế toán", status: "stopped" as const }]
+    const filter = statusFilter("ngung-tuyen", COURSE_STATUS_FILTERS)
+    const result = filterList(courses, { filter, query: "", name: (r) => r.name, filters: COURSE_STATUS_FILTERS })
+    expect(result.counts).toEqual({ "tat-ca": 4, "co-thay-doi": 1, nhap: 1, "da-xuat-ban": 1, "ngung-tuyen": 1 })
+    expect(result.rows.map((r) => r.name)).toEqual(["Kế toán"])
+    expect(statusFilter("ngung-tuyen").slug).toBe("tat-ca")
   })
 })

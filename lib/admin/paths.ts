@@ -29,6 +29,7 @@ export function signInUrl(next?: string): string {
 
 /** Các khu nhập liệu (plan §7.1). Trang sửa: `<khu>/<id uuid>`; mục mới: `<khu>/moi`. */
 export const ADMIN_SECTIONS = {
+  courses: "/admin/khoa-hoc",
   categories: "/admin/danh-muc",
   universities: "/admin/truong",
   banners: "/admin/banner",
