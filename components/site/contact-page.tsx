@@ -6,12 +6,13 @@ import { Container } from "@/components/site/container"
 import { PageBanner } from "@/components/site/page-banner"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useSiteSettings } from "@/components/site/site-settings"
+import { addressLines, telHref } from "@/lib/contact"
 import type { FaqItem, HeadbannerSlide } from "@/lib/types"
 
 // CONTACT-01 → CONTACT-04 (Feedback v1).
 
-const HEAD_OFFICE = "243/4/25 Hoàng Diệu, Phường Khánh Hội, TP. Hồ Chí Minh"
-const MAP_SRC = `https://www.google.com/maps?q=${encodeURIComponent(HEAD_OFFICE)}&output=embed`
+// Trụ sở chính, văn phòng nhận hồ sơ, hotline: Trang quản trị → Cài đặt site → Thông tin công ty (#169).
+const mapSrc = (address: string) => `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`
 
 type ContactPageProps = {
   headbannerSlides: HeadbannerSlide[]
@@ -21,7 +22,8 @@ type ContactPageProps = {
 }
 
 export function ContactPage({ headbannerSlides, headbannerTitle, faqs }: ContactPageProps) {
-  const { socialLinks } = useSiteSettings()
+  const { socialLinks, companyInfo } = useSiteSettings()
+  const headOffice = companyInfo.headOffice
   return (
     <SitePageShell>
       <PageBanner slides={headbannerSlides} title={headbannerTitle} />
@@ -49,8 +51,8 @@ export function ContactPage({ headbannerSlides, headbannerTitle, faqs }: Contact
         <Container className="mt-[60px]">
           <div className="contact-box">
             <iframe
-              src={MAP_SRC}
-              title={`Bản đồ Trụ sở chính Việt Tinh Nguyên — ${HEAD_OFFICE}`}
+              src={mapSrc(headOffice)}
+              title={`Bản đồ Trụ sở chính Việt Tinh Nguyên — ${headOffice}`}
               className="contact-map"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -60,7 +62,7 @@ export function ContactPage({ headbannerSlides, headbannerTitle, faqs }: Contact
               <p>
                 <strong>Trụ sở chính:</strong>
                 <br />
-                {HEAD_OFFICE}
+                {headOffice}
               </p>
               <p className="mt-[10px]">
                 Thời gian làm việc: từ thứ 2 đến thứ 6 (trừ thứ 7, Chủ nhật và các ngày lễ) | Từ 9:00 - 12:00 sáng đến
@@ -72,13 +74,16 @@ export function ContactPage({ headbannerSlides, headbannerTitle, faqs }: Contact
               <p className="mt-10">
                 <strong>Nhận hồ sơ online:</strong>
                 <br />
-                Block B - Tầng 16, Luxcity, 528 Huỳnh Tấn Phát, Phường Tân Thuận, TP. Hồ Chí Minh
+                {addressLines(companyInfo.officeAddress).join(", ")}
               </p>
               <small>
                 Lưu ý: Nộp hồ sơ trực tiếp vui lòng đến Trụ sở chính, không nhận hồ sơ trực tiếp tại địa chỉ này.
               </small>
               <p className="mt-10">
-                <strong>Hotline:</strong> <a href="tel:0382602840" className="tap-inline">038.260.2840</a> (Phòng Đào tạo)
+                <strong>Hotline:</strong> <a href={telHref(companyInfo.hotline)} className="tap-inline">
+                  {companyInfo.hotline}
+                </a>{" "}
+                (Phòng Đào tạo)
               </p>
             </div>
           </div>

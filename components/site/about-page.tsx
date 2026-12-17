@@ -133,7 +133,7 @@ function StorySection() {
 
 export function AboutPage() {
   const router = useRouter()
-  const { socialLinks } = useSiteSettings()
+  const { socialLinks, companyInfo } = useSiteSettings()
 
   return (
     <main id="main-content" className="about-page">
@@ -213,7 +213,7 @@ export function AboutPage() {
           <p>
             Việt Tinh Nguyên mở rộng hợp tác tuyển sinh cùng cộng tác viên, trung tâm và đơn vị đào tạo trên toàn quốc.
             Đối tác được hỗ trợ tài liệu, lịch khai giảng và chính sách rõ ràng để cùng đưa các khoá bồi dưỡng chất
-            lượng đến gần hơn với người học. Liên hệ 0785.427.056 hoặc doitac.ctv@viettinhnguyen.com.
+            lượng đến gần hơn với người học. Liên hệ {companyInfo.partnerPhone} hoặc {companyInfo.partnerEmail}.
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}

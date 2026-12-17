@@ -9,6 +9,7 @@ import { Markdown } from "@/components/site/markdown"
 import { MediaPicture } from "@/components/site/media-picture"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { useSiteSettings } from "@/components/site/site-settings"
+import { telHref } from "@/lib/contact"
 import { courseDisplayTitle, currentCohort } from "@/lib/course-catalog"
 import { leadSource } from "@/lib/lead"
 import { useToday } from "@/lib/use-today"
@@ -110,7 +111,7 @@ export function CourseDetail({ course, stopped = false, headingLevel, pagePath }
               <br />
               Website: {companyInfo.website}
               <br />
-              Hotline: {companyInfo.hotline}
+              Hotline: <a href={telHref(companyInfo.hotline)}>{companyInfo.hotline}</a> (Phòng Đào tạo)
             </p>
           </CourseSection>
 

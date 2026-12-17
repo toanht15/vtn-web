@@ -306,7 +306,19 @@ describe("ràng buộc nghiệp vụ trong DB", () => {
 
   it("chỉ có một dòng cài đặt site", async () => {
     const error = await pgError(
-      db.insert(s.siteSettings).values({ id: 2, companyName: "x", address: "x", hotline: "x", website: "x" }),
+      db.insert(s.siteSettings).values({
+        id: 2,
+        companyName: "x",
+        address: "x",
+        hotline: "x",
+        website: "x",
+        email: "x",
+        zaloUrl: "x",
+        headOffice: "x",
+        officeAddress: "x",
+        partnerPhone: "x",
+        partnerEmail: "x",
+      }),
     )
     expect(error.constraint_name).toBe("site_settings_singleton")
   })

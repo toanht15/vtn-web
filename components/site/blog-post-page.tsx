@@ -10,6 +10,7 @@ import { Markdown } from "@/components/site/markdown"
 import { PagedSlider } from "@/components/site/paged-slider"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useSiteSettings } from "@/components/site/site-settings"
+import { telHref } from "@/lib/contact"
 import type { BlogCategory, BlogPost, BlogPostSummary, HeadbannerSlide } from "@/lib/types"
 
 // POST-01 → POST-05. Lượt xem và đánh giá sao cố tình chưa hiển thị (CONTEXT.md → BlogPost).
@@ -82,7 +83,7 @@ export function BlogPostPage({ headbannerSlides, blogCategories, post, related, 
                   <br />
                   Website: {companyInfo.website}
                   <br />
-                  Hotline: {companyInfo.hotline}
+                  Hotline: <a href={telHref(companyInfo.hotline)}>{companyInfo.hotline}</a> (Phòng Đào tạo)
                 </p>
               </div>
 

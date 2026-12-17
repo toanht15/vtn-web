@@ -409,8 +409,21 @@ export const siteSettings = pgTable(
     id: smallint("id").primaryKey().default(1),
     companyName: text("company_name").notNull(),
     address: text("address").notNull(),
+    /** Số Phòng Đào tạo, chỉ số (vd "038.260.2840") — link `tel:` bỏ dấu chấm, khoảng trắng. */
     hotline: text("hotline").notNull(),
     website: text("website").notNull(),
+    // #169 — trước đây viết cứng trong footer / trang Liên hệ / popup Gọi lại.
+    /** Email hỗ trợ (footer). */
+    email: text("email").notNull(),
+    /** Link Zalo tư vấn (popup Gọi lại, mở trên điện thoại). */
+    zaloUrl: text("zalo_url").notNull(),
+    /** Trụ sở chính (footer, trang Liên hệ). */
+    headOffice: text("head_office").notNull(),
+    /** Văn phòng nhận hồ sơ online — mỗi dòng một dòng hiện ở footer. */
+    officeAddress: text("office_address").notNull(),
+    /** Liên hệ Hợp tác tuyển sinh (footer). */
+    partnerPhone: text("partner_phone").notNull(),
+    partnerEmail: text("partner_email").notNull(),
   },
   (t) => [check("site_settings_singleton", sql`${t.id} = 1`)],
 )

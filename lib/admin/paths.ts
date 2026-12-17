@@ -36,6 +36,7 @@ export const ADMIN_SECTIONS = {
   banners: "/admin/banner",
   media: "/admin/thu-vien-anh",
   leads: "/admin/lead",
+  settings: "/admin/cai-dat",
   users: "/admin/nguoi-dung",
 } as const
 

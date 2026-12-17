@@ -7,12 +7,12 @@ import type { DeleteResult, EntityData, PublishResult, RestoreResult, SaveDraftR
 import { publish, remove, restore, saveDraft } from "@/lib/admin-kit/publishing/workflow"
 import { getContentDb } from "@/lib/db/server"
 
-import { requireAdminUser } from "./auth"
+import { requirePermission } from "./auth"
 import { ENTITIES, type EntityType, isEntityType } from "./entities"
 import { createPublishingStore } from "./publishing-store"
 
 // Server Action Lưu nháp / Xuất bản / Khôi phục / Xoá cho mọi loại mục trong lib/admin/entities (#161). Mỗi action tự
-// kiểm tra phiên (layout không chặn được action — docs/admin.md). Sau khi Xuất bản / Xoá commit: updateTag
+// kiểm tra phiên và quyền của loại mục (layout không chặn được action — docs/admin.md). Sau khi Xuất bản / Xoá commit: updateTag
 // đúng cache tag của site, để request kế tiếp đọc lại DB ngay (không chờ CONTENT_REVALIDATE_SECONDS).
 
 const tokenSchema = z.object({
@@ -24,9 +24,10 @@ const targetSchema = z.object({ type: z.string().refine(isEntityType), id: z.uui
 type Target = { type: EntityType; id: string; expected: z.infer<typeof tokenSchema> }
 
 async function prepare(target: Target) {
-  const user = await requireAdminUser()
   const parsed = targetSchema.parse(target)
-  const { definition, tags } = ENTITIES[parsed.type as EntityType]
+  const { definition, tags, permission } = ENTITIES[parsed.type as EntityType]
+  // Quyền theo loại mục (vd trang Pháp lý: chỉ Quản trị viên — #169).
+  const user = await requirePermission(permission)
   return {
     store: createPublishingStore(getContentDb()),
     definition,

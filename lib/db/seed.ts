@@ -8,7 +8,7 @@
 //
 // Seed GHI ĐÈ nội dung bằng dữ liệu file → chỉ dùng cho DB dev/test/staging mới dựng, không cho production
 // đã có nội dung thật (scripts/seed.ts chặn khi APP_ENV=production).
-import { and, eq, getTableColumns, inArray, sql, type SQL } from "drizzle-orm"
+import { and, eq, getTableColumns, inArray, notInArray, sql, type SQL } from "drizzle-orm"
 import type { PgTable } from "drizzle-orm/pg-core"
 
 import type { SiteImage } from "@/lib/media"
@@ -17,6 +17,7 @@ import { CAREER_BANNER_ENTITY, HEADBANNER_ENTITY } from "./banner-entities"
 import type { Db } from "./client"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
 import * as s from "./schema"
+import { companyColumns } from "./settings-entities"
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0]
 
@@ -375,9 +376,27 @@ async function seedSiteSettings(tx: Tx, content: ContentSnapshot) {
   const c = content.companyInfo
   await tx
     .insert(s.siteSettings)
-    .values({ id: 1, companyName: c.name, address: c.address, hotline: c.hotline, website: c.website })
-    .onConflictDoUpdate({ target: s.siteSettings.id, set: excluded(s.siteSettings, ["companyName", "address", "hotline", "website"]) })
+    .values({ id: 1, ...companyColumns(c) })
+    .onConflictDoUpdate({
+      target: s.siteSettings.id,
+      set: excluded(s.siteSettings, [
+        "companyName",
+        "address",
+        "hotline",
+        "website",
+        "email",
+        "zaloUrl",
+        "headOffice",
+        "officeAddress",
+        "partnerPhone",
+        "partnerEmail",
+      ]),
+    })
 
+  // Link thêm qua Trang quản trị mà không có trong file thì bỏ (seed đưa DB về đúng dữ liệu file).
+  await tx.delete(s.socialLinks).where(
+    content.socialLinks.length ? notInArray(s.socialLinks.slug, content.socialLinks.map((l) => l.id)) : undefined,
+  )
   if (content.socialLinks.length > 0) {
     await tx
       .insert(s.socialLinks)
