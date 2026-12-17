@@ -50,7 +50,9 @@ ID là **slug string kebab-case** (đọc được, dùng được cho URL), kh�
 | `universityId` | string | → `University.id` |
 | `featured?` | boolean | khoá đại diện của danh mục — hiện khi bấm danh mục (tối đa 1/danh mục; không có → khoá đầu tiên) |
 | `summary` | string | mô tả ngắn (card, homepage) |
-| `image` | string | URL ảnh |
+| `image` | string | URL ảnh (ảnh `public/`, hoặc biến thể WebP 960px của ảnh Thư viện ảnh) |
+| `imageMedia?` | MediaImage | Ảnh từ Thư viện ảnh (#164): mọi cỡ AVIF/WebP; DB `courses.image_media_id` |
+| `imageAlt?` | string | Alt nhập ở Trang quản trị; không có → tên khoá |
 | `audience` | string (văn bản thuần) | Đối tượng học — hiện riêng trên thẻ khoá |
 | `certificate` | string (văn bản thuần) | Chứng chỉ, viết tay (vd "do Trường … cấp"), không suy từ `University` |
 | `instructors` | **Markdown** | danh sách giảng viên |

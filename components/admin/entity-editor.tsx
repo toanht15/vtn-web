@@ -22,7 +22,9 @@ import { formatAdminDateTime, formatAdminTime } from "@/lib/admin/format"
 import { adminPreviewHref, editPath } from "@/lib/admin/paths"
 import { deleteAction, publishAction, restoreAction, saveDraftAction } from "@/lib/admin/publishing-actions"
 
-import { DangerZone } from "./danger-zone"
+import type { AdminStatus } from "@/lib/admin/status"
+
+import { type DangerAction, DangerZone } from "./danger-zone"
 import { FormError } from "./form-field"
 import { StatusBadge } from "./status-badge"
 
@@ -56,6 +58,13 @@ export type EntityEditorProps<T extends EntityData> = {
   preview: { path: (values: T) => string } | { unavailable: string }
   /** Nội dung thêm dưới tiêu đề (vd link xem trên site). */
   aside?: ReactNode
+  /** Badge riêng của loại mục (vd Ngừng tuyển); trả null = badge chung (Nháp / Có thay đổi / Đã xuất bản). */
+  badge?: (form: DraftForm<T>) => AdminStatus | null
+  /**
+   * Hành động thêm trong Vùng nguy hiểm, đứng trước Xoá (vd Ngừng tuyển của Khoá học — đổi giá trị trên form,
+   * Xuất bản mới lên site).
+   */
+  dangerActions?: (form: DraftForm<T>) => DangerAction[]
 }
 
 export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) {
@@ -159,6 +168,29 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
 
   const name = props.title(form.values).trim() || props.untitled
   const savedOnce = form.published !== null || form.token.draftVersion !== null
+  const danger = props.danger
+  const dangerActions: DangerAction[] = [
+    ...(props.dangerActions?.(form) ?? []),
+    ...(danger && savedOnce
+      ? [
+          {
+            label: danger.label,
+            consequence: danger.consequence(form.published !== null),
+            inUse: danger.inUse,
+            run: async () => {
+              const result = await deleteAction(target(form.token)).catch(() => null)
+              if (!result) return null
+              if (!result.ok && result.reason === "conflict") form.showConflict(result)
+              if (result.ok) {
+                toast.success(danger.deleted)
+                setLeaving(section.href)
+              }
+              return result
+            },
+          },
+        ]
+      : []),
+  ]
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-4xl flex-col">
@@ -171,7 +203,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
       </nav>
       <header className="mt-2 mb-6 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-black text-vtn-ink">{name}</h1>
-        <StatusBadge status={form.badge} size="full" />
+        <StatusBadge status={props.badge?.(form) ?? form.badge} size="full" />
         {props.aside}
       </header>
 
@@ -185,26 +217,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
       >
         <FormError message={form.errors[""] ?? (Object.keys(form.errors).length ? PUBLISHING_MESSAGES.errors.formHasErrors : undefined)} />
         <FormTabs tabs={tabs} active={activeTab} onChange={setActiveTab} errors={form.errors} />
-        {props.danger && savedOnce && activeTab === tabs[0].id ? (
-          <DangerZone
-            itemName={name}
-            action={{
-              label: props.danger.label,
-              consequence: props.danger.consequence(form.published !== null),
-              inUse: props.danger.inUse,
-              run: async () => {
-                const result = await deleteAction(target(form.token)).catch(() => null)
-                if (!result) return null
-                if (!result.ok && result.reason === "conflict") form.showConflict(result)
-                if (result.ok) {
-                  toast.success(props.danger!.deleted)
-                  setLeaving(section.href)
-                }
-                return result
-              },
-            }}
-          />
-        ) : null}
+        {dangerActions.length && activeTab === tabs[0].id ? <DangerZone itemName={name} actions={dangerActions} /> : null}
         <div aria-hidden className="h-8 shrink-0" />
         <ActionBar
           status={form.status}

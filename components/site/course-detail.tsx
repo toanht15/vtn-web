@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CallbackForm } from "@/components/site/callback-form"
 import { Markdown } from "@/components/site/markdown"
+import { MediaPicture } from "@/components/site/media-picture"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { useSiteSettings } from "@/components/site/site-settings"
 import { courseDisplayTitle, currentCohort } from "@/lib/course-catalog"
@@ -45,16 +46,27 @@ export function CourseDetail({ course, stopped = false, headingLevel, pagePath }
   return (
     <>
       <div className="aspect-[3/1] w-full overflow-hidden max-[600px]:aspect-[2/1]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={course.image}
-          alt={course.title}
-          width={1200}
-          height={400}
-          // Trang /khoa-hoc/[slug] (h1) mở đầu bằng ảnh này; trong /khoa-hoc nó nằm dưới màn hình đầu.
-          loading={headingLevel === 1 ? "eager" : "lazy"}
-          className="h-full w-full object-cover"
-        />
+        {course.imageMedia ? (
+          // Ảnh từ Thư viện ảnh (#164): AVIF/WebP nhiều cỡ.
+          <MediaPicture
+            image={course.imageMedia}
+            alt={course.imageAlt ?? course.title}
+            sizes="(min-width: 1248px) 1200px, 100vw"
+            priority={headingLevel === 1}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={course.image}
+            alt={course.title}
+            width={1200}
+            height={400}
+            // Trang /khoa-hoc/[slug] (h1) mở đầu bằng ảnh này; trong /khoa-hoc nó nằm dưới màn hình đầu.
+            loading={headingLevel === 1 ? "eager" : "lazy"}
+            className="h-full w-full object-cover"
+          />
+        )}
       </div>
       <div className="course-detail-grid">
         <article className="min-w-0 text-[18px] leading-[1.6] text-vtn-ink">

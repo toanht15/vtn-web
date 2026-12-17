@@ -4,7 +4,7 @@ import { ADMIN_NAV, isActiveNav, navFor } from "./nav"
 
 describe("sidebar Trang quản trị", () => {
   it("mục đang mở gồm cả trang con; Tổng quan chỉ khi đúng /admin", () => {
-    const [home, categories] = ADMIN_NAV
+    const [home, , categories] = ADMIN_NAV
     expect(isActiveNav(home, "/admin")).toBe(true)
     expect(isActiveNav(home, "/admin/danh-muc")).toBe(false)
     expect(isActiveNav(categories, "/admin/danh-muc/moi")).toBe(true)
@@ -12,7 +12,7 @@ describe("sidebar Trang quản trị", () => {
   })
 
   it("khu giới hạn vai trò bị ẩn hẳn với vai trò khác", () => {
-    expect(navFor("editor").map((i) => i.label)).toEqual(["Tổng quan", "Danh mục", "Trường", "Thư viện ảnh"])
-    expect(navFor("admin").map((i) => i.label)).toEqual(["Tổng quan", "Danh mục", "Trường", "Thư viện ảnh", "Người dùng"])
+    expect(navFor("editor").map((i) => i.label)).toEqual(["Tổng quan", "Khoá học", "Danh mục", "Trường", "Thư viện ảnh"])
+    expect(navFor("admin").map((i) => i.label)).toEqual(["Tổng quan", "Khoá học", "Danh mục", "Trường", "Thư viện ảnh", "Người dùng"])
   })
 })

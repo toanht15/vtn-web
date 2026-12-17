@@ -86,7 +86,12 @@ export const courses = pgTable(
     /** Khoá đại diện của danh mục — tối đa 1 khoá / danh mục (index courses_one_featured_per_category). */
     featured: boolean("featured").notNull().default(false),
     summary: text("summary").notNull(),
+    /** Ảnh có sẵn trong `public/` (khoá seed). Rỗng khi khoá dùng ảnh từ Thư viện ảnh (`image_media_id`). */
     image: text("image").notNull(),
+    /** Ảnh từ Thư viện ảnh (#164); có thì site dùng ảnh này thay `image`. Ảnh đang dùng không xoá được. */
+    imageMediaId: uuid("image_media_id").references((): AnyPgColumn => media.id, { onDelete: "restrict" }),
+    /** Mô tả ảnh (alt) của ảnh từ Thư viện ảnh. */
+    imageAlt: text("image_alt").notNull().default(""),
     /** Văn bản thuần — Đối tượng học. */
     audience: text("audience").notNull(),
     /** Văn bản thuần — Chứng chỉ (viết tay). */

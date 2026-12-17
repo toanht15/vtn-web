@@ -1,3 +1,4 @@
+import type { MediaImage } from "@/lib/media"
 export type NavItem = {
   label: string
   href: string
@@ -42,7 +43,12 @@ export type Course = {
   /** Khoá đại diện của danh mục — hiện khi bấm danh mục (tối đa 1 khoá / danh mục). */
   featured?: boolean
   summary: string
+  /** URL ảnh khoá (ảnh có sẵn trong `public/`, hoặc một cỡ WebP của ảnh từ Thư viện ảnh). */
   image: string
+  /** Ảnh từ Thư viện ảnh (#164): mọi cỡ AVIF/WebP, để vẽ bằng <MediaPicture>. Không có = ảnh `public/`. */
+  imageMedia?: MediaImage
+  /** Mô tả ảnh (alt) nhập ở Trang quản trị. Không có → dùng tên khoá. */
+  imageAlt?: string
   /** Văn bản thuần — Đối tượng học. */
   audience: string
   /** Văn bản thuần — Chứng chỉ (viết tay, không suy từ University). */

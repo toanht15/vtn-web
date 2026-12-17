@@ -28,3 +28,22 @@ export function formatAdminDateTime(date: Date, now: Date = new Date()): string 
   const p = parts(new Date(date))
   return p.year === parts(now).year ? `${p.day}/${p.month} ${p.hour}:${p.minute}` : `${p.day}/${p.month}/${p.year}`
 }
+
+/** Hôm nay theo giờ Việt Nam, `YYYY-MM-DD` — "hôm nay" của quy tắc Đợt đang tuyển / đếm ngược trong admin. */
+export function adminToday(now: Date = new Date()): string {
+  const p = parts(now)
+  return `${p.year}-${p.month}-${p.day}`
+}
+
+/** Ngày `YYYY-MM-DD` → `dd/MM` trong năm của `today`, không thì `dd/MM/yyyy`. Chuỗi không hợp lệ giữ nguyên. */
+export function formatAdminDate(iso: string, today: string = adminToday()): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!match) return iso
+  const [, year, month, day] = match
+  return year === today.slice(0, 4) ? `${day}/${month}` : `${day}/${month}/${year}`
+}
+
+/** Số ngày từ `from` tới `to` (cả hai `YYYY-MM-DD`); `to` trước `from` → số âm. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+}
