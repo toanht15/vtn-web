@@ -83,7 +83,7 @@ export function BlogPostPage({ headbannerSlides, blogCategories, post, related, 
                   <br />
                   Website: {companyInfo.website}
                   <br />
-                  Hotline: <a href={telHref(companyInfo.hotline)}>{companyInfo.hotline}</a> (Phòng Đào tạo)
+                  Hotline: <a href={telHref(companyInfo.hotline)} className="tap-inline">{companyInfo.hotline}</a> (Phòng Đào tạo)
                 </p>
               </div>
 

@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Lớp học thực tế (#167)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Lớp học thực tế (#167), Cài đặt site + Pháp lý (#169)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -298,6 +298,48 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
   (thêm nhật ký mới, kéo thả thứ tự ảnh, cảm nhận chưa đồng ý).
 - **Chưa làm:** Gỡ xuống nhật ký (giữ nội dung, rời site — `docs/admin-ui.md` §2) cần cột trạng thái mới; hiện chỉ có Xoá.
   Alt riêng từng ảnh của bộ ảnh.
+
+## Cài đặt site và Pháp lý (#169)
+
+Màn `/admin/cai-dat` (quyền `content.edit`): bốn mục cố định, mỗi mục Nháp / Xuất bản / Xem trước / Lịch sử riêng của
+`EntityEditor` (không Thêm / Xoá mục), và — **chỉ Quản trị viên** (`legal.edit`) — hai trang Pháp lý. Biên tập viên thấy
+khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang sửa Pháp lý → về Tổng quan `?khong-du-quyen=1`.
+
+| Mục | Loại mục (`entity_type`) | Bảng | Hiện ở | Tag |
+|---|---|---|---|---|
+| Thông tin công ty | `company-info` | `site_settings` (một dòng) | Footer mọi trang, Liên hệ, Giới thiệu, trang khoá học / bài viết, popup Gọi lại (Zalo) | `settings` |
+| Mạng xã hội | `social-links` | `social_links` (cả danh sách) | Footer, Liên hệ, Giới thiệu | `settings` |
+| Câu hỏi thường gặp (FAQ) | `faqs` | `faqs` (cả danh sách, thứ tự = `position`) | `/lien-he` | `settings` |
+| Huy hiệu đối tác | `partner-badges` | `partner_badges` | Chưa trang nào (Xem trước mờ) | `settings` |
+| Chính sách bảo mật, Điều khoản sử dụng | `legal-document` | `legal_documents` (id dòng) | `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`, sitemap | `legal` |
+
+- **Id cố định:** bốn mục Cài đặt site là cả một bảng, nên id trong `drafts` / `revisions` là UUID cố định
+  (`SETTINGS_SECTIONS`, `lib/db/settings-entities.ts`). Danh sách được thay cả khi Xuất bản; câu hỏi / huy hiệu giữ id
+  dòng = `key` trên form.
+- **Quyền theo loại mục:** `ENTITIES` (`lib/admin/entities/index.ts`) có thêm `permission` (mặc định `content.edit`;
+  `legal-document` là `legal.edit`). `publishing-actions.ts` gọi `requirePermission(permission)` ở mọi action, nên
+  Biên tập viên gọi thẳng Server Action cũng bị chặn.
+- **Thông tin công ty** (migration **`0013_site_settings_admin`**): thêm `email`, `zalo_url`, `head_office`,
+  `office_address` (nhiều dòng), `partner_phone`, `partner_email` — trước đây viết cứng trong footer, trang Liên hệ,
+  trang Giới thiệu, popup Gọi lại. Migration điền đúng giá trị đang hiện cho dòng đã có và đổi `hotline` thành chỉ
+  số (`038.260.2840`; nhãn "Phòng Đào tạo" nằm ở chỗ hiện). Số điện thoại: chỉ số, dấu chấm, khoảng trắng, 9–12 chữ
+  số; link gọi `telHref` (`lib/contact.ts`). Header của site không có số điện thoại.
+- **Mạng xã hội:** chỉ các mạng có icon trong `public/footer/` (`SOCIAL_NETWORKS`), mỗi mạng một link (slug = mạng).
+  Link trống → icon ẩn; "Link tạm" phải trỏ về trang của site (`/…`) và mở tại tab.
+- **Trang Pháp lý:** sửa tiêu đề, tóm tắt (meta description) và nội dung bằng `MarkdownEditor`; đường dẫn không đổi
+  được. **Ngày cập nhật không có trên form:** Xuất bản đổi tiêu đề / tóm tắt / nội dung thì `updated_at` = hôm nay
+  giờ Việt Nam, không đổi thì giữ (`legalUpdatedAt`). Với Chính sách bảo mật ngày này là `policy_version` của mỗi
+  Lead (D22) — `/api/lead` đọc bằng `getPrivacyPolicyVersion()` (`lib/content.ts`), luôn từ bản **đang chạy**, kể cả
+  khi người gửi đang Xem trước. Hai lần Xuất bản trong một ngày cùng một ngày: bản chính xác khách thấy là revision có
+  `published_at` ngay trước `consent_shown_at` của Lead. `lib/data/legal.ts` giờ chỉ là seed.
+- **Xem trước:** `overlaySettingsDrafts` / `overlayLegalDrafts` (`lib/db/settings-entities.ts`) trong
+  `readSiteSettings` / `readLegalDocuments`. Bản Xem trước của trang Pháp lý hiện ngày cập nhật hôm nay nếu nháp đổi
+  nội dung (đúng như sau khi Xuất bản).
+- Test: `lib/admin/entities/site-settings-schema.test.ts`, `lib/db/settings-entities.test.ts`, `lib/contact.test.ts`,
+  `lib/admin/site-settings.db.test.ts`, E2E `e2e/admin-settings.spec.ts` (hotline → footer mọi trang, sửa FAQ, Biên
+  tập viên không vào được Pháp lý).
+- **Chưa làm:** câu "gọi hotline 038.260.2840" của Trợ lý tư vấn AI (`lib/chat-prompt.ts`: `FALLBACK_TEXT`, system
+  prompt) và tên pháp nhân / mã số thuế ở footer vẫn viết cứng.
 
 ## Trình soạn Markdown (#164)
 
