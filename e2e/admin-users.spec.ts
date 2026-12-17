@@ -11,7 +11,7 @@ import { signInAdmin, signInAs } from "./helpers"
 import { passwordLink, waitForEmail } from "./mailpit"
 
 // Người dùng (#160): Quản trị viên mời → người được mời mở email (Mailpit) → đặt mật khẩu → đăng nhập; Biên tập
-// viên không vào được màn Người dùng; link dùng một lần; quên mật khẩu gửi email; khoá tài khoản đăng xuất
+// viên không vào được màn Người dùng (và Nhật ký hoạt động, #172); link dùng một lần; quên mật khẩu gửi email; khoá tài khoản đăng xuất
 // ngay và chặn đăng nhập. Người dùng E2E có email `e2e-moi-*@vtn.test`, xoá ở cuối.
 
 test.describe.configure({ mode: "serial" })
@@ -82,6 +82,14 @@ test("mở link trong email → đặt mật khẩu → đăng nhập; Biên t�
   await page.goto("/admin/nguoi-dung")
   await expect(page).toHaveURL(/\/admin\?khong-du-quyen=1$/)
   await expect(page.getByRole("alert").filter({ hasText: "không có quyền" })).toBeVisible()
+
+  // Nhật ký hoạt động (#172): chỉ Quản trị viên — Biên tập viên không thấy trong sidebar, gõ URL thì bị đưa về.
+  await expect(nav.getByRole("link", { name: "Nhật ký hoạt động" })).toHaveCount(0)
+  await page.goto("/admin/nhat-ky-hoat-dong")
+  await expect(page).toHaveURL(/\/admin\?khong-du-quyen=1$/)
+  await expect(page.getByRole("heading", { level: 1, name: "Nhật ký hoạt động" })).toHaveCount(0)
+  // Tổng quan của Biên tập viên vẫn có cả ba khối (quyền content.edit + leads.manage).
+  for (const title of ["Lead mới", "Nháp đang dở", "Đợt sắp hết hạn đăng ký"]) await expect(page.getByRole("region", { name: title })).toBeVisible()
 })
 
 test("link mời đã dùng → báo hết hạn", async ({ page }) => {

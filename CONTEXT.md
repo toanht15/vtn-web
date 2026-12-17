@@ -154,6 +154,8 @@ _Tránh_: "backend", "admin panel" trong tài liệu gửi khách — dùng "Tra
 - **Xuất bản** — hành động đưa bản nháp thành bản khách nhìn thấy trên site. Chỉ xuất bản mới làm site thay đổi; "Lưu" chỉ lưu bản nháp.
 - **Xem trước** — xem bản nháp đúng như giao diện thật trước khi xuất bản.
 - **Lịch sử** — các bản đã từng xuất bản của một mục; khôi phục được bản cũ.
+- **Tổng quan** — trang đầu của Trang quản trị: Lead mới, nháp đang dở, đợt sắp hết hạn đăng ký (mỗi người chỉ thấy phần mình có quyền).
+- **Nhật ký hoạt động** — danh sách ai đã xuất bản / khôi phục / xoá nội dung, xử lý Lead, đổi tài khoản, lúc nào; chỉ Quản trị viên xem. Khác **Nhật ký lớp học** (nội dung trên site).
 - **Gỡ xuống** — đưa một mục đã xuất bản (bài viết, nhật ký lớp học…) ra khỏi site mà vẫn giữ nội dung, có thể xuất bản lại. Với Course, việc tương ứng là **Ngừng tuyển**.
 
 _Tránh_: "publish" / "đăng" / "lưu" lẫn lộn — "Lưu" là lưu nháp, "Xuất bản" là lên site.
