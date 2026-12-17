@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 
 import { Container } from "@/components/site/container"
 import { ConsultButton } from "@/components/site/consult-button"
 import { useSiteSettings } from "@/components/site/site-settings"
+import { addressLines, telHref } from "@/lib/contact"
 import { cn } from "@/lib/utils"
 
 // FOOTER · Chân trang (Feedback v1). Link khoá học nổi bật mở /khoa-hoc với danh mục chọn sẵn.
@@ -46,7 +47,8 @@ function ContactColumn({ title, children }: { title: string; children: ReactNode
 
 export function SiteFooter() {
   const [legalOpen, setLegalOpen] = useState(false)
-  const { socialLinks } = useSiteSettings()
+  // Điện thoại, email, địa chỉ: Trang quản trị → Cài đặt site → Thông tin công ty (#169).
+  const { socialLinks, companyInfo: info } = useSiteSettings()
 
   return (
     <footer className="site-footer">
@@ -94,21 +96,23 @@ export function SiteFooter() {
             </div>
 
             <ContactColumn title="Tư vấn hỗ trợ">
-              <a href="tel:0382602840">Phòng Đào tạo: 0382.602.840</a>
-              <a href="mailto:hotro247@viettinhnguyen.com">Email: hotro247@viettinhnguyen.com</a>
+              <a href={telHref(info.hotline)}>Phòng Đào tạo: {info.hotline}</a>
+              <a href={`mailto:${info.email}`}>Email: {info.email}</a>
               <p>
-                Địa chỉ: Block B - Tầng 16, Luxcity
-                <br />
-                528 Huỳnh Tấn Phát,
-                <br />
-                Phường Tân Thuận, TP. Hồ Chí Minh
+                Địa chỉ:{" "}
+                {addressLines(info.officeAddress).map((line, index) => (
+                  <Fragment key={index}>
+                    {index > 0 ? <br /> : null}
+                    {line}
+                  </Fragment>
+                ))}
               </p>
             </ContactColumn>
 
             <div className="footer-partner">
               <ContactColumn title="Hợp tác tuyển sinh">
-                <a href="tel:0785427056">Liên hệ: 0785.427.056</a>
-                <a href="mailto:doitac.ctv@viettinhnguyen.com">Email: doitac.ctv@viettinhnguyen.com</a>
+                <a href={telHref(info.partnerPhone)}>Liên hệ: {info.partnerPhone}</a>
+                <a href={`mailto:${info.partnerEmail}`}>Email: {info.partnerEmail}</a>
               </ContactColumn>
               <div className="footer-cta-box">
                 <p className="footer-help">
@@ -137,9 +141,7 @@ export function SiteFooter() {
                   <span className="footer-legal-x" data-open={legalOpen ? "true" : undefined}>
                     Mã số thuế: 0318813550
                     <br />
-                    Trụ sở chính: 243/4/25 Hoàng Diệu, Phường
-                    <br />
-                    Khánh Hội, TP. Hồ Chí Minh
+                    Trụ sở chính: {info.headOffice}
                     <br />
                     Tên thương hiệu: Việt Tinh Nguyên
                     <br />

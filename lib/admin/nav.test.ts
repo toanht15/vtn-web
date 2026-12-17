@@ -22,6 +22,7 @@ describe("sidebar Trang quản trị", () => {
       "Banner",
       "Thư viện ảnh",
       "Lead",
+      "Cài đặt site",
     ])
     expect(navFor("admin").map((i) => i.label)).toEqual([
       "Tổng quan",
@@ -33,6 +34,7 @@ describe("sidebar Trang quản trị", () => {
       "Banner",
       "Thư viện ảnh",
       "Lead",
+      "Cài đặt site",
       "Người dùng",
       "Nhật ký hoạt động",
     ])

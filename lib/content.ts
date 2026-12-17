@@ -26,6 +26,7 @@ import type { Db } from "@/lib/db/client"
 import type { PreviewDraft } from "@/lib/db/draft-overlay"
 import { readPreviewDrafts } from "@/lib/db/read-drafts"
 import { readRedirects, redirectTarget } from "@/lib/db/redirects"
+import { PRIVACY_POLICY_SLUG } from "@/lib/db/settings-entities"
 import { getContentDb } from "@/lib/db/server"
 import { navItems } from "@/lib/site-config"
 import type {
@@ -79,12 +80,14 @@ export function cachedRead<T>(
   version: string,
   tag: ContentTag,
   read: (db: Db, drafts: readonly PreviewDraft[]) => Promise<T>,
-): () => Promise<T> {
+): (() => Promise<T>) & { published: () => Promise<T> } {
   const cached = unstable_cache(async () => read(getContentDb(), []), ["content", name, version], {
     tags: [tag],
     revalidate: CONTENT_REVALIDATE_SECONDS,
   })
-  return async () => ((await isPreview()) ? read(getContentDb(), await previewDrafts()) : cached())
+  const get = async () => ((await isPreview()) ? read(getContentDb(), await previewDrafts()) : cached())
+  /** Luôn là bản đang chạy, kể cả khi đang Xem trước (dữ liệu ghi xuống DB, vd `policy_version` của Lead). */
+  return Object.assign(get, { published: cached })
 }
 
 /** Khoá học, Đợt, Danh mục, Trường (chỉ khoá đang tuyển; `courseTitles` gồm mọi khoá). */
@@ -96,9 +99,9 @@ export const getClassJournal: () => Promise<ClassJournalContent> = cachedRead("j
 /** Headbanner mọi trang + Banner nghề nghiệp. */
 const getBanners: () => Promise<BannerContent> = cachedRead("banners", "v2", CONTENT_TAGS.banners, readBanners)
 /** Thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác. */
-const getSettingsContent: () => Promise<SiteSettingsContent> = cachedRead("settings", "v1", CONTENT_TAGS.settings, readSiteSettings)
+const getSettingsContent: () => Promise<SiteSettingsContent> = cachedRead("settings", "v2", CONTENT_TAGS.settings, readSiteSettings)
 /** Văn bản pháp lý. */
-const getLegalDocuments: () => Promise<LegalDocument[]> = cachedRead("legal", "v1", CONTENT_TAGS.legal, readLegalDocuments)
+const getLegalDocuments = cachedRead("legal", "v1", CONTENT_TAGS.legal, readLegalDocuments)
 /** Chuyển hướng từ đường dẫn cũ (#165). */
 const getRedirects: () => Promise<Record<string, string>> = cachedRead("redirects", "v1", CONTENT_TAGS.redirects, (db) => readRedirects(db))
 
@@ -279,6 +282,16 @@ export async function getContactPageContent() {
 /** Văn bản pháp lý theo slug route (`chinh-sach-bao-mat`, `dieu-khoan-su-dung`); thiếu trong DB → `null`. */
 export async function getLegalDocument(slug: string): Promise<LegalDocument | null> {
   return (await getLegalDocuments()).find((doc) => doc.slug === slug) ?? null
+}
+
+/**
+ * Phiên bản Chính sách bảo mật ghi kèm mỗi Lead (D22): ngày cập nhật của bản **đang chạy** — không bao giờ của
+ * nháp, kể cả khi người gửi đang Xem trước. Xuất bản đổi nội dung thì ngày này thành hôm nay (#169,
+ * `legalUpdatedAt`). Chưa seed → `null`.
+ */
+export async function getPrivacyPolicyVersion(): Promise<string | null> {
+  const docs = await getLegalDocuments.published()
+  return docs.find((doc) => doc.slug === PRIVACY_POLICY_SLUG)?.updatedAt ?? null
 }
 
 /** Mọi URL nội dung có route riêng, cho app/sitemap.ts. Khoá Ngừng tuyển không vào sitemap (D18). */

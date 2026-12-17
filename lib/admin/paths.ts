@@ -38,6 +38,7 @@ export const ADMIN_SECTIONS = {
   banners: "/admin/banner",
   media: "/admin/thu-vien-anh",
   leads: "/admin/lead",
+  settings: "/admin/cai-dat",
   users: "/admin/nguoi-dung",
   /** Nhật ký hoạt động (#172): chỉ đọc `audit_log`, không có trang sửa. */
   activity: "/admin/nhat-ky-hoat-dong",

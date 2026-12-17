@@ -36,6 +36,7 @@ import type { ContentSnapshot, HeadbannerPage } from "./content"
 import { courseOverlay, overlayCohorts } from "./course-entity"
 import { journalOverlay, overlayJournalPhotos, overlayReviews } from "./journal-entities"
 import * as s from "./schema"
+import { overlayLegalDrafts, overlaySettingsDrafts, toCompanyValues } from "./settings-entities"
 
 function groupBy<T, K>(items: T[], key: (item: T) => K): Map<K, T[]> {
   const map = new Map<K, T[]>()
@@ -406,33 +407,38 @@ export type SiteSettingsContent = {
   partnerBadges: PartnerBadge[]
 }
 
-export async function readSiteSettings(db: Db): Promise<SiteSettingsContent> {
+export async function readSiteSettings(db: Db, drafts: readonly PreviewDraft[] = []): Promise<SiteSettingsContent> {
   const [settingsRows, socialRows, faqRows, badgeRows] = await Promise.all([
     db.select().from(s.siteSettings),
     db.select().from(s.socialLinks).orderBy(asc(s.socialLinks.position)),
     db.select().from(s.faqs).orderBy(asc(s.faqs.position)),
     db.select().from(s.partnerBadges).orderBy(asc(s.partnerBadges.position)),
   ])
-  const settings = settingsRows[0]
+  const rows = overlaySettingsDrafts({ settings: settingsRows, social: socialRows, faqs: faqRows, badges: badgeRows }, drafts)
+  const settings = rows.settings[0]
   if (!settings) throw new Error("readSiteSettings: chưa có site_settings")
 
   return {
-    companyInfo: { name: settings.companyName, address: settings.address, hotline: settings.hotline, website: settings.website },
-    socialLinks: socialRows.map((r) => ({
+    companyInfo: toCompanyInfo(settings),
+    socialLinks: rows.social.map((r) => ({
       id: r.slug,
       label: r.label,
       icon: r.icon,
       href: r.href,
       ...(r.isPlaceholder ? { isPlaceholder: true } : {}),
     })),
-    faqs: faqRows.map((r) => ({ question: r.question, answer: r.answer })),
-    partnerBadges: badgeRows.map((r) => ({ label: r.label, size: r.size, background: r.background, fontSize: r.fontSize })),
+    faqs: rows.faqs.map((r) => ({ question: r.question, answer: r.answer })),
+    partnerBadges: rows.badges.map((r) => ({ label: r.label, size: r.size, background: r.background, fontSize: r.fontSize })),
   }
 }
 
+/** Dòng `site_settings` → `CompanyInfo` của site (cùng tên trường với form của Trang quản trị). */
+const toCompanyInfo = (row: typeof s.siteSettings.$inferSelect): CompanyInfo => toCompanyValues(row)
+
 /** Chính sách bảo mật, Điều khoản sử dụng. */
-export async function readLegalDocuments(db: Db): Promise<LegalDocument[]> {
-  const rows = await db.select().from(s.legalDocuments).orderBy(asc(s.legalDocuments.position))
+export async function readLegalDocuments(db: Db, drafts: readonly PreviewDraft[] = []): Promise<LegalDocument[]> {
+  const published = await db.select().from(s.legalDocuments).orderBy(asc(s.legalDocuments.position))
+  const rows = overlayLegalDrafts(published, drafts, new Date())
   return rows.map((r) => ({ slug: r.slug, title: r.title, updatedAt: r.updatedAt, summary: r.summary, body: r.body }))
 }
 

@@ -1,9 +1,8 @@
-import { getLegalDocument } from "@/lib/content"
+import { getPrivacyPolicyVersion } from "@/lib/content"
 import { insertLead } from "@/lib/db/leads"
 import { getContentDb } from "@/lib/db/server"
 import { submitLead } from "@/lib/lead-service"
 import { requestRateLimit } from "@/lib/rate-limit-server"
-import { PRIVACY_POLICY_PATH } from "@/lib/seo"
 import { requestTurnstile } from "@/lib/turnstile-server"
 
 // Route Handler nhận Lead từ mọi form tư vấn (ADR-0010: ghi DB trước, Sheet là bản chép).
@@ -18,8 +17,6 @@ export const runtime = "nodejs"
 
 const STATUS = { invalid: 400, "challenge-failed": 403, "rate-limited": 429, unavailable: 503 } as const
 
-const PRIVACY_POLICY_SLUG = PRIVACY_POLICY_PATH.slice(1)
-
 export async function POST(request: Request): Promise<Response> {
   const body = await request.json().catch(() => null)
   const result = await submitLead(body, {
@@ -27,7 +24,7 @@ export async function POST(request: Request): Promise<Response> {
       await insertLead(getContentDb(), lead)
     },
     // Chưa seed Chính sách bảo mật (máy dev trống) vẫn nhận Lead: không mất Lead vì thiếu nội dung pháp lý.
-    policyVersion: async () => (await getLegalDocument(PRIVACY_POLICY_SLUG))?.updatedAt ?? "unknown",
+    policyVersion: async () => (await getPrivacyPolicyVersion()) ?? "unknown",
     rateLimit: requestRateLimit("lead", request),
     verifyHuman: requestTurnstile(request),
   })

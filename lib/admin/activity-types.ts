@@ -6,7 +6,14 @@ import { COURSE_FIELDS } from "./entities/course-schema"
 import { BLOG_POST_FIELDS } from "./entities/blog-post-schema"
 import { HEADBANNER_FIELDS } from "./entities/headbanner-schema"
 import { JOURNAL_FIELDS } from "./entities/journal-schema"
+import { LEGAL_DOCUMENT_FIELDS } from "./entities/legal-document-schema"
 import { REVIEW_FIELDS } from "./entities/review-schema"
+import {
+  COMPANY_INFO_FIELDS,
+  FAQS_FIELDS,
+  PARTNER_BADGES_FIELDS,
+  SOCIAL_LINKS_FIELDS,
+} from "./entities/site-settings-schema"
 import { UNIVERSITY_FIELDS } from "./entities/university-schema"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import { roleLabel } from "./roles"
@@ -34,6 +41,12 @@ export const ACTIVITY_TYPES: Readonly<Record<string, ActivityType>> = {
   review: { label: "Cảm nhận học viên", section: ADMIN_SECTIONS.reviews, fields: REVIEW_FIELDS },
   headbanner: { label: "Headbanner", section: ADMIN_SECTIONS.banners, fields: HEADBANNER_FIELDS },
   "career-banner": { label: "Banner nghề nghiệp", section: ADMIN_SECTIONS.banners, fields: CAREER_BANNER_FIELDS },
+  // Cài đặt site (#169): bốn mục id cố định + trang Pháp lý, cùng trang sửa /admin/cai-dat/<id>.
+  "company-info": { label: "Thông tin công ty", section: ADMIN_SECTIONS.settings, fields: COMPANY_INFO_FIELDS },
+  "social-links": { label: "Mạng xã hội", section: ADMIN_SECTIONS.settings, fields: SOCIAL_LINKS_FIELDS },
+  faqs: { label: "Câu hỏi thường gặp", section: ADMIN_SECTIONS.settings, fields: FAQS_FIELDS },
+  "partner-badges": { label: "Huy hiệu đối tác", section: ADMIN_SECTIONS.settings, fields: PARTNER_BADGES_FIELDS },
+  "legal-document": { label: "Trang pháp lý", section: ADMIN_SECTIONS.settings, fields: LEGAL_DOCUMENT_FIELDS },
   media: { label: "Thư viện ảnh", section: ADMIN_SECTIONS.media },
   lead: { label: "Lead", section: ADMIN_SECTIONS.leads },
   user: { label: "Người dùng", section: ADMIN_SECTIONS.users },

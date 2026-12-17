@@ -6,6 +6,7 @@ import { Check } from "lucide-react"
 import { LeadSendError, sendLead } from "@/components/site/consult-modal"
 import { LeadConsent, useConsentShownAt } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
+import { useSiteSettings } from "@/components/site/site-settings"
 import { useTurnstile } from "@/components/site/turnstile"
 import { isPhoneOrTablet } from "@/lib/device"
 import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, validateLead, type LeadField } from "@/lib/lead"
@@ -14,7 +15,6 @@ import { cn } from "@/lib/utils"
 // Form "Gọi lại cho tôi" (COURSE-05) — một cách thu Lead (CONTEXT.md → Lead).
 // Bảng trạng thái ①–⑥ trong docs/feedback-v1.md → COURSE-05 · Sau khi bấm.
 
-const ZALO_URL = "https://zalo.me/0382602840"
 const ZALO_REDIRECT_MS = 1200
 
 type Status = "idle" | "submitting" | "success" | "failed" | "rate-limited"
@@ -45,13 +45,15 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
   const formRef = useRef<HTMLFormElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const turnstile = useTurnstile("lead")
+  // Link Zalo: Trang quản trị → Cài đặt site → Thông tin công ty (#169).
+  const zaloUrl = useSiteSettings().companyInfo.zaloUrl
 
   // ⑤ Điện thoại & máy tính bảng: tự mở Zalo sau ~1,2 giây.
   useEffect(() => {
     if (status !== "success" || !handheld) return
-    const timer = window.setTimeout(() => window.location.assign(ZALO_URL), ZALO_REDIRECT_MS)
+    const timer = window.setTimeout(() => window.location.assign(zaloUrl), ZALO_REDIRECT_MS)
     return () => window.clearTimeout(timer)
-  }, [status, handheld])
+  }, [status, handheld, zaloUrl])
 
   function check(name: string, phone: string, course = courseLabel) {
     return validateLead({ name, phone, course, source })
@@ -105,7 +107,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
           <p className="text-[17px]">Việt Tinh Nguyên sẽ gọi bạn sớm.</p>
           {handheld ? <p className="text-[14px] text-white/85">Đang mở Zalo để bạn kết nối với tư vấn viên…</p> : null}
           <a
-            href={ZALO_URL}
+            href={zaloUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex h-[50px] items-center rounded-[26px] bg-vtn-secondary px-7 text-[18px] font-black text-vtn-ink transition hover:-translate-y-0.5 hover:brightness-[.92]"

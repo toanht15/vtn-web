@@ -4,8 +4,14 @@ import type { CompanyInfo, FaqItem, HeadbannerSlide, PartnerBadge, SocialLink } 
 export const companyInfo: CompanyInfo = {
   name: "Công ty Giáo dục Việt Tinh Nguyên",
   address: "Cơ sở Sài Gòn: 154/30/3 Phạm Văn Hai, P. Tân Sơn Hòa, TP. HCM",
-  hotline: "038.260.2840 (Phòng Đào tạo)",
+  hotline: "038.260.2840",
   website: "https://www.viettinhnguyen.vn/",
+  email: "hotro247@viettinhnguyen.com",
+  zaloUrl: "https://zalo.me/0382602840",
+  headOffice: "243/4/25 Hoàng Diệu, Phường Khánh Hội, TP. Hồ Chí Minh",
+  officeAddress: "Block B - Tầng 16, Luxcity\n528 Huỳnh Tấn Phát\nPhường Tân Thuận, TP. Hồ Chí Minh",
+  partnerPhone: "0785.427.056",
+  partnerEmail: "doitac.ctv@viettinhnguyen.com",
 }
 
 // <h1> ẩn của từng trang có Headbanner: chép đúng headline in trong ảnh (CONTEXT.md → Headbanner).

@@ -1,6 +1,7 @@
 import type { EntityData, EntityDefinition } from "@/lib/admin-kit/publishing/types"
 import { CONTENT_TAGS, type ContentTag } from "@/lib/content-tags"
 
+import type { Permission } from "../permissions"
 import type { DbOrTx } from "../publishing-store"
 import { blogPostEntity } from "./blog-post"
 import { careerBannerEntity } from "./career-banner"
@@ -8,17 +9,27 @@ import { categoryEntity } from "./category"
 import { courseEntity } from "./course"
 import { headbannerEntity } from "./headbanner"
 import { journalEntity } from "./journal"
+import { legalDocumentEntity } from "./legal-document"
 import { reviewEntity } from "./review"
+import { companyInfoEntity, faqsEntity, partnerBadgesEntity, socialLinksEntity } from "./site-settings"
 import { universityEntity } from "./university"
 
 // Các loại mục sửa được bằng Nháp / Xuất bản, và cache tag của site cần làm mới sau khi Xuất bản / Xoá
 // (lib/content-tags.ts). Thêm loại mục mới (#162 Khoá học, #163…) = thêm một dòng ở đây.
 
-type Registered = { definition: EntityDefinition<EntityData, DbOrTx>; tags: readonly ContentTag[] }
+// `permission`: quyền cần để Lưu nháp / Xuất bản / Khôi phục / Xoá (lib/admin/permissions.ts) — Server Action kiểm
+// lại, không tin trang đã chặn. Mặc định `content.edit`.
 
-const reg = <T extends EntityData>(definition: EntityDefinition<T, DbOrTx>, tags: readonly ContentTag[]): Registered => ({
+type Registered = { definition: EntityDefinition<EntityData, DbOrTx>; tags: readonly ContentTag[]; permission: Permission }
+
+const reg = <T extends EntityData>(
+  definition: EntityDefinition<T, DbOrTx>,
+  tags: readonly ContentTag[],
+  permission: Permission = "content.edit",
+): Registered => ({
   definition: definition as unknown as EntityDefinition<EntityData, DbOrTx>,
   tags,
+  permission,
 })
 
 export const ENTITIES = {
@@ -37,6 +48,14 @@ export const ENTITIES = {
   // nhật ký, "Lớp học gần đây" ở trang chủ, sitemap đều đọc qua tag journal.
   journal: reg(journalEntity, [CONTENT_TAGS.journal]),
   review: reg(reviewEntity, [CONTENT_TAGS.journal]),
+  // Cài đặt site (#169): header, footer, trang Liên hệ, popup Gọi lại đọc qua tag settings.
+  "company-info": reg(companyInfoEntity, [CONTENT_TAGS.settings]),
+  "social-links": reg(socialLinksEntity, [CONTENT_TAGS.settings]),
+  faqs: reg(faqsEntity, [CONTENT_TAGS.settings]),
+  "partner-badges": reg(partnerBadgesEntity, [CONTENT_TAGS.settings]),
+  // Trang Pháp lý (#169): chỉ Quản trị viên. /chinh-sach-bao-mat, /dieu-khoan-su-dung, sitemap và
+  // policy_version của Lead đọc qua tag legal.
+  "legal-document": reg(legalDocumentEntity, [CONTENT_TAGS.legal], "legal.edit"),
 } as const satisfies Record<string, Registered>
 
 export type EntityType = keyof typeof ENTITIES

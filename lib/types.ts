@@ -154,8 +154,20 @@ export type ClassProfileStat = {
 export type CompanyInfo = {
   name: string
   address: string
+  /** Chỉ số điện thoại Phòng Đào tạo, vd "038.260.2840" (link: `telHref`, lib/contact.ts). */
   hotline: string
   website: string
+  /** Email hỗ trợ (footer). */
+  email: string
+  /** Link Zalo tư vấn (popup Gọi lại). */
+  zaloUrl: string
+  /** Trụ sở chính (footer, trang Liên hệ). */
+  headOffice: string
+  /** Văn phòng nhận hồ sơ online; "\n" = xuống dòng ở footer. */
+  officeAddress: string
+  /** Hợp tác tuyển sinh (footer). */
+  partnerPhone: string
+  partnerEmail: string
 }
 
 export type FaqItem = {
