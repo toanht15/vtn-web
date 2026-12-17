@@ -5,6 +5,8 @@ import { CATEGORY_FIELDS } from "./entities/category-schema"
 import { COURSE_FIELDS } from "./entities/course-schema"
 import { BLOG_POST_FIELDS } from "./entities/blog-post-schema"
 import { HEADBANNER_FIELDS } from "./entities/headbanner-schema"
+import { JOURNAL_FIELDS } from "./entities/journal-schema"
+import { REVIEW_FIELDS } from "./entities/review-schema"
 import { UNIVERSITY_FIELDS } from "./entities/university-schema"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import { roleLabel } from "./roles"
@@ -28,6 +30,8 @@ export const ACTIVITY_TYPES: Readonly<Record<string, ActivityType>> = {
   category: { label: "Danh mục", section: ADMIN_SECTIONS.categories, fields: CATEGORY_FIELDS },
   university: { label: "Trường", section: ADMIN_SECTIONS.universities, fields: UNIVERSITY_FIELDS },
   "blog-post": { label: "Bài viết", section: ADMIN_SECTIONS.blogPosts, fields: BLOG_POST_FIELDS },
+  journal: { label: "Nhật ký lớp học", section: ADMIN_SECTIONS.journal, fields: JOURNAL_FIELDS },
+  review: { label: "Cảm nhận học viên", section: ADMIN_SECTIONS.reviews, fields: REVIEW_FIELDS },
   headbanner: { label: "Headbanner", section: ADMIN_SECTIONS.banners, fields: HEADBANNER_FIELDS },
   "career-banner": { label: "Banner nghề nghiệp", section: ADMIN_SECTIONS.banners, fields: CAREER_BANNER_FIELDS },
   media: { label: "Thư viện ảnh", section: ADMIN_SECTIONS.media },

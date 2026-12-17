@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Tổng quan + Nhật ký hoạt động (#172)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Lớp học thực tế (#167), Tổng quan + Nhật ký hoạt động (#172)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -262,6 +262,42 @@ Xuất bản làm mới tag `blog` — /blog, trang bài, trang chủ (HOME-05/0
   Popup (thẻ bài vẫn vẽ ảnh như trang trí).
 - Test: `lib/admin/entities/blog-post-schema.test.ts`, `lib/db/blog-entity.test.ts`, `lib/admin/blog-post.db.test.ts`,
   E2E `e2e/admin-blog.spec.ts` (bài mới có đường dẫn riêng mỗi lần chạy, kết thúc ở Gỡ xuống).
+
+## Lớp học thực tế: Nhật ký, bộ ảnh, Cảm nhận học viên (#167)
+
+Khu `/admin/lop-hoc-thuc-te` (quyền `content.edit`) có hai danh sách, chuyển bằng hàng nút đầu trang
+(`components/admin/journal-section-nav.tsx`): **Nhật ký lớp học** (`/admin/lop-hoc-thuc-te`) và **Cảm nhận học viên**
+(`/admin/lop-hoc-thuc-te/cam-nhan`). Cả hai là loại mục của Nháp / Xuất bản (`journal`, `review` trong `ENTITIES`), Xuất
+bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nhật ký, "Lớp học gần đây" ở trang chủ, sitemap). "Thư viện
+ảnh" của trang Lớp học thực tế không phải mục riêng (CONTEXT.md): ảnh nằm trong bộ ảnh của từng nhật ký.
+
+- **Khoá → Đợt** (`components/admin/course-cohort-fields.tsx`, dùng chung cho hai form): ô Đợt chỉ liệt kê đợt **của khoá
+  đang chọn** (kể cả đợt đã qua, mới nhất trước; khoá Ngừng tuyển vẫn chọn được và có ghi chú); đổi khoá thì bỏ đợt đã
+  chọn; chưa chọn khoá thì ô Đợt mờ. DB chặn thêm bằng khoá ngoại ghép (`*_cohort_fk` → lỗi ở ô Đợt). Danh sách lấy từ
+  `courseCohortOptions` (`lib/admin/entities/journal.ts`).
+- **Nhật ký** (`components/admin/journal-form.tsx`): Thông tin chung (tiêu đề, đường dẫn — khoá sau lần Xuất bản đầu —,
+  loại, ngày, khoá + đợt, địa điểm, hình thức, số học viên, chứng chỉ) · Nội dung (`MarkdownEditor`) · Bộ ảnh (N) · Lịch
+  sử. Xem trước mở `/lop-hoc-thuc-te/<slug>`. Xoá ở Vùng nguy hiểm (ảnh vẫn ở Thư viện ảnh).
+- **Bộ ảnh** (`components/admin/photo-album-field.tsx`): `+ Thêm ảnh từ Thư viện` mở `MediaPickerDialog`
+  (`lib/admin-kit/ui/media-picker.tsx`, giờ được export) — mỗi lần một ảnh, một ảnh không thêm hai lần. Đổi thứ tự bằng
+  **kéo thả** (HTML5 drag & drop) hoặc nút Lên / Xuống (bàn phím); ảnh đầu tiên là ảnh đại diện. Xuất bản bắt buộc ≥ 1
+  ảnh, tối đa `MAX_JOURNAL_PHOTOS`. Không có alt riêng từng ảnh: site đặt alt "<tiêu đề> — ảnh N" như trước.
+- **Dữ liệu** (migration **`0012_journal_admin`**): `class_journal_photos.src` thành nullable + cột `media_id` (FK
+  `RESTRICT` sang `media`), `CHECK class_journal_photos_source` (đúng một trong hai). Giá trị form một ảnh là `{ mediaId }`
+  hoặc `{ path }` (ảnh tĩnh của seed, chỉ giữ hoặc bỏ được) — cùng kiểu với ảnh Banner. Xuất bản thay cả bộ ảnh (thứ tự =
+  `position`) và ghi `media_usages` với trường `photos.<i>` (Thư viện ảnh hiện "Nhật ký lớp học “…” · Ảnh 3 của bộ ảnh").
+  Site: ảnh Thư viện là biến thể WebP rộng `JOURNAL_PHOTO_WIDTH` (1440px) — `ClassJournalEntry.photos` vẫn là `string[]`.
+- **Cảm nhận học viên** (`components/admin/review-form.tsx`): checkbox **"Học viên đã đồng ý cho VTN đăng cảm nhận này"**
+  đứng đầu form. Chưa tick: Lưu nháp được, Xuất bản bị chặn (`reviewPublishSchema` → lỗi ở ô đồng ý, `CONSENT_MISSING`);
+  DB chặn thêm bằng `CHECK student_reviews_consent_given`, nên bảng `student_reviews` chỉ có cảm nhận đã được đồng ý. Học
+  viên rút lại đồng ý → Xoá ở Vùng nguy hiểm. Xem trước mở `/lop-hoc-thuc-te?tab=reviews`; nháp chưa đồng ý không hiện
+  ở bản xem trước.
+- **Xem trước:** `journalOverlay`, `overlayJournalPhotos`, `overlayReviews` (`lib/db/journal-entities.ts`, gọi trong
+  `readClassJournal`). Nháp trỏ tới đợt không thuộc khoá bị bỏ qua.
+- Test: `lib/admin/entities/journal-schema.test.ts`, `lib/admin/journal.db.test.ts`, E2E `e2e/admin-journal.spec.ts`
+  (thêm nhật ký mới, kéo thả thứ tự ảnh, cảm nhận chưa đồng ý).
+- **Chưa làm:** Gỡ xuống nhật ký (giữ nội dung, rời site — `docs/admin-ui.md` §2) cần cột trạng thái mới; hiện chỉ có Xoá.
+  Alt riêng từng ảnh của bộ ảnh.
 
 ## Trình soạn Markdown (#164)
 
