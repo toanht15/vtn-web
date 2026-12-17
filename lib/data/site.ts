@@ -8,6 +8,16 @@ export const companyInfo: CompanyInfo = {
   website: "https://www.viettinhnguyen.vn/",
 }
 
+// <h1> ẩn của từng trang có Headbanner: chép đúng headline in trong ảnh (CONTEXT.md → Headbanner).
+// Rỗng = trang đã có <h1> thật (Blog: tiêu đề "Blog"; Bài viết: tên bài).
+export const headbannerTitles = {
+  home: "Kết nối học tập — Đồng hành phát triển nghề nghiệp",
+  "khoa-hoc": "Danh mục khoá học",
+  blog: "",
+  "lien-he": "Liên hệ Việt Tinh Nguyên",
+  "lop-hoc-thuc-te": "Lớp học thực tế",
+} as const
+
 // Headbanner trang chủ (HOME-01). Hiện mới có một slide nên carousel không
 // hiện dots; thêm ảnh vào mảng là carousel tự bật.
 export const homeHeadbannerSlides: HeadbannerSlide[] = [

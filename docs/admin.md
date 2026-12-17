@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Lead (#171), Khoá học + trình soạn Markdown (#164)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -342,6 +342,52 @@ v1.0 trong `public/`). Thêm chỗ đặt ảnh mới thì thêm một dòng.
 Image đặt `MEDIA_DIR=/app/media`, thư mục rỗng của user `node`; `compose.yaml` gắn volume có tên `media` vào
 đó (volume mới được chép quyền từ image, nên app ghi được). Volume sống qua các lần deploy. **Chưa có trong
 `infra/backup-db.sh`** — sao lưu volume ảnh là việc riêng.
+
+## Banner (#168)
+
+Màn `/admin/banner` (quyền `content.edit`): **Headbanner của từng trang** (Trang chủ, Khoá học, Blog và Bài viết, Liên hệ,
+Lớp học thực tế) và **Banner nghề nghiệp**. Danh sách cố định: không Thêm / Xoá, chỉ sửa → Nháp → Xuất bản; Xem trước,
+Lịch sử, Khôi phục có sẵn của `EntityEditor`. Xuất bản làm mới tag `banners` (`lib/content-tags.ts`).
+
+### Dữ liệu (migration `0010_banner_admin`)
+
+- `headbanner_pages` (mới): một dòng mỗi trang (`page` unique) + `title` = `<h1>` ẩn của trang (rỗng = trang có `<h1>`
+  thật — Blog). `id` của dòng là id của mục `headbanner` trong drafts / revisions. Migration tự thêm 5 dòng với
+  `<h1>` đang viết trong code trước đây; seed ghi đè từ `headbannerTitles` (`lib/data/site.ts`).
+- `headbanner_slides`, `career_banners`: mỗi ảnh là **hoặc** đường dẫn ảnh tĩnh trong `public/` (`image`,
+  `mobile_image` — dữ liệu seed) **hoặc** ảnh Thư viện (`image_media_id`, `mobile_image_media_id`, FK `RESTRICT`), CHECK
+  `*_image_source`. Slide có thêm `href` (bấm slide mở link; NULL = chỉ là ảnh).
+- Một mục Headbanner = trang + danh sách slide; Xuất bản thay cả danh sách (thứ tự = `position`). Nơi dùng ảnh ghi
+  `media_usages` với trường `slides.<i>.image` / `slides.<i>.mobileImage` (Thư viện ảnh hiện "Headbanner · Trang chủ ·
+  Slide 1 · Ảnh điện thoại").
+- Hàm đổi dữ liệu form ↔ cột và chồng nháp cho Xem trước (`overlayBannerDrafts`) ở `lib/db/banner-entities.ts` (site
+  dùng được); `HEADBANNER_PAGES` ở đó quy định trang của site + cỡ ảnh (`MEDIA_PRESETS`) của từng trang.
+
+### Màn sửa
+
+- **Headbanner:** `<h1>` ẩn (trừ Blog), các slide: ảnh máy tính, alt, ảnh điện thoại (≤ 767px), link; nút Lên / Xuống /
+  Bỏ slide, `+ Thêm slide` (tối đa 8). Một alt cho cả hai ảnh của slide. Xuất bản bắt buộc: ít nhất một slide, mỗi slide
+  có hai ảnh và **alt** (lỗi báo đúng slide nhờ khoá `slides.<i>.<trường>` của `zodFieldErrors`). Liên hệ / Lớp học thực
+  tế có alt rỗng trong seed (ảnh trang trí) → lần Xuất bản đầu phải điền alt.
+- **Banner nghề nghiệp:** chế độ Hình + chữ / Chỉ hình, nhãn, tiêu đề (≤ 2 dòng), cỡ chữ 70–140% (thanh trượt), alt
+  (Chỉ hình), link, hai ảnh. **Xem trước trực tiếp** bằng đúng `CareerBanner` của site (bản máy tính) trong form. Xuất bản
+  bỏ trường của chế độ kia (CHECK `career_banners_mode_fields`).
+- Ảnh chọn bằng `BannerImageField` (`components/admin/banner-image-field.tsx`): `MediaField` không có ô alt
+  (`showAlt={false}`); ảnh tĩnh cũ hiện qua prop `legacy` của `MediaPicker` (xem trước, cỡ thật, cảnh báo sai tỉ lệ) cho
+  tới khi đổi sang ảnh Thư viện. Cỡ cần: 1920 × 720 / 1200 × 1200 (Trang chủ, Khoá học, Blog), 1920 × 340 / 1920 × 995
+  (Liên hệ, Lớp học thực tế), Banner nghề nghiệp 1920 × 384 / 1080 × 1080.
+- Hộp nhắc "Chữ in trong ảnh phải khớp alt (và h1)" ở đầu form.
+
+### Site
+
+`HeadbannerSlide.image` / `mobileImage` và ảnh của `CareerBanner` là `SiteImage` (`lib/media.ts`): chuỗi = ảnh tĩnh,
+object = ảnh Thư viện. `pictureSources` / `imageSrc` dựng `<source>` (ảnh điện thoại trước, `media="(max-width: 767px)"`;
+ảnh Thư viện có AVIF + WebP theo `sizes`). Khung giữ tỉ lệ của trang như cũ (`--hb-ratio`, `--hb-ratio-mobile`).
+`<h1>` ẩn đến từ DB qua `headbannerTitle` của từng `get…Content()`.
+
+E2E: `e2e/admin-banner.spec.ts` (trang chủ: sửa alt, Xem trước, Xuất bản; `/khoa-hoc`: thêm rồi bỏ slide ảnh Thư viện,
+ảnh điện thoại ≤ 767px; Banner nghề nghiệp). DB: `lib/admin/banner.db.test.ts`.
+
 
 ## Lead (#171)
 

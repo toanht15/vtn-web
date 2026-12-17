@@ -9,7 +9,7 @@ import type { HeadbannerSlide } from "@/lib/types"
 
 type PageBannerProps = {
   slides: HeadbannerSlide[]
-  /** <h1> ẩn của trang. */
+  /** <h1> ẩn của trang; rỗng = không có. */
   title: string
 }
 

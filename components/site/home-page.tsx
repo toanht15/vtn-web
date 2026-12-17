@@ -50,6 +50,8 @@ const learningSteps = [
 
 type HomePageProps = {
   headbannerSlides: HeadbannerSlide[]
+  /** <h1> ẩn của trang (đúng headline in trong ảnh Headbanner); sửa ở Trang quản trị → Banner. */
+  headbannerTitle: string
   careerBanner: CareerBannerData
   blogCategories: BlogCategory[]
   /** Chỉ các bài Trang chủ có thể hiện (homePosts) — server đã cắt gọn. */
@@ -58,7 +60,7 @@ type HomePageProps = {
   recentClasses: RecentClass[]
 }
 
-export function HomePage({ headbannerSlides, careerBanner, blogCategories, posts, explorer, recentClasses }: HomePageProps) {
+export function HomePage({ headbannerSlides, headbannerTitle, careerBanner, blogCategories, posts, explorer, recentClasses }: HomePageProps) {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
   const hotOffers = useMemo(() => homeHotOffers(posts), [posts])
   const [newsTab, setNewsTab] = useState(0)
@@ -68,10 +70,7 @@ export function HomePage({ headbannerSlides, careerBanner, blogCategories, posts
 
   return (
     <SitePageShell page="home">
-      <Headbanner
-        slides={headbannerSlides}
-        title="Kết nối học tập — Đồng hành phát triển nghề nghiệp"
-      />
+      <Headbanner slides={headbannerSlides} title={headbannerTitle} />
       <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
 
       {/* HOME-03 · Đối tác uy tín — dải logo chạy ngang, dừng khi hover/focus */}

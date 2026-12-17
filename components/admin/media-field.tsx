@@ -29,6 +29,8 @@ export function MediaField({
   hint,
   error,
   name,
+  legacy,
+  showAlt,
 }: {
   label: string
   value: MediaRef | null
@@ -39,6 +41,10 @@ export function MediaField({
   /** Lỗi Xuất bản của trường (`errors.<tên trường>`): thiếu ảnh hoặc thiếu alt. */
   error?: string
   name?: string
+  /** Ảnh đang dùng nhưng không thuộc Thư viện ảnh (ảnh tĩnh có sẵn của site) — xem MediaPicker. */
+  legacy?: { url: string; label: string }
+  /** false: không có ô alt dưới ảnh (nơi dùng có ô alt riêng). */
+  showAlt?: boolean
 }) {
   const search = useCallback(async (query: string, page: number) => {
     const { items, total } = await searchMediaAction(query, page)
@@ -60,6 +66,8 @@ export function MediaField({
       hint={hint}
       error={error}
       name={name}
+      legacy={legacy}
+      showAlt={showAlt}
     />
   )
 }

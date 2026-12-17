@@ -71,6 +71,13 @@
       "when": 1797485189212,
       "tag": "0009_course_image_media",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797499858552,
+      "tag": "0010_banner_admin",
+      "breakpoints": true
     }
   ]
 }

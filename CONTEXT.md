@@ -28,7 +28,7 @@ _Tránh_: "khoá" để chỉ đợt (vd "Khoá 29") trong hội thoại kỹ th
 
 Ảnh banner lớn mở đầu trang, tràn toàn khung. Có trên **mọi trang trừ Giới thiệu**: Trang chủ và Khoá học (tỉ lệ 1920:720), Blog và Bài viết (dùng chung banner Blog), Liên hệ và Lớp học thực tế (dải thấp 1920:340). Trên điện thoại (≤ 767px) luôn dùng **ảnh riêng cho điện thoại** (khung vuông hoặc dải thấp), không cắt từ ảnh ngang. **Ô tìm kiếm** luôn nằm đè lên Headbanner.
 
-Headbanner là **một ảnh đã bake sẵn chữ** — headline, tagline và logo nằm trong pixel, không phải text HTML. Vì vậy mỗi trang có Headbanner phải kèm một `<h1>` **ẩn** (chỉ screen reader/Google đọc được) mang đúng nội dung headline trong ảnh. Headbanner là một **carousel**: nhiều slide thì có chấm + mũi tên, tự chuyển; chỉ một slide thì ẩn chấm và mũi tên.
+Headbanner là **một ảnh đã bake sẵn chữ** — headline, tagline và logo nằm trong pixel, không phải text HTML. Vì vậy mỗi trang có Headbanner phải kèm một `<h1>` **ẩn** (chỉ screen reader/Google đọc được) mang đúng nội dung headline trong ảnh (sửa ở Trang quản trị → Banner, cùng alt của từng slide). Ảnh có thể là ảnh có sẵn của site hoặc ảnh từ Thư viện ảnh. Headbanner là một **carousel**: nhiều slide thì có chấm + mũi tên, tự chuyển; chỉ một slide thì ẩn chấm và mũi tên.
 
 _Phân biệt_: Headbanner (ảnh mở đầu trang) khác **Banner nghề nghiệp**.
 

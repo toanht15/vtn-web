@@ -7,6 +7,7 @@ import { auditLog, media, mediaUsages, type MediaVariantRow, users } from "@/lib
 import type { MediaImage } from "@/lib/media"
 
 import { ENTITIES, isEntityType } from "./entities"
+import { headbannerImageFieldLabel } from "./entities/headbanner"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import type { DbOrTx } from "./publishing-store"
 
@@ -156,19 +157,24 @@ export async function updateMediaAlt(db: DbOrTx, id: string, alt: string, actor:
 
 // ── Nơi đang dùng ảnh ────────────────────────────────────────────────────
 
-// setMediaUsages / clearMediaUsages / MEDIA_USAGE_FK ở ./media-usages.ts (EntityDefinition import file đó;
-// file này import ./entities nên không để chúng ở đây, tránh import vòng).
+// setMediaUsages / clearMediaUsages / MEDIA_USAGE_FK ở ./media-usages (loại mục import được mà không vòng
+// qua sổ đăng ký loại mục mà file này import).
 export { clearMediaUsages, MEDIA_USAGE_FK, setMediaUsages } from "./media-usages"
-
 
 /**
  * Cách hiển thị nơi dùng của từng loại mục: tên loại, khu admin (link tới trang sửa), nhãn trường ảnh.
  * Loại mục có trường ảnh (#164 Khoá học, #166 Banner…) thêm một dòng ở đây.
  */
-export const MEDIA_USAGE_TYPES: Record<string, { typeLabel: string; section?: string; fields?: Record<string, string> }> = {
+export const MEDIA_USAGE_TYPES: Record<
+  string,
+  { typeLabel: string; section?: string; fields?: Record<string, string>; fieldLabel?: (field: string) => string }
+> = {
   course: { typeLabel: "Khoá học", section: ADMIN_SECTIONS.courses, fields: { image: "Ảnh khoá học" } },
   category: { typeLabel: "Danh mục", section: ADMIN_SECTIONS.categories },
   university: { typeLabel: "Trường", section: ADMIN_SECTIONS.universities },
+  // Tên mục đã gồm loại ("Headbanner · Trang chủ") — typeLabel để trống.
+  headbanner: { typeLabel: "", section: ADMIN_SECTIONS.banners, fieldLabel: headbannerImageFieldLabel },
+  "career-banner": { typeLabel: "", section: ADMIN_SECTIONS.banners, fields: { image: "Ảnh máy tính", mobileImage: "Ảnh điện thoại" } },
 }
 
 /** Những nơi đang dùng ảnh, mỗi trường một dòng: "Danh mục “Tên” · Ảnh", link tới trang sửa. */
@@ -183,9 +189,10 @@ export async function mediaUsageList(db: DbOrTx, mediaId: string): Promise<Usage
       const type = MEDIA_USAGE_TYPES[row.entityType]
       const data = isEntityType(row.entityType) ? await ENTITIES[row.entityType].definition.readPublished(db, row.entityId) : null
       const name = data && isEntityType(row.entityType) ? ENTITIES[row.entityType].definition.label(data) : row.entityId
-      const field = type?.fields?.[row.field] ?? row.field
+      const field = type?.fieldLabel?.(row.field) ?? type?.fields?.[row.field] ?? row.field
+      const typeLabel = type?.typeLabel ?? row.entityType
       return {
-        label: `${type?.typeLabel ?? row.entityType} “${name}” · ${field}`,
+        label: `${typeLabel ? `${typeLabel} “${name}”` : name} · ${field}`,
         href: type?.section ? editPath(type.section, row.entityId) : undefined,
       }
     }),

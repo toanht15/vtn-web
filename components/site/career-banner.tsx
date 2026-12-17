@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react"
 import Link from "next/link"
 
+import { imageSrc, pictureSources } from "@/lib/media"
 import { CAREER_BLOB_PATH, CAREER_DOME_PATH, textScale, type CareerBanner as CareerBannerData } from "@/lib/career-banner"
 
 // HOME-07 · Banner nghề nghiệp — tràn hết bề ngang, tỉ lệ 5:1 (điện thoại 1:1).
@@ -35,8 +36,13 @@ export function CareerBanner({ banner }: { banner: CareerBannerData }) {
   return (
     <Link href={banner.href} className="career" data-mode={banner.mode} style={style} aria-label={banner.mode === "text" ? `${banner.label} ${banner.title.replace(/\n/g, " ")}` : undefined}>
       <picture className="career-media">
-        <source media="(max-width: 767px)" srcSet={banner.mobileImage} width={1080} height={1080} />
-        <img src={banner.image} alt={alt} width={1920} height={384} loading="lazy" />
+        {pictureSources(banner.mobileImage, { media: "(max-width: 767px)" }).map((source) => (
+          <source key={`m-${source.type ?? "img"}`} {...source} width={1080} height={1080} />
+        ))}
+        {pictureSources(banner.image).map((source) => (
+          <source key={source.type} {...source} width={1920} height={384} />
+        ))}
+        <img src={imageSrc(banner.image)} alt={alt} width={1920} height={384} loading="lazy" />
       </picture>
       {banner.mode === "text" ? (
         <>

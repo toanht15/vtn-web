@@ -74,7 +74,7 @@ universities ─┘       │           │
 
 blog_categories ──< blog_posts ──< blog_post_hashtags >── hashtags
 
-headbanner_slides (theo trang)   career_banners (placement)   class_profile_stats
+headbanner_pages + headbanner_slides (theo trang)   career_banners (placement)   class_profile_stats
 site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 
 rate_limits (hệ thống, không phải nội dung — seed không đụng)
@@ -114,6 +114,7 @@ này — chạy lại `pnpm db:seed` (dev/staging) ghi đè bảng typed nhưng 
 - **Đợt:** `UNIQUE (course_id, code)`, `session_count > 0`.
 - **Ưu đãi:** `hot_offer` chỉ cho bài thuộc chuyên mục `uu-dai` — trigger trong `0001_blog_hot_offer_only_uu_dai.sql` (CHECK không nhìn sang bảng khác được).
 - **Banner nghề nghiệp:** `CHECK` mỗi chế độ có đúng bộ field của nó (`text`: nhãn + tiêu đề; `image`: alt), cỡ chữ 70–140%.
+- **Ảnh banner (#168):** mỗi ảnh là đường dẫn ảnh tĩnh **hoặc** ảnh Thư viện (`*_media_id`, FK `RESTRICT`), `CHECK *_image_source`. Seed thay cả danh sách slide (Trang quản trị thêm/bỏ được) và bỏ `media_usages` của banner.
 - **Cài đặt site:** đúng một dòng (`id = 1`).
 - **Rate-limit (#130):** `rate_limits` khoá chính `(scope, window_start, key)`, `key` là mã băm IP (không lưu IP thô). Mỗi lượt đếm là một upsert `hits + 1`; cùng lúc xoá mọi dòng (mọi scope) đã quá `expires_at`, nên bảng chỉ giữ cửa sổ còn hiệu lực. Không có request nào thì không có lệnh xoá, nhưng khi đó bảng cũng không lớn thêm. `key` là SHA-256 của IP (không có khoá bí mật): chỉ là bút danh hoá, không phải ẩn danh. Ngưỡng đặt bằng env `CHAT_RATE_LIMIT_*` / `LEAD_RATE_LIMIT_*` (`.env.example`). Bảng chưa có (chưa migrate) hoặc DB lỗi → rate-limit cho qua và log `[rate-limit]`, không chặn khách.
 

@@ -2,8 +2,10 @@ import type { EntityData, EntityDefinition } from "@/lib/admin-kit/publishing/ty
 import { CONTENT_TAGS, type ContentTag } from "@/lib/content-tags"
 
 import type { DbOrTx } from "../publishing-store"
+import { careerBannerEntity } from "./career-banner"
 import { categoryEntity } from "./category"
 import { courseEntity } from "./course"
+import { headbannerEntity } from "./headbanner"
 import { universityEntity } from "./university"
 
 // Các loại mục sửa được bằng Nháp / Xuất bản, và cache tag của site cần làm mới sau khi Xuất bản / Xoá
@@ -20,6 +22,9 @@ export const ENTITIES = {
   // Danh mục + Trường đọc cùng khoá học (một tag) — lib/content-tags.ts.
   category: reg(categoryEntity, [CONTENT_TAGS.courses]),
   university: reg(universityEntity, [CONTENT_TAGS.courses]),
+  // Headbanner mọi trang + Banner nghề nghiệp: một tag (#168).
+  headbanner: reg(headbannerEntity, [CONTENT_TAGS.banners]),
+  "career-banner": reg(careerBannerEntity, [CONTENT_TAGS.banners]),
   // Khoá học + Đợt (#164): site, Ô tìm kiếm, sitemap và Trợ lý đều đọc qua tag courses. Nhật ký lớp học
   // ghi tên khoá lấy từ catalog (cùng tag), nên không cần làm mới tag journal.
   course: reg(courseEntity, [CONTENT_TAGS.courses]),

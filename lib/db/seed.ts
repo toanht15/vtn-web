@@ -11,6 +11,9 @@
 import { and, eq, getTableColumns, inArray, sql, type SQL } from "drizzle-orm"
 import type { PgTable } from "drizzle-orm/pg-core"
 
+import type { SiteImage } from "@/lib/media"
+
+import { CAREER_BANNER_ENTITY, HEADBANNER_ENTITY } from "./banner-entities"
 import type { Db } from "./client"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
 import * as s from "./schema"
@@ -298,27 +301,37 @@ async function seedClassJournal(
   }
 }
 
+/** Seed chỉ có ảnh tĩnh trong public/ (lib/data); ảnh Thư viện ảnh chỉ thêm được qua Trang quản trị. */
+function staticImage(image: SiteImage): string {
+  if (typeof image !== "string") throw new Error("seed: ảnh banner trong lib/data phải là đường dẫn trong public/")
+  return image
+}
+
 async function seedBanners(tx: Tx, content: ContentSnapshot) {
+  await tx
+    .insert(s.headbannerPages)
+    .values((Object.entries(content.headbannerTitles) as [HeadbannerPage, string][]).map(([page, title]) => ({ page, title })))
+    .onConflictDoUpdate({ target: s.headbannerPages.page, set: excluded(s.headbannerPages, ["title"]) })
+
   const slides = (Object.entries(content.headbannerSlides) as [HeadbannerPage, ContentSnapshot["headbannerSlides"][HeadbannerPage]][]).flatMap(
     ([page, list]) =>
       list.map((slide, i) => ({
         page,
         slug: slide.id,
-        image: slide.image,
-        mobileImage: slide.mobileImage ?? null,
+        image: staticImage(slide.image),
+        imageMediaId: null,
+        mobileImage: slide.mobileImage ? staticImage(slide.mobileImage) : null,
+        mobileImageMediaId: null,
         alt: slide.alt,
+        href: slide.href ?? null,
         position: i,
       })),
   )
-  if (slides.length > 0) {
-    await tx
-      .insert(s.headbannerSlides)
-      .values(slides)
-      .onConflictDoUpdate({
-        target: [s.headbannerSlides.page, s.headbannerSlides.slug],
-        set: excluded(s.headbannerSlides, ["image", "mobileImage", "alt", "position"]),
-      })
-  }
+  // Slide là danh sách theo trang (Trang quản trị thêm/bỏ được, #168): seed thay cả danh sách, và bỏ các
+  // dòng "đang dùng ảnh" của banner (seed chỉ có ảnh tĩnh).
+  await tx.delete(s.headbannerSlides)
+  await tx.delete(s.mediaUsages).where(inArray(s.mediaUsages.entityType, [HEADBANNER_ENTITY, CAREER_BANNER_ENTITY]))
+  if (slides.length > 0) await tx.insert(s.headbannerSlides).values(slides)
 
   const b = content.careerBanner
   const banner =
@@ -327,10 +340,31 @@ async function seedBanners(tx: Tx, content: ContentSnapshot) {
       : { label: null, title: null, labelScale: null, titleScale: null, alt: b.alt }
   await tx
     .insert(s.careerBanners)
-    .values({ placement: "home", mode: b.mode, href: b.href, image: b.image, mobileImage: b.mobileImage, ...banner })
+    .values({
+      placement: "home",
+      mode: b.mode,
+      href: b.href,
+      image: staticImage(b.image),
+      imageMediaId: null,
+      mobileImage: staticImage(b.mobileImage),
+      mobileImageMediaId: null,
+      ...banner,
+    })
     .onConflictDoUpdate({
       target: s.careerBanners.placement,
-      set: excluded(s.careerBanners, ["mode", "href", "image", "mobileImage", "label", "title", "labelScale", "titleScale", "alt"]),
+      set: excluded(s.careerBanners, [
+        "mode",
+        "href",
+        "image",
+        "imageMediaId",
+        "mobileImage",
+        "mobileImageMediaId",
+        "label",
+        "title",
+        "labelScale",
+        "titleScale",
+        "alt",
+      ]),
     })
 }
 

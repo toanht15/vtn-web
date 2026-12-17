@@ -15,14 +15,16 @@ const MAP_SRC = `https://www.google.com/maps?q=${encodeURIComponent(HEAD_OFFICE)
 
 type ContactPageProps = {
   headbannerSlides: HeadbannerSlide[]
+  /** <h1> ẩn của trang (đúng headline in trong ảnh Headbanner); sửa ở Trang quản trị → Banner. */
+  headbannerTitle: string
   faqs: FaqItem[]
 }
 
-export function ContactPage({ headbannerSlides, faqs }: ContactPageProps) {
+export function ContactPage({ headbannerSlides, headbannerTitle, faqs }: ContactPageProps) {
   const { socialLinks } = useSiteSettings()
   return (
     <SitePageShell>
-      <PageBanner slides={headbannerSlides} title="Liên hệ Việt Tinh Nguyên" />
+      <PageBanner slides={headbannerSlides} title={headbannerTitle} />
 
       {/* CONTACT-02 · Câu hỏi thường gặp */}
       <section className="vtn-section-lead">

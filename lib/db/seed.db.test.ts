@@ -59,6 +59,7 @@ async function tableCounts() {
     classJournalPhotos: s.classJournalPhotos,
     studentReviews: s.studentReviews,
     classProfileStats: s.classProfileStats,
+    headbannerPages: s.headbannerPages,
     headbannerSlides: s.headbannerSlides,
     careerBanners: s.careerBanners,
     siteSettings: s.siteSettings,
@@ -112,6 +113,7 @@ describe("seed", () => {
         studentReviews: files.studentReviews.length,
         faqs: files.faqs.length,
         siteSettings: 1,
+        headbannerPages: 5,
         careerBanners: 1,
       }),
     )
@@ -275,6 +277,20 @@ describe("ràng buộc nghiệp vụ trong DB", () => {
     expect(imageWithoutAlt.constraint_name).toBe("career_banners_mode_fields")
     const tooBig = await pgError(db.update(s.careerBanners).set({ labelScale: 200 }))
     expect(tooBig.constraint_name).toBe("career_banners_label_scale_range")
+  })
+
+  it("ảnh banner: đúng một nguồn (ảnh tĩnh hoặc Thư viện ảnh) cho ảnh máy tính, tối đa một cho ảnh điện thoại", async () => {
+    const noImage = await pgError(db.update(s.headbannerSlides).set({ image: null }))
+    expect(noImage.constraint_name).toBe("headbanner_slides_image_source")
+    const [anyMedia] = await db.select({ id: s.media.id }).from(s.media).limit(1)
+    if (anyMedia) {
+      const both = await pgError(db.update(s.headbannerSlides).set({ imageMediaId: anyMedia.id }))
+      expect(both.constraint_name).toBe("headbanner_slides_image_source")
+    }
+    const careerNoMobile = await pgError(db.update(s.careerBanners).set({ mobileImage: null }))
+    expect(careerNoMobile.constraint_name).toBe("career_banners_mobile_image_source")
+    const missingMedia = await pgError(db.update(s.headbannerSlides).set({ image: null, imageMediaId: crypto.randomUUID() }))
+    expect(missingMedia.code).toBe("23503")
   })
 
   it("từ chối khoá đại diện ở trạng thái Ngừng tuyển", async () => {

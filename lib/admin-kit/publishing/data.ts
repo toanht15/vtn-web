@@ -23,12 +23,17 @@ export function changedFields(before: EntityData | null, after: EntityData): str
   return keys.filter((key) => !sameData(before[key], after[key]))
 }
 
-/** Lỗi zod → lỗi theo trường (câu đầu tiên của mỗi trường). Lỗi không gắn trường nào → khoá `""`. */
+/**
+ * Lỗi zod → lỗi theo trường (câu đầu tiên của mỗi trường). Lỗi không gắn trường nào → khoá `""`. Lỗi nằm sâu
+ * trong một trường (danh sách con, vd `slides[1].alt`) có thêm khoá đầy đủ `slides.1.alt` để form báo đúng
+ * dòng; khoá `slides` vẫn có để đánh dấu tab.
+ */
 export function zodFieldErrors(error: z.ZodError): FieldErrors {
   const errors: FieldErrors = {}
   for (const issue of error.issues) {
     const key = issue.path.length ? String(issue.path[0]) : ""
     errors[key] ??= issue.message
+    if (issue.path.length > 1) errors[issue.path.map(String).join(".")] ??= issue.message
   }
   return errors
 }

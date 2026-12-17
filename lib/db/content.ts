@@ -14,6 +14,7 @@ import {
   courseHeadbannerSlides,
   faqs,
   homeHeadbannerSlides,
+  headbannerTitles,
   partnerBadges,
   socialLinks,
 } from "@/lib/data/site"
@@ -48,6 +49,8 @@ export type ContentSnapshot = {
   studentReviews: StudentReview[]
   classProfileStats: ClassProfileStat[]
   headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]>
+  /** <h1> ẩn của từng trang; rỗng = trang có <h1> thật. */
+  headbannerTitles: Record<HeadbannerPage, string>
   careerBanner: CareerBanner
   companyInfo: CompanyInfo
   socialLinks: SocialLink[]
@@ -74,6 +77,7 @@ export function contentFromFiles(): ContentSnapshot {
       "lien-he": contactHeadbannerSlides,
       "lop-hoc-thuc-te": classHeadbannerSlides,
     },
+    headbannerTitles,
     careerBanner,
     companyInfo,
     socialLinks,

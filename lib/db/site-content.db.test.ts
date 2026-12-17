@@ -52,7 +52,11 @@ describe("hàm đọc của site — DB vừa seed khớp lib/data (giao diện 
   })
 
   it("readBanners", async () => {
-    expect(await readBanners(db)).toEqual({ headbannerSlides: files.headbannerSlides, careerBanner: files.careerBanner })
+    expect(await readBanners(db)).toEqual({
+      headbannerSlides: files.headbannerSlides,
+      headbannerTitles: files.headbannerTitles,
+      careerBanner: files.careerBanner,
+    })
   })
 
   it("readSiteSettings", async () => {

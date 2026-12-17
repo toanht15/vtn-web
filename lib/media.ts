@@ -27,3 +27,34 @@ export function mediaVariant(image: MediaImage, minWidth: number, format: MediaV
   const sorted = image.variants.filter((v) => v.format === format).slice().sort((a, b) => a.width - b.width)
   return sorted.find((v) => v.width >= minWidth) ?? sorted.at(-1) ?? null
 }
+
+// ── Ảnh của site: ảnh tĩnh trong public/ hoặc ảnh từ Thư viện ảnh (#168) ──────────────────────────────
+
+/**
+ * Ảnh một chỗ trên site có thể dùng: đường dẫn ảnh tĩnh có sẵn trong `public/` (chuỗi, vd
+ * "/home/banner-home01-headbanner.webp") hoặc ảnh từ Thư viện ảnh (`MediaImage`, có nhiều biến thể).
+ */
+export type SiteImage = string | MediaImage
+
+export const isMediaImage = (image: SiteImage): image is MediaImage => typeof image !== "string"
+
+/** Một thẻ `<source>` của `<picture>`. */
+export type PictureSource = { srcSet: string; type?: string; media?: string; sizes?: string }
+
+/**
+ * Các `<source>` cho một ảnh trong `<picture>`. Ảnh tĩnh: một source khi có `media` (ảnh điện thoại),
+ * không có gì khi là ảnh chính (thẻ `<img>` lo). Ảnh Thư viện: AVIF rồi WebP, trình duyệt chọn cỡ theo `sizes`.
+ */
+export function pictureSources(image: SiteImage, { media, sizes = "100vw" }: { media?: string; sizes?: string } = {}): PictureSource[] {
+  if (!isMediaImage(image)) return media ? [{ srcSet: image, media }] : []
+  return (["avif", "webp"] as const)
+    .map((format) => ({ type: `image/${format}`, srcSet: mediaSrcSet(image, format), sizes, ...(media ? { media } : {}) }))
+    .filter((source) => source.srcSet)
+}
+
+/** `src` của thẻ `<img>`: đường dẫn ảnh tĩnh, hoặc biến thể WebP lớn nhất của ảnh Thư viện. */
+export function imageSrc(image: SiteImage): string {
+  if (!isMediaImage(image)) return image
+  const variant = mediaVariant(image, image.width)
+  return variant ? mediaUrl(variant.key) : ""
+}

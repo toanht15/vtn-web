@@ -42,11 +42,19 @@ export type MediaPickerProps = {
   error?: string
   /** Tên trường (để form đánh dấu tab có lỗi). */
   name?: string
+  /**
+   * Ảnh đang dùng nhưng không thuộc thư viện (vd ảnh tĩnh có sẵn của site), hiện khi `value` null: xem trước +
+   * `label`, nút "Đổi ảnh" / "Bỏ ảnh" (`onChange(null)`).
+   */
+  legacy?: { url: string; label: string }
+  /** false: không có ô alt dưới ảnh — nơi dùng có ô alt riêng (vd một alt cho cả ảnh máy tính và điện thoại). */
+  showAlt?: boolean
 }
 
 export function MediaPicker(props: MediaPickerProps) {
-  const { label, value, onChange, resolve, expected, hint, name } = props
-  const altError = value && !value.alt.trim() ? props.error : undefined
+  const { label, value, onChange, resolve, expected, hint, name, showAlt = true } = props
+  const legacy = value ? undefined : props.legacy
+  const altError = showAlt && value && !value.alt.trim() ? props.error : undefined
   const error = altError ? undefined : props.error
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -65,7 +73,11 @@ export function MediaPicker(props: MediaPickerProps) {
     }
   }, [mediaId, resolve, resolved?.id])
 
-  const warning = selected && expected ? sizeWarning(selected, expected) : null
+  // Cỡ thật của ảnh ngoài thư viện, đo khi ảnh tải xong (để cảnh báo sai tỉ lệ như ảnh thư viện).
+  const [legacySize, setLegacySize] = useState<{ url: string; size: Size } | null>(null)
+  const legacyMeasured = legacy && legacySize?.url === legacy.url ? legacySize.size : null
+  const measured = selected ?? legacyMeasured
+  const warning = measured && expected ? sizeWarning(measured, expected) : null
   const altId = `${id}-alt`
 
   return (
@@ -78,12 +90,32 @@ export function MediaPicker(props: MediaPickerProps) {
           {selected ? (
             // eslint-disable-next-line @next/next/no-img-element -- ảnh thu nhỏ đã nén sẵn
             <img src={selected.thumbUrl} alt="" className="max-h-full max-w-full object-contain" />
+          ) : legacy ? (
+            // eslint-disable-next-line @next/next/no-img-element -- ảnh có sẵn của site, chỉ để xem trước
+            <img
+              src={legacy.url}
+              alt=""
+              className="max-h-full max-w-full object-contain"
+              onLoad={(event) =>
+                setLegacySize({
+                  url: legacy.url,
+                  size: { width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight },
+                })
+              }
+            />
           ) : (
             <ImageIcon aria-hidden className="size-8 text-neutral-400" />
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-1 text-sm">
-          {!value ? (
+          {legacy ? (
+            <>
+              <p className="truncate font-medium" title={legacy.label}>
+                {legacy.label}
+              </p>
+              {legacyMeasured ? <p className="text-xs text-neutral-500">{formatSize(legacyMeasured)}</p> : null}
+            </>
+          ) : !value ? (
             <p className="text-neutral-600">Chưa chọn ảnh.</p>
           ) : selected === undefined ? (
             <p className="text-neutral-500">Đang tải ảnh…</p>
@@ -105,9 +137,9 @@ export function MediaPicker(props: MediaPickerProps) {
           ) : null}
           <div className="flex flex-wrap gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-              {value ? "Đổi ảnh" : "Chọn từ Thư viện ảnh"}
+              {value || legacy ? "Đổi ảnh" : "Chọn từ Thư viện ảnh"}
             </Button>
-            {value ? (
+            {value || legacy ? (
               <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
                 Bỏ ảnh
               </Button>
@@ -117,7 +149,7 @@ export function MediaPicker(props: MediaPickerProps) {
       </div>
       {error ? <p className="text-xs font-medium text-vtn-accent-ink">{error}</p> : null}
 
-      {value ? (
+      {value && showAlt ? (
         <div className="space-y-1.5">
           <label htmlFor={altId} className="text-sm font-medium text-vtn-ink">
             Mô tả ảnh (alt) <span className="text-vtn-accent-ink">*</span>

@@ -48,7 +48,7 @@ describe("Khoá học: schema Xuất bản", () => {
   it("ảnh Thư viện: bắt buộc alt; chọn ảnh thì bỏ ảnh có sẵn", () => {
     expect(validate(coursePublishSchema, { ...sample(), image: { mediaId: MEDIA, alt: " " } })).toEqual({
       ok: false,
-      errors: { image: "Thiếu mô tả ảnh (alt)." },
+      errors: { image: "Thiếu mô tả ảnh (alt).", "image.alt": "Thiếu mô tả ảnh (alt)." },
     })
     const result = validate(coursePublishSchema, { ...sample(), image: { mediaId: MEDIA, alt: "Lớp học" } })
     expect(result.ok && result.data.imagePath).toBe("")

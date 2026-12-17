@@ -1,13 +1,15 @@
+import type { SiteImage } from "@/lib/media"
+
 // Banner nghề nghiệp (HOME-07) — xem CONTEXT.md → Banner nghề nghiệp.
 // Hai chế độ; kiểu dữ liệu buộc mỗi chế độ có đúng bộ field của nó.
 
 type CareerBannerBase = {
   /** Bấm banner dẫn tới đâu (mặc định trang Khoá học). */
   href: string
-  /** Ảnh website/tablet 1920×384. */
-  image: string
+  /** Ảnh website/tablet 1920×384: ảnh tĩnh trong public/ hoặc ảnh từ Thư viện ảnh (#168). */
+  image: SiteImage
   /** Ảnh điện thoại 1080×1080. */
-  mobileImage: string
+  mobileImage: SiteImage
 }
 
 export type CareerBanner =
