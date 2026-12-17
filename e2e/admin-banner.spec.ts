@@ -87,9 +87,15 @@ test("Headbanner: Xem trước thấy nháp, khách không; Xuất bản → tra
   await expect(banner(page).getByRole("img", { name: publishedAlt })).toBeVisible()
 
   // Lịch sử có dòng mới; trả về như cũ.
+  // goBack tải lại cả trang (không phải điều hướng client): bấm tab trước lúc React hydrate thì
+  // mất, hydrate xong tab lại về "Slide" — nên bấm lại cho tới khi bảng Lịch sử hiện ra.
   await page.goBack()
-  await page.getByRole("tab", { name: "Lịch sử" }).click()
-  await expect(page.getByRole("table", { name: M.history.caption }).getByRole("row").nth(1)).toContainText(HEADBANNER_FIELDS.slides)
+  const history = page.getByRole("table", { name: M.history.caption })
+  await expect(async () => {
+    await page.getByRole("tab", { name: "Lịch sử" }).click()
+    await expect(history).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await expect(history.getByRole("row").nth(1)).toContainText(HEADBANNER_FIELDS.slides)
   await page.getByRole("tab", { name: /^Slide/ }).click()
   await slide(page, 1).getByLabel("Mô tả ảnh (alt)").fill(homeSlide.alt)
   await publishConfirmed(page, HEADBANNER_FIELDS.slides)
