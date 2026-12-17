@@ -94,5 +94,5 @@ export const BLOG_POST_FIELDS: Record<keyof BlogPostData, string> = {
   imagePath: "Ảnh có sẵn",
 }
 
-/** Đường dẫn trang bài trên site. */
-export const blogPostPath = (slug: string) => `/blog/${encodeURIComponent(slug)}`
+/** Đường dẫn trang bài trên site (quy tắc của site, ở lib/blog.ts). */
+export { blogPostPath } from "@/lib/blog"

@@ -27,10 +27,10 @@ export const ENTITIES = {
   headbanner: reg(headbannerEntity, [CONTENT_TAGS.banners]),
   "career-banner": reg(careerBannerEntity, [CONTENT_TAGS.banners]),
   // Khoá học + Đợt (#164): site, Ô tìm kiếm, sitemap và Trợ lý đều đọc qua tag courses. Nhật ký lớp học
-  // ghi tên khoá lấy từ catalog (cùng tag), nên không cần làm mới tag journal.
-  course: reg(courseEntity, [CONTENT_TAGS.courses]),
+  // ghi tên khoá lấy từ catalog (cùng tag), nên không cần làm mới tag journal. Đổi slug ghi chuyển hướng (#165).
+  course: reg(courseEntity, [CONTENT_TAGS.courses, CONTENT_TAGS.redirects]),
   // Bài viết (#166): /blog, trang bài, trang chủ, sitemap và Ô tìm kiếm đều đọc qua tag blog.
-  "blog-post": reg(blogPostEntity, [CONTENT_TAGS.blog]),
+  "blog-post": reg(blogPostEntity, [CONTENT_TAGS.blog, CONTENT_TAGS.redirects]),
 } as const satisfies Record<string, Registered>
 
 export type EntityType = keyof typeof ENTITIES

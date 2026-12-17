@@ -53,11 +53,12 @@ Quyết định và lý do: [ADR-0012](adr/0012-site-renders-per-request-with-ta
   | `content:banners` | `readBanners` | Headbanner mọi trang, Banner nghề nghiệp |
   | `content:settings` | `readSiteSettings` | Thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác |
   | `content:legal` | `readLegalDocuments` | Chính sách bảo mật, Điều khoản sử dụng |
+  | `content:redirects` | `readRedirects` (`lib/db/redirects.ts`) | Chuyển hướng từ đường dẫn cũ khi đổi slug (#165) |
 
   `readContent` (test seed) ghép đúng các hàm này, nên `pnpm test:db` kiểm chính đường đọc của site. Các trang, sitemap và `/api/chat` dùng bản cache (Data Cache của Next, ghi ở `.next/cache/fetch-cache` trong container), không query DB mỗi request. Mỗi bundle (trang / Route Handler) giữ một mục cache riêng, cùng tag.
 - **Làm mới theo tag.** Sau khi ghi DB (Xuất bản ở Trang quản trị, sau này), code server gọi `revalidateTag(CONTENT_TAGS.courses, "max")` — hoặc `updateTag(CONTENT_TAGS.courses)` trong Server Action để người sửa thấy ngay. Request kế tiếp đọc lại DB; phần nội dung khác giữ cache. Chưa có Trang quản trị: dữ liệu cũ quá `CONTENT_REVALIDATE_SECONDS` (300 giây) thì tự đọc lại ở nền, nên sửa DB bằng tay trên staging hiện ra sau tối đa ~5 phút (hoặc restart app).
 - **Xem trước không chạm cache (#163).** Khi Next `draftMode` bật (người sửa bấm Xem trước trong Trang quản trị), `cachedRead` đọc thẳng DB rồi chồng nháp (`drafts`) lên, không đọc cũng không ghi Data Cache — khách không bao giờ nhận bản có nháp. Test: `lib/content.test.ts`; cách chồng nháp: `lib/db/draft-overlay.ts`.
-- **Route có slug** (`/blog/[slug]`, `/lop-hoc-thuc-te/[slug]`) không có `generateStaticParams` / `dynamicParams = false`: chúng chạy lúc build (không có DB) và sẽ chốt danh sách slug tới lần deploy sau. Slug không có trong DB → `notFound()` → HTTP 404 (E2E `pages.spec.ts` kiểm). `app/sitemap.ts` đặt `dynamic = "force-dynamic"` vì route này không nằm dưới layout.
+- **Route có slug** (`/blog/[slug]`, `/lop-hoc-thuc-te/[slug]`) không có `generateStaticParams` / `dynamicParams = false`: chúng chạy lúc build (không có DB) và sẽ chốt danh sách slug tới lần deploy sau. Slug không có trong DB → `notFound()` → HTTP 404 (E2E `pages.spec.ts` kiểm). Riêng `/khoa-hoc/[slug]` và `/blog/[slug]`: trước khi 404, trang tra bảng `redirects` (`getRedirect`) — slug cũ của mục đã đổi đường dẫn thì `permanentRedirect` (308) sang đường dẫn hiện tại (#165). `app/sitemap.ts` đặt `dynamic = "force-dynamic"` vì route này không nằm dưới layout.
 - **Ngừng tuyển** (`courses.status = 'ngung_tuyen'`): `readCatalog` chuyển khoá từ `courses` sang `stoppedCourses`, nên khoá rời thanh danh mục, `/khoa-hoc`, slider liên quan, Ô tìm kiếm, tri thức Trợ lý và sitemap; trang riêng `/khoa-hoc/<slug>` vẫn mở, ghi rõ đã ngừng tuyển (ADR-0011, #156). Tên khoá vẫn có trong `courseTitles` cho Nhật ký lớp học / Cảm nhận học viên. Test: `lib/db/catalog.db.test.ts`.
 - **DB không truy cập được:** cache còn → site vẫn phục vụ bản đang có (đọc lại ở nền lỗi thì giữ bản cũ). Cache trống (container vừa khởi động) → trang trả 500 và lỗi lên Sentry; `/api/chat` trả 500, khung chat hiện câu fallback. `/api/health` chạy `select 1`, DB không trả lời thì trả 503 (container unhealthy); smoke của `infra/deploy.sh` cũng mở `/` và `/khoa-hoc`, nên deploy lên DB hỏng sẽ tự quay về.
 - **Máy dev / E2E** cần DB đã migrate + seed (`pnpm db:migrate && pnpm db:seed`). `playwright.config.ts` xoá `.next/cache/fetch-cache` trước mỗi lượt để không đọc dữ liệu cache của lần trước. CI seed DB `vtn_ci` của service postgres trước E2E; `docker.yml` seed bằng `node db/seed.mjs` trong image rồi kiểm tra `/khoa-hoc` có khoá.
@@ -79,6 +80,7 @@ site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 
 rate_limits (hệ thống, không phải nội dung — seed không đụng)
 drafts   revisions   audit_log   (Nháp / Xuất bản của Trang quản trị — seed không đụng)
+redirects   (đường dẫn cũ → đường dẫn hiện tại khi đổi slug, #165 — seed không đụng)
 ```
 
 ### Đăng nhập Trang quản trị (#155)
@@ -116,6 +118,7 @@ này — chạy lại `pnpm db:seed` (dev/staging) ghi đè bảng typed nhưng 
 - **Banner nghề nghiệp:** `CHECK` mỗi chế độ có đúng bộ field của nó (`text`: nhãn + tiêu đề; `image`: alt), cỡ chữ 70–140%.
 - **Ảnh banner (#168):** mỗi ảnh là đường dẫn ảnh tĩnh **hoặc** ảnh Thư viện (`*_media_id`, FK `RESTRICT`), `CHECK *_image_source`. Seed thay cả danh sách slide (Trang quản trị thêm/bỏ được) và bỏ `media_usages` của banner.
 - **Cài đặt site:** đúng một dòng (`id = 1`).
+- **Chuyển hướng (#165, migration `0012_redirects`):** `redirects` khoá chính `from_path`, `to_path`, `CHECK` không tự trỏ về mình và cả hai bắt đầu bằng `/`. Bảng luôn **rút gọn**: không `to_path` nào là `from_path` của dòng khác (không chuỗi, không vòng) — giữ bằng `syncRedirect` trong transaction Xuất bản, xem `docs/admin.md` → Đổi đường dẫn.
 - **Rate-limit (#130):** `rate_limits` khoá chính `(scope, window_start, key)`, `key` là mã băm IP (không lưu IP thô). Mỗi lượt đếm là một upsert `hits + 1`; cùng lúc xoá mọi dòng (mọi scope) đã quá `expires_at`, nên bảng chỉ giữ cửa sổ còn hiệu lực. Không có request nào thì không có lệnh xoá, nhưng khi đó bảng cũng không lớn thêm. `key` là SHA-256 của IP (không có khoá bí mật): chỉ là bút danh hoá, không phải ẩn danh. Ngưỡng đặt bằng env `CHAT_RATE_LIMIT_*` / `LEAD_RATE_LIMIT_*` (`.env.example`). Bảng chưa có (chưa migrate) hoặc DB lỗi → rate-limit cho qua và log `[rate-limit]`, không chặn khách.
 
 ## Seed

@@ -14,6 +14,7 @@ import { contentFromFiles } from "@/lib/db/content"
 import { runMigrations } from "@/lib/db/migrate"
 import { readBlog } from "@/lib/db/read-content"
 import { readPreviewDrafts } from "@/lib/db/read-drafts"
+import { readRedirects } from "@/lib/db/redirects"
 import * as s from "@/lib/db/schema"
 import { seedContent } from "@/lib/db/seed"
 
@@ -151,8 +152,16 @@ describe("Bài viết mới: Lưu nháp → Xuất bản → lên site → Gỡ 
     expect(await sitePost("bai-moi-166")).toBeDefined()
   })
 
-  it("không đổi đường dẫn của bài đã xuất bản", async () => {
-    expect(await publishPost(id, (data) => ({ ...data, slug: "duong-dan-khac" }))).toMatchObject({ ok: false, errors: { slug: expect.any(String) } })
+  it("đổi đường dẫn bài đã xuất bản → link cũ chuyển sang link mới, đổi hai lần vẫn một bước (#165)", async () => {
+    expect(await publishPost(id, (data) => ({ ...data, slug: "duong-dan-khac" }))).toMatchObject({ ok: true })
+    expect(await sitePost("duong-dan-khac")).toBeDefined()
+    expect(await sitePost("bai-moi-166")).toBeUndefined()
+    expect(await readRedirects(db)).toEqual({ "/blog/bai-moi-166": "/blog/duong-dan-khac" })
+    expect(await publishPost(id, (data) => ({ ...data, slug: "duong-dan-cuoi" }))).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({ "/blog/bai-moi-166": "/blog/duong-dan-cuoi", "/blog/duong-dan-khac": "/blog/duong-dan-cuoi" })
+    expect(await publishPost(id, (data) => ({ ...data, slug: "bai-moi-166" }))).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({ "/blog/duong-dan-cuoi": "/blog/bai-moi-166", "/blog/duong-dan-khac": "/blog/bai-moi-166" })
+    await db.delete(s.redirects)
   })
 
   it("bài chưa từng Xuất bản: xoá được nháp", async () => {

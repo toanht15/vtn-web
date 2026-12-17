@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166), Đổi đường dẫn (#165)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -107,7 +107,9 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 - **Hai người cùng sửa:** client giữ mốc `{ draftVersion, revisionId }`. Lưu / Xuất bản / Xoá với mốc cũ →
   `conflict` (ai, lúc nào) → hộp "… vừa lưu bản mới hơn lúc HH:MM". Mọi thao tác trên một mục chạy lần
   lượt nhờ `pg_advisory_xact_lock` theo (loại, id).
-- **Đường dẫn (slug)** sửa được tới lần Xuất bản đầu, sau đó khoá (`checkPublish`) — slug là ID công khai.
+- **Đường dẫn (slug)** của Danh mục, Trường sửa được tới lần Xuất bản đầu, sau đó khoá (`checkPublish`) — slug là
+  ID công khai. Khoá học và Bài viết (có trang riêng trên site) **đổi được**: Xuất bản tự ghi chuyển hướng 308 từ
+  link cũ — [Đổi đường dẫn](#đổi-đường-dẫn--chuyển-hướng-165).
 
 ### Các mảnh
 
@@ -230,7 +232,7 @@ Xem trước / Lịch sử ở trên.
   **`0009_course_image_media`**, FK RESTRICT sang `media`) + `media_usages`. Khoá seed giữ ảnh `public/` ở cột
   `image` (`imagePath` trên form, chỉ để xem); chọn ảnh Thư viện thì thay. Site: `Course.image` là biến thể WebP
   960px, thêm `imageMedia` (trang khoá vẽ bằng `<MediaPicture>`) và `imageAlt`.
-- Đổi slug + chuyển hướng: #165. Sau lần Xuất bản đầu slug bị khoá (`checkPublish`).
+- Đổi đường dẫn sau khi đã xuất bản: link cũ tự chuyển 308 sang link mới — [Đổi đường dẫn](#đổi-đường-dẫn--chuyển-hướng-165).
 
 ## Bài viết (#166)
 
@@ -262,6 +264,33 @@ Xuất bản làm mới tag `blog` — /blog, trang bài, trang chủ (HOME-05/0
   Popup (thẻ bài vẫn vẽ ảnh như trang trí).
 - Test: `lib/admin/entities/blog-post-schema.test.ts`, `lib/db/blog-entity.test.ts`, `lib/admin/blog-post.db.test.ts`,
   E2E `e2e/admin-blog.spec.ts` (bài mới có đường dẫn riêng mỗi lần chạy, kết thúc ở Gỡ xuống).
+
+## Đổi đường dẫn → chuyển hướng (#165)
+
+ADR-0011 → Consequences: slug của Khoá học / Bài viết là một phần URL công khai, đổi mà không chuyển hướng thì gãy
+link đã chia sẻ và mất thứ hạng tìm kiếm.
+
+- **Trang sửa:** ô Đường dẫn (`SlugField` với prop `redirect`) vẫn sửa được sau khi đã xuất bản; gợi ý dưới ô nói
+  trước "Khi Xuất bản, link cũ /khoa-hoc/a tự chuyển sang /khoa-hoc/b." Danh mục, Trường vẫn khoá slug (không có
+  trang riêng, `checkPublish`).
+- **Xuất bản:** `writePublished` của `courseEntity` / `blogPostEntity` gọi `syncRedirect(db, đường dẫn cũ | null,
+  đường dẫn mới)` (`lib/db/redirects.ts`) trong **cùng transaction** — trùng slug với mục khác thì rollback cả
+  chuyển hướng. Ba quy tắc giữ bảng `redirects` luôn rút gọn (không chuỗi, không vòng):
+  1. đường dẫn mới có trang → gỡ dòng chuyển hướng **đi từ** nó (đổi về slug cũ, hoặc mục mới lấy lại slug cũ);
+  2. các dòng đang trỏ tới đường dẫn cũ trỏ thẳng tới đường dẫn mới (đổi hai lần: link đầu đi thẳng tới link cuối);
+  3. thêm dòng cũ → mới.
+  Xoá hẳn một khoá (chỉ khi không còn gì trỏ tới) gỡ luôn các chuyển hướng tới nó (`dropRedirectsTo`).
+- **Site:** `/khoa-hoc/[slug]`, `/blog/[slug]` và link cũ `/khoa-hoc?course=<slug>` tra bảng **chỉ khi** slug không
+  còn trang nào (`getRedirect`, `lib/content.ts`, cache tag `redirects` — làm mới khi Xuất bản Khoá học / Bài viết)
+  → `permanentRedirect` (308). Trang đang sống luôn thắng chuyển hướng. Sitemap, Ô tìm kiếm, Trợ lý đọc slug hiện tại
+  nên không bao giờ chứa link cũ.
+- Bài **Gỡ xuống** giữ chuyển hướng tới nó: link cũ 308 sang trang bài, trang bài 404 như mọi bài Gỡ xuống.
+- Thêm cho loại mục khác có trang riêng (vd Nhật ký lớp học `/lop-hoc-thuc-te/<slug>`): gọi `syncRedirect` trong
+  `writePublished`, thêm `CONTENT_TAGS.redirects` vào dòng `ENTITIES`, tra `getRedirect` trước `notFound()` ở trang,
+  truyền `redirect` cho `SlugField`.
+- Test: `lib/db/redirects.test.ts` (quy tắc thuần, mọi dãy 5 lần đổi slug), `lib/admin/course.db.test.ts` +
+  `blog-post.db.test.ts` (SQL thật), E2E `e2e/slug-redirect.spec.ts` (khoá Ngừng tuyển riêng mỗi lần chạy) +
+  `e2e/admin-blog.spec.ts` bước 6.
 
 ## Trình soạn Markdown (#164)
 

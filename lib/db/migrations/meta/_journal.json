@@ -85,6 +85,13 @@
       "when": 1797503761527,
       "tag": "0011_blog_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797506642961,
+      "tag": "0012_redirects",
+      "breakpoints": true
     }
   ]
 }

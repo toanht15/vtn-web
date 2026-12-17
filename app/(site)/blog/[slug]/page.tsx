@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 
 import { BlogPostPage } from "@/components/site/blog-post-page"
+import { blogPostPath } from "@/lib/blog"
 import { pageMetadata } from "@/lib/seo"
-import { getBlogPost, getBlogPostPageContent } from "@/lib/content"
+import { getBlogPost, getBlogPostPageContent, getRedirect } from "@/lib/content"
 
-// Render theo request từ DB (#129, ADR-0012). Slug không có trong DB → notFound() → HTTP 404 thật.
+// Render theo request từ DB (#129, ADR-0012). Slug không có trong DB → slug cũ của một bài đã đổi đường dẫn thì
+// 308 sang đường dẫn hiện tại (#165, bảng `redirects`), không thì notFound() → HTTP 404 thật.
 // Không dùng generateStaticParams / dynamicParams = false: build không có DB, và danh sách slug chốt lúc
 // build sẽ làm bài mới Xuất bản sau đó bị 404 tới lần deploy kế tiếp.
 
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({
     title: post.title,
     description: post.excerpt,
-    path: `/blog/${post.slug}`,
+    path: blogPostPath(post.slug),
     image: post.image,
     type: "article",
     publishedTime: post.publishedAt,
@@ -26,6 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const content = await getBlogPostPageContent(slug)
-  if (!content) notFound()
+  if (!content) {
+    const target = await getRedirect(blogPostPath(slug))
+    if (target) permanentRedirect(target)
+    notFound()
+  }
   return <BlogPostPage {...content} />
 }

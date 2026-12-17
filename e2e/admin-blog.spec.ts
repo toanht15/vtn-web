@@ -6,11 +6,11 @@ import { BLOG_POST_FIELDS, blogPostPath, HOT_OFFER_ONLY_UU_DAI } from "@/lib/adm
 import { adminToday } from "@/lib/admin/format"
 
 import { expect, test } from "./fixtures"
-import { adminNav, adminStatus as status, publishConfirmed, signInAdmin, siteSearch } from "./helpers"
+import { adminNav, adminStatus as status, expectRedirect, publishConfirmed, signInAdmin, siteSearch } from "./helpers"
 
 // Màn Bài viết (#166): tạo bài mới (ảnh Thư viện, hashtag, Markdown) → Ưu đãi hot ngoài chuyên mục Ưu đãi bị báo
-// lỗi ở form → Xuất bản → có trên /blog, sitemap, Ô tìm kiếm → Gỡ xuống → bài rời site (404), còn trong Trang quản
-// trị. Bài có đường dẫn riêng mỗi lần chạy và kết thúc ở trạng thái Gỡ xuống, nên site trở lại như cũ.
+// lỗi ở form → Xuất bản → có trên /blog, sitemap, Ô tìm kiếm → đổi đường dẫn hai lần, link cũ 308 thẳng tới link
+// cuối (#165) → Gỡ xuống → bài rời site (404), còn trong Trang quản trị. Bài có đường dẫn riêng mỗi lần chạy và kết thúc ở trạng thái Gỡ xuống, nên site trở lại như cũ.
 test.describe.configure({ mode: "serial" })
 
 const stamp = Date.now().toString(36)
@@ -99,7 +99,25 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
   await site.getByRole("option", { name: new RegExp(title) }).click()
   await expect(site).toHaveURL(blogPostPath(slug))
 
-  // 6. Gỡ xuống (Vùng nguy hiểm) → Xuất bản → bài rời site.
+  // 6. Đổi đường dẫn (#165): link cũ 308 sang link mới; đổi lần hai thì mọi link cũ đi thẳng tới link cuối.
+  const renamed = `${slug}-moi`
+  const finalSlug = `${slug}-cuoi`
+  await page.getByLabel(BLOG_POST_FIELDS.slug).fill(renamed)
+  await publishConfirmed(page, BLOG_POST_FIELDS.slug)
+  await expectRedirect(site, blogPostPath(slug), blogPostPath(renamed))
+  await page.getByLabel(BLOG_POST_FIELDS.slug).fill(finalSlug)
+  await publishConfirmed(page, BLOG_POST_FIELDS.slug)
+  await expectRedirect(site, blogPostPath(slug), blogPostPath(finalSlug))
+  await expectRedirect(site, blogPostPath(renamed), blogPostPath(finalSlug))
+  await site.goto(blogPostPath(slug))
+  await expect(site).toHaveURL(blogPostPath(finalSlug))
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
+  const sitemap = await (await request.get("/sitemap.xml")).text()
+  expect(sitemap).toContain(`${blogPostPath(finalSlug)}</loc>`)
+  expect(sitemap).not.toContain(`${blogPostPath(slug)}</loc>`)
+  expect(sitemap).not.toContain(`${blogPostPath(renamed)}</loc>`)
+
+  // 7. Gỡ xuống (Vùng nguy hiểm) → Xuất bản → bài rời site.
   await page.getByRole("button", { name: "Gỡ xuống" }).click()
   await page.getByRole("dialog", { name: /^Gỡ xuống “/ }).getByRole("button", { name: "Gỡ xuống" }).click()
   await expect(page.getByText("Bài sẽ rời site khi bạn bấm Xuất bản.", { exact: false })).toBeVisible()
@@ -107,12 +125,12 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
   await expect(page.getByRole("main").getByText("Gỡ xuống", { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Hiện lại trên site" })).toBeVisible()
 
-  await expect.poll(async () => (await request.get(blogPostPath(slug))).status(), { timeout: 5_000 }).toBe(404)
+  await expect.poll(async () => (await request.get(blogPostPath(finalSlug))).status(), { timeout: 5_000 }).toBe(404)
   await site.goto("/blog")
   await expect(site.getByRole("link", { name: new RegExp(title) })).toHaveCount(0)
-  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(blogPostPath(slug))
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(blogPostPath(finalSlug))
 
-  // 7. Còn trong Trang quản trị: tab Gỡ xuống + lọc chuyên mục Tin tức.
+  // 8. Còn trong Trang quản trị: tab Gỡ xuống + lọc chuyên mục Tin tức.
   await openBlogAdmin(page)
   await page.getByRole("link", { name: /^Gỡ xuống/ }).click()
   await expect(page).toHaveURL(/trang-thai=go-xuong/)
