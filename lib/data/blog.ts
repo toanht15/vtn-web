@@ -1,10 +1,10 @@
 import type { BlogCategory, BlogPost } from "@/lib/types"
 
 const blogImages = {
-  community: "/images/generated/course-classroom.jpg",
-  event: "/images/generated/blog-education-news.jpg",
-  news: "/images/generated/blog-education-news.jpg",
-  offer: "/images/generated/blog-enrollment-offer.jpg",
+  community: "/images/generated/course-classroom.webp",
+  event: "/images/generated/blog-education-news.webp",
+  news: "/images/generated/blog-education-news.webp",
+  offer: "/images/generated/blog-enrollment-offer.webp",
 } as const
 
 export const blogCategories: BlogCategory[] = [

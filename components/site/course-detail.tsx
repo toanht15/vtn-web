@@ -46,7 +46,15 @@ export function CourseDetail({ course, stopped = false, headingLevel, pagePath }
     <>
       <div className="aspect-[3/1] w-full overflow-hidden max-[600px]:aspect-[2/1]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={course.image} alt={course.title} className="h-full w-full object-cover" />
+        <img
+          src={course.image}
+          alt={course.title}
+          width={1200}
+          height={400}
+          // Trang /khoa-hoc/[slug] (h1) mở đầu bằng ảnh này; trong /khoa-hoc nó nằm dưới màn hình đầu.
+          loading={headingLevel === 1 ? "eager" : "lazy"}
+          className="h-full w-full object-cover"
+        />
       </div>
       <div className="course-detail-grid">
         <article className="min-w-0 text-[18px] leading-[1.6] text-vtn-ink">

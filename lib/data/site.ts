@@ -13,8 +13,8 @@ export const companyInfo: CompanyInfo = {
 export const homeHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "ket-noi-hoc-tap",
-    image: "/home/banner-home01-headbanner.jpg",
-    mobileImage: "/home/bannermobile-home01-headbanner.jpg",
+    image: "/home/banner-home01-headbanner.webp",
+    mobileImage: "/home/bannermobile-home01-headbanner.webp",
     alt: "Kết nối học tập — Đồng hành phát triển nghề nghiệp. Hỗ trợ từ đăng ký đến hoàn thành khóa học.",
   },
 ]
@@ -23,8 +23,8 @@ export const homeHeadbannerSlides: HeadbannerSlide[] = [
 export const blogHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "blog",
-    image: "/blog/banner-blog01-headbanner.jpg",
-    mobileImage: "/blog/bannermobile-blog01-headbanner.jpg",
+    image: "/blog/banner-blog01-headbanner.webp",
+    mobileImage: "/blog/bannermobile-blog01-headbanner.webp",
     alt: "Blog Việt Tinh Nguyên — tin tức, sự kiện, ưu đãi và tài liệu.",
   },
 ]
@@ -33,8 +33,8 @@ export const blogHeadbannerSlides: HeadbannerSlide[] = [
 export const contactHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "lien-he",
-    image: "/contact/banner-contact01-headbanner.jpg",
-    mobileImage: "/contact/bannermobile-contact01-headbanner.jpg",
+    image: "/contact/banner-contact01-headbanner.webp",
+    mobileImage: "/contact/bannermobile-contact01-headbanner.webp",
     alt: "",
   },
 ]
@@ -43,8 +43,8 @@ export const contactHeadbannerSlides: HeadbannerSlide[] = [
 export const classHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "lop-hoc-thuc-te",
-    image: "/class/banner-libary01-headbanner.jpg",
-    mobileImage: "/class/bannermobile-libary01-headbanner.jpg",
+    image: "/class/banner-libary01-headbanner.webp",
+    mobileImage: "/class/bannermobile-libary01-headbanner.webp",
     alt: "",
   },
 ]
@@ -53,8 +53,8 @@ export const classHeadbannerSlides: HeadbannerSlide[] = [
 export const courseHeadbannerSlides: HeadbannerSlide[] = [
   {
     id: "danh-muc-khoa-hoc",
-    image: "/course/banner-course01-headbanner.jpg",
-    mobileImage: "/course/bannermobile-course01-headbanner.jpg",
+    image: "/course/banner-course01-headbanner.webp",
+    mobileImage: "/course/bannermobile-course01-headbanner.webp",
     alt: "Danh mục khoá học Việt Tinh Nguyên.",
   },
 ]
@@ -137,8 +137,8 @@ export const faqs: FaqItem[] = [
 export const careerBanner: CareerBanner = {
   mode: "text",
   href: "/khoa-hoc",
-  image: "/home/banner-home07-bg.jpg",
-  mobileImage: "/home/banner-home07-bg-mobile.jpg",
+  image: "/home/banner-home07-bg.webp",
+  mobileImage: "/home/banner-home07-bg-mobile.webp",
   label: "Đừng để thiếu chứng chỉ",
   title: "Chậm lộ trình\nnghề nghiệp",
 }

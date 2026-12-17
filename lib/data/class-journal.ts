@@ -4,18 +4,18 @@ import type { ClassJournalEntry, ClassProfileStat, StudentReview } from "@/lib/t
 // có thật trong lib/data/courses.ts. Ảnh tạm dùng ảnh khoá học/minh hoạ; web thật lấy ảnh lớp.
 
 const photo = {
-  vanThu: "/home/vtlthcm-home04-img.jpg",
-  nvsp: "/home/nvsp-home04-img.jpg",
-  nvsp1: "/home/nvsp1-home04-img.jpg",
-  nvsp2: "/home/nvsp2-home04-img.jpg",
-  nvsp3: "/home/nvsp3-home04-img.jpg",
-  nvsp4: "/home/nvsp4-home04-img.jpg",
-  courseInfo: "/course/banner-course04-info.jpg",
-  blog: "/blog/banner-blog01-headbanner.jpg",
-  story3: "/about/minhhoa3-about03-story.jpg",
-  story4: "/about/minhhoa4-about03-story.jpg",
-  story5: "/about/minhhoa5-about03-story.jpg",
-  home: "/home/banner-home01-headbanner.jpg",
+  vanThu: "/home/vtlthcm-home04-img.webp",
+  nvsp: "/home/nvsp-home04-img.webp",
+  nvsp1: "/home/nvsp1-home04-img.webp",
+  nvsp2: "/home/nvsp2-home04-img.webp",
+  nvsp3: "/home/nvsp3-home04-img.webp",
+  nvsp4: "/home/nvsp4-home04-img.webp",
+  courseInfo: "/course/banner-course04-info.webp",
+  blog: "/blog/banner-blog01-headbanner.webp",
+  story3: "/about/minhhoa3-about03-story.webp",
+  story4: "/about/minhhoa4-about03-story.webp",
+  story5: "/about/minhhoa5-about03-story.webp",
+  home: "/home/banner-home01-headbanner.webp",
 } as const
 
 export const classJournal: ClassJournalEntry[] = [

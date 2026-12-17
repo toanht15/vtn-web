@@ -33,18 +33,18 @@ const stats = [
 // HOME-09 · Quy trình đăng ký — 8 ảnh đã bake sẵn số thứ tự và chú thích,
 // nên alt phải chép đúng chữ trong ảnh (không có text overlay bằng HTML).
 const learningSteps = [
-  { id: "buoc-1", image: "/home/buoc1-home09-hddangky.png", alt: "Bước 1: Tư vấn nhu cầu học viên" },
-  { id: "buoc-2", image: "/home/buoc2-home09-hddangky.png", alt: "Bước 2: Hướng dẫn đăng kí khoá học" },
-  { id: "buoc-3", image: "/home/buoc3-home09-hddangky.png", alt: "Bước 3: Hướng dẫn và hỗ trợ nộp hồ sơ" },
-  { id: "buoc-4", image: "/home/buoc4-home09-hddangky.png", alt: "Bước 4: Hướng dẫn đóng học phí" },
+  { id: "buoc-1", image: "/home/buoc1-home09-hddangky.webp", alt: "Bước 1: Tư vấn nhu cầu học viên" },
+  { id: "buoc-2", image: "/home/buoc2-home09-hddangky.webp", alt: "Bước 2: Hướng dẫn đăng kí khoá học" },
+  { id: "buoc-3", image: "/home/buoc3-home09-hddangky.webp", alt: "Bước 3: Hướng dẫn và hỗ trợ nộp hồ sơ" },
+  { id: "buoc-4", image: "/home/buoc4-home09-hddangky.webp", alt: "Bước 4: Hướng dẫn đóng học phí" },
   {
     id: "buoc-5",
-    image: "/home/buoc5-home09-hddangky.png",
+    image: "/home/buoc5-home09-hddangky.webp",
     alt: "Bước 5: Hỗ trợ vào lớp và xử lí các vấn đề trong quá trình học đến khi lấy chứng chỉ",
   },
-  { id: "buoc-6", image: "/home/buoc6-home09-hddangky.png", alt: "Bước 6: Gửi tài liệu và hỗ trợ thi cử" },
-  { id: "buoc-7", image: "/home/buoc7-home09-hddangky.png", alt: "Bước 7: Kiểm tra và nhắc nhở thi kết thúc khoá" },
-  { id: "buoc-8", image: "/home/buoc8-home09-hddangky.png", alt: "Bước 8: Cập nhật tình trạng và gửi chứng chỉ" },
+  { id: "buoc-6", image: "/home/buoc6-home09-hddangky.webp", alt: "Bước 6: Gửi tài liệu và hỗ trợ thi cử" },
+  { id: "buoc-7", image: "/home/buoc7-home09-hddangky.webp", alt: "Bước 7: Kiểm tra và nhắc nhở thi kết thúc khoá" },
+  { id: "buoc-8", image: "/home/buoc8-home09-hddangky.webp", alt: "Bước 8: Cập nhật tình trạng và gửi chứng chỉ" },
 ]
 
 
@@ -83,7 +83,10 @@ export function HomePage({ headbannerSlides, careerBanner, blogCategories, posts
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 key={copy}
-                src="/home/dstruong-home03-doitac.png"
+                src="/home/dstruong-home03-doitac.webp"
+                width={2904}
+                height={432}
+                loading="lazy"
                 alt={copy === 0 ? "Các trường đại học, cao đẳng liên kết với Việt Tinh Nguyên" : ""}
                 aria-hidden={copy === 0 ? undefined : true}
                 className="partner-marquee-img"
@@ -122,7 +125,7 @@ export function HomePage({ headbannerSlides, careerBanner, blogCategories, posts
               <button key={post.slug} type="button" className="news-card" onClick={() => setSelectedPost(post)} aria-label={`Đọc bài: ${post.title}`}>
                 <div className="news-card-media">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={post.image} alt="" aria-hidden="true" />
+                  <img src={post.image} alt="" aria-hidden="true" width={600} height={400} loading="lazy" />
                 </div>
                 <div className="news-card-body">
                   <h3 className="news-card-title">{post.title}</h3>
@@ -152,7 +155,7 @@ export function HomePage({ headbannerSlides, careerBanner, blogCategories, posts
               <button key={offer.slug} type="button" className="offer-tile" onClick={() => setSelectedPost(offer)} aria-label={`Mở ưu đãi: ${offer.title}`}>
                 <div className="offer-tile-media">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={offer.image} alt="" aria-hidden="true" />
+                  <img src={offer.image} alt="" aria-hidden="true" width={600} height={400} loading="lazy" />
                 </div>
                 <div className="offer-tile-body">
                   <h3>{offer.title}</h3>

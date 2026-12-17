@@ -91,7 +91,7 @@ export function StepsCarousel({ steps }: { steps: Step[] }) {
                 onMouseEnter={() => setPaused(true)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image} alt={inView ? item.alt : ""} loading="lazy" />
+                <img src={item.image} alt={inView ? item.alt : ""} width={588} height={882} loading="lazy" />
               </li>
             )
           })}

@@ -1,16 +1,16 @@
 import type { Category, Course, University } from "@/lib/types"
 
 const courseImages = {
-  admin: "/images/generated/course-admin-office.jpg",
-  classroom: "/images/generated/course-classroom.jpg",
-  language: "/images/generated/course-online-language.jpg",
-  psychology: "/images/generated/course-psychology-skills.jpg",
-  teachers: "/images/generated/course-teachers.jpg",
+  admin: "/images/generated/course-admin-office.webp",
+  classroom: "/images/generated/course-classroom.webp",
+  language: "/images/generated/course-online-language.webp",
+  psychology: "/images/generated/course-psychology-skills.webp",
+  teachers: "/images/generated/course-teachers.webp",
   // Ảnh bàn giao (HOME-04) — chỉ gán cho đúng khoá mà ảnh mô tả, không dùng
   // xoay vòng cho khoá khác chủ đề.
-  vanThuHcm: "/home/vtlthcm-home04-img.jpg",
-  suPhamHn: "/home/nvsp-home04-img.jpg",
-  suPhamHcm: "/home/nvsp1-home04-img.jpg",
+  vanThuHcm: "/home/vtlthcm-home04-img.webp",
+  suPhamHn: "/home/nvsp-home04-img.webp",
+  suPhamHcm: "/home/nvsp1-home04-img.webp",
 } as const
 
 export const categories: Category[] = [
