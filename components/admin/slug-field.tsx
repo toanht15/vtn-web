@@ -43,7 +43,8 @@ export function SlugField({
       {(control) => (
         <div className="flex gap-2">
           <Input {...control} value={value} readOnly={isLocked} onChange={(e) => onChange(e.target.value)} className={isLocked ? "bg-neutral-100" : undefined} />
-          {!isLocked && suggestion && suggestion !== value ? (
+          {/* Mục đã xuất bản không gợi ý lại từ tên: đổi đường dẫn phải là chủ ý, không phải một cú bấm. */}
+          {!isLocked && published === null && suggestion && suggestion !== value ? (
             <button
               type="button"
               onClick={() => onChange(suggestion)}
