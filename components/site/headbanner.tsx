@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 import type { CSSProperties } from "react"
+import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { wrapIndex } from "@/lib/carousel"
+import { imageSrc, pictureSources } from "@/lib/media"
 import type { HeadbannerSlide } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -32,6 +34,8 @@ function ratioSize(ratio: string): { width?: number; height?: number } {
   return width > 0 && height > 0 ? { width, height } : {}
 }
 
+/** Ảnh riêng cho điện thoại — CONTEXT.md → Headbanner. */
+const MOBILE_QUERY = "(max-width: 767px)"
 const AUTOPLAY_MS = 5000
 const SWIPE_THRESHOLD = 40
 
@@ -49,6 +53,30 @@ export function Headbanner({ slides, title, ratio = "1920 / 720", mobileRatio = 
   }, [hasCarousel, paused, slides.length])
 
   if (slides.length === 0) return null
+
+  /**
+   * Ảnh điện thoại (≤ 767px) đứng trước, rồi ảnh máy tính. Ảnh có thể là ảnh tĩnh trong public/ hoặc ảnh từ
+   * Thư viện ảnh (`/media/...`, AVIF + WebP nhiều cỡ) — #168. Khung luôn theo tỉ lệ của trang, không theo ảnh.
+   */
+  const picture = (slide: HeadbannerSlide, slideIndex: number) => (
+    <picture>
+      {slide.mobileImage
+        ? pictureSources(slide.mobileImage, { media: MOBILE_QUERY }).map((source) => (
+            <source key={`m-${source.type ?? "img"}`} {...source} {...ratioSize(mobileRatio)} />
+          ))
+        : null}
+      {pictureSources(slide.image).map((source) => (
+        <source key={source.type} {...source} {...ratioSize(ratio)} />
+      ))}
+      <img
+        src={imageSrc(slide.image)}
+        alt={slide.alt}
+        {...ratioSize(ratio)}
+        loading={slideIndex === 0 ? "eager" : "lazy"}
+        fetchPriority={slideIndex === 0 ? "high" : undefined}
+      />
+    </picture>
+  )
 
   const go = (delta: number) => setIndex((current) => wrapIndex(current + delta, slides.length))
 
@@ -88,18 +116,13 @@ export function Headbanner({ slides, title, ratio = "1920 / 720", mobileRatio = 
             aria-hidden={slideIndex === index ? undefined : true}
             aria-roledescription={hasCarousel ? "slide" : undefined}
           >
-            <picture>
-              {slide.mobileImage ? (
-                <source media="(max-width: 767px)" srcSet={slide.mobileImage} {...ratioSize(mobileRatio)} />
-              ) : null}
-              <img
-                src={slide.image}
-                alt={slide.alt}
-                {...ratioSize(ratio)}
-                loading={slideIndex === 0 ? "eager" : "lazy"}
-                fetchPriority={slideIndex === 0 ? "high" : undefined}
-              />
-            </picture>
+            {slide.href ? (
+              <Link href={slide.href} className="block h-full" tabIndex={slideIndex === index ? undefined : -1}>
+                {picture(slide, slideIndex)}
+              </Link>
+            ) : (
+              picture(slide, slideIndex)
+            )}
           </div>
         ))}
       </div>

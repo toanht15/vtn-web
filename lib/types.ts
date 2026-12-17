@@ -1,3 +1,7 @@
+import type { SiteImage } from "@/lib/media"
+
+export type { SiteImage }
+
 export type NavItem = {
   label: string
   href: string
@@ -183,12 +187,14 @@ export type SocialLink = {
  */
 export type HeadbannerSlide = {
   id: string
-  /** Ảnh website/tablet. */
-  image: string
+  /** Ảnh website/tablet: ảnh tĩnh trong public/ hoặc ảnh từ Thư viện ảnh (#168). */
+  image: SiteImage
   /** Ảnh riêng cho điện thoại (≤ 767px) — không cắt từ ảnh ngang. */
-  mobileImage?: string
+  mobileImage?: SiteImage
   /** Phải khớp chữ đã bake trong ảnh. */
   alt: string
+  /** Bấm slide dẫn tới đâu; không có = slide không phải link. */
+  href?: string
 }
 
 // ---- Dữ liệu đã cắt gọn cho component client (seam dữ liệu ② · #125) ----

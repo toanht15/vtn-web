@@ -57,6 +57,13 @@
       "when": 1797467984420,
       "tag": "0007_media",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797470086788,
+      "tag": "0008_banner_admin",
+      "breakpoints": true
     }
   ]
 }

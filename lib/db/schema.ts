@@ -298,21 +298,47 @@ export const classProfileStats = pgTable(
 /** Trang có Headbanner (mọi trang trừ Giới thiệu; Bài viết dùng chung banner Blog). */
 export const headbannerPage = pgEnum("headbanner_page", ["home", "khoa-hoc", "blog", "lien-he", "lop-hoc-thuc-te"])
 
+/**
+ * Headbanner của từng trang (#168): `<h1>` ẩn mang đúng headline in trong ảnh (CONTEXT.md → Headbanner).
+ * Một dòng mỗi trang; `id` là id của mục "headbanner" trong Nháp / Xuất bản (drafts, revisions).
+ * `title` rỗng = trang đã có `<h1>` thật (Blog).
+ */
+export const headbannerPages = pgTable("headbanner_pages", {
+  id: id(),
+  page: headbannerPage("page").notNull().unique(),
+  title: text("title").notNull(),
+})
+
+/**
+ * Ảnh của banner: hoặc đường dẫn ảnh tĩnh có sẵn trong `public/` (`image`), hoặc ảnh từ Thư viện ảnh
+ * (`image_media_id`, #162/#168) — đúng một trong hai.
+ */
 export const headbannerSlides = pgTable(
   "headbanner_slides",
   {
     id: id(),
     page: headbannerPage("page").notNull(),
     slug: text("slug").notNull(),
-    /** Ảnh website/tablet. */
-    image: text("image").notNull(),
-    /** Ảnh riêng cho điện thoại (≤ 767px). */
+    /** Ảnh website/tablet: đường dẫn trong public/. */
+    image: text("image"),
+    /** Ảnh website/tablet từ Thư viện ảnh. */
+    imageMediaId: uuid("image_media_id").references(() => media.id, { onDelete: "restrict" }),
+    /** Ảnh riêng cho điện thoại (≤ 767px): đường dẫn trong public/. */
     mobileImage: text("mobile_image"),
+    /** Ảnh điện thoại từ Thư viện ảnh. */
+    mobileImageMediaId: uuid("mobile_image_media_id").references(() => media.id, { onDelete: "restrict" }),
     /** Phải khớp chữ đã bake trong ảnh. Rỗng = ảnh trang trí. */
     alt: text("alt").notNull(),
+    /** Bấm slide dẫn tới đâu; NULL = slide không phải link. */
+    href: text("href"),
     position: position(),
   },
-  (t) => [unique("headbanner_slides_page_slug_unique").on(t.page, t.slug), slugCheck("headbanner_slides_slug_format", t.slug)],
+  (t) => [
+    unique("headbanner_slides_page_slug_unique").on(t.page, t.slug),
+    slugCheck("headbanner_slides_slug_format", t.slug),
+    check("headbanner_slides_image_source", sql`(${t.image} IS NULL) <> (${t.imageMediaId} IS NULL)`),
+    check("headbanner_slides_mobile_image_source", sql`${t.mobileImage} IS NULL OR ${t.mobileImageMediaId} IS NULL`),
+  ],
 )
 
 /** Chế độ Banner nghề nghiệp: "Hình + chữ" (`text`) hoặc "Chỉ hình" (`image`). */
@@ -326,10 +352,12 @@ export const careerBanners = pgTable(
     placement: text("placement").notNull().unique(),
     mode: careerBannerMode("mode").notNull(),
     href: text("href").notNull(),
-    /** Ảnh website/tablet 1920×384. */
-    image: text("image").notNull(),
-    /** Ảnh điện thoại 1080×1080. */
-    mobileImage: text("mobile_image").notNull(),
+    /** Ảnh website/tablet 1920×384: đường dẫn trong public/ hoặc (`image_media_id`) ảnh từ Thư viện ảnh. */
+    image: text("image"),
+    imageMediaId: uuid("image_media_id").references(() => media.id, { onDelete: "restrict" }),
+    /** Ảnh điện thoại 1080×1080: đường dẫn trong public/ hoặc (`mobile_image_media_id`) ảnh từ Thư viện ảnh. */
+    mobileImage: text("mobile_image"),
+    mobileImageMediaId: uuid("mobile_image_media_id").references(() => media.id, { onDelete: "restrict" }),
     /** Chế độ text. */
     label: text("label"),
     /** Chế độ text — tối đa 2 dòng, xuống dòng bằng "\n". */
@@ -351,6 +379,8 @@ export const careerBanners = pgTable(
     ),
     check("career_banners_label_scale_range", sql`${t.labelScale} IS NULL OR ${t.labelScale} BETWEEN 70 AND 140`),
     check("career_banners_title_scale_range", sql`${t.titleScale} IS NULL OR ${t.titleScale} BETWEEN 70 AND 140`),
+    check("career_banners_image_source", sql`(${t.image} IS NULL) <> (${t.imageMediaId} IS NULL)`),
+    check("career_banners_mobile_image_source", sql`(${t.mobileImage} IS NULL) <> (${t.mobileImageMediaId} IS NULL)`),
   ],
 )
 

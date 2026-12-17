@@ -25,6 +25,8 @@ const TABS: { id: Tab; label: string; extra?: string }[] = [
 
 type ClassJournalPageProps = {
   headbannerSlides: HeadbannerSlide[]
+  /** <h1> ẩn của trang (đúng headline in trong ảnh Headbanner); sửa ở Trang quản trị → Banner. */
+  headbannerTitle: string
   entries: ClassJournalEntry[]
   courseTitles: CourseTitles
   /** Cảm nhận đã được phép đăng (publishedReviews) — server đã lọc. */
@@ -32,7 +34,7 @@ type ClassJournalPageProps = {
   profileStats: ClassProfileStat[]
 }
 
-export function ClassJournalPage({ headbannerSlides, entries, courseTitles, reviews, profileStats }: ClassJournalPageProps) {
+export function ClassJournalPage({ headbannerSlides, headbannerTitle, entries, courseTitles, reviews, profileStats }: ClassJournalPageProps) {
   const [tab, setTab] = useState<Tab>("feed")
   const [courseSlug, setCourseSlug] = useState<string | undefined>(undefined)
 
@@ -70,7 +72,7 @@ export function ClassJournalPage({ headbannerSlides, entries, courseTitles, revi
   return (
     <ClassConsultProvider defaultCourse={contextCourse}>
       <SitePageShell>
-        <PageBanner slides={headbannerSlides} title="Lớp học thực tế" />
+        <PageBanner slides={headbannerSlides} title={headbannerTitle} />
 
         <Container className="class-intro">
           <p className="font-bold">Nhật ký các lớp học của Việt Tinh Nguyên:</p>

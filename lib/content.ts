@@ -93,7 +93,7 @@ export const getBlog: () => Promise<BlogContent> = cachedRead("blog", "v1", CONT
 /** Nhật ký lớp học, Cảm nhận học viên, số liệu hồ sơ lớp. */
 export const getClassJournal: () => Promise<ClassJournalContent> = cachedRead("journal", "v1", CONTENT_TAGS.journal, readClassJournal)
 /** Headbanner mọi trang + Banner nghề nghiệp. */
-const getBanners: () => Promise<BannerContent> = cachedRead("banners", "v1", CONTENT_TAGS.banners, readBanners)
+const getBanners: () => Promise<BannerContent> = cachedRead("banners", "v2", CONTENT_TAGS.banners, readBanners)
 /** Thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác. */
 const getSettingsContent: () => Promise<SiteSettingsContent> = cachedRead("settings", "v1", CONTENT_TAGS.settings, readSiteSettings)
 /** Văn bản pháp lý. */
@@ -135,6 +135,7 @@ export async function getHomeContent() {
   const explorerCategories = listedCategories(categories)
   return {
     headbannerSlides: banners.headbannerSlides.home,
+    headbannerTitle: banners.headbannerTitles.home,
     careerBanner: banners.careerBanner,
     blogCategories,
     /** 6 bài đầu mỗi tab HOME-05 + Ưu đãi hot HOME-06, kèm body cho Blog Preview Popup. */
@@ -156,7 +157,12 @@ export async function getHomeContent() {
 /** /khoa-hoc: Course Detail View cần đủ mọi trường của mọi khoá đang tuyển. */
 export async function getCoursesPageContent() {
   const [{ categories, courses }, banners] = await Promise.all([getCatalog(), getBanners()])
-  return { headbannerSlides: banners.headbannerSlides["khoa-hoc"], categories, courses }
+  return {
+    headbannerSlides: banners.headbannerSlides["khoa-hoc"],
+    headbannerTitle: banners.headbannerTitles["khoa-hoc"],
+    categories,
+    courses,
+  }
 }
 
 /**
@@ -227,6 +233,7 @@ export async function getClassJournalPageContent() {
   const [journal, { courseTitles }, banners] = await Promise.all([getClassJournal(), getCatalog(), getBanners()])
   return {
     headbannerSlides: banners.headbannerSlides["lop-hoc-thuc-te"],
+    headbannerTitle: banners.headbannerTitles["lop-hoc-thuc-te"],
     entries: journal.classJournal,
     courseTitles,
     reviews: publishedReviews(journal.studentReviews),
@@ -255,7 +262,7 @@ export async function getJournalDetailContent(slug: string) {
 
 export async function getContactPageContent() {
   const [banners, { faqs }] = await Promise.all([getBanners(), getSettingsContent()])
-  return { headbannerSlides: banners.headbannerSlides["lien-he"], faqs }
+  return { headbannerSlides: banners.headbannerSlides["lien-he"], headbannerTitle: banners.headbannerTitles["lien-he"], faqs }
 }
 
 /** Văn bản pháp lý theo slug route (`chinh-sach-bao-mat`, `dieu-khoan-su-dung`); thiếu trong DB → `null`. */

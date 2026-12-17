@@ -41,3 +41,15 @@ export const multilineText = ({ maxLines, maxLineLength }: { maxLines: number; m
     .refine((value) => !value.includes("\n\n"), "Bỏ dòng trống ở giữa.")
     .refine((value) => value.split("\n").length <= maxLines, `Tối đa ${maxLines} dòng.`)
     .refine((value) => value.split("\n").every((line) => line.length <= maxLineLength), `Mỗi dòng tối đa ${maxLineLength} ký tự.`)
+
+/** Link bấm vào (banner): trang của site `/…` hoặc địa chỉ `https://…`. `required: false` → cho phép bỏ trống. */
+export const linkText = ({ required }: { required: boolean }) =>
+  z
+    .string()
+    .trim()
+    .max(500, "Tối đa 500 ký tự.")
+    .refine((value) => !required || value !== "", "Nhập link, ví dụ /khoa-hoc.")
+    .refine(
+      (value) => value === "" || /^\/(?!\/)\S*$/.test(value) || /^https?:\/\/[^\s/]+\S*$/.test(value),
+      "Link bắt đầu bằng / (một trang của site, ví dụ /khoa-hoc) hoặc https://",
+    )

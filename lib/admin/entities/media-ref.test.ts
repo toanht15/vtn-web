@@ -20,7 +20,12 @@ describe("trường ảnh (MediaRef)", () => {
   it("Xuất bản: lỗi theo đúng tên trường để form hiện đúng chỗ", () => {
     expect(validate(publish, { image: null, mobileImage: { mediaId: id, alt: " " } })).toEqual({
       ok: false,
-      errors: { image: "Chọn ảnh từ Thư viện ảnh.", mobileImage: "Thiếu mô tả ảnh (alt)." },
+      errors: {
+        image: "Chọn ảnh từ Thư viện ảnh.",
+        mobileImage: "Thiếu mô tả ảnh (alt).",
+        // Khoá đầy đủ của lỗi nằm sâu trong trường (form danh sách con báo đúng dòng — #168).
+        "mobileImage.alt": "Thiếu mô tả ảnh (alt).",
+      },
     })
   })
 

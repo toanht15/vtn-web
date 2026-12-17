@@ -5,9 +5,10 @@
 // `readCatalog` (#128), `readBlog`, `readClassJournal`, `readBanners`, `readSiteSettings`,
 // `readLegalDocuments` (#129). `readContent` ghép chúng lại thành `ContentSnapshot` cho test seed, nên
 // `pnpm test:db` kiểm chính các hàm site dùng.
-import { asc } from "drizzle-orm"
+import { asc, inArray } from "drizzle-orm"
 
 import type { CareerBanner } from "@/lib/career-banner"
+import type { MediaImage, SiteImage } from "@/lib/media"
 import type {
   BlogCategory,
   BlogPost,
@@ -26,6 +27,7 @@ import type {
   University,
 } from "@/lib/types"
 
+import { overlayBannerDrafts } from "./banner-entities"
 import { categoryOverlay, universityOverlay } from "./catalog-entities"
 import type { Db } from "./client"
 import { overlayRows, type PreviewDraft } from "./draft-overlay"
@@ -226,14 +228,44 @@ export async function readClassJournal(db: Db): Promise<ClassJournalContent> {
 /** Headbanner của từng trang + Banner nghề nghiệp (HOME-07). */
 export type BannerContent = {
   headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]>
+  /** <h1> ẩn của từng trang; rỗng = trang có <h1> thật. */
+  headbannerTitles: Record<HeadbannerPage, string>
   careerBanner: CareerBanner
 }
 
-export async function readBanners(db: Db): Promise<BannerContent> {
-  const [slideRows, careerRows] = await Promise.all([
+/**
+ * Ảnh của banner (#168): đường dẫn ảnh tĩnh trong public/, hoặc ảnh từ Thư viện ảnh (biến thể đọc từ
+ * `media`). Ảnh Thư viện không còn (chỉ có thể xảy ra với nháp lúc Xem trước) → null.
+ */
+function siteImage(path: string | null, mediaId: string | null, mediaById: Map<string, MediaImage>): SiteImage | null {
+  if (mediaId) return mediaById.get(mediaId) ?? null
+  return path
+}
+
+export async function readBanners(db: Db, drafts: readonly PreviewDraft[] = []): Promise<BannerContent> {
+  const [pageRows, slideRows, careerRows] = await Promise.all([
+    db.select().from(s.headbannerPages),
     db.select().from(s.headbannerSlides).orderBy(asc(s.headbannerSlides.position)),
     db.select().from(s.careerBanners),
   ])
+  const rows = overlayBannerDrafts({ pages: pageRows, slides: slideRows, career: careerRows }, drafts)
+  const career = rows.career.find((r) => r.placement === "home")
+  if (!career) throw new Error("readBanners: chưa có Banner nghề nghiệp (placement = home)")
+
+  const mediaIds = [
+    ...rows.slides.flatMap((r) => [r.imageMediaId, r.mobileImageMediaId]),
+    career.imageMediaId,
+    career.mobileImageMediaId,
+  ].filter((id): id is string => Boolean(id))
+  const mediaRows = mediaIds.length
+    ? await db
+        .select({ id: s.media.id, width: s.media.width, height: s.media.height, variants: s.media.variants })
+        .from(s.media)
+        .where(inArray(s.media.id, [...new Set(mediaIds)]))
+    : []
+  const mediaById = new Map<string, MediaImage>(
+    mediaRows.map((r) => [r.id, { width: r.width, height: r.height, variants: r.variants.map(({ key, width, height, format }) => ({ key, width, height, format })) }]),
+  )
 
   const headbannerSlides: Record<HeadbannerPage, HeadbannerSlide[]> = {
     home: [],
@@ -242,32 +274,39 @@ export async function readBanners(db: Db): Promise<BannerContent> {
     "lien-he": [],
     "lop-hoc-thuc-te": [],
   }
-  for (const r of slideRows) {
+  for (const r of rows.slides.slice().sort((a, b) => a.position - b.position)) {
+    const image = siteImage(r.image, r.imageMediaId, mediaById)
+    if (!image) continue
+    const mobileImage = siteImage(r.mobileImage, r.mobileImageMediaId, mediaById)
     headbannerSlides[r.page].push({
       id: r.slug,
-      image: r.image,
-      ...(r.mobileImage ? { mobileImage: r.mobileImage } : {}),
+      image,
+      ...(mobileImage ? { mobileImage } : {}),
       alt: r.alt,
+      ...(r.href ? { href: r.href } : {}),
     })
   }
 
-  const career = careerRows.find((r) => r.placement === "home")
-  if (!career) throw new Error("readBanners: chưa có Banner nghề nghiệp (placement = home)")
+  const headbannerTitles: Record<HeadbannerPage, string> = { home: "", "khoa-hoc": "", blog: "", "lien-he": "", "lop-hoc-thuc-te": "" }
+  for (const r of rows.pages) headbannerTitles[r.page] = r.title
+
+  const image = siteImage(career.image, career.imageMediaId, mediaById) ?? ""
+  const mobileImage = siteImage(career.mobileImage, career.mobileImageMediaId, mediaById) ?? image
   const careerBanner: CareerBanner =
     career.mode === "text"
       ? {
           mode: "text",
           href: career.href,
-          image: career.image,
-          mobileImage: career.mobileImage,
+          image,
+          mobileImage,
           label: career.label ?? "",
           title: career.title ?? "",
           ...(career.labelScale !== null ? { labelScale: career.labelScale } : {}),
           ...(career.titleScale !== null ? { titleScale: career.titleScale } : {}),
         }
-      : { mode: "image", href: career.href, image: career.image, mobileImage: career.mobileImage, alt: career.alt ?? "" }
+      : { mode: "image", href: career.href, image, mobileImage, alt: career.alt ?? "" }
 
-  return { headbannerSlides, careerBanner }
+  return { headbannerSlides, headbannerTitles, careerBanner }
 }
 
 /** Cài đặt site: thông tin công ty, mạng xã hội, FAQ, huy hiệu đối tác. */
@@ -339,6 +378,7 @@ export async function readContent(db: Db): Promise<ContentSnapshot> {
     studentReviews: journal.studentReviews,
     classProfileStats: journal.classProfileStats,
     headbannerSlides: banners.headbannerSlides,
+    headbannerTitles: banners.headbannerTitles,
     careerBanner: banners.careerBanner,
     companyInfo: settings.companyInfo,
     socialLinks: settings.socialLinks,

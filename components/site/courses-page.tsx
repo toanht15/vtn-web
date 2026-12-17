@@ -18,11 +18,13 @@ import type { Category, Course, HeadbannerSlide } from "@/lib/types"
 
 type CoursesPageProps = {
   headbannerSlides: HeadbannerSlide[]
+  /** <h1> ẩn của trang (đúng headline in trong ảnh Headbanner); sửa ở Trang quản trị → Banner. */
+  headbannerTitle: string
   categories: Category[]
   courses: Course[]
 }
 
-export function CoursesPage({ headbannerSlides, categories, courses }: CoursesPageProps) {
+export function CoursesPage({ headbannerSlides, headbannerTitle, categories, courses }: CoursesPageProps) {
   const barCategories = listedCategories(categories)
   const defaultCategoryId = barCategories[0]?.id ?? ""
   const { openModal } = useConsultModal()
@@ -76,7 +78,7 @@ export function CoursesPage({ headbannerSlides, categories, courses }: CoursesPa
 
   return (
     <SitePageShell>
-      <Headbanner slides={headbannerSlides} title="Danh mục khoá học" />
+      <Headbanner slides={headbannerSlides} title={headbannerTitle} />
       <SiteSearch className="-mt-[37px] max-[860px]:-mt-[48px]" />
 
       {/* COURSE-03 · Danh mục khoá học — một thanh danh mục (Feedback v1) */}

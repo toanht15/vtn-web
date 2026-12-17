@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm"
+import { count, desc, eq, ilike, or, sql } from "drizzle-orm"
 
 import { type MediaLimits, processErrorMessage, processImage } from "@/lib/admin-kit/media/process"
 import type { MediaStorage } from "@/lib/admin-kit/media/storage"
@@ -7,8 +7,9 @@ import { auditLog, media, mediaUsages, type MediaVariantRow, users } from "@/lib
 import type { MediaImage } from "@/lib/media"
 
 import { ENTITIES, isEntityType } from "./entities"
+import { headbannerImageFieldLabel } from "./entities/headbanner"
 import { ADMIN_SECTIONS, editPath } from "./paths"
-import type { DbOrTx, DbTx } from "./publishing-store"
+import type { DbOrTx } from "./publishing-store"
 
 // Thư viện ảnh của VTN (#162): bảng `media` + `media_usages` (migration 0007), upload qua pipeline sharp
 // (lib/admin-kit/media/process) và lớp lưu trữ chung (lib/admin-kit/media/storage). Không "server-only" để
@@ -156,34 +157,23 @@ export async function updateMediaAlt(db: DbOrTx, id: string, alt: string, actor:
 
 // ── Nơi đang dùng ảnh ────────────────────────────────────────────────────
 
-/**
- * Ghi lại các ảnh một mục đang dùng (thay toàn bộ dòng cũ của mục). Gọi trong `writePublished` của
- * EntityDefinition có trường ảnh, cùng transaction Xuất bản: `{ image: mediaId, mobileImage: null }`.
- * Ảnh đã bị xoá → khoá ngoại báo lỗi → Xuất bản rollback (map bằng `MEDIA_USAGE_FK` trong `dbErrorToFields`).
- */
-export async function setMediaUsages(tx: DbTx, entityType: string, entityId: string, fields: Record<string, string | null | undefined>) {
-  await clearMediaUsages(tx, entityType, entityId)
-  const rows = Object.entries(fields)
-    .filter((entry): entry is [string, string] => Boolean(entry[1]))
-    .map(([field, mediaId]) => ({ mediaId, entityType, entityId, field }))
-  if (rows.length) await tx.insert(mediaUsages).values(rows)
-}
-
-/** Xoá mọi dòng dùng ảnh của một mục — gọi trong `deletePublished`. */
-export async function clearMediaUsages(tx: DbTx, entityType: string, entityId: string) {
-  await tx.delete(mediaUsages).where(and(eq(mediaUsages.entityType, entityType), eq(mediaUsages.entityId, entityId)))
-}
-
-/** Tên ràng buộc khoá ngoại `media_usages → media` (ảnh vừa bị xoá trong lúc đang Xuất bản). */
-export const MEDIA_USAGE_FK = "media_usages_media_id_media_id_fk"
+// setMediaUsages / clearMediaUsages / MEDIA_USAGE_FK ở ./media-usages (loại mục import được mà không vòng
+// qua sổ đăng ký loại mục mà file này import).
+export { clearMediaUsages, MEDIA_USAGE_FK, setMediaUsages } from "./media-usages"
 
 /**
  * Cách hiển thị nơi dùng của từng loại mục: tên loại, khu admin (link tới trang sửa), nhãn trường ảnh.
  * Loại mục có trường ảnh (#164 Khoá học, #166 Banner…) thêm một dòng ở đây.
  */
-export const MEDIA_USAGE_TYPES: Record<string, { typeLabel: string; section?: string; fields?: Record<string, string> }> = {
+export const MEDIA_USAGE_TYPES: Record<
+  string,
+  { typeLabel: string; section?: string; fields?: Record<string, string>; fieldLabel?: (field: string) => string }
+> = {
   category: { typeLabel: "Danh mục", section: ADMIN_SECTIONS.categories },
   university: { typeLabel: "Trường", section: ADMIN_SECTIONS.universities },
+  // Tên mục đã gồm loại ("Headbanner · Trang chủ") — typeLabel để trống.
+  headbanner: { typeLabel: "", section: ADMIN_SECTIONS.banners, fieldLabel: headbannerImageFieldLabel },
+  "career-banner": { typeLabel: "", section: ADMIN_SECTIONS.banners, fields: { image: "Ảnh máy tính", mobileImage: "Ảnh điện thoại" } },
 }
 
 /** Những nơi đang dùng ảnh, mỗi trường một dòng: "Danh mục “Tên” · Ảnh", link tới trang sửa. */
@@ -198,9 +188,10 @@ export async function mediaUsageList(db: DbOrTx, mediaId: string): Promise<Usage
       const type = MEDIA_USAGE_TYPES[row.entityType]
       const data = isEntityType(row.entityType) ? await ENTITIES[row.entityType].definition.readPublished(db, row.entityId) : null
       const name = data && isEntityType(row.entityType) ? ENTITIES[row.entityType].definition.label(data) : row.entityId
-      const field = type?.fields?.[row.field] ?? row.field
+      const field = type?.fieldLabel?.(row.field) ?? type?.fields?.[row.field] ?? row.field
+      const typeLabel = type?.typeLabel ?? row.entityType
       return {
-        label: `${type?.typeLabel ?? row.entityType} “${name}” · ${field}`,
+        label: `${typeLabel ? `${typeLabel} “${name}”` : name} · ${field}`,
         href: type?.section ? editPath(type.section, row.entityId) : undefined,
       }
     }),
