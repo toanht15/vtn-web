@@ -12,7 +12,8 @@ Ranh giới (ESLint `vtn/import-boundaries`, xem `eslint.config.mjs`):
 
 Hiện có:
 
-- `auth/` — đăng nhập (#155).
+- `auth/` — đăng nhập (#155); link đặt mật khẩu dùng một lần, khoá tài khoản, bảng quyền theo vai trò (#160).
+- `email/` — gửi email (Resend / SMTP / log theo env) + khung thư `renderEmail` (#160).
 - `publishing/` — Nháp / Xuất bản (#161): luồng `saveDraft` / `publish` / `remove` trên `PublishingStore` +
   `EntityDefinition` do nơi dùng truyền vào, hook form `useDraftForm`, câu chữ `messages.ts`.
 - `ui/` — `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs`.

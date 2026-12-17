@@ -473,6 +473,11 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   role: userRole("role").notNull().default("editor"),
+  /**
+   * Lúc Quản trị viên khoá tài khoản (#160); null = đang hoạt động. Bị khoá thì không tạo được phiên mới
+   * (lib/admin-kit/auth/create-auth.ts) và mọi phiên đang mở bị xoá ngay lúc khoá.
+   */
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 })
@@ -518,7 +523,11 @@ export const accounts = pgTable(
   (t) => [index("accounts_user_id_idx").on(t.userId)],
 )
 
-/** Mã dùng một lần (đặt lại mật khẩu, lời mời — #160). */
+/**
+ * Mã dùng một lần (đặt lại mật khẩu, lời mời — #160). `identifier` = `reset-password:<mã>` đã băm SHA-256
+ * (Better Auth `verification.storeIdentifier: "hashed"`): lộ bảng này không lộ link còn hạn. `value` = id
+ * người dùng. Dùng xong (đặt mật khẩu) thì dòng bị xoá.
+ */
 export const verifications = pgTable(
   "verifications",
   {

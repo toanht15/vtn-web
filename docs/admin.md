@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Xem trước / Lịch sử (#163)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -20,6 +20,10 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 | `components/admin/` | UI của admin (shadcn/ui): khung, badge, màn danh sách, `EntityEditor`, form từng loại mục |
 | `lib/admin-kit/publishing/`, `lib/admin-kit/ui/` | Cơ chế Nháp / Xuất bản và UI chung không biết gì về VTN (#161) |
 | `lib/admin/entities/` | Cấu hình từng loại mục: schema zod (form + Xuất bản), đọc/ghi bảng typed, cache tag |
+| `lib/admin-kit/email/` | Lớp gửi email chung (#160): `createMailer(env)` → `send({ to, subject, text, html })`; `renderEmail` (khung thư) |
+| `lib/admin-kit/auth/password-tokens.ts`, `permissions.ts` | Link đặt mật khẩu dùng một lần (mời + quên mật khẩu); bảng quyền theo vai trò |
+| `lib/admin/users.ts`, `user-actions.ts`, `password-actions.ts` | Màn Người dùng (mời, vai trò, khoá) và Quên / Đặt mật khẩu |
+| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit` |
 | `lib/db/schema.ts` | Bảng `users` (+ `role`: `admin` = Quản trị viên, `editor` = Biên tập viên — mặc định O5), `sessions`, `accounts`, `verifications` — migration `0003_auth` |
 
 Kiểm tra phiên có hai lớp: proxy chỉ xem có cookie (lọc sớm, không đọc DB); layout `(khung)` đọc phiên thật
@@ -28,6 +32,33 @@ trong DB. **Server Action của từng màn phải tự gọi `requireAdminUser(
 App không mở route `/api/auth/*`: mọi thao tác gọi `getAuth().api.*` từ server. Đăng nhập bị rate-limit
 theo IP bằng bảng `rate_limits` (scope `sign-in`, mặc định 10 lần / 15 phút, `SIGN_IN_RATE_LIMIT_*`).
 Sai mật khẩu hay email không tồn tại đều báo cùng một câu.
+
+## Người dùng, email, phân quyền (#160)
+
+**Email** (`lib/admin-kit/email`, app lấy qua `getMailer()` ở `lib/admin/mailer.ts`): theo env lúc chạy —
+`RESEND_API_KEY` → Resend; không thì `SMTP_HOST` → SMTP; không có gì → chỉ ghi log (dev in cả thư; production
+chỉ cảnh báo). Máy dev: Mailpit trong `compose.dev.yaml` (`up -d db mailpit`, `SMTP_HOST=localhost`,
+`SMTP_PORT=1025`, xem thư ở http://localhost:8025). Mẫu thư tiếng Việt: `lib/admin/emails.ts`. Link trong thư
+trỏ về `BETTER_AUTH_URL` (không lấy từ header Host). Việc khác cần gửi thư (vd #170) dùng lại
+`getMailer().send(...)` + `renderEmail`.
+
+**Mời** (`/admin/nguoi-dung/moi`, chỉ Quản trị viên): tạo tài khoản chưa có mật khẩu + gửi link
+`/admin/dat-mat-khau?token=…&loai=moi`, hạn 7 ngày. **Quên mật khẩu** (`/admin/quen-mat-khau`, rate-limit
+`password-reset` 5 lần / giờ / IP): Better Auth phát link hạn 1 giờ; câu trả lời giống nhau dù email có tài
+khoản hay không; tài khoản bị khoá không nhận thư. Cả hai là dòng `reset-password:<mã>` trong `verifications`,
+**lưu băm** (`storeIdentifier: "hashed"`); đặt mật khẩu xong thì mã bị xoá (dùng một lần) và mọi phiên cũ bị
+huỷ. Gửi lại lời mời làm link cũ hết dùng được.
+
+**Màn Người dùng** (`/admin/nguoi-dung`): danh sách (Đang hoạt động / Chờ đặt mật khẩu / Đã khoá), đổi vai
+trò, khoá / mở khoá; mọi thay đổi ghi `audit_log` (`entity_type = "user"`, action `invite`, `invite-resend`,
+`role-change`, `lock`, `unlock`). Khoá = `users.locked_at` (migration `0006_users_locked`) + xoá mọi phiên và
+link còn hạn; Better Auth từ chối tạo phiên cho người bị khoá (`databaseHooks.session.create.before`), đúng mật
+khẩu thì báo "Tài khoản đã bị khoá". Không tự khoá / tự đổi vai trò; không khoá hay hạ vai trò Quản trị viên
+**cuối cùng còn dùng được** (chưa khoá, đã đặt mật khẩu) — kiểm trong transaction có advisory lock.
+
+**Phân quyền**: thêm quyền vào `PERMISSIONS` (`lib/admin/permissions.ts`), rồi `permission` trong `ADMIN_NAV`
+(ẩn khu) và `await requirePermission("…")` ở layout/trang **và** đầu mỗi Server Action. Thiếu quyền → về Tổng
+quan kèm `?khong-du-quyen=1`.
 
 ## Ranh giới import (ESLint `vtn-boundaries/import-boundaries`)
 

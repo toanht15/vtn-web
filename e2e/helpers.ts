@@ -54,7 +54,12 @@ export const E2E_ADMIN = {
 
 /** Đăng nhập Trang quản trị bằng tài khoản E2E (đang đứng ở trang đăng nhập). */
 export async function signInAdmin(page: Page, password: string = E2E_ADMIN.password) {
-  await page.getByLabel("Email").fill(E2E_ADMIN.email)
+  await signInAs(page, E2E_ADMIN.email, password)
+}
+
+/** Đăng nhập Trang quản trị bằng một tài khoản bất kỳ (đang đứng ở trang đăng nhập). */
+export async function signInAs(page: Page, email: string, password: string) {
+  await page.getByLabel("Email").fill(email)
   await page.getByLabel("Mật khẩu").fill(password)
   await page.getByRole("button", { name: "Đăng nhập" }).click()
 }

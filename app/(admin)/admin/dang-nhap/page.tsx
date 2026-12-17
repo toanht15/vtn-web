@@ -1,32 +1,32 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import Link from "next/link"
 import { redirect } from "next/navigation"
 
+import { AuthCard, AuthNotice } from "@/components/admin/auth-card"
 import { SignInForm } from "@/components/admin/sign-in-form"
-import { Card, CardContent } from "@/components/ui/card"
 import { safeNextPath } from "@/lib/admin-kit/auth/redirect"
 import { getAdminUser } from "@/lib/admin/auth"
-import { ADMIN_HOME } from "@/lib/admin/paths"
+import { PASSWORD_SET_NOTICE } from "@/lib/admin/messages"
+import { ADMIN_FORGOT_PASSWORD_PATH, ADMIN_HOME } from "@/lib/admin/paths"
 
 export const metadata: Metadata = { title: "Đăng nhập" }
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-  const { next } = await searchParams
-  const target = safeNextPath(next, ADMIN_HOME)
+type SearchParams = Promise<{ next?: string | string[]; "da-dat-mat-khau"?: string }>
+
+export default async function SignInPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams
+  const target = safeNextPath(params.next, ADMIN_HOME)
   if (await getAdminUser()) redirect(target)
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
-        <CardContent className="space-y-6 p-8">
-          <div className="space-y-3 text-center">
-            <Image src="/navigation/logo-nav.svg" alt="Việt Tinh Nguyên" width={180} height={33} className="mx-auto h-8 w-auto" priority />
-            <h1 className="text-2xl font-black text-vtn-primary">Đăng nhập Trang quản trị</h1>
-            <p className="text-sm text-muted-foreground">Dành cho nhân viên Việt Tinh Nguyên.</p>
-          </div>
-          <SignInForm next={target === ADMIN_HOME ? undefined : target} />
-        </CardContent>
-      </Card>
-    </main>
+    <AuthCard title="Đăng nhập Trang quản trị" description="Dành cho nhân viên Việt Tinh Nguyên.">
+      {params["da-dat-mat-khau"] ? <AuthNotice>{PASSWORD_SET_NOTICE}</AuthNotice> : null}
+      <SignInForm next={target === ADMIN_HOME ? undefined : target} />
+      <p className="text-center text-sm">
+        <Link href={ADMIN_FORGOT_PASSWORD_PATH} className="font-medium text-vtn-primary underline-offset-4 hover:underline">
+          Quên mật khẩu?
+        </Link>
+      </p>
+    </AuthCard>
   )
 }
