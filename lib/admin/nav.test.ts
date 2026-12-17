@@ -23,6 +23,7 @@ describe("sidebar Trang quản trị", () => {
       "Thư viện ảnh",
       "Lead",
       "Người dùng",
+      "Nhật ký hoạt động",
     ])
   })
 })
