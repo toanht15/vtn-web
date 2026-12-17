@@ -1,6 +1,6 @@
 "use server"
 
-import { headers } from "next/headers"
+import { draftMode, headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { safeNextPath } from "@/lib/admin-kit/auth/redirect"
@@ -29,5 +29,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
 
 export async function signOut(): Promise<void> {
   await getAuth().api.signOut({ headers: await headers() })
+  // Đăng xuất thì tắt luôn Xem trước (#163): máy dùng chung không còn thấy nháp trên site.
+  ;(await draftMode()).disable()
   redirect(ADMIN_SIGN_IN_PATH)
 }

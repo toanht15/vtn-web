@@ -1,3 +1,5 @@
+import { PREVIEW_PATH_PARAM } from "@/lib/preview"
+
 // Đường dẫn của Trang quản trị. proxy.ts, layout và Server Action dùng chung để không lệch nhau.
 
 export const ADMIN_HOME = "/admin"
@@ -42,3 +44,7 @@ export function setPasswordUrl(baseUrl: string, token: string, kind: "invite" | 
   if (kind === "invite") url.searchParams.set("loai", "moi")
   return url.toString()
 }
+
+/** Route bật Xem trước (draftMode) rồi mở trang `path` của site — app/(admin)/admin/xem-truoc (#163). */
+export const ADMIN_PREVIEW_PATH = "/admin/xem-truoc"
+export const adminPreviewHref = (path: string) => `${ADMIN_PREVIEW_PATH}?${PREVIEW_PATH_PARAM}=${encodeURIComponent(path)}`

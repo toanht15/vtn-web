@@ -3,7 +3,7 @@ import { z } from "zod"
 
 import { changedFields, sameData, zodFieldErrors } from "./data"
 import type { AuditEntry, EntityDefinition, PublishingStore, PublishingTx, StoredDraft } from "./types"
-import { publish, remove, saveDraft } from "./workflow"
+import { publish, remove, restore, saveDraft } from "./workflow"
 
 // Luồng Nháp / Xuất bản trên một store trong bộ nhớ có transaction thật (lỗi → trả lại trạng thái cũ).
 // Bản Postgres của cùng luồng: lib/admin/publishing.db.test.ts.
@@ -39,6 +39,10 @@ function memoryStore() {
           const row = { id: `rev-${state.revisions.length + 1}`, entityId: id, data, changedFields: changed, publishedAt: now(), by: actor.name }
           state.revisions.push(row)
           return { id: row.id, publishedAt: row.publishedAt }
+        },
+        getRevision: async (_t, id, revisionId) => {
+          const row = state.revisions.find((r) => r.entityId === id && r.id === revisionId)
+          return row ? { data: row.data, publishedAt: row.publishedAt } : null
         },
         audit: async (entry) => void state.audit.push(entry),
       }
@@ -222,5 +226,53 @@ describe("hàm thuần", () => {
     const parsed = z.object({ a: z.string().min(2, "ngắn").regex(/x/, "thiếu x") }).safeParse({ a: "y" })
     expect(parsed.success).toBe(false)
     if (!parsed.success) expect(zodFieldErrors(parsed.error)).toEqual({ a: "ngắn" })
+  })
+})
+
+describe("Khôi phục (Lịch sử, #163)", () => {
+  async function twoVersions() {
+    const m = memoryStore()
+    const v1 = await publish(m.store, thing, { id: "a", data: { slug: "a", name: "Bản 1" }, expected: fresh, actor })
+    if (!v1.ok) throw new Error("v1")
+    const v2 = await publish(m.store, thing, { id: "a", data: { slug: "a", name: "Bản 2" }, expected: v1.token, actor })
+    if (!v2.ok) throw new Error("v2")
+    return { m, token: v2.token }
+  }
+
+  it("revision cũ thành nháp; site (bản typed) giữ nguyên tới khi Xuất bản", async () => {
+    const { m, token } = await twoVersions()
+    const result = await restore(m.store, thing, { id: "a", revisionId: "rev-1", expected: token, actor })
+    expect(result).toMatchObject({ ok: true, data: { slug: "a", name: "Bản 1" }, draft: { version: 1 }, token: { draftVersion: 1, revisionId: "rev-2" } })
+    expect(m.state.published.get("a")).toEqual({ slug: "a", name: "Bản 2" })
+    expect(m.state.drafts.get("a")?.data).toEqual({ slug: "a", name: "Bản 1" })
+    expect(m.state.audit.at(-1)).toMatchObject({ action: "restore", detail: { revisionId: "rev-1" } })
+    expect(m.state.revisions).toHaveLength(2)
+
+    if (!result.ok) return
+    const published = await publish(m.store, thing, { id: "a", data: result.data, expected: result.token, actor })
+    expect(published).toMatchObject({ ok: true, changedFields: ["name"] })
+    expect(m.state.published.get("a")).toEqual({ slug: "a", name: "Bản 1" })
+  })
+
+  it("khôi phục đúng bản đang trên site → bỏ nháp (Khớp với bản trên site)", async () => {
+    const { m, token } = await twoVersions()
+    const saved = await saveDraft(m.store, thing, { id: "a", data: { slug: "a", name: "Đang sửa" }, expected: token, actor })
+    if (!saved.ok) throw new Error("save")
+    const result = await restore(m.store, thing, { id: "a", revisionId: "rev-2", expected: saved.token, actor })
+    expect(result).toMatchObject({ ok: true, draft: null, token: { draftVersion: null } })
+    expect(m.state.drafts.size).toBe(0)
+  })
+
+  it("mốc cũ → Conflict, không đổi nháp", async () => {
+    const { m, token } = await twoVersions()
+    await saveDraft(m.store, thing, { id: "a", data: { slug: "a", name: "Của Lan" }, expected: token, actor: { id: "u2", name: "Lan" } })
+    const result = await restore(m.store, thing, { id: "a", revisionId: "rev-1", expected: token, actor })
+    expect(result).toMatchObject({ ok: false, reason: "conflict", by: "Lan" })
+    expect(m.state.drafts.get("a")?.data).toEqual({ slug: "a", name: "Của Lan" })
+  })
+
+  it("revision của mục khác / không có → not-found", async () => {
+    const { m, token } = await twoVersions()
+    expect(await restore(m.store, thing, { id: "a", revisionId: "rev-9", expected: token, actor })).toEqual({ ok: false, reason: "not-found" })
   })
 })

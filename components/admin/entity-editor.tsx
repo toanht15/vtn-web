@@ -12,21 +12,23 @@ import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
 import { ActionBar } from "@/lib/admin-kit/ui/action-bar"
 import { ConflictDialog } from "@/lib/admin-kit/ui/conflict-dialog"
 import { type FormTab, FormTabs, firstTabWithError } from "@/lib/admin-kit/ui/form-tabs"
+import { HistoryList } from "@/lib/admin-kit/ui/history-list"
 import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
+import { PreviewDialog } from "@/lib/admin-kit/ui/preview-dialog"
 import { PublishDialog } from "@/lib/admin-kit/ui/publish-dialog"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { EntityType } from "@/lib/admin/entities"
-import { formatAdminTime } from "@/lib/admin/format"
-import { editPath } from "@/lib/admin/paths"
-import { deleteAction, publishAction, saveDraftAction } from "@/lib/admin/publishing-actions"
+import { formatAdminDateTime, formatAdminTime } from "@/lib/admin/format"
+import { adminPreviewHref, editPath } from "@/lib/admin/paths"
+import { deleteAction, publishAction, restoreAction, saveDraftAction } from "@/lib/admin/publishing-actions"
 
 import { DangerZone } from "./danger-zone"
 import { FormError } from "./form-field"
 import { StatusBadge } from "./status-badge"
 
 // Trang sửa một mục theo docs/admin-ui.md §4–§6, dùng chung cho mọi loại mục có Nháp / Xuất bản:
-// breadcrumb + tiêu đề + badge, tab, thanh Lưu nháp / Xem trước / Xuất bản, hộp xác nhận Xuất bản, hộp
-// rời trang, hộp xung đột, Vùng nguy hiểm. Mỗi loại mục chỉ viết phần trường (`tabs`) — xem
+// breadcrumb + tiêu đề + badge, tab (kèm tab Lịch sử cuối cùng), thanh Lưu nháp / Xem trước / Xuất bản,
+// hộp xác nhận Xuất bản, hộp rời trang, hộp xung đột, Vùng nguy hiểm. Mỗi loại mục chỉ viết phần trường (`tabs`) — xem
 // components/admin/category-form.tsx. Cách dùng: docs/admin.md → Màn nhập liệu.
 
 export type EntityEditorProps<T extends EntityData> = {
@@ -47,6 +49,11 @@ export type EntityEditorProps<T extends EntityData> = {
   tabs: (form: DraftForm<T>) => FormTab[]
   /** Vùng nguy hiểm (ẩn khi mục mới chưa lưu lần nào). */
   danger?: { label: string; consequence: (published: boolean) => string; inUse: (count: number) => string; deleted: string }
+  /**
+   * Xem trước (#163): trang của site hiện mục này (mở tab mới ở draftMode, dữ liệu nháp đã lưu). Loại mục
+   * chưa hiện trên trang nào của site → `{ unavailable: "lý do" }`, nút mờ kèm lời giải thích.
+   */
+  preview: { path: (values: T) => string } | { unavailable: string }
   /** Nội dung thêm dưới tiêu đề (vd link xem trên site). */
   aside?: ReactNode
 }
@@ -62,13 +69,38 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
     actions: {
       save: (data, expected) => saveDraftAction(target(expected), data),
       publish: (data, expected) => publishAction(target(expected), data),
+      restore: (revisionId, expected) => restoreAction(target(expected), revisionId),
     },
   })
-  const tabs = props.tabs(form)
-  const [activeTab, setActiveTab] = useState(tabs[0].id)
+  const fieldTabs = props.tabs(form)
+  const [activeTab, setActiveTab] = useState(fieldTabs[0].id)
+  const tabs: FormTab[] = [
+    ...fieldTabs,
+    {
+      id: "lich-su",
+      label: "Lịch sử",
+      content: (
+        <HistoryList
+          revisions={state.history}
+          fieldLabels={props.fieldLabels}
+          formatDateTime={(date) => formatAdminDateTime(date)}
+          liveRevisionId={form.published ? form.token.revisionId : null}
+          canRestoreLive={form.dirty || form.token.draftVersion !== null}
+          dirty={form.dirty}
+          pending={form.pending !== null}
+          onRestore={async (revisionId) => {
+            const result = await form.restoreRevision(revisionId)
+            if (result.ok) setActiveTab(fieldTabs[0].id)
+            return result
+          }}
+        />
+      ),
+    },
+  ]
   const [dialog, setDialog] = useState<{ changed: string[]; created: boolean } | null>(null)
   const [leaving, setLeaving] = useState<"reload" | string | null>(null)
   const [focusError, setFocusError] = useState(0)
+  const [askPreview, setAskPreview] = useState(false)
 
   // Sau khi báo lỗi: chuyển tới tab có lỗi (đã làm khi đặt lỗi) rồi đưa focus vào ô lỗi đầu tiên.
   useEffect(() => {
@@ -108,7 +140,21 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
     const result = await form.confirmPublish()
     setDialog(null)
     if (result.ok && isNew) router.replace(editPath(section.href, state.id))
+    // Đọc lại trang ở server để tab Lịch sử có dòng mới (form giữ nguyên giá trị đang có).
+    else if (result.ok) router.refresh()
     if (!result.ok && result.errors) showErrors(result.errors)
+  }
+
+  /** Mở trang của site ở draftMode trong tab mới. Còn thay đổi chưa lưu → hỏi lưu nháp trước. */
+  function openPreview() {
+    if (!("path" in props.preview)) return
+    window.open(adminPreviewHref(props.preview.path(form.values)), "_blank", "noopener")
+  }
+
+  async function saveThenPreview() {
+    const saved = await save()
+    setAskPreview(false)
+    if (saved) openPreview()
   }
 
   const name = props.title(form.values).trim() || props.untitled
@@ -168,7 +214,11 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
           pending={form.pending}
           onSave={() => void save()}
           onPublish={startPublish}
-          preview={{ disabledReason: PUBLISHING_MESSAGES.previewSoon }}
+          preview={
+            "path" in props.preview
+              ? { onClick: () => (form.dirty ? setAskPreview(true) : openPreview()) }
+              : { disabledReason: props.preview.unavailable }
+          }
         />
       </form>
 
@@ -180,6 +230,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
         onCancel={() => setDialog(null)}
         onConfirm={() => void confirmPublish()}
       />
+      <PreviewDialog open={askPreview} pending={form.pending === "save"} onCancel={() => setAskPreview(false)} onConfirm={() => void saveThenPreview()} />
       <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving("reload")} />
       <LeaveGuard when={form.dirty && leaving === null} onSave={save} />
     </div>

@@ -1,12 +1,14 @@
 import { z } from "zod"
 
+import { UNIVERSITY_ENTITY, type UniversityValues } from "@/lib/db/catalog-entities"
+
 import { draftText, multilineText, requiredText, slugText } from "./fields"
 
 // Trường (University, bảng `universities`) — phần dùng được ở client. Đọc/ghi DB: ./university.ts.
 
-export const UNIVERSITY_TYPE = "university"
+export const UNIVERSITY_TYPE = UNIVERSITY_ENTITY
 
-export type UniversityData = { slug: string; fullName: string; shortName: string }
+export type UniversityData = UniversityValues
 
 export const EMPTY_UNIVERSITY: UniversityData = { slug: "", fullName: "", shortName: "" }
 

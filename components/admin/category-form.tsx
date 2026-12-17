@@ -15,6 +15,9 @@ import { EntityEditor } from "./entity-editor"
 import { CheckboxField, Field, FormCard } from "./form-field"
 import { SlugField } from "./slug-field"
 
+/** Danh mục hiện trên thanh danh mục của trang Khoá học (cũng có ở trang chủ). */
+const CATEGORY_PREVIEW_PATH = "/khoa-hoc"
+
 /** Trang sửa Danh mục (Category): tab Thông tin chung (tên, đường dẫn) · Thanh danh mục (tên ngắn, hiện/ẩn). */
 export function CategoryForm({ state, isNew }: { state: EditState<CategoryData>; isNew: boolean }) {
   return (
@@ -28,6 +31,7 @@ export function CategoryForm({ state, isNew }: { state: EditState<CategoryData>;
       section={{ label: "Danh mục", href: ADMIN_SECTIONS.categories }}
       title={(values) => values.label}
       untitled="Danh mục mới"
+      preview={{ path: () => CATEGORY_PREVIEW_PATH }}
       danger={{
         label: "Xoá danh mục",
         consequence: (published) =>

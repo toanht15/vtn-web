@@ -28,6 +28,8 @@ export function UniversityForm({ state, isNew }: { state: EditState<UniversityDa
       section={{ label: "Trường", href: ADMIN_SECTIONS.universities }}
       title={(values) => values.fullName}
       untitled="Trường mới"
+      // Chưa trang nào của site hiện Trường (chỉ Trợ lý tư vấn AI đọc) — docs/admin.md → Xem trước.
+      preview={{ unavailable: "Chưa có trang nào của site hiện Trường, nên chưa có gì để xem trước. Lịch sử và Khôi phục vẫn dùng được." }}
       danger={{
         label: "Xoá trường",
         consequence: (published) =>

@@ -6,12 +6,13 @@ import { and, eq } from "drizzle-orm"
 import postgres from "postgres"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
-import { publish, remove, saveDraft } from "@/lib/admin-kit/publishing/workflow"
+import { publish, remove, restore, saveDraft } from "@/lib/admin-kit/publishing/workflow"
 import { listedCategories } from "@/lib/course-catalog"
 import { createDb, databaseUrlFromEnv, type Db } from "@/lib/db/client"
 import { contentFromFiles } from "@/lib/db/content"
 import { runMigrations } from "@/lib/db/migrate"
 import { readCatalog } from "@/lib/db/read-content"
+import { readPreviewDrafts } from "@/lib/db/read-drafts"
 import * as s from "@/lib/db/schema"
 import { seedContent } from "@/lib/db/seed"
 
@@ -196,5 +197,70 @@ describe("Danh mục: giữ đúng ràng buộc DB", () => {
     const [audit] = await db.select().from(s.auditLog).where(eq(s.auditLog.entityId, id))
     expect(audit).toMatchObject({ actorId: null, actorName: "Người cũ" })
     expect((await loadEditState(db, categoryEntity, id)).lastPublished).toMatchObject({ by: null })
+  })
+})
+
+describe("Xem trước (#163): readCatalog chồng nháp đã lưu, bản đang chạy giữ nguyên", () => {
+  it("Danh mục sửa + Danh mục mới chỉ có nháp", async () => {
+    const id = await idOf(s.categories, "van-thu-luu-tru")
+    const state = await loadEditState(db, categoryEntity, id)
+    const saved = await saveDraft(store, categoryEntity, { id, data: { ...state.published!, label: "Văn thư (NHÁP)" }, expected: state.token, actor })
+    expect(saved.ok).toBe(true)
+    const newId = randomUUID()
+    await saveDraft(store, categoryEntity, { id: newId, data: { slug: "danh-muc-nhap", label: "Danh mục nháp", shortLabel: "", listed: true }, expected: fresh, actor })
+
+    const live = await readCatalog(db)
+    expect(live.categories.find((c) => c.id === "van-thu-luu-tru")?.label).not.toContain("NHÁP")
+    expect(live.categories.some((c) => c.id === "danh-muc-nhap")).toBe(false)
+
+    const preview = await readCatalog(db, await readPreviewDrafts(db))
+    expect(preview.categories.find((c) => c.id === "van-thu-luu-tru")?.label).toBe("Văn thư (NHÁP)")
+    expect(preview.categories.at(-1)).toEqual({ id: "danh-muc-nhap", label: "Danh mục nháp" })
+    // Khoá vẫn trỏ đúng danh mục (theo id), dù nhãn đổi.
+    expect(preview.courses.filter((c) => c.categoryId === "van-thu-luu-tru").length).toBe(
+      live.courses.filter((c) => c.categoryId === "van-thu-luu-tru").length,
+    )
+
+    // Dọn: xoá hai nháp.
+    await db.delete(s.drafts).where(eq(s.drafts.entityType, "category"))
+  })
+})
+
+describe("Khôi phục (#163): revision → nháp, phải Xuất bản mới lên site", () => {
+  it("Trường: hai lần Xuất bản → khôi phục bản 1 → site vẫn bản 2 → Xuất bản → site bản 1", async () => {
+    const id = await idOf(s.universities, "dh-sai-gon")
+    const start = await loadEditState(db, universityEntity, id)
+    const original = start.published!
+    const v1 = await publish(store, universityEntity, { id, data: { ...original, fullName: "Bản 1" }, expected: start.token, actor })
+    if (!v1.ok) throw new Error("v1")
+    const v2 = await publish(store, universityEntity, { id, data: { ...original, fullName: "Bản 2" }, expected: v1.token, actor })
+    if (!v2.ok) throw new Error("v2")
+
+    const state = await loadEditState(db, universityEntity, id)
+    expect(state.history.map((r) => r.changedFields)).toEqual([["fullName"], ["fullName"]])
+    expect(state.history[0]).toMatchObject({ publishedBy: "Biên tập Minh" })
+    const oldest = state.history[1]
+
+    const restored = await restore(store, universityEntity, { id, revisionId: oldest.id, expected: state.token, actor })
+    expect(restored).toMatchObject({ ok: true, data: { fullName: "Bản 1" }, draft: { version: 1 } })
+    expect((await readCatalog(db)).universities.find((u) => u.id === "dh-sai-gon")?.fullName).toBe("Bản 2")
+    const [audit] = await db
+      .select()
+      .from(s.auditLog)
+      .where(and(eq(s.auditLog.entityId, id), eq(s.auditLog.action, "restore")))
+    expect(audit).toMatchObject({ actorName: "Biên tập Minh", detail: { revisionId: oldest.id } })
+
+    if (!restored.ok) throw new Error("restore")
+    const republished = await publish(store, universityEntity, { id, data: restored.data, expected: restored.token, actor })
+    expect(republished).toMatchObject({ ok: true, changedFields: ["fullName"] })
+    expect((await readCatalog(db)).universities.find((u) => u.id === "dh-sai-gon")?.fullName).toBe("Bản 1")
+
+    // Revision của mục khác → not-found.
+    const other = await idOf(s.universities, "dh-vinh")
+    const otherState = await loadEditState(db, universityEntity, other)
+    expect(await restore(store, universityEntity, { id: other, revisionId: oldest.id, expected: otherState.token, actor })).toEqual({
+      ok: false,
+      reason: "not-found",
+    })
   })
 })

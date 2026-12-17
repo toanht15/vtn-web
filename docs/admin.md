@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -112,12 +112,12 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 
 | Mảnh | Chỗ | Ghi chú |
 |---|---|---|
-| Luồng `saveDraft` / `publish` / `remove` | `lib/admin-kit/publishing/workflow.ts` | Không phụ thuộc ORM/Next; test trong bộ nhớ: `workflow.test.ts` |
+| Luồng `saveDraft` / `publish` / `restore` / `remove` | `lib/admin-kit/publishing/workflow.ts` | Không phụ thuộc ORM/Next; test trong bộ nhớ: `workflow.test.ts` |
 | Kiểu `EntityDefinition`, `PublishingStore` | `lib/admin-kit/publishing/types.ts` | Một loại mục = một `EntityDefinition` |
 | Hook form `useDraftForm` | `lib/admin-kit/publishing/use-draft-form.ts` | Giá trị đang sửa, 4 câu trạng thái, lỗi theo trường, gọi action |
-| `ActionBar`, `PublishDialog`, `ConflictDialog`, `LeaveGuard`, `FormTabs` | `lib/admin-kit/ui/` | Câu chữ ở `lib/admin-kit/publishing/messages.ts` |
+| `ActionBar`, `PublishDialog`, `PreviewDialog`, `ConflictDialog`, `HistoryList`, `LeaveGuard`, `FormTabs` | `lib/admin-kit/ui/` | Câu chữ ở `lib/admin-kit/publishing/messages.ts` |
 | Store Drizzle (drafts / revisions / audit_log) | `lib/admin/publishing-store.ts` | |
-| Server Action `saveDraftAction` / `publishAction` / `deleteAction` | `lib/admin/publishing-actions.ts` | Tự `requireAdminUser()`, `updateTag` sau khi commit |
+| Server Action `saveDraftAction` / `publishAction` / `restoreAction` / `deleteAction` | `lib/admin/publishing-actions.ts` | Tự `requireAdminUser()`, `updateTag` sau khi commit |
 | Đăng ký loại mục + cache tag | `lib/admin/entities/index.ts` | |
 | Trạng thái trang sửa / dòng danh sách | `lib/admin/edit-state.ts` (`loadEditState`, `listRows`) | |
 | Badge, tab trạng thái + ô tìm, bảng | `components/admin/status-badge.tsx`, `list-page.tsx` | `lib/admin/status.ts` (nhãn, `filterList`) |
@@ -135,20 +135,72 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 3. Thêm một dòng vào `ENTITIES` (`lib/admin/entities/index.ts`) kèm cache tag cần làm mới.
 4. **Form** `components/admin/<muc>-form.tsx` (client): `<EntityEditor type=… state=… isNew=… empty=…
    publishSchema=… fieldLabels=… section=… title=… untitled=… danger=… tabs={(form) => [...]}/>`. Mỗi tab
-   khai `fields` để tab có lỗi được đánh dấu đỏ và Xuất bản lỗi tự chuyển tới tab đó.
+   khai `fields` để tab có lỗi được đánh dấu đỏ và Xuất bản lỗi tự chuyển tới tab đó. Khai `preview` (trang của
+   site để Xem trước, hoặc lý do không có — xem [Xem trước](#xem-trước)); tab Lịch sử có sẵn.
 5. **Route** `app/(admin)/admin/(khung)/<khu>/{page.tsx,[id]/page.tsx,moi/page.tsx}` theo mẫu
    `danh-muc/`: danh sách dùng `listRows` + `filterList` + `ListHeader` / `StatusTabs` / `ListTable`; trang sửa
    dùng `loadEditState`; `moi` cấp `randomUUID()`. Thêm đường dẫn vào `ADMIN_SECTIONS` và mục sidebar vào
    `ADMIN_NAV` đúng thứ tự plan §7.1 (`roles` nếu khu bị giới hạn vai trò).
-6. E2E theo mẫu `e2e/admin-publishing.spec.ts` (trả dữ liệu về như cũ ở cuối test).
+6. E2E theo mẫu `e2e/admin-publishing.spec.ts` (trả dữ liệu về như cũ ở cuối test). Helper `openAdmin`,
+   `publishConfirmed` ở `e2e/helpers.ts`.
+7. Xem trước trên site: [Thêm Xem trước cho một loại mục mới](#thêm-xem-trước-cho-một-loại-mục-mới-vd-khoá-học-164-bài-viết-166).
 
 Trạng thái riêng (Ngừng tuyển, Gỡ xuống) đã có nhãn ở `lib/admin/status.ts` / `StatusBadge`; thêm tab lọc
 bằng prop `filters` của `StatusTabs`.
 
-### Chưa làm ở #161
+## Xem trước, Lịch sử, Khôi phục (#163)
 
-- **Xem trước** (`draftMode`) và tab **Lịch sử** + Khôi phục: #163. Nút Xem trước hiện mờ kèm lời giải thích
-  (`ActionBar` nhận `preview={{ onClick }}` khi có).
+Plan §7.2, giao diện `docs/admin-ui.md` §4–§5. Loại mục dùng `EntityEditor` có sẵn cả ba; loại mục mới chỉ cần
+khai báo (mục "Thêm một loại mục" ở trên, bước 4 và 7).
+
+### Xem trước
+
+- Nút **Xem trước** mở tab mới tới `/admin/xem-truoc?duong-dan=<trang của site>`
+  (`app/(admin)/admin/xem-truoc/route.ts`). Route đọc phiên thật trong DB (`getAdminUser()`): chưa đăng nhập →
+  trang đăng nhập (proxy.ts đã lọc khi không có cookie; cookie giả cũng bị chặn ở đây). Có phiên → bật Next
+  `draftMode` rồi chuyển tới trang đó. Còn thay đổi chưa lưu → hộp "Lưu nháp trước khi xem trước?".
+- Khi `draftMode` bật, `cachedRead` (`lib/content.ts`) **không đọc, không ghi Data Cache**: đọc thẳng DB, đọc
+  mọi nháp (`lib/db/read-drafts.ts`, một lần mỗi request), rồi chồng nháp lên bản đang chạy ở mức dòng bảng typed
+  (`overlayRows`, `lib/db/draft-overlay.ts`) trước khi đổi sang hình dạng của site. Trang render bằng đúng code
+  thường. Test: `lib/content.test.ts` (cache không nhiễm nháp), `lib/db/draft-overlay.test.ts`, E2E
+  `e2e/admin-preview-history.spec.ts`.
+- Bản xem trước hiện **mọi nháp đang lưu** (của mọi người), không riêng mục đang sửa — giống site sẽ ra sao nếu
+  Xuất bản hết. Nháp chưa đủ để hiện (mục mới chưa có tên / đường dẫn, đường dẫn trùng) thì bỏ qua.
+- Site hiện thanh "Đang xem bản nháp · Thoát" (`components/site/preview-bar.tsx`). **Thoát** →
+  `/xem-truoc/thoat` (ở site, không cần đăng nhập) tắt `draftMode`. **Đăng xuất** cũng tắt `draftMode`.
+- Cookie `draftMode` (`__prerender_bypass`) là cookie phiên của trình duyệt, giá trị bí mật sinh lúc build;
+  khách không tự bật được. Site không đọc phiên admin (ranh giới import), nên trên máy dùng chung hãy Thoát
+  hoặc Đăng xuất sau khi xem.
+- **Trang để xem trước** khai ở form: `preview={{ path: (values) => "/khoa-hoc" }}`. Danh mục → `/khoa-hoc`.
+  **Trường chưa hiện trên trang nào của site** (chỉ vào tri thức của Trợ lý tư vấn AI), nên form Trường khai
+  `preview={{ unavailable: "lý do" }}`: nút mờ kèm lời giải thích; Lịch sử và Khôi phục vẫn có.
+
+### Lịch sử và Khôi phục
+
+- `EntityEditor` tự thêm tab **Lịch sử** cuối cùng (`lib/admin-kit/ui/history-list.tsx`): mỗi lần Xuất bản
+  một dòng — người · lúc · các trường đổi (nhãn từ `fieldLabels`) — tối đa 50 dòng mới nhất (`loadHistory`,
+  `lib/admin/edit-state.ts`). Dòng đang trên site có nhãn "Đang trên site". Mục seed chưa Xuất bản qua Trang
+  quản trị lần nào thì Lịch sử trống.
+- **Khôi phục** (hộp xác nhận) → `restoreAction` → `restore()` (`lib/admin-kit/publishing/workflow.ts`): kiểm
+  mốc phiên bản như Lưu nháp, lấy ảnh chụp của revision (trường thiếu trong ảnh chụp cũ lấy từ bản đang
+  chạy), lưu thành **nháp**, ghi nhật ký `restore`. Site không đổi; phải bấm Xuất bản. Khôi phục đúng bản đang
+  trên site = bỏ nháp ("Khớp với bản trên site").
+- Xuất bản xong, trang gọi `router.refresh()` để Lịch sử có dòng mới (form giữ nguyên giá trị).
+
+### Thêm Xem trước cho một loại mục mới (vd Khoá học #164, Bài viết #166)
+
+1. Ở `lib/db/` (site import được, admin dùng lại): tên loại mục + hàm đổi dữ liệu form → cột bảng typed
+   (`categoryColumns` trong `lib/db/catalog-entities.ts`) và một `RowOverlay` (`toRow(data, current)`; trả `null`
+   khi nháp chưa đủ để hiện). `writePublished` của `EntityDefinition` dùng lại đúng hàm đổi cột đó.
+2. Trong hàm đọc của phần nội dung (`lib/db/read-content.ts`), nhận `drafts` và gọi
+   `overlayRows(rows, drafts, overlay)` trên dòng bảng typed trước khi đổi hình dạng. `cachedRead` đã truyền
+   `drafts` khi xem trước — không cần sửa `lib/content.ts`.
+3. Form khai `preview={{ path: (values) => coursePath(values.slug) }}` (hoặc `unavailable`).
+4. Loại mục có danh sách con (Đợt của Khoá học) thì `RowOverlay` của bảng con cũng đọc từ cùng nháp; test
+   bằng `pnpm test:db` như `lib/admin/publishing.db.test.ts` → "Xem trước".
+
+## Chưa làm
+
 - `LeaveGuard` bắt click link và form `data-leave-guard` (Đăng xuất) + `beforeunload`; nút Back của trình
   duyệt chưa chặn được (App Router chưa có API).
 - Đổi thứ tự Danh mục / Trường (kéo thả `position`): mục mới đứng cuối.
