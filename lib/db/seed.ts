@@ -191,6 +191,9 @@ async function seedBlog(tx: Tx, content: ContentSnapshot) {
         excerpt: p.excerpt,
         publishedAt: p.publishedAt,
         image: p.image,
+        imageMediaId: null,
+        imageAlt: "",
+        status: "dang_hien" as const,
         hotOffer: p.hotOffer ?? false,
         body: p.body,
         position: i,
@@ -198,7 +201,7 @@ async function seedBlog(tx: Tx, content: ContentSnapshot) {
     )
     .onConflictDoUpdate({
       target: s.blogPosts.slug,
-      set: excluded(s.blogPosts, ["title", "categoryId", "excerpt", "publishedAt", "image", "hotOffer", "body", "position"]),
+      set: excluded(s.blogPosts, ["title", "categoryId", "excerpt", "publishedAt", "image", "imageMediaId", "imageAlt", "status", "hotOffer", "body", "position"]),
     })
     .returning({ id: s.blogPosts.id, slug: s.blogPosts.slug })
   const postIds = new Map(postRows.map((r) => [r.slug, r.id]))

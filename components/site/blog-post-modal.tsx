@@ -64,7 +64,7 @@ export function BlogPostModal({ post, categoryLabel, onClose }: BlogPostModalPro
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.image} alt={post.title} className="aspect-[16/9] w-full object-cover" />
+          <img src={post.image} alt={post.imageAlt ?? post.title} className="aspect-[16/9] w-full object-cover" />
 
           <div className="px-6 pb-10 pt-6 sm:px-10">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-vtn-ink/75">

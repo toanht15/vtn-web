@@ -154,6 +154,9 @@ export const blogCategories = pgTable(
   (t) => [slugCheck("blog_categories_slug_format", t.slug)],
 )
 
+/** Bài viết đang hiện trên site, hoặc đã Gỡ xuống (rời site, nội dung còn trong Trang quản trị — D18, #166). */
+export const blogPostStatus = pgEnum("blog_post_status", ["dang_hien", "go_xuong"])
+
 export const blogPosts = pgTable(
   "blog_posts",
   {
@@ -165,7 +168,13 @@ export const blogPosts = pgTable(
       .references(() => blogCategories.id, { onDelete: "restrict" }),
     excerpt: text("excerpt").notNull(),
     publishedAt: date("published_at").notNull(),
+    /** Ảnh có sẵn trong `public/` (bài seed); rỗng khi bài dùng ảnh Thư viện ảnh (`image_media_id`). */
     image: text("image").notNull(),
+    /** Ảnh từ Thư viện ảnh (#166). */
+    imageMediaId: uuid("image_media_id").references((): AnyPgColumn => media.id, { onDelete: "restrict" }),
+    imageAlt: text("image_alt").notNull().default(""),
+    /** `go_xuong` = Gỡ xuống: bài rời site (danh sách, trang bài, sitemap, Ô tìm kiếm) nhưng còn trong admin. */
+    status: blogPostStatus("status").notNull().default("dang_hien"),
     /** Chỉ hợp lệ khi chuyên mục là `uu-dai` — trigger blog_posts_hot_offer_only_uu_dai (migration 0001). */
     hotOffer: boolean("hot_offer").notNull().default(false),
     /** Markdown. */

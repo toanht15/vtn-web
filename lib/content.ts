@@ -89,7 +89,7 @@ export function cachedRead<T>(
 /** Khoá học, Đợt, Danh mục, Trường (chỉ khoá đang tuyển; `courseTitles` gồm mọi khoá). */
 export const getCatalog: () => Promise<CourseCatalog> = cachedRead("catalog", "v2", CONTENT_TAGS.courses, readCatalog)
 /** Danh mục bài viết + Bài viết. */
-export const getBlog: () => Promise<BlogContent> = cachedRead("blog", "v1", CONTENT_TAGS.blog, readBlog)
+export const getBlog: () => Promise<BlogContent> = cachedRead("blog", "v2", CONTENT_TAGS.blog, readBlog)
 /** Nhật ký lớp học, Cảm nhận học viên, số liệu hồ sơ lớp. */
 export const getClassJournal: () => Promise<ClassJournalContent> = cachedRead("journal", "v1", CONTENT_TAGS.journal, readClassJournal)
 /** Headbanner mọi trang + Banner nghề nghiệp. */
