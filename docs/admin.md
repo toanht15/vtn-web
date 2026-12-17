@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171), Khoá học + trình soạn Markdown (#164), Bài viết (#166)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -230,6 +230,37 @@ Xem trước / Lịch sử ở trên.
   `image` (`imagePath` trên form, chỉ để xem); chọn ảnh Thư viện thì thay. Site: `Course.image` là biến thể WebP
   960px, thêm `imageMedia` (trang khoá vẽ bằng `<MediaPicture>`) và `imageAlt`.
 - Đổi slug + chuyển hướng: #165. Sau lần Xuất bản đầu slug bị khoá (`checkPublish`).
+
+## Bài viết (#166)
+
+Màn `/admin/bai-viet` (quyền `content.edit`), cùng khuôn Khoá học: Nháp / Xuất bản / Xem trước / Lịch sử của `EntityEditor`.
+Xuất bản làm mới tag `blog` — /blog, trang bài, trang chủ (HOME-05/06), sitemap và Ô tìm kiếm đều đọc `getBlog()`.
+
+- **Danh sách:** tab Tất cả · Có thay đổi · Nháp · Đã xuất bản · **Gỡ xuống** (`BLOG_POST_STATUS_FILTERS`); ô chọn
+  **chuyên mục** cạnh ô tìm (`?chuyen-muc=<slug>`, giữ khi đổi tab — prop `params` / `controls` của `StatusTabs`);
+  ngày đăng mới nhất lên trước; nhãn "Ưu đãi hot" cạnh tiêu đề.
+- **Trang sửa** (`components/admin/blog-post-form.tsx`): Thông tin chung (tiêu đề, đường dẫn, chuyên mục, ngày đăng —
+  mặc định hôm nay —, tóm tắt, Ưu đãi hot, hashtag) · Nội dung (`MarkdownEditor`) · Ảnh (`MediaField`, cỡ
+  `anh-bai-viet`, alt bắt buộc; bài seed giữ ảnh `public/` qua prop `legacy` tới khi chọn ảnh Thư viện) · Lịch sử.
+  Xem trước mở `/blog/<slug>`.
+- **Dữ liệu** (`BlogPostData`, `lib/admin/entities/blog-post-schema.ts`): chuyên mục lưu bằng **slug** (5 chuyên mục cố
+  định) để schema Xuất bản kiểm được quy tắc Ưu đãi ở client. Cột ↔ form và chồng nháp Xem trước dùng chung:
+  `lib/db/blog-entity.ts` (`blogPostColumns`, `blogPostOverlay`, `draftHashtags`, `normalizeHashtag`).
+- **Ưu đãi hot chỉ cho chuyên mục Ưu đãi:** `blogPostPublishSchema` báo lỗi ngay ở ô "Ưu đãi hot" khi Xuất bản
+  (`HOT_OFFER_ONLY_UU_DAI`); trigger DB `blog_posts_hot_offer_only_uu_dai` (migration 0001) vẫn là chốt cuối, lỗi của
+  nó được đổi thành cùng câu ở cùng ô (`dbErrorToFields`).
+- **Hashtag:** gõ rồi Enter / dấu phẩy, × để bỏ (`components/admin/hashtag-field.tsx`); chuẩn hoá ngay (bỏ #, bỏ
+  dấu, chữ thường, chỉ chữ + số — CHECK `hashtags_slug_format`), tối đa 10. Xuất bản tạo hashtag chưa có và thay
+  toàn bộ liên kết `blog_post_hashtags` của bài; hashtag không còn bài nào vẫn nằm trong bảng `hashtags` (vô hại).
+- **Gỡ xuống thay cho xoá** (D18): migration **`0011_blog_admin`** thêm `blog_posts.status` (`dang_hien` /
+  `go_xuong`) + `image_media_id` (FK RESTRICT) + `image_alt`. Vùng nguy hiểm có "Gỡ xuống" / "Hiện lại trên site" —
+  chỉ đổi trạng thái trên form, Xuất bản mới có hiệu lực. `readBlog` bỏ bài Gỡ xuống, nên bài rời /blog, trang
+  chủ, sitemap, Ô tìm kiếm và `/blog/<slug>` trả 404; dữ liệu, Lịch sử và ảnh đang dùng còn nguyên. Bài đã từng
+  Xuất bản **không xoá được** (`blogPostEntity` không có `deletePublished`); bài chỉ có nháp thì "Xoá bài viết".
+- Site: `BlogPost.image` là biến thể WebP 960px khi bài dùng ảnh Thư viện, `imageAlt` dùng cho ảnh của Blog Preview
+  Popup (thẻ bài vẫn vẽ ảnh như trang trí).
+- Test: `lib/admin/entities/blog-post-schema.test.ts`, `lib/db/blog-entity.test.ts`, `lib/admin/blog-post.db.test.ts`,
+  E2E `e2e/admin-blog.spec.ts` (bài mới có đường dẫn riêng mỗi lần chạy, kết thúc ở Gỡ xuống).
 
 ## Trình soạn Markdown (#164)
 

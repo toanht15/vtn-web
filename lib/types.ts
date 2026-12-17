@@ -79,7 +79,10 @@ export type BlogPost = {
   excerpt: string
   /** ISO (YYYY-MM-DD). */
   publishedAt: string
+  /** URL ảnh (ảnh có sẵn trong `public/`, hoặc một cỡ WebP của ảnh từ Thư viện ảnh). */
   image: string
+  /** Mô tả ảnh (alt) nhập ở Trang quản trị (#166). Thẻ bài vẽ ảnh như trang trí; popup dùng alt này. */
+  imageAlt?: string
   /** Chỉ dùng cho bài thuộc category "uu-dai": hiển thị ở "Ưu đãi đang chạy" (home) và "Ưu đãi hot" (blog). */
   hotOffer?: boolean
   /** Markdown — nội dung bài viết. */

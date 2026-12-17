@@ -88,7 +88,8 @@ bộ chọn đợt); đợt cũ vẫn giữ trong dữ liệu. Các quy tắc n�
 | `categoryId` | string | → `BlogCategory.id` |
 | `excerpt` | string | tóm tắt (card) |
 | `publishedAt` | string (ISO `YYYY-MM-DD`) | dùng để **sort mới nhất** |
-| `image` | string | URL ảnh |
+| `image` | string | URL ảnh (ảnh `public/`, hoặc biến thể WebP 960px của ảnh Thư viện ảnh) |
+| `imageAlt?` | string | alt nhập ở Trang quản trị (chỉ có khi bài dùng ảnh Thư viện ảnh) |
 | `hotOffer?` | boolean | chỉ dùng cho bài `uu-dai`: hiển thị ở "Ưu đãi đang chạy" (home) + "Ưu đãi hot" (blog) |
 | `body` | **Markdown** | nội dung bài viết |
 | `hashtags?` | string[] | chủ đề gắn tay, không có `#` (vd `"nvsp"`); bấm → `/blog?tag=<tag>`; dùng để chọn Bài viết liên quan (`lib/blog.ts`) |
@@ -128,6 +129,8 @@ Trên DB dev/staging: sửa `lib/data` như dưới rồi chạy `pnpm db:seed`.
 - viết `instructors`/`info`/`syllabus` bằng Markdown;
 - thêm ít nhất 1 `cohort`; đặt `registrationDeadline` tương lai nếu muốn khoá lên homepage.
 
-**Thêm 1 bài blog** — thêm object vào `blogPosts` trong `lib/data/blog.ts`:
+> Bài **Gỡ xuống** (`blog_posts.status = 'go_xuong'`, #166) không bao giờ có trong `BlogPost` của site — chỉ Trang quản trị thấy.
+
+**Thêm 1 bài blog** — trên site thật: Trang quản trị → Bài viết (docs/admin.md → Bài viết). Dữ liệu seed: thêm object vào `blogPosts` trong `lib/data/blog.ts`:
 - `slug` mới, `categoryId` thuộc 4 mục cố định, `publishedAt` ISO;
 - viết `body` Markdown; đặt `hotOffer: true` nếu là bài `uu-dai` cần lên "Ưu đãi hot".
