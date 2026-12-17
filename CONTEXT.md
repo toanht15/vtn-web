@@ -130,6 +130,7 @@ Có **ba form thu Lead**, khác nhau ở số trường và chỗ đặt, không
 
 Khác với **Trợ lý tư vấn AI**: form không trả lời câu hỏi, chỉ ghi nhận để con người gọi lại.
 **Mỗi lần gửi form là một Lead**, kể cả khi cùng một người gửi nhiều lần: mỗi Lead giữ Nguồn riêng của lần gửi đó. Các Lead **cùng số điện thoại** được xem như cùng một khách khi Tư vấn viên xử lý (nhóm lại để không gọi trùng), nhưng không gộp làm một.
+**Trạng thái Lead** (Tư vấn viên đặt trên màn Lead của Trang quản trị, mặc định theo O6): **Mới** → **Đã liên hệ** → **Đã đăng ký** / **Không liên lạc được** / **Không quan tâm**. Lead cùng SĐT gửi lại chưa tới 24 giờ sau lần trước mang cảnh báo **Gửi lại trong 24 giờ**.
 _Tránh_: "Form đăng ký tư vấn" (tên cũ, chỉ một form); gọi chung là "chat" hay "tư vấn"; "khách hàng" khi ý là một Lead.
 
 ## Tư vấn viên

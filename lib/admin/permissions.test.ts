@@ -15,6 +15,8 @@ describe("phân quyền theo vai trò", () => {
 
   it("mọi vai trò nhập liệu thường; không có vai trò → không có quyền", () => {
     for (const role of ROLES) expect(can(role, "content.edit")).toBe(true)
+    // Lead (#171): Quản trị viên và Biên tập viên đều xem / xử lý được (plan §7.3).
+    for (const role of ROLES) expect(can(role, "leads.manage")).toBe(true)
     expect(can(null, "content.edit")).toBe(false)
   })
 
