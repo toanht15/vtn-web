@@ -1,7 +1,7 @@
 // Outbox: việc nền chạy SAU khi dữ liệu đã ghi vào DB, có thử lại (ADR-0010, plan §3 "Worker nền").
 // File này là luật thuần (backoff, một lượt xử lý); lưu trữ trên Postgres ở lib/db/outbox.ts, vòng lặp
 // của tiến trình worker ở lib/outbox-worker.ts. Không biết gì về Lead: mỗi `topic` một handler —
-// "lead.sheet" (lib/lead-sheet.ts, #157), sau này "lead.email" (#170).
+// "lead.sheet" (lib/lead-sheet.ts, #157), "lead.email" (lib/admin/lead-email.ts, #170).
 
 /** Một việc worker đã nhận (đang giữ khoá). `attempts` đã tính cả lần đang chạy. */
 export type OutboxJob = { id: string; topic: string; payload: unknown; attempts: number }

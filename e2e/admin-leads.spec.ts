@@ -5,6 +5,7 @@ import { inArray } from "drizzle-orm"
 import { createDb, databaseUrlFromEnv } from "@/lib/db/client"
 import { insertLead } from "@/lib/db/leads"
 import * as s from "@/lib/db/schema"
+import { leadEmailDedupeKey } from "@/lib/lead-email"
 import { LEAD_SHEET_TOPIC } from "@/lib/lead-sheet"
 import { submitLead } from "@/lib/lead-service"
 
@@ -147,7 +148,8 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     // Trả DB về như cũ: Lead của test, việc outbox và dòng nhật ký của chúng.
     if (ids.length) {
       await db.delete(s.auditLog).where(inArray(s.auditLog.entityId, ids))
-      await db.delete(s.outbox).where(inArray(s.outbox.dedupeKey, ids.map((id) => `${LEAD_SHEET_TOPIC}:${id}`)))
+      const keys = ids.flatMap((id) => [`${LEAD_SHEET_TOPIC}:${id}`, leadEmailDedupeKey(id)])
+      await db.delete(s.outbox).where(inArray(s.outbox.dedupeKey, keys))
       await db.delete(s.leads).where(inArray(s.leads.id, ids))
     }
     await close()

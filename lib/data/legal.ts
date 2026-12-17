@@ -39,7 +39,7 @@ Chúng tôi **không bán, không cho thuê** dữ liệu của bạn và không
 
 ## 3. Nơi lưu và ai được xem
 
-Yêu cầu tư vấn được ghi vào cơ sở dữ liệu của website Việt Tinh Nguyên trước, sau đó được hệ thống tự động chép sang một bảng tính **Google Sheets** của Việt Tinh Nguyên để tư vấn viên theo dõi. Người được xem là nhân sự được Việt Tinh Nguyên phân quyền và người vận hành kỹ thuật của website khi cần bảo trì. [CHỜ VTN: tên đơn vị vận hành kỹ thuật, nhà cung cấp và quốc gia đặt máy chủ]
+Yêu cầu tư vấn được ghi vào cơ sở dữ liệu của website Việt Tinh Nguyên trước, sau đó được hệ thống tự động chép sang một bảng tính **Google Sheets** của Việt Tinh Nguyên để tư vấn viên theo dõi. Mỗi yêu cầu mới cũng được báo cho tư vấn viên qua email (cùng một số điện thoại thì tối đa một email trong 24 giờ); email này chỉ ghi khoá học quan tâm, vị trí nút đã bấm, thời điểm gửi và số điện thoại đã che bớt — họ tên và số đầy đủ chỉ xem được trong trang quản trị sau khi đăng nhập. Người được xem là nhân sự được Việt Tinh Nguyên phân quyền và người vận hành kỹ thuật của website khi cần bảo trì. [CHỜ VTN: tên đơn vị vận hành kỹ thuật, nhà cung cấp và quốc gia đặt máy chủ]
 
 ## 4. Bên cùng xử lý dữ liệu
 
@@ -47,7 +47,7 @@ Yêu cầu tư vấn được ghi vào cơ sở dữ liệu của website Việt
 - **Google LLC — Google Gemini:** nội dung bạn gõ vào Trợ lý AI (cùng các lượt trò chuyện gần nhất) được gửi tới Gemini để tạo câu trả lời. Chúng tôi dùng gói miễn phí; theo điều khoản của gói này, **Google có thể dùng nội dung đó để cải thiện sản phẩm và có thể có người của Google đọc**. Vì vậy, đừng nhập họ tên, số điện thoại, số giấy tờ tuỳ thân, mật khẩu hay thông tin nhạy cảm vào khung chat.
 - **Cloudflare, Inc. — Turnstile (chống bot):** khi một form tư vấn hoặc khung Trợ lý AI hiện ra, trình duyệt của bạn tải công cụ kiểm tra của Cloudflare và gửi tín hiệu kỹ thuật cho Cloudflare; khi bạn gửi, máy chủ chuyển mã kiểm tra cùng địa chỉ IP của bạn cho Cloudflare để xác nhận.
 - **Functional Software, Inc. — Sentry (theo dõi lỗi):** khi website gặp lỗi, thông tin kỹ thuật về lỗi (đoạn mã bị lỗi, địa chỉ trang, loại trình duyệt, phiên bản website, các bước điều hướng và bấm nút ngay trước đó) được gửi tới Sentry. Hệ thống được cấu hình để không gửi nội dung form, nội dung chat hay cookie, và che số điện thoại, email trước khi gửi. Như mọi kết nối Internet, máy chủ Sentry nhận được địa chỉ IP của nơi gửi.
-- **Resend — gửi email (chưa bật):** khi tính năng này được bật, email của hệ thống, gồm thông báo cho tư vấn viên khi có yêu cầu tư vấn mới, sẽ được gửi qua Resend.
+- **Resend — gửi email (chưa bật):** khi tính năng này được bật, email của hệ thống được gửi qua Resend, gồm email báo tư vấn viên khi có yêu cầu tư vấn mới (với nội dung tối thiểu nêu ở mục 3).
 - **Google Maps:** trang Liên hệ nhúng bản đồ của Google; khi bạn mở trang đó, trình duyệt kết nối thẳng tới Google và Google có thể đặt cookie theo chính sách của họ.
 
 Máy chủ của các bên trên có thể đặt ngoài lãnh thổ Việt Nam, nên dữ liệu nêu trên có thể được chuyển ra nước ngoài.

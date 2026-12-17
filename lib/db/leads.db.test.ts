@@ -54,6 +54,9 @@ const record = {
   consentShownAt: new Date(t0.getTime() - 60_000),
 }
 
+/** Việc chép Sheet (mỗi Lead còn có thể có việc email `lead.email`, #170 — lib/admin/lead-email.db.test.ts). */
+const sheetJobs = () => db.select().from(outbox).where(eq(outbox.topic, LEAD_SHEET_TOPIC))
+
 /** Như /api/lead (app/api/lead/route.ts), nhưng trên DB test. */
 const submit = (body: unknown) =>
   submitLead(body, { save: async (lead) => void (await insertLead(db, lead)), policyVersion: async () => "2026-12-16", now: () => t0 })
@@ -81,7 +84,7 @@ describe("bảng leads + outbox (#157, ADR-0010)", () => {
       consentShownAt: new Date("2026-12-16T08:55:00.000Z"),
       receivedAt: t0,
     })
-    const jobs = await db.select().from(outbox)
+    const jobs = await sheetJobs()
     expect(jobs).toEqual([
       expect.objectContaining({
         topic: LEAD_SHEET_TOPIC,
@@ -98,7 +101,7 @@ describe("bảng leads + outbox (#157, ADR-0010)", () => {
     await submit({ ...form, source: "Khoá học · Form gọi lại · van-thu" })
 
     expect(await db.select().from(leads)).toHaveLength(2)
-    expect(await db.select().from(outbox)).toHaveLength(2)
+    expect(await sheetJobs()).toHaveLength(2)
   })
 
   it("ghi outbox lỗi → không có dòng leads nào (cùng transaction)", async () => {
@@ -137,7 +140,7 @@ describe("worker chép Lead sang Sheet qua outbox", () => {
     const [lead] = await db.select().from(leads)
     expect(post).toHaveBeenCalledOnce()
     expect(post.mock.calls[0][1]).toMatchObject({ id: lead.id, name: "'=1+1 An", phone: "0382602840", receivedAt: t0.toISOString() })
-    const [job] = await db.select().from(outbox)
+    const [job] = await sheetJobs()
     expect(job).toMatchObject({ status: "done", attempts: 1, lockedUntil: null, lastError: null })
     expect(job.doneAt).toBeInstanceOf(Date)
   })
@@ -152,7 +155,7 @@ describe("worker chép Lead sang Sheet qua outbox", () => {
     const run = sheetWorker(post)
 
     expect(await run(t0)).toMatchObject({ retried: 1 })
-    let [job] = await db.select().from(outbox)
+    let [job] = await sheetJobs()
     expect(job).toMatchObject({ status: "pending", attempts: 1, lastError: "Apps Script trả HTTP 500", lockedUntil: null })
     expect(job.runAt).toEqual(new Date(t0.getTime() + 30_000))
 
@@ -160,7 +163,7 @@ describe("worker chép Lead sang Sheet qua outbox", () => {
     expect(await run(new Date(t0.getTime() + 10_000))).toMatchObject({ claimed: 0 })
     up = true
     expect(await run(new Date(t0.getTime() + 30_000))).toMatchObject({ done: 1 })
-    ;[job] = await db.select().from(outbox)
+    ;[job] = await sheetJobs()
     expect(job).toMatchObject({ status: "done", attempts: 2 })
 
     // Lead khác, Sheet hỏng mãi → dead sau OUTBOX_MAX_ATTEMPTS lần.
@@ -170,7 +173,7 @@ describe("worker chép Lead sang Sheet qua outbox", () => {
     let now = t0.getTime()
     for (let i = 0; i < OUTBOX_MAX_ATTEMPTS; i++) {
       await run(new Date(now))
-      ;[job] = await db.select().from(outbox)
+      ;[job] = await sheetJobs()
       now = job.runAt.getTime()
     }
     expect(job).toMatchObject({ status: "dead", attempts: OUTBOX_MAX_ATTEMPTS })
@@ -211,7 +214,7 @@ describe("worker chép Lead sang Sheet qua outbox", () => {
 
   it("topic chưa có handler → việc nằm chờ, không bị nhận", async () => {
     await submit(form)
-    const result = await runOutboxBatch({ store: createOutboxStore(db), handlers: { "lead.email": async () => {} }, now: () => t0, log: quiet })
+    const result = await runOutboxBatch({ store: createOutboxStore(db), handlers: { "khac.viec": async () => {} }, now: () => t0, log: quiet })
 
     expect(result.claimed).toBe(0)
     const [job] = await db.select().from(outbox).where(eq(outbox.topic, LEAD_SHEET_TOPIC))

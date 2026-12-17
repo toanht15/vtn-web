@@ -632,8 +632,8 @@ export const outboxStatus = pgEnum("outbox_status", ["pending", "done", "dead"])
 
 /**
  * Việc nền ghi cùng transaction với dữ liệu sinh ra nó, worker (`pnpm worker`, lib/outbox-worker.ts) chạy
- * sau và thử lại có backoff. Không biết gì về Lead: `topic` chọn handler ("lead.sheet", sau này
- * "lead.email" — #170), `payload` chỉ nên chứa khoá (vd id Lead), handler tự đọc dữ liệu mới nhất.
+ * sau và thử lại có backoff. Không biết gì về Lead: `topic` chọn handler ("lead.sheet", "lead.email"
+ * — #170), `payload` chỉ nên chứa khoá (vd id Lead), handler tự đọc dữ liệu mới nhất.
  * `dedupe_key` duy nhất → ghi lại cùng một việc không tạo dòng thứ hai.
  */
 export const outbox = pgTable(

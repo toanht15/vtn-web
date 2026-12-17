@@ -89,9 +89,10 @@ const eslintConfig = defineConfig([
   },
   {
     // Site = mọi file ngoài khu admin. proxy.ts là cửa vào chung của app (chặn /admin khi chưa đăng nhập)
-    // nên được import cả hai phía; e2e/ test cả hai phía.
+    // nên được import cả hai phía; e2e/ test cả hai phía. Worker nền (lib/db/scripts/worker.ts) là điểm ráp
+    // của tiến trình worker: đăng ký cả handler của khu admin (email báo Lead, #170).
     files: ["**/*.{ts,tsx,js,jsx,mjs}"],
-    ignores: [...ADMIN_AREAS.map((area) => `${area}/**`), "proxy.ts", "e2e/**", "eslint.config.mjs"],
+    ignores: [...ADMIN_AREAS.map((area) => `${area}/**`), "proxy.ts", "lib/db/scripts/worker.ts", "e2e/**", "eslint.config.mjs"],
     rules: { "vtn-boundaries/import-boundaries": ["error", { zone: "site" }] },
   },
   {
