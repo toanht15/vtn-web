@@ -62,7 +62,7 @@ _Tránh_: "Course Search" (tên cũ — ô này giờ tìm cả bài viết); "f
 
 Khu nội dung đầy đủ của **một** `Course`: ảnh, giảng viên, **Thông tin khoá học** (`info`), **Chương trình giảng dạy** (`syllabus`), form "Gọi lại cho tôi". Mỗi Course có **trang riêng `/khoa-hoc/<slug>`** (ADR-0011) — như **BlogPost** có `/blog/[slug]`: tên khoá là `<h1>`, có title/description riêng, JSON-LD `Course`, và có trong sitemap (chỉ khoá đang tuyển). Đây là **URL chính thức** của khoá: Ô tìm kiếm, Trợ lý tư vấn AI, Nhật ký lớp học và slider "Khoá học liên quan" trên trang riêng đều trỏ tới đây.
 Trên `/khoa-hoc`, cùng khu này vẫn hiện **inline** dưới dãy danh mục: bấm danh mục → hiện khoá đại diện (ADR-0006); slider "Khoá học liên quan" ở đó đổi khoá tại chỗ.
-Link cũ `/khoa-hoc?course=<slug>` chuyển hướng **308** sang `/khoa-hoc/<slug>`; slug lạ thì ở lại `/khoa-hoc`. Slug không có trong DB → `/khoa-hoc/<slug>` trả 404.
+Link cũ `/khoa-hoc?course=<slug>` chuyển hướng **308** sang `/khoa-hoc/<slug>`; slug lạ thì ở lại `/khoa-hoc`. Slug không có trong DB → `/khoa-hoc/<slug>` trả 404 — trừ **slug cũ** của một khoá đã đổi đường dẫn trong Trang quản trị: chuyển hướng **308** thẳng tới đường dẫn hiện tại (#165; bài viết `/blog/<slug>` cũng vậy).
 Khoá **Ngừng tuyển**: trang riêng vẫn mở, ghi rõ "Khoá học này đã ngừng tuyển" kèm nút NHẬN TƯ VẤN NGAY, không hiện đợt/lịch khai giảng; không có trong sitemap.
 "Trang detail khoá học" trong hội thoại nghĩa là trang `/khoa-hoc/<slug>`.
 

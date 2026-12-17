@@ -25,6 +25,7 @@ import {
 import type { Db } from "@/lib/db/client"
 import type { PreviewDraft } from "@/lib/db/draft-overlay"
 import { readPreviewDrafts } from "@/lib/db/read-drafts"
+import { readRedirects, redirectTarget } from "@/lib/db/redirects"
 import { getContentDb } from "@/lib/db/server"
 import { navItems } from "@/lib/site-config"
 import type {
@@ -98,6 +99,16 @@ const getBanners: () => Promise<BannerContent> = cachedRead("banners", "v2", CON
 const getSettingsContent: () => Promise<SiteSettingsContent> = cachedRead("settings", "v1", CONTENT_TAGS.settings, readSiteSettings)
 /** Văn bản pháp lý. */
 const getLegalDocuments: () => Promise<LegalDocument[]> = cachedRead("legal", "v1", CONTENT_TAGS.legal, readLegalDocuments)
+/** Chuyển hướng từ đường dẫn cũ (#165). */
+const getRedirects: () => Promise<Record<string, string>> = cachedRead("redirects", "v1", CONTENT_TAGS.redirects, (db) => readRedirects(db))
+
+/**
+ * Đường dẫn hiện tại của một trang đã đổi slug (#165); null = không có chuyển hướng. Trang gọi hàm này chỉ khi
+ * đường dẫn không còn trang nào, rồi `permanentRedirect` (308). Bảng đã rút gọn nên một bước là tới đích.
+ */
+export async function getRedirect(path: string): Promise<string | null> {
+  return redirectTarget(await getRedirects(), path)
+}
 
 // ---- Dùng chung ----
 

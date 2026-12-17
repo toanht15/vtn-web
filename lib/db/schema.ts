@@ -802,3 +802,28 @@ export const mediaUsages = pgTable(
     index("media_usages_entity_idx").on(t.entityType, t.entityId),
   ],
 )
+
+// ---- Chuyển hướng (#165) ----
+
+/**
+ * Chuyển hướng 308 từ đường dẫn cũ của một trang sang đường dẫn hiện tại. Xuất bản một Khoá học / Bài viết
+ * với slug mới tự thêm dòng ở đây (lib/db/redirects.ts → `syncRedirect`, cùng transaction). Bảng luôn ở dạng
+ * rút gọn: `to_path` là đường dẫn đang sống, không bao giờ là `from_path` của dòng khác (không có chuỗi
+ * A→B→C, không vòng). Site chỉ tra bảng khi đường dẫn không còn trang nào (`getRedirect` ở lib/content.ts).
+ */
+export const redirects = pgTable(
+  "redirects",
+  {
+    /** Đường dẫn cũ, tính từ gốc site, vd `/khoa-hoc/ten-cu`. */
+    fromPath: text("from_path").primaryKey(),
+    /** Đường dẫn hiện tại, vd `/khoa-hoc/ten-moi`. */
+    toPath: text("to_path").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("redirects_to_path_idx").on(t.toPath),
+    check("redirects_not_self", sql`${t.fromPath} <> ${t.toPath}`),
+    check("redirects_paths_absolute", sql`${t.fromPath} LIKE '/%' AND ${t.toPath} LIKE '/%'`),
+  ],
+)

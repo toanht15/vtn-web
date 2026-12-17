@@ -20,6 +20,8 @@ export const CONTENT_TAGS = {
   settings: "content:settings",
   /** Chính sách bảo mật, Điều khoản sử dụng (#129). */
   legal: "content:legal",
+  /** Chuyển hướng từ đường dẫn cũ khi đổi slug Khoá học / Bài viết (#165). */
+  redirects: "content:redirects",
 } as const
 
 export type ContentTag = (typeof CONTENT_TAGS)[keyof typeof CONTENT_TAGS]

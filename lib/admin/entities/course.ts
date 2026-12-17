@@ -1,7 +1,9 @@
 import { and, asc, eq, inArray, ne, notInArray, sql } from "drizzle-orm"
 
 import type { EntityDefinition, FieldErrors, Usage } from "@/lib/admin-kit/publishing/types"
+import { coursePath } from "@/lib/course-catalog"
 import { cohortColumns, courseColumns } from "@/lib/db/course-entity"
+import { dropRedirectsTo, syncRedirect } from "@/lib/db/redirects"
 import { categories, classJournalEntries, cohorts, courses, studentReviews, universities } from "@/lib/db/schema"
 
 import { clearMediaUsages, MEDIA_USAGE_FK, setMediaUsages } from "../media-usages"
@@ -161,9 +163,9 @@ export const courseEntity: EntityDefinition<CourseData, DbOrTx> = {
     }
     await writeCohorts(db, id, data.cohorts)
     await setMediaUsages(db as DbTx, COURSE_TYPE, id, { image: data.image?.mediaId })
+    // Đổi đường dẫn → link cũ chuyển 308 sang link mới (#165); đường dẫn mới không còn là nguồn chuyển hướng.
+    await syncRedirect(db, before ? coursePath(before.slug) : null, coursePath(data.slug))
   },
-  checkPublish: (data, before) =>
-    before && before.slug !== data.slug ? { slug: "Khoá đã xuất bản thì không đổi đường dẫn được." } : null,
   dbErrorToFields: courseErrorToFields,
   async usages(db, id) {
     const [entries, reviews] = await Promise.all([
@@ -185,6 +187,9 @@ export const courseEntity: EntityDefinition<CourseData, DbOrTx> = {
   },
   async deletePublished(db, id) {
     await clearMediaUsages(db as DbTx, COURSE_TYPE, id)
+    // Khoá xoá hẳn: chuyển hướng tới nó sẽ dẫn vào 404 — gỡ luôn.
+    const [row] = await db.select({ slug: courses.slug }).from(courses).where(eq(courses.id, id))
+    if (row) await dropRedirectsTo(db, coursePath(row.slug))
     // Đợt xoá theo (ON DELETE CASCADE).
     await db.delete(courses).where(eq(courses.id, id))
   },
