@@ -8,7 +8,9 @@ import { careerBannerEntity } from "./career-banner"
 import { categoryEntity } from "./category"
 import { courseEntity } from "./course"
 import { headbannerEntity } from "./headbanner"
+import { journalEntity } from "./journal"
 import { legalDocumentEntity } from "./legal-document"
+import { reviewEntity } from "./review"
 import { companyInfoEntity, faqsEntity, partnerBadgesEntity, socialLinksEntity } from "./site-settings"
 import { universityEntity } from "./university"
 
@@ -42,6 +44,10 @@ export const ENTITIES = {
   course: reg(courseEntity, [CONTENT_TAGS.courses]),
   // Bài viết (#166): /blog, trang bài, trang chủ, sitemap và Ô tìm kiếm đều đọc qua tag blog.
   "blog-post": reg(blogPostEntity, [CONTENT_TAGS.blog]),
+  // Lớp học thực tế (#167): Nhật ký lớp học + bộ ảnh, Cảm nhận học viên — trang Lớp học thực tế, trang từng
+  // nhật ký, "Lớp học gần đây" ở trang chủ, sitemap đều đọc qua tag journal.
+  journal: reg(journalEntity, [CONTENT_TAGS.journal]),
+  review: reg(reviewEntity, [CONTENT_TAGS.journal]),
   // Cài đặt site (#169): header, footer, trang Liên hệ, popup Gọi lại đọc qua tag settings.
   "company-info": reg(companyInfoEntity, [CONTENT_TAGS.settings]),
   "social-links": reg(socialLinksEntity, [CONTENT_TAGS.settings]),

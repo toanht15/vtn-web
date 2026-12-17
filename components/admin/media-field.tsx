@@ -12,7 +12,7 @@ import { mediaUrl, mediaVariant } from "@/lib/media"
 // "Chọn từ Thư viện ảnh" của VTN (#162): MediaPicker (lib/admin-kit/ui) nối với Server Action của Thư viện
 // ảnh. Cách dùng trong form một loại mục: docs/admin.md → Thư viện ảnh.
 
-const toPickerImage = (item: MediaItem): PickerImage => ({
+export const toPickerImage = (item: MediaItem): PickerImage => ({
   id: item.id,
   filename: item.filename,
   alt: item.alt,
@@ -20,6 +20,19 @@ const toPickerImage = (item: MediaItem): PickerImage => ({
   height: item.height,
   thumbUrl: mediaUrl(mediaVariant(item, 320)?.key ?? ""),
 })
+
+/** Tìm ảnh / đọc một ảnh của Thư viện ảnh cho hộp chọn ảnh (MediaPicker, MediaPickerDialog). */
+export function useMediaLibrary() {
+  const search = useCallback(async (query: string, page: number) => {
+    const { items, total } = await searchMediaAction(query, page)
+    return { items: items.map(toPickerImage), total, pageSize: 48 }
+  }, [])
+  const resolve = useCallback(async (id: string) => {
+    const item = await getMediaAction(id)
+    return item ? toPickerImage(item) : null
+  }, [])
+  return { search, resolve, libraryHref: ADMIN_SECTIONS.media }
+}
 
 export function MediaField({
   label,
@@ -46,14 +59,7 @@ export function MediaField({
   /** false: không có ô alt dưới ảnh (nơi dùng có ô alt riêng). */
   showAlt?: boolean
 }) {
-  const search = useCallback(async (query: string, page: number) => {
-    const { items, total } = await searchMediaAction(query, page)
-    return { items: items.map(toPickerImage), total, pageSize: 48 }
-  }, [])
-  const resolve = useCallback(async (id: string) => {
-    const item = await getMediaAction(id)
-    return item ? toPickerImage(item) : null
-  }, [])
+  const { search, resolve } = useMediaLibrary()
   return (
     <MediaPicker
       label={label}

@@ -111,6 +111,8 @@ này — chạy lại `pnpm db:seed` (dev/staging) ghi đè bảng typed nhưng 
 - **Khoá đại diện:** partial unique index `courses_one_featured_per_category` trên `category_id WHERE featured` → tối đa 1 khoá đại diện / danh mục.
 - **Không xoá được khoá còn bị trỏ tới:** `class_journal_entries.course_id`, `student_reviews.course_id` → `courses` `ON DELETE RESTRICT`. Danh mục / trường / chuyên mục blog còn khoá / bài cũng không xoá được. Khoá không còn gì trỏ tới thì xoá được, đợt xoá theo (`cohorts` `ON DELETE CASCADE`).
 - **Nhật ký / cảm nhận phải trỏ tới khoá + đợt có thật, và đợt phải thuộc đúng khoá đó:** khoá ngoại ghép `(course_id, cohort_id)` → `cohorts(course_id, id)`, `RESTRICT` — không xoá được đợt còn nhật ký.
+- **Ảnh nhật ký (#167):** mỗi dòng `class_journal_photos` là ảnh tĩnh (`src`) **hoặc** ảnh Thư viện (`media_id`, FK `RESTRICT`), `CHECK class_journal_photos_source`; thứ tự = `position`.
+- **Cảm nhận học viên chỉ đăng khi đã đồng ý (#167):** `CHECK student_reviews_consent_given` (`consent` phải `true`). Cảm nhận chưa được đồng ý chỉ nằm trong nháp (`drafts`).
 - **Đợt:** `UNIQUE (course_id, code)`, `session_count > 0`.
 - **Ưu đãi:** `hot_offer` chỉ cho bài thuộc chuyên mục `uu-dai` — trigger trong `0001_blog_hot_offer_only_uu_dai.sql` (CHECK không nhìn sang bảng khác được).
 - **Banner nghề nghiệp:** `CHECK` mỗi chế độ có đúng bộ field của nó (`text`: nhãn + tiêu đề; `image`: alt), cỡ chữ 70–140%.

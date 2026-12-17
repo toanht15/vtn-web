@@ -33,6 +33,8 @@ export const ADMIN_SECTIONS = {
   categories: "/admin/danh-muc",
   universities: "/admin/truong",
   blogPosts: "/admin/bai-viet",
+  journal: "/admin/lop-hoc-thuc-te",
+  reviews: "/admin/lop-hoc-thuc-te/cam-nhan",
   banners: "/admin/banner",
   media: "/admin/thu-vien-anh",
   leads: "/admin/lead",

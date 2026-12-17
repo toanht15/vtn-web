@@ -34,6 +34,7 @@ import type { Db } from "./client"
 import { overlayRows, type PreviewDraft } from "./draft-overlay"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
 import { courseOverlay, overlayCohorts } from "./course-entity"
+import { journalOverlay, overlayJournalPhotos, overlayReviews } from "./journal-entities"
 import * as s from "./schema"
 import { overlayLegalDrafts, overlaySettingsDrafts, toCompanyValues } from "./settings-entities"
 
@@ -234,17 +235,53 @@ export type ClassJournalContent = {
   classProfileStats: ClassProfileStat[]
 }
 
-export async function readClassJournal(db: Db): Promise<ClassJournalContent> {
-  const [courseRows, cohortRows, entryRows, photoRows, reviewRows, statRows] = await Promise.all([
+/** Cỡ WebP dùng cho ảnh Nhật ký lớp học lấy từ Thư viện ảnh (lưới ảnh, trang nhật ký, lightbox). */
+export const JOURNAL_PHOTO_WIDTH = 1440
+
+/**
+ * `drafts` (chỉ khi Xem trước, #163/#167): nháp Nhật ký lớp học / Cảm nhận học viên chồng lên bản đang chạy.
+ * Khi đó dòng trỏ tới khoá / đợt không có thật (hoặc đợt không thuộc khoá) bị bỏ — Xuất bản cũng sẽ bị FK chặn.
+ */
+export async function readClassJournal(db: Db, drafts: readonly PreviewDraft[] = []): Promise<ClassJournalContent> {
+  const [courseRows, cohortRows, allEntryRows, photoRows, allReviewRows, statRows] = await Promise.all([
     db.select({ id: s.courses.id, slug: s.courses.slug }).from(s.courses),
-    db.select({ id: s.cohorts.id, code: s.cohorts.code }).from(s.cohorts),
-    db.select().from(s.classJournalEntries).orderBy(asc(s.classJournalEntries.position)),
-    db.select().from(s.classJournalPhotos).orderBy(asc(s.classJournalPhotos.position)),
-    db.select().from(s.studentReviews).orderBy(asc(s.studentReviews.position)),
+    db.select({ id: s.cohorts.id, code: s.cohorts.code, courseId: s.cohorts.courseId }).from(s.cohorts),
+    db
+      .select()
+      .from(s.classJournalEntries)
+      .orderBy(asc(s.classJournalEntries.position))
+      .then((rows) => overlayRows(rows, drafts, journalOverlay)),
+    db
+      .select()
+      .from(s.classJournalPhotos)
+      .orderBy(asc(s.classJournalPhotos.position))
+      .then((rows) => overlayJournalPhotos(rows, drafts)),
+    db
+      .select()
+      .from(s.studentReviews)
+      .orderBy(asc(s.studentReviews.position))
+      .then((rows) => overlayReviews(rows, drafts)),
     db.select().from(s.classProfileStats).orderBy(asc(s.classProfileStats.position)),
   ])
   const courseSlug = new Map(courseRows.map((r) => [r.id, r.slug]))
   const cohortCode = new Map(cohortRows.map((r) => [r.id, r.code]))
+  const cohortCourse = new Map(cohortRows.map((r) => [r.id, r.courseId]))
+  const valid = (r: { courseId: string; cohortId: string }) => courseSlug.has(r.courseId) && cohortCourse.get(r.cohortId) === r.courseId
+  const entryRows = drafts.length ? allEntryRows.filter(valid) : allEntryRows
+  const reviewRows = drafts.length ? allReviewRows.filter(valid) : allReviewRows
+
+  const mediaIds = [...new Set(photoRows.flatMap((r) => (r.mediaId ? [r.mediaId] : [])))]
+  const mediaRows = mediaIds.length
+    ? await db.select({ id: s.media.id, width: s.media.width, height: s.media.height, variants: s.media.variants }).from(s.media).where(inArray(s.media.id, mediaIds))
+    : []
+  const photoUrl = new Map(
+    mediaRows.flatMap((r) => {
+      const variant = mediaVariant(r, JOURNAL_PHOTO_WIDTH)
+      return variant ? [[r.id, mediaUrl(variant.key)] as const] : []
+    }),
+  )
+  // Ảnh Thư viện không còn (chỉ có thể xảy ra với nháp lúc Xem trước) → bỏ ảnh đó.
+  const photoSrc = (p: (typeof photoRows)[number]) => (p.mediaId ? photoUrl.get(p.mediaId) : (p.src ?? undefined))
   const photosByEntry = groupBy(photoRows, (r) => r.entryId)
 
   return {
@@ -260,7 +297,10 @@ export async function readClassJournal(db: Db): Promise<ClassJournalContent> {
       certificate: r.certificate,
       title: r.title,
       body: r.body,
-      photos: (photosByEntry.get(r.id) ?? []).map((p) => p.src),
+      photos: (photosByEntry.get(r.id) ?? []).flatMap((p) => {
+        const src = photoSrc(p)
+        return src ? [src] : []
+      }),
     })),
     studentReviews: reviewRows.map((r) => ({
       name: r.name,

@@ -1,5 +1,5 @@
 {
-  "id": "35dd5456-6066-4705-88f0-77eb00a4ab37",
+  "id": "bcc9e1e7-0a44-4910-a7bc-31dcaa6e8fd8",
   "prevId": "0264f3b7-bf34-4875-ac28-8e8ac4eb6a7d",
   "version": "7",
   "dialect": "postgresql",
@@ -937,7 +937,13 @@
           "name": "src",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "media_id": {
+          "name": "media_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         },
         "position": {
           "name": "position",
@@ -976,12 +982,30 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "class_journal_photos_media_id_media_id_fk": {
+          "name": "class_journal_photos_media_id_media_id_fk",
+          "tableFrom": "class_journal_photos",
+          "tableTo": "media",
+          "columnsFrom": [
+            "media_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "class_journal_photos_source": {
+          "name": "class_journal_photos_source",
+          "value": "(\"class_journal_photos\".\"src\" IS NULL) <> (\"class_journal_photos\".\"media_id\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.class_profile_stats": {
@@ -2564,42 +2588,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "zalo_url": {
-          "name": "zalo_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "head_office": {
-          "name": "head_office",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "office_address": {
-          "name": "office_address",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "partner_phone": {
-          "name": "partner_phone",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "partner_email": {
-          "name": "partner_email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {},
@@ -2779,7 +2767,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "student_reviews_consent_given": {
+          "name": "student_reviews_consent_given",
+          "value": "\"student_reviews\".\"consent\""
+        }
+      },
       "isRLSEnabled": false
     },
     "public.universities": {
