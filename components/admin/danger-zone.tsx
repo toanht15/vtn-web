@@ -15,11 +15,29 @@ export type DangerAction = {
   /** Câu hậu quả. */
   consequence: string
   /** Câu khi DB chặn, vd "Đang có 3 khoá thuộc danh mục này…". */
-  inUse: (count: number) => string
+  inUse?: (count: number) => string
+  /** Chữ trên nút xác nhận khi đang chạy. Mặc định "Đang xoá…". */
+  pendingLabel?: string
   run: () => Promise<DeleteResult | null>
 }
 
-export function DangerZone({ itemName, action }: { itemName: string; action: DangerAction }) {
+export function DangerZone({ itemName, action, actions }: { itemName: string; action?: DangerAction; actions?: readonly DangerAction[] }) {
+  const list = [...(actions ?? []), ...(action ? [action] : [])]
+  return (
+    <section aria-labelledby="danger-zone-title" className="mt-8 rounded-xl border border-vtn-accent/40 bg-white p-6">
+      <h2 id="danger-zone-title" className="text-base font-black text-vtn-accent-ink">
+        Vùng nguy hiểm
+      </h2>
+      <div className="divide-y divide-neutral-100">
+        {list.map((item) => (
+          <DangerRow key={item.label} itemName={itemName} action={item} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function DangerRow({ itemName, action }: { itemName: string; action: DangerAction }) {
   const [confirming, setConfirming] = useState(false)
   const [pending, setPending] = useState(false)
   const [usages, setUsages] = useState<Usage[] | null>(null)
@@ -33,11 +51,8 @@ export function DangerZone({ itemName, action }: { itemName: string; action: Dan
   }
 
   return (
-    <section aria-labelledby="danger-zone-title" className="mt-8 rounded-xl border border-vtn-accent/40 bg-white p-6">
-      <h2 id="danger-zone-title" className="text-base font-black text-vtn-accent-ink">
-        Vùng nguy hiểm
-      </h2>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="py-4 first:pt-4 last:pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xl text-sm text-neutral-600">{action.consequence}</p>
         <Button
           type="button"
@@ -50,7 +65,7 @@ export function DangerZone({ itemName, action }: { itemName: string; action: Dan
       </div>
       {usages ? (
         <div role="alert" className="mt-4 rounded-lg border border-vtn-accent/40 bg-vtn-accent/5 p-4 text-sm text-vtn-accent-ink">
-          <p className="font-medium">{action.inUse(usages.length)}</p>
+          <p className="font-medium">{action.inUse?.(usages.length) ?? `Đang được dùng ở ${usages.length} nơi.`}</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {usages.map((usage) => (
               <li key={usage.label}>
@@ -79,11 +94,11 @@ export function DangerZone({ itemName, action }: { itemName: string; action: Dan
               Huỷ
             </Button>
             <Button type="button" disabled={pending} className="bg-vtn-accent-ink text-white hover:bg-vtn-accent-ink/90" onClick={run}>
-              {pending ? "Đang xoá…" : action.label}
+              {pending ? (action.pendingLabel ?? "Đang xoá…") : action.label}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </div>
   )
 }

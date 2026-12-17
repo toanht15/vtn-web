@@ -71,7 +71,7 @@ export const adminStatus = (page: Page) => page.getByTestId("publishing-status")
 export const adminNav = (page: Page) => page.getByRole("navigation", { name: "Trang quản trị" })
 
 /** Đăng nhập (nếu chưa) rồi mở trang sửa `row` trong khu `section`. */
-export async function openAdmin(page: Page, section: "Trường" | "Danh mục", row: string) {
+export async function openAdmin(page: Page, section: "Trường" | "Danh mục" | "Khoá học", row: string) {
   await page.goto("/admin")
   if (new URL(page.url()).pathname.startsWith("/admin/dang-nhap")) await signInAdmin(page)
   await adminNav(page).getByRole("link", { name: section }).click()

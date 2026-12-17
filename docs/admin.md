@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Lead (#171)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Lead (#171), Khoá học + trình soạn Markdown (#164)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -199,8 +199,66 @@ khai báo (mục "Thêm một loại mục" ở trên, bước 4 và 7).
 4. Loại mục có danh sách con (Đợt của Khoá học) thì `RowOverlay` của bảng con cũng đọc từ cùng nháp; test
    bằng `pnpm test:db` như `lib/admin/publishing.db.test.ts` → "Xem trước".
 
+## Khoá học + Đợt (#164)
+
+Màn `/admin/khoa-hoc` (quyền `content.edit`), theo `docs/admin-ui.md` §3–§6, dùng nguyên khối Nháp / Xuất bản /
+Xem trước / Lịch sử ở trên.
+
+- **Danh sách:** tab Tất cả · Có thay đổi · Nháp · Đã xuất bản · **Ngừng tuyển** (`COURSE_STATUS_FILTERS`,
+  `lib/admin/status.ts`); cột Tên (★ = Khoá đại diện), Danh mục, **Đợt đang tuyển** (mã · hạn · còn N ngày, tính
+  từ bản trên site bằng `currentCohort` / `registrationDeadline` của site — `lib/admin/course-cohort-label.ts`,
+  "hôm nay" theo giờ Việt Nam `adminToday()`), Trạng thái, Sửa lần cuối.
+- **Trang sửa** (`components/admin/course-form.tsx`): Thông tin chung · Giới thiệu & chương trình (3 trường
+  Markdown) · Đợt (N) · Ảnh · Lịch sử. Xem trước mở `/khoa-hoc/<slug>`.
+- **Dữ liệu** (`CourseData`, `lib/admin/entities/course-schema.ts`): một object gồm cả mảng `cohorts` — Đợt
+  Xuất bản cùng khoá, một revision. `writePublished` (`lib/admin/entities/course.ts`) ghi `courses` rồi đồng bộ
+  `cohorts` theo id (xoá đợt bị bỏ, sửa đợt cũ — đặt mã tạm trước để đổi mã giữa hai đợt không vấp unique —,
+  thêm đợt mới, `position` theo thứ tự trên form). Cột ↔ form dùng chung với Xem trước: `lib/db/course-entity.ts`
+  (`courseColumns`, `courseOverlay`, `overlayCohorts`).
+- **Khoá đại diện:** Xuất bản một khoá đại diện tự gỡ cờ của khoá đại diện cũ cùng danh mục (cùng transaction;
+  khoá kia không có revision riêng). Gợi ý dưới checkbox nêu tên khoá sẽ bị gỡ.
+- **Ngừng tuyển thay cho xoá** (D18): Vùng nguy hiểm có "Ngừng tuyển" / "Tuyển lại" — chỉ đổi `status` trên form
+  (và bỏ khoá đại diện); bấm Xuất bản thì khoá rời danh mục, Ô tìm kiếm, sitemap, Trợ lý (đều đọc
+  `getCatalog().courses`, tag `courses`). Badge "Ngừng tuyển" khi bản trên site đang ngừng. "Xoá khoá học" chỉ
+  qua được khi không có Nhật ký lớp học / Cảm nhận học viên nào trỏ tới (`usages`, FK RESTRICT).
+- **Đợt** (`components/admin/cohort-table.tsx`): bảng sửa tại chỗ; dòng Đợt đang tuyển có nhãn tím "Đang tuyển ·
+  còn N ngày" (`currentCohortOf` = đúng `currentCohort` của site), đợt đã khai giảng chữ xám. Đợt đang được Nhật
+  ký / Cảm nhận trỏ tới: nút xoá mờ (`referencedCohorts`); server cũng chặn (`CohortInUseError` → lỗi ở Đợt nêu mã
+  đợt). Lỗi từng ô: `cohortIssues`.
+- **Ảnh:** `MediaField` (cỡ `anh-bai-viet`, alt bắt buộc) → cột `courses.image_media_id` + `image_alt` (migration
+  **`0009_course_image_media`**, FK RESTRICT sang `media`) + `media_usages`. Khoá seed giữ ảnh `public/` ở cột
+  `image` (`imagePath` trên form, chỉ để xem); chọn ảnh Thư viện thì thay. Site: `Course.image` là biến thể WebP
+  960px, thêm `imageMedia` (trang khoá vẽ bằng `<MediaPicture>`) và `imageAlt`.
+- Đổi slug + chuyển hướng: #165. Sau lần Xuất bản đầu slug bị khoá (`checkPublish`).
+
+## Trình soạn Markdown (#164)
+
+`<MarkdownEditor>` (`lib/admin-kit/ui/markdown-editor.tsx`, Tiptap) — dùng cho mọi trường Markdown (Khoá học;
+Bài viết #166, trang Pháp lý #169):
+
+```tsx
+<Field name="body" label="Nội dung" error={errors.body}>
+  {(control) => <MarkdownEditor {...control} label="Nội dung" value={values.body} onChange={(md) => setValue("body", md)} />}
+</Field>
+```
+
+- Vào/ra là **chuỗi Markdown**, không lưu HTML/JSON. Đọc bằng đúng bộ phân tích site dùng (micromark + GFM như
+  `components/site/markdown.tsx`), ghi bằng `mdast-util-to-markdown` — `lib/admin-kit/markdown/convert.ts`
+  (`markdownToDoc`, `docToMarkdown`, hàm thuần, test không cần DOM).
+- Thanh công cụ: Đậm, Nghiêng, Tiêu đề (cấp 2) / Tiêu đề nhỏ (cấp 3), Danh sách, Danh sách số, Liên kết; thêm
+  xuống dòng cứng (Shift+Enter). Xuống dòng mềm trong đoạn thành khoảng trắng (site cũng hiện vậy).
+- Nội dung có thứ trình soạn không có (bảng, ảnh, trích dẫn, code…) → ô Markdown thô kèm lời giải thích, để
+  không mất gì.
+- Mở trang không làm form "Có thay đổi": trình soạn chỉ gửi `onChange` khi người dùng sửa. Giá trị đổi từ ngoài
+  (Khôi phục) được nạp lại.
+- Test khứ hồi Markdown → trình soạn → Markdown giữ nguyên nghĩa (`markdownMeaning`) cho **mọi** nội dung khoá
+  học, bài viết, nhật ký, pháp lý hiện có: `lib/admin/markdown-content.test.ts`.
+
 ## Chưa làm
 
+- Ngay sau Xuất bản, request **đầu tiên** của site đôi khi vẫn nhận bản cũ từ Data Cache (đo được ở E2E #164:
+  Server Action trả về trước khi tag hết hạn xong; ~1 giây sau là bản mới). E2E Khoá học tải lại tới 5 giây
+  (`reloadUntil`). Chung cho mọi loại mục, chưa điều tra gốc ở Next.
 - `LeaveGuard` bắt click link và form `data-leave-guard` (Đăng xuất) + `beforeunload`; nút Back của trình
   duyệt chưa chặn được (App Router chưa có API).
 - Đổi thứ tự Danh mục / Trường (kéo thả `position`): mục mới đứng cuối.
@@ -254,7 +312,8 @@ dòng `media` + `audit_log` (`upload`). Ghi DB lỗi thì xoá file vừa ghi. F
    có `width`/`height`; `priority` cho Headbanner).
 3. **Nơi dùng:** trong `writePublished` gọi `setMediaUsages(db, TYPE, id, { image: data.image?.mediaId,
    mobileImage: data.mobileImage?.mediaId })`; trong `deletePublished` gọi `clearMediaUsages(db, TYPE, id)`.
-   Map lỗi khoá ngoại `MEDIA_USAGE_FK` trong `dbErrorToFields` ("Ảnh này vừa bị xoá khỏi Thư viện ảnh. Chọn
+   (Import từ `lib/admin/media-usages.ts`, không từ `lib/admin/media.ts` — file đó đọc sổ `ENTITIES` nên import
+   từ một `EntityDefinition` sẽ thành import vòng.) Map lỗi khoá ngoại `MEDIA_USAGE_FK` trong `dbErrorToFields` ("Ảnh này vừa bị xoá khỏi Thư viện ảnh. Chọn
    ảnh khác."). Thêm một dòng vào `MEDIA_USAGE_TYPES` (`lib/admin/media.ts`): tên loại, khu admin, nhãn
    trường, để màn Thư viện ảnh nói đúng "Banner “…” · Ảnh điện thoại".
 4. **Form:** trong `tabs={({ values, setValue, errors }) => [...]}` của `EntityEditor` (khai `fields: ["image"]`

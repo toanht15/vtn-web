@@ -7,7 +7,7 @@ import type { Role } from "./roles"
 // Mỗi khu được thêm vào đúng chỗ khi có màn (#160, #162–#164…). Khu người dùng không có quyền → ẩn hẳn.
 // Nhãn tiếng Việt theo CONTEXT.md.
 
-export type AdminNavIcon = "overview" | "categories" | "universities" | "media" | "leads" | "users"
+export type AdminNavIcon = "overview" | "courses" | "categories" | "universities" | "media" | "leads" | "users"
 
 export type AdminNavItem = {
   href: string
@@ -19,6 +19,7 @@ export type AdminNavItem = {
 
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: ADMIN_HOME, label: "Tổng quan", icon: "overview" },
+  { href: ADMIN_SECTIONS.courses, label: "Khoá học", icon: "courses", permission: "content.edit" },
   { href: ADMIN_SECTIONS.categories, label: "Danh mục", icon: "categories" },
   { href: ADMIN_SECTIONS.universities, label: "Trường", icon: "universities" },
   { href: ADMIN_SECTIONS.media, label: "Thư viện ảnh", icon: "media", permission: "content.edit" },

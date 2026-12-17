@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatAdminDateTime, formatAdminTime } from "./format"
+import { adminToday, daysBetween, formatAdminDate, formatAdminDateTime, formatAdminTime } from "./format"
 
 describe("ngày giờ Trang quản trị (giờ Việt Nam)", () => {
   const now = new Date("2026-12-17T10:00:00Z")
@@ -14,5 +14,18 @@ describe("ngày giờ Trang quản trị (giờ Việt Nam)", () => {
     expect(formatAdminDateTime(new Date("2026-03-04T01:02:00Z"), now)).toBe("04/03 08:02")
     expect(formatAdminDateTime(new Date("2025-12-31T18:00:00Z"), now)).toBe("01/01 01:00")
     expect(formatAdminDateTime(new Date("2025-06-01T00:00:00Z"), now)).toBe("01/06/2025")
+  })
+
+  it("hôm nay theo giờ Việt Nam", () => {
+    expect(adminToday(new Date("2026-12-17T16:59:00Z"))).toBe("2026-12-17")
+    expect(adminToday(new Date("2026-12-17T17:00:00Z"))).toBe("2026-12-18")
+  })
+
+  it("ngày: dd/MM cùng năm, dd/MM/yyyy khác năm; đếm ngày", () => {
+    expect(formatAdminDate("2026-03-04", "2026-12-17")).toBe("04/03")
+    expect(formatAdminDate("2027-01-09", "2026-12-17")).toBe("09/01/2027")
+    expect(formatAdminDate("", "2026-12-17")).toBe("")
+    expect(daysBetween("2026-12-17", "2027-01-01")).toBe(15)
+    expect(daysBetween("2026-12-17", "2026-12-16")).toBe(-1)
   })
 })
