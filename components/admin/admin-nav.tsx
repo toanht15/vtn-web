@@ -1,6 +1,6 @@
 "use client"
 
-import { BookOpen, GraduationCap, Images, LayoutDashboard, type LucideIcon, Tags, Users } from "lucide-react"
+import { BookOpen, GraduationCap, Images, Inbox, LayoutDashboard, type LucideIcon, Tags, Users } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -13,6 +13,7 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   categories: Tags,
   universities: GraduationCap,
   media: Images,
+  leads: Inbox,
   users: Users,
 }
 

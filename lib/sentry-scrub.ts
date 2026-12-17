@@ -19,7 +19,7 @@ const SAFE_HEADERS = new Set(SAFE_HEADER_NAMES)
 
 /** Khoá mà giá trị luôn bị thay, ở bất kỳ độ sâu nào. */
 const SENSITIVE_KEY =
-  /^(phone|phone_?number|so_?dien_?thoai|sdt|e_?mail|name|full_?name|ho_?ten|messages?|text|content|body|data|cookies?|set-cookie|authorization|password|secret|token|api_?key|ip_?address)$/i
+  /^(phone|phone_?number|so_?dien_?thoai|sdt|e_?mail|name|full_?name|ho_?ten|note|ghi_?chu|messages?|text|content|body|data|cookies?|set-cookie|authorization|password|secret|token|api_?key|ip_?address)$/i
 
 /** Khoá có mặt thì cả object được coi là Lead / tin nhắn chat → thay toàn bộ. */
 function isPersonalRecord(value: Record<string, unknown>): boolean {
@@ -34,9 +34,23 @@ const PHONE = /(?<![\p{L}\p{N}])(?:\+?84|0)[ .-]?[1-9](?:[ .-]?\d){7,9}(?!\d)/gu
 // Chấp nhận che nhầm mã số dài; không đụng số dòng:cột (sau ":") hay số thập phân (sau ".").
 const BARE_DIGITS = /(?<![\p{L}\p{N}.:])\d{9,11}(?!\d)/gu
 
-/** Che email và số điện thoại trong một chuỗi. */
+/**
+ * Tham số ô tìm trên URL: màn Lead của Trang quản trị (#171) tìm theo họ tên / SĐT bằng `?q=`, nên giá trị của
+ * `q` luôn bị thay (họ tên không che được bằng mẫu như SĐT hay email).
+ */
+const SEARCH_PARAM = /((?:^|[?&])q=)[^&#\s]*/g
+
+/** Che email, số điện thoại và giá trị ô tìm `q=` trong một chuỗi. */
 export function scrubString(text: string): string {
-  return text.replace(EMAIL, "[email]").replace(PHONE, "[phone]").replace(BARE_DIGITS, "[phone]")
+  return text.replace(SEARCH_PARAM, `$1${FILTERED}`).replace(EMAIL, "[email]").replace(PHONE, "[phone]").replace(BARE_DIGITS, "[phone]")
+}
+
+/** `request.query_string` của Sentry: chuỗi, mảng cặp [khoá, giá trị] hoặc object. */
+function scrubQuery(query: unknown): unknown {
+  if (Array.isArray(query))
+    return query.map((pair) => (Array.isArray(pair) && pair[0] === "q" ? [pair[0], FILTERED] : scrubValue(pair)))
+  if (query && typeof query === "object" && "q" in query) return scrubValue({ ...query, q: FILTERED })
+  return scrubValue(query)
 }
 
 const MAX_DEPTH = 8
@@ -104,7 +118,7 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
     scrubbed.request = {
       ...event.request,
       url: url === undefined ? undefined : scrubString(url),
-      query_string: query_string === undefined ? undefined : scrubValue(query_string),
+      query_string: query_string === undefined ? undefined : scrubQuery(query_string),
       headers: headers && safeHeaders(headers),
     }
     delete scrubbed.request.data

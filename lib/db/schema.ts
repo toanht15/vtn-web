@@ -31,6 +31,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
+import { DEFAULT_LEAD_STATUS, LEAD_STATUS_VALUES } from "@/lib/lead-status"
+
 /** Slug kebab-case: chữ thường không dấu, số, gạch nối đơn. */
 const slugCheck = (name: string, column: AnyPgColumn) => check(name, sql`${column} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`)
 
@@ -548,9 +550,6 @@ export const verifications = pgTable(
 
 // ── Lead (ADR-0010) ──────────────────────────────────────────────────────
 
-/** Trạng thái xử lý của Lead (ADR-0010: Tư vấn viên đánh dấu đã xử lý). Bộ trạng thái đầy đủ chờ owner (O6). */
-export const leadStatus = pgEnum("lead_status", ["moi", "da_xu_ly"])
-
 /**
  * Lead (CONTEXT.md → Lead): mỗi lần gửi form là một dòng, kể cả cùng SĐT gửi lại (D19). Ghi ở đây TRƯỚC;
  * việc chép sang Google Sheet đi qua `outbox` (ADR-0010). Giá trị lưu nguyên văn (đã validate,
@@ -571,7 +570,13 @@ export const leads = pgTable(
     course: text("course"),
     /** Nguồn: "trang · vị trí nút · bài". */
     source: text("source").notNull(),
-    status: leadStatus("status").notNull().default("moi"),
+    /**
+     * Trạng thái xử lý (O6). Là `text` + CHECK sinh từ cấu hình `LEAD_STATUSES` (lib/lead-status.ts), không
+     * phải enum: owner đổi bộ trạng thái thì chỉ sửa cấu hình + một migration nhỏ.
+     */
+    status: text("status").notNull().default(DEFAULT_LEAD_STATUS),
+    /** Ghi chú của Tư vấn viên (bản hiện tại; các lần sửa nằm ở `audit_log`, #171). */
+    note: text("note").notNull().default(""),
     /** Ngày cập nhật (`updated_at`) của Chính sách bảo mật đang hiện khi khách gửi. */
     policyVersion: text("policy_version").notNull(),
     /** Lúc form (kèm dòng `LeadConsent`) hiện ra với khách; không có thì bằng lúc nhận. */
@@ -583,6 +588,10 @@ export const leads = pgTable(
     index("leads_phone_received_at_idx").on(t.phone, t.receivedAt.desc()),
     index("leads_received_at_idx").on(t.receivedAt.desc()),
     check("leads_phone_format", sql`${t.phone} ~ '^[0-9]{9,11}$'`),
+    check(
+      "leads_status_valid",
+      sql`${t.status} IN (${sql.raw(LEAD_STATUS_VALUES.map((value) => `'${value}'`).join(", "))})`,
+    ),
   ],
 )
 
