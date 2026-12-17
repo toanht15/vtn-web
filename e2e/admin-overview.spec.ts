@@ -62,10 +62,16 @@ test("Lưu nháp → Tổng quan có nháp đang dở → Xuất bản → Tổn
   // Nhật ký hoạt động: dòng mới nhất của Trường là lần Xuất bản này.
   await nav(page).getByRole("link", { name: "Nhật ký hoạt động" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Nhật ký hoạt động" })).toBeVisible()
-  await page.getByLabel("Loại nội dung").selectOption({ label: "Trường" })
+  await expect(async () => {
+    await page.getByLabel("Loại nội dung").selectOption({ label: "Trường" })
+    await expect(page).toHaveURL(/loai=university/, { timeout: 1000 })
+  }).toPass()
+  // Lọc là một là một lần tải trang thật (form GET): chọn trước khi trang hydrate thì chưa tự gửi → chọn lại.
+  await expect(async () => {
+    await page.getByLabel("Người làm").selectOption({ label: "Quản trị E2E" })
+    await expect(page).toHaveURL(/nguoi=[0-9a-f-]{36}/, { timeout: 1000 })
+  }).toPass()
   await expect(page).toHaveURL(/loai=university/)
-  await page.getByLabel("Người làm").selectOption({ label: "Quản trị E2E" })
-  await expect(page).toHaveURL(/nguoi=[0-9a-f-]{36}/)
   const row = page.getByRole("row").filter({ hasText: name })
   await expect(row.first()).toContainText("Xuất bản lần đầu")
   await expect(row.first()).toContainText("Quản trị E2E")
