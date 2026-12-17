@@ -32,6 +32,7 @@ export const ADMIN_SECTIONS = {
   courses: "/admin/khoa-hoc",
   categories: "/admin/danh-muc",
   universities: "/admin/truong",
+  blogPosts: "/admin/bai-viet",
   journal: "/admin/lop-hoc-thuc-te",
   reviews: "/admin/lop-hoc-thuc-te/cam-nhan",
   banners: "/admin/banner",

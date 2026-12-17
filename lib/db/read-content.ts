@@ -28,6 +28,7 @@ import type {
 } from "@/lib/types"
 
 import { overlayBannerDrafts } from "./banner-entities"
+import { blogPostOverlay, draftHashtags } from "./blog-entity"
 import { categoryOverlay, universityOverlay } from "./catalog-entities"
 import type { Db } from "./client"
 import { overlayRows, type PreviewDraft } from "./draft-overlay"
@@ -169,24 +170,44 @@ export async function readCatalog(db: Db, drafts: readonly PreviewDraft[] = []):
   }
 }
 
-/** Blog: Danh mục bài viết + Bài viết (kèm hashtag), theo `position`. */
+/**
+ * Blog: Danh mục bài viết + Bài viết **đang hiện** (kèm hashtag), theo `position`. Bài Gỡ xuống (#166) không có
+ * ở đây — nên rời /blog, trang bài (404), trang chủ, sitemap, Ô tìm kiếm cùng lúc. `drafts`: Xem trước (#163).
+ */
 export type BlogContent = { blogCategories: BlogCategory[]; blogPosts: BlogPost[] }
 
-export async function readBlog(db: Db): Promise<BlogContent> {
-  const [blogCategoryRows, postRows, hashtagRows, postHashtagRows] = await Promise.all([
+/** Cỡ WebP dùng làm `BlogPost.image` khi bài dùng ảnh từ Thư viện ảnh (thẻ bài, đầu trang bài). */
+export const BLOG_IMAGE_WIDTH = 960
+
+export async function readBlog(db: Db, drafts: readonly PreviewDraft[] = []): Promise<BlogContent> {
+  const [blogCategoryRows, allPostRows, hashtagRows, postHashtagRows] = await Promise.all([
     db.select().from(s.blogCategories).orderBy(asc(s.blogCategories.position)),
     db.select().from(s.blogPosts).orderBy(asc(s.blogPosts.position)),
     db.select().from(s.hashtags),
     db.select().from(s.blogPostHashtags).orderBy(asc(s.blogPostHashtags.position)),
   ])
   const blogCategorySlug = new Map(blogCategoryRows.map((r) => [r.id, r.slug]))
+  const postRows = overlayRows(allPostRows, drafts, blogPostOverlay(new Map(blogCategoryRows.map((r) => [r.slug, r.id])))).filter(
+    (r) => r.status === "dang_hien",
+  )
   const hashtagSlug = new Map(hashtagRows.map((r) => [r.id, r.slug]))
   const hashtagsByPost = groupBy(postHashtagRows, (r) => r.postId)
+  const previewTags = draftHashtags(drafts)
+  const mediaIds = [...new Set(postRows.flatMap((r) => (r.imageMediaId ? [r.imageMediaId] : [])))]
+  const mediaRows = mediaIds.length
+    ? await db
+        .select({ id: s.media.id, width: s.media.width, height: s.media.height, variants: s.media.variants })
+        .from(s.media)
+        .where(inArray(s.media.id, mediaIds))
+    : []
+  const media = new Map(mediaRows.map((r) => [r.id, { width: r.width, height: r.height, variants: r.variants }]))
 
   return {
     blogCategories: blogCategoryRows.map((r) => ({ id: r.slug, label: r.label })),
     blogPosts: postRows.map((r) => {
-      const tags = (hashtagsByPost.get(r.id) ?? []).map((l) => must(hashtagSlug, l.hashtagId))
+      const tags = previewTags.get(r.id) ?? (hashtagsByPost.get(r.id) ?? []).map((l) => must(hashtagSlug, l.hashtagId))
+      const image = r.imageMediaId ? media.get(r.imageMediaId) : undefined
+      const variant = image ? mediaVariant(image, BLOG_IMAGE_WIDTH) : null
       return {
         slug: r.slug,
         title: r.title,
@@ -194,7 +215,8 @@ export async function readBlog(db: Db): Promise<BlogContent> {
         ...(tags.length > 0 ? { hashtags: tags } : {}),
         excerpt: r.excerpt,
         publishedAt: r.publishedAt,
-        image: r.image,
+        image: variant ? mediaUrl(variant.key) : r.image,
+        ...(variant && r.imageAlt ? { imageAlt: r.imageAlt } : {}),
         ...(r.hotOffer ? { hotOffer: true } : {}),
         body: r.body,
       }

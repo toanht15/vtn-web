@@ -1,5 +1,5 @@
 {
-  "id": "e3c1534f-8746-4843-9979-de6ef162df9f",
+  "id": "0264f3b7-bf34-4875-ac28-8e8ac4eb6a7d",
   "prevId": "c9c89e48-5083-479e-a624-2cbda7b62789",
   "version": "7",
   "dialect": "postgresql",
@@ -428,6 +428,27 @@
           "primaryKey": false,
           "notNull": true
         },
+        "image_media_id": {
+          "name": "image_media_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_alt": {
+          "name": "image_alt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "status": {
+          "name": "status",
+          "type": "blog_post_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'dang_hien'"
+        },
         "hot_offer": {
           "name": "hot_offer",
           "type": "boolean",
@@ -487,6 +508,19 @@
           "tableTo": "blog_categories",
           "columnsFrom": [
             "category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "blog_posts_image_media_id_media_id_fk": {
+          "name": "blog_posts_image_media_id_media_id_fk",
+          "tableFrom": "blog_posts",
+          "tableTo": "media",
+          "columnsFrom": [
+            "image_media_id"
           ],
           "columnsTo": [
             "id"
@@ -903,13 +937,7 @@
           "name": "src",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
-        },
-        "media_id": {
-          "name": "media_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "position": {
           "name": "position",
@@ -948,30 +976,12 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "class_journal_photos_media_id_media_id_fk": {
-          "name": "class_journal_photos_media_id_media_id_fk",
-          "tableFrom": "class_journal_photos",
-          "tableTo": "media",
-          "columnsFrom": [
-            "media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "class_journal_photos_source": {
-          "name": "class_journal_photos_source",
-          "value": "(\"class_journal_photos\".\"src\" IS NULL) <> (\"class_journal_photos\".\"media_id\" IS NULL)"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.class_profile_stats": {
@@ -2733,12 +2743,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "student_reviews_consent_given": {
-          "name": "student_reviews_consent_given",
-          "value": "\"student_reviews\".\"consent\""
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.universities": {
@@ -2949,6 +2954,14 @@
     }
   },
   "enums": {
+    "public.blog_post_status": {
+      "name": "blog_post_status",
+      "schema": "public",
+      "values": [
+        "dang_hien",
+        "go_xuong"
+      ]
+    },
     "public.career_banner_mode": {
       "name": "career_banner_mode",
       "schema": "public",

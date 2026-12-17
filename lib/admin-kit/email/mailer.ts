@@ -8,7 +8,8 @@ import { createTransport } from "nodemailer"
 // Không biết gì về VTN: địa chỉ gửi mặc định và mẫu thư do nơi dùng truyền vào.
 
 export type EmailMessage = {
-  to: string
+  /** Một hoặc nhiều người nhận (cùng một thư — mọi người nhận thấy nhau ở ô "Tới"). */
+  to: string | readonly string[]
   subject: string
   /** Bản chữ thuần — luôn có (trình đọc thư chặn HTML vẫn đọc được). */
   text: string
@@ -34,6 +35,11 @@ export type MailerOptions = {
   logger?: Pick<Console, "info" | "warn">
 }
 
+/** Danh sách người nhận dạng mảng. */
+export function recipients(to: EmailMessage["to"]): string[] {
+  return typeof to === "string" ? [to] : [...to]
+}
+
 export const RESEND_ENDPOINT = "https://api.resend.com/emails"
 
 export function mailTransportFromEnv(env: Env): MailTransport {
@@ -56,7 +62,7 @@ export function createMailer(env: Env, options: MailerOptions): Mailer {
         const response = await doFetch(RESEND_ENDPOINT, {
           method: "POST",
           headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ from, to: [message.to], subject: message.subject, text: message.text, html: message.html }),
+          body: JSON.stringify({ from, to: recipients(message.to), subject: message.subject, text: message.text, html: message.html }),
           signal: AbortSignal.timeout(15_000),
         })
         // Không đưa body phản hồi vào lỗi: có thể chứa địa chỉ người nhận.
@@ -80,7 +86,7 @@ export function createMailer(env: Env, options: MailerOptions): Mailer {
     return {
       transport,
       async send(message) {
-        await smtp.sendMail({ from, to: message.to, subject: message.subject, text: message.text, html: message.html })
+        await smtp.sendMail({ from, to: recipients(message.to), subject: message.subject, text: message.text, html: message.html })
       },
     }
   }
@@ -94,7 +100,7 @@ export function createMailer(env: Env, options: MailerOptions): Mailer {
         logger.warn(`[email] Chưa cấu hình RESEND_API_KEY hay SMTP_HOST — KHÔNG gửi "${message.subject}".`)
         return
       }
-      logger.info(`[email] (chưa cấu hình gửi thư, chỉ ghi log) Tới: ${message.to}\nTiêu đề: ${message.subject}\n\n${message.text}`)
+      logger.info(`[email] (chưa cấu hình gửi thư, chỉ ghi log) Tới: ${recipients(message.to).join(", ")}\nTiêu đề: ${message.subject}\n\n${message.text}`)
     },
   }
 }

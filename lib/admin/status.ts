@@ -26,6 +26,9 @@ export type StatusFilter = { slug: string; label: string; status: AdminStatus | 
 /** Khoá học thêm tab Ngừng tuyển (docs/admin-ui.md §3). */
 export const COURSE_STATUS_FILTERS: readonly StatusFilter[] = [...STATUS_FILTERS, { slug: "ngung-tuyen", label: "Ngừng tuyển", status: "stopped" }]
 
+/** Bài viết thêm tab Gỡ xuống (#166). */
+export const BLOG_POST_STATUS_FILTERS: readonly StatusFilter[] = [...STATUS_FILTERS, { slug: "go-xuong", label: "Gỡ xuống", status: "unpublished" }]
+
 export function statusFilter(slug: unknown, filters: readonly StatusFilter[] = STATUS_FILTERS): StatusFilter {
   return filters.find((f) => f.slug === slug) ?? filters[0]
 }

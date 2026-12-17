@@ -171,6 +171,7 @@ export const MEDIA_USAGE_TYPES: Record<
   { typeLabel: string; section?: string; fields?: Record<string, string>; fieldLabel?: (field: string) => string }
 > = {
   course: { typeLabel: "Khoá học", section: ADMIN_SECTIONS.courses, fields: { image: "Ảnh khoá học" } },
+  "blog-post": { typeLabel: "Bài viết", section: ADMIN_SECTIONS.blogPosts, fields: { image: "Ảnh bài viết" } },
   category: { typeLabel: "Danh mục", section: ADMIN_SECTIONS.categories },
   university: { typeLabel: "Trường", section: ADMIN_SECTIONS.universities },
   // Tên mục đã gồm loại ("Headbanner · Trang chủ") — typeLabel để trống.

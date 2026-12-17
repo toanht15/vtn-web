@@ -37,16 +37,23 @@ export function StatusTabs({
   counts,
   query,
   filters = STATUS_FILTERS,
+  params: extra = {},
+  controls,
 }: {
   basePath: string
   active: StatusFilter
   counts: Record<string, number>
   query: string
   filters?: readonly StatusFilter[]
+  /** Bộ lọc riêng của khu đang chọn (vd `chuyen-muc`): giữ lại khi đổi tab và khi tìm. */
+  params?: Record<string, string>
+  /** Ô lọc riêng của khu, đặt cạnh ô tìm, trong cùng form GET (vd chọn chuyên mục). */
+  controls?: ReactNode
 }) {
   const href = (slug: string) => {
     const params = new URLSearchParams()
     if (slug !== "tat-ca") params.set("trang-thai", slug)
+    for (const [key, value] of Object.entries(extra)) if (value) params.set(key, value)
     if (query) params.set("q", query)
     const qs = params.toString()
     return qs ? `${basePath}?${qs}` : basePath
@@ -72,10 +79,14 @@ export function StatusTabs({
           )
         })}
       </nav>
-      <form role="search" action={basePath} className="relative mb-2 w-full sm:w-64">
+      <form role="search" action={basePath} className="mb-2 flex w-full flex-wrap gap-2 sm:w-auto">
         {active.slug !== "tat-ca" ? <input type="hidden" name="trang-thai" value={active.slug} /> : null}
-        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
-        <Input name="q" type="search" defaultValue={query} placeholder="Tìm theo tên" aria-label="Tìm theo tên" className="h-10 bg-white pl-9" />
+        {controls ??
+          Object.entries(extra).map(([key, value]) => (value ? <input key={key} type="hidden" name={key} value={value} /> : null))}
+        <div className="relative w-full sm:w-64">
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
+          <Input name="q" type="search" defaultValue={query} placeholder="Tìm theo tên" aria-label="Tìm theo tên" className="h-10 bg-white pl-9" />
+        </div>
       </form>
     </div>
   )
