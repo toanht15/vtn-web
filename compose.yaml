@@ -9,6 +9,7 @@
 # worker   worker nền cùng image: xử lý bảng outbox (chép Lead sang Google Sheet, #157)
 # db       Postgres 17. Schema + seed: lib/db, docs/db.md (#127). Máy dev mở cổng DB bằng compose.dev.yaml
 # caddy    reverse proxy, cổng duy nhất mở ra ngoài
+# volume `media` giữ ảnh upload của Thư viện ảnh (#162), gắn vào app ở /app/media
 name: vtn-web
 
 services:
@@ -36,6 +37,10 @@ services:
     # Không mở cổng ra host: mọi request đi qua Caddy.
     expose:
       - "3000"
+    # Ảnh upload của Thư viện ảnh (#162): MEDIA_DIR=/app/media trong image. Volume có tên, sống qua mọi lần
+    # deploy image mới; thư mục trong image thuộc user node nên volume mới tạo ghi được.
+    volumes:
+      - media:/app/media
 
   # Chạy migration DB (lib/db/migrations) rồi thoát. Cùng image với app, nên migration luôn khớp code
   # (#134). `docker compose up` tự chạy nó trước app; infra/deploy.sh chạy riêng trước bằng
@@ -121,5 +126,6 @@ services:
 
 volumes:
   pgdata:
+  media:
   caddy_data:
   caddy_config:

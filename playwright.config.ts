@@ -86,6 +86,9 @@ export default defineConfig({
       TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
       TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
       NEXT_TELEMETRY_DISABLED: "1",
+      // Ảnh upload của Thư viện ảnh (#162) ghi vào thư mục riêng, không lẫn ảnh dev (.media bị gitignore).
+      MEDIA_STORAGE: "local",
+      MEDIA_DIR: ".media/e2e",
     },
   },
 })

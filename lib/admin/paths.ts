@@ -31,6 +31,7 @@ export function signInUrl(next?: string): string {
 export const ADMIN_SECTIONS = {
   categories: "/admin/danh-muc",
   universities: "/admin/truong",
+  media: "/admin/thu-vien-anh",
   users: "/admin/nguoi-dung",
 } as const
 
