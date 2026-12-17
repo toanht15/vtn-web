@@ -12,6 +12,7 @@ import type {
   PublishingStore,
   PublishingTx,
   PublishResult,
+  RestoreResult,
   SaveDraftResult,
   StoredDraft,
   StoredRevision,
@@ -48,6 +49,27 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 /**
+ * Ghi nháp (version + 1), trong transaction đã kiểm mốc. Nháp trùng khớp bản trên site → xoá nháp.
+ */
+async function storeDraft<T extends EntityData, Db>(
+  tx: PublishingTx,
+  entity: EntityDefinition<T, Db>,
+  input: { id: string; actor: Actor },
+  data: EntityData,
+  current: { draft: StoredDraft | null; published: T | null; revisionId: string | null },
+): Promise<{ ok: true; draft: { version: number; savedAt: Date } | null; token: VersionToken }> {
+  const { draft, published, revisionId } = current
+  const full = entity.publishSchema.safeParse(data)
+  if (published && full.success && sameData(full.data, published)) {
+    if (draft) await tx.deleteDraft(entity.type, input.id)
+    return { ok: true, draft: null, token: { draftVersion: null, revisionId } }
+  }
+  const version = (draft?.version ?? 0) + 1
+  const { updatedAt } = await tx.putDraft(entity.type, input.id, data, version, input.actor)
+  return { ok: true, draft: { version, savedAt: updatedAt }, token: { draftVersion: version, revisionId } }
+}
+
+/**
  * Lưu nháp: validate nhẹ, kiểm mốc phiên bản, ghi `drafts` (version + 1). Nháp trùng khớp bản trên site
  * → xoá nháp (mục trở về "Khớp với bản trên site").
  */
@@ -63,18 +85,8 @@ export async function saveDraft<T extends EntityData, Db>(
     return await store.transaction(async (tx, db): Promise<SaveDraftResult> => {
       const { draft, revision, conflict } = await checkToken(tx, entity.type, input.id, input.expected)
       if (conflict) return { ok: false, ...conflict }
-      const revisionId = revision?.id ?? null
-
       const published = await entity.readPublished(db, input.id)
-      const full = entity.publishSchema.safeParse(data)
-      if (published && full.success && sameData(full.data, published)) {
-        if (draft) await tx.deleteDraft(entity.type, input.id)
-        return { ok: true, draft: null, token: { draftVersion: null, revisionId } }
-      }
-
-      const version = (draft?.version ?? 0) + 1
-      const { updatedAt } = await tx.putDraft(entity.type, input.id, data, version, input.actor)
-      return { ok: true, draft: { version, savedAt: updatedAt }, token: { draftVersion: version, revisionId } }
+      return storeDraft(tx, entity, input, data, { draft, published, revisionId: revision?.id ?? null })
     })
   } catch (error) {
     if (isUniqueViolation(error)) return { ok: false, reason: "conflict", by: null, at: new Date() }
@@ -127,6 +139,44 @@ export async function publish<T extends EntityData, Db>(
   } catch (error) {
     const errors: FieldErrors | null = entity.dbErrorToFields?.(error) ?? null
     if (errors) return { ok: false, reason: "invalid", errors }
+    throw error
+  }
+}
+
+/**
+ * Khôi phục một revision (plan §7.2): ảnh chụp đó thành **nháp** — không ghi đè bản trên site, phải Xuất bản
+ * mới lên. Kiểm mốc như Lưu nháp (người khác vừa lưu → Conflict). Ảnh chụp cũ thiếu trường mới thêm sau này
+ * thì lấy trường đó từ bản đang chạy. Ghi nhật ký `restore`.
+ */
+export async function restore<T extends EntityData, Db>(
+  store: PublishingStore<Db>,
+  entity: EntityDefinition<T, Db>,
+  input: Omit<EditInput, "data"> & { revisionId: string },
+): Promise<RestoreResult> {
+  try {
+    return await store.transaction(async (tx, db): Promise<RestoreResult> => {
+      const { draft, revision, conflict } = await checkToken(tx, entity.type, input.id, input.expected)
+      if (conflict) return { ok: false, ...conflict }
+      const snapshot = await tx.getRevision(entity.type, input.id, input.revisionId)
+      if (!snapshot) return { ok: false, reason: "not-found" }
+
+      const published = await entity.readPublished(db, input.id)
+      const light = validate(entity.draftSchema, { ...(published ?? {}), ...(snapshot.data as EntityData) })
+      if (!light.ok) return { ok: false, reason: "invalid", errors: light.errors }
+
+      const saved = await storeDraft(tx, entity, input, light.data, { draft, published, revisionId: revision?.id ?? null })
+      await tx.audit({
+        actor: input.actor,
+        action: "restore",
+        entityType: entity.type,
+        entityId: input.id,
+        entityLabel: entity.label(light.data),
+        detail: { revisionId: input.revisionId, publishedAt: snapshot.publishedAt.toISOString() },
+      })
+      return { ...saved, data: light.data }
+    })
+  } catch (error) {
+    if (isUniqueViolation(error)) return { ok: false, reason: "conflict", by: null, at: new Date() }
     throw error
   }
 }

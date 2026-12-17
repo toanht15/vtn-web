@@ -9,23 +9,30 @@ import { isIP } from "node:net"
 // mỗi lượt; đổi lại khách có thể dồn tối đa 2×max lượt quanh ranh giới hai cửa sổ — đủ để chặn đốt quota
 // Gemini và spam Lead, không cần chính xác tới từng giây.
 
-export type RateLimitScope = "chat" | "lead" | "sign-in"
+export type RateLimitScope = "chat" | "lead" | "sign-in" | "password-reset"
 
 export type RateLimitRule = { max: number; windowMs: number }
 
 /**
  * Mức mặc định theo issue #130: chat 20 tin / 10 phút / IP, Lead 5 lần / giờ / IP. Đăng nhập Trang quản trị
- * (#155): 10 lần thử / 15 phút / IP — đủ cho người gõ nhầm vài lần, chặn dò mật khẩu.
+ * (#155): 10 lần thử / 15 phút / IP — đủ cho người gõ nhầm vài lần, chặn dò mật khẩu. Quên mật khẩu (#160):
+ * 5 lần / giờ / IP — chặn dùng form để dội email vào hộp thư người khác.
  */
 export const DEFAULT_RATE_LIMITS: Record<RateLimitScope, RateLimitRule> = {
   chat: { max: 20, windowMs: 10 * 60_000 },
   lead: { max: 5, windowMs: 60 * 60_000 },
   "sign-in": { max: 10, windowMs: 15 * 60_000 },
+  "password-reset": { max: 5, windowMs: 60 * 60_000 },
 }
 
 type Env = Record<string, string | undefined>
 
-const ENV_PREFIX: Record<RateLimitScope, string> = { chat: "CHAT", lead: "LEAD", "sign-in": "SIGN_IN" }
+const ENV_PREFIX: Record<RateLimitScope, string> = {
+  chat: "CHAT",
+  lead: "LEAD",
+  "sign-in": "SIGN_IN",
+  "password-reset": "PASSWORD_RESET",
+}
 
 function readCount(env: Env, name: string, fallback: number, min: number): number {
   const raw = env[name]?.trim()

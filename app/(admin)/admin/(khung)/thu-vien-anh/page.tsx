@@ -4,7 +4,7 @@ import Link from "next/link"
 import { MediaGrid } from "@/components/admin/media-grid"
 import { MediaToolbar } from "@/components/admin/media-toolbar"
 import { MediaUploadButton } from "@/components/admin/media-upload"
-import { requireAdminUser } from "@/lib/admin/auth"
+import { requirePermission } from "@/lib/admin/auth"
 import { listMedia, MEDIA_PAGE_SIZE } from "@/lib/admin/media"
 import { mediaPreset } from "@/lib/admin/media-presets"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Thư viện ảnh" }
 type SearchParams = Promise<{ q?: string; co?: string; trang?: string }>
 
 export default async function MediaLibraryPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireAdminUser()
+  await requirePermission("content.edit")
   const params = await searchParams
   const query = typeof params.q === "string" ? params.q.trim() : ""
   const preset = mediaPreset(params.co)

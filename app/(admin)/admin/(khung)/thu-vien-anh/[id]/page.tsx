@@ -6,7 +6,7 @@ import { notFound } from "next/navigation"
 import { MediaAltForm, MediaDangerZone } from "@/components/admin/media-detail"
 import { MediaPicture } from "@/components/site/media-picture"
 import { formatSize, sizeWarning } from "@/lib/admin-kit/media/ratio"
-import { requireAdminUser } from "@/lib/admin/auth"
+import { requirePermission } from "@/lib/admin/auth"
 import { formatAdminDateTime } from "@/lib/admin/format"
 import { getMedia, mediaUsageList } from "@/lib/admin/media"
 import { MEDIA_PRESETS } from "@/lib/admin/media-presets"
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Ảnh · Thư viện ảnh" }
 const kb = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`)
 
 export default async function MediaDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdminUser()
+  await requirePermission("content.edit")
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
   const db = getContentDb()

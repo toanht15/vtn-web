@@ -1,10 +1,23 @@
 # Chỉ dùng trên máy dev: mở Postgres của compose ra localhost để chạy `pnpm db:migrate`, `pnpm db:seed`,
-# `pnpm test:db` từ máy (issue #127). Staging/production KHÔNG dùng file này — db không mở cổng ra ngoài.
+# `pnpm test:db` từ máy (issue #127), và chạy Mailpit nhận email của Trang quản trị (#160).
+# Staging/production KHÔNG dùng file này — db không mở cổng ra ngoài.
 #
-#   docker compose -f compose.yaml -f compose.dev.yaml up -d db
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d db mailpit
 #
 # Chỉ bind 127.0.0.1. Cổng đổi bằng POSTGRES_HOST_PORT trong .env nếu 5432 đã bận.
 services:
   db:
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+
+  # Hộp thư giả cho email của Trang quản trị (lời mời, đặt lại mật khẩu — #160). App gửi SMTP tới
+  # localhost:1025 (SMTP_HOST/SMTP_PORT trong .env), xem thư ở http://localhost:8025. Không thư nào ra
+  # ngoài. E2E đọc thư qua API của Mailpit (e2e/mailpit.ts).
+  #
+  #   docker compose -f compose.yaml -f compose.dev.yaml up -d db mailpit
+  mailpit:
+    image: axllent/mailpit:v1.35
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"

@@ -74,6 +74,13 @@ export default defineConfig({
       // Đăng nhập Trang quản trị: khoá ký cookie chỉ dùng cho test; URL http → cookie không có cờ Secure.
       BETTER_AUTH_SECRET: "e2e-only-secret-not-for-any-real-environment",
       BETTER_AUTH_URL: baseURL,
+      // Email (#160) luôn đi SMTP tới Mailpit, bất kể .env máy dev (không bao giờ Resend thật); E2E đọc thư qua
+      // API của Mailpit (e2e/mailpit.ts). Máy dev: `docker compose -f compose.yaml -f compose.dev.yaml up -d mailpit`.
+      RESEND_API_KEY: "",
+      SMTP_HOST: "127.0.0.1",
+      SMTP_PORT: process.env.MAILPIT_SMTP_PORT ?? "1025",
+      SMTP_USER: "",
+      EMAIL_FROM: "VTN E2E <e2e@vtn.test>",
       // Turnstile (#131) luôn BẬT với khoá test chính thức của Cloudflare (sitekey/secret "luôn qua", công khai),
       // bất kể .env máy dev — form và Trợ lý luôn chạy đúng nhánh có token như production.
       TURNSTILE_SITE_KEY: "1x00000000000000000000AA",

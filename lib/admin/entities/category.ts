@@ -2,6 +2,7 @@ import { asc, count, eq, sql } from "drizzle-orm"
 
 import type { EntityDefinition } from "@/lib/admin-kit/publishing/types"
 import { coursePath } from "@/lib/course-catalog"
+import { categoryColumns } from "@/lib/db/catalog-entities"
 import { categories, courses } from "@/lib/db/schema"
 
 import type { DbOrTx } from "../publishing-store"
@@ -35,7 +36,7 @@ export const categoryEntity: EntityDefinition<CategoryData, DbOrTx> = {
     return row ? toCategoryData(row) : null
   },
   async writePublished(db, id, data, before) {
-    const values = { slug: data.slug, label: data.label, shortLabel: data.shortLabel || null, listed: data.listed }
+    const values = categoryColumns(data)
     if (before) {
       await db.update(categories).set(values).where(eq(categories.id, id))
       return

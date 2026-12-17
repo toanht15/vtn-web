@@ -24,6 +24,9 @@ export type StoredDraft = { data: unknown; version: number; updatedAt: Date; upd
 /** Revision mới nhất của một mục. */
 export type StoredRevision = { id: string; publishedAt: Date; publishedByName: string | null }
 
+/** Một dòng của tab Lịch sử: một lần Xuất bản (docs/admin-ui.md §4). */
+export type RevisionSummary = { id: string; publishedAt: Date; publishedBy: string | null; changedFields: string[] }
+
 /** Một dòng nhật ký hoạt động. */
 export type AuditEntry = {
   actor: Actor
@@ -49,6 +52,8 @@ export interface PublishingTx {
     changedFields: string[],
     actor: Actor,
   ): Promise<{ id: string; publishedAt: Date }>
+  /** Ảnh chụp của một revision thuộc đúng mục này; không có → null. */
+  getRevision(entityType: string, entityId: string, revisionId: string): Promise<{ data: unknown; publishedAt: Date } | null>
   audit(entry: AuditEntry): Promise<void>
 }
 
@@ -97,6 +102,13 @@ export type SaveDraftResult =
 export type PublishResult<T> =
   | { ok: true; data: T; changedFields: string[]; publishedAt: Date | null; token: VersionToken }
   | { ok: false; reason: "invalid"; errors: FieldErrors }
+  | ({ ok: false } & Conflict)
+
+/** Khôi phục: revision thành nháp (`data` = giá trị mới của form). */
+export type RestoreResult =
+  | { ok: true; data: EntityData; draft: { version: number; savedAt: Date } | null; token: VersionToken }
+  | { ok: false; reason: "invalid"; errors: FieldErrors }
+  | { ok: false; reason: "not-found" }
   | ({ ok: false } & Conflict)
 
 export type DeleteResult =

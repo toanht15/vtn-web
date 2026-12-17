@@ -2,6 +2,7 @@ import { asc, count, eq, sql } from "drizzle-orm"
 
 import type { EntityDefinition } from "@/lib/admin-kit/publishing/types"
 import { coursePath } from "@/lib/course-catalog"
+import { universityColumns } from "@/lib/db/catalog-entities"
 import { courses, universities } from "@/lib/db/schema"
 
 import type { DbOrTx } from "../publishing-store"
@@ -35,12 +36,12 @@ export const universityEntity: EntityDefinition<UniversityData, DbOrTx> = {
   },
   async writePublished(db, id, data, before) {
     if (before) {
-      await db.update(universities).set(data).where(eq(universities.id, id))
+      await db.update(universities).set(universityColumns(data)).where(eq(universities.id, id))
       return
     }
     await db.insert(universities).values({
       id,
-      ...data,
+      ...universityColumns(data),
       position: sql`(select coalesce(max(${universities.position}), -1) + 1 from ${universities})`,
     })
   },

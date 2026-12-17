@@ -57,6 +57,13 @@ function publishingTx(tx: DbTx): PublishingTx {
         .returning({ id: revisions.id, publishedAt: revisions.publishedAt })
       return row
     },
+    async getRevision(type, id, revisionId) {
+      const [row] = await tx
+        .select({ data: revisions.data, publishedAt: revisions.publishedAt })
+        .from(revisions)
+        .where(and(entity(revisions, type, id), eq(revisions.id, revisionId)))
+      return row ?? null
+    },
     async audit(entry) {
       await tx.insert(auditLog).values({
         actorId: entry.actor.id,

@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 
 import { CategoryForm } from "@/components/admin/category-form"
 import { requireAdminUser } from "@/lib/admin/auth"
+import { newEditState } from "@/lib/admin/edit-state"
 
 export const metadata: Metadata = { title: "Thêm danh mục" }
 
@@ -13,7 +14,7 @@ export default async function NewCategoryPage() {
   return (
     <CategoryForm
       isNew
-      state={{ id: randomUUID(), published: null, draft: null, token: { draftVersion: null, revisionId: null }, lastPublished: null }}
+      state={newEditState(randomUUID())}
     />
   )
 }

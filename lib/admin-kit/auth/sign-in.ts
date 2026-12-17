@@ -1,11 +1,11 @@
 import { APIError } from "better-auth/api"
 
-import type { AdminAuth } from "./create-auth"
+import { ACCOUNT_LOCKED, type AdminAuth } from "./create-auth"
 
 // Đăng nhập bằng email + mật khẩu từ Server Action. Better Auth ghi cookie phiên (qua plugin nextCookies);
 // hàm này chỉ quyết định kết quả để màn hình báo lỗi.
 
-export type SignInResult = { ok: true } | { ok: false; reason: "missing" | "invalid" | "rate-limited" }
+export type SignInResult = { ok: true } | { ok: false; reason: "missing" | "invalid" | "locked" | "rate-limited" }
 
 export type SignInInput = { email: unknown; password: unknown; headers: Headers }
 
@@ -29,6 +29,8 @@ export async function signInWithPassword(
   } catch (error) {
     // Mọi lỗi 4xx (sai mật khẩu, email không có, email sai dạng…) đều báo chung một câu: không để lộ email
     // nào có tài khoản. Lỗi khác (DB sập…) ném tiếp cho trang lỗi.
+    // Tài khoản bị khoá: chỉ tới được đây khi mật khẩu đã đúng (chặn ở bước tạo phiên).
+    if (error instanceof APIError && error.body?.code === ACCOUNT_LOCKED) return { ok: false, reason: "locked" }
     if (error instanceof APIError && error.statusCode >= 400 && error.statusCode < 500) {
       return { ok: false, reason: "invalid" }
     }

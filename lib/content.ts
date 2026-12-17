@@ -1,6 +1,8 @@
 import "server-only"
 
 import { unstable_cache } from "next/cache"
+import { draftMode } from "next/headers"
+import { cache } from "react"
 
 import { recentClasses, publishedReviews, relatedJournal } from "@/lib/class-journal"
 import { featuredCourse, listedCategories, relatedCourses } from "@/lib/course-catalog"
@@ -21,6 +23,8 @@ import {
   type SiteSettingsContent,
 } from "@/lib/db/read-content"
 import type { Db } from "@/lib/db/client"
+import type { PreviewDraft } from "@/lib/db/draft-overlay"
+import { readPreviewDrafts } from "@/lib/db/read-drafts"
 import { getContentDb } from "@/lib/db/server"
 import { navItems } from "@/lib/site-config"
 import type {
@@ -46,16 +50,40 @@ import type {
 // `import "server-only"`: lỡ import từ file client thì build báo lỗi ngay.
 
 /**
+ * Xem trước (#163): Trang quản trị bật Next `draftMode` (chỉ khi đã đăng nhập — app/(admin)/admin/xem-truoc).
+ * Ngoài phạm vi một request (không có draftMode) → coi như không xem trước.
+ */
+export async function isPreview(): Promise<boolean> {
+  try {
+    return (await draftMode()).isEnabled
+  } catch {
+    return false
+  }
+}
+
+/** Nháp đọc một lần mỗi request xem trước, dùng chung cho mọi phần nội dung. */
+const previewDrafts = cache(() => readPreviewDrafts(getContentDb()))
+
+/**
  * Bọc một hàm đọc DB trong Data Cache của Next với tag của phần nội dung đó: mọi trang và Route Handler
  * trong cùng tiến trình dùng chung một bản, chỉ đọc lại DB khi tag bị revalidate hoặc quá
  * CONTENT_REVALIDATE_SECONDS. Đổi hình dạng dữ liệu trả về thì tăng `version` để không đọc nhầm bản
  * cache cũ.
+ *
+ * Khi Xem trước: **không chạm Data Cache** — đọc thẳng DB và chồng nháp lên (`read(db, drafts)`). Bản có
+ * nháp không bao giờ được ghi vào cache, nên khách không bao giờ thấy nháp (lib/content.test.ts).
  */
-function cachedRead<T>(name: string, version: string, tag: ContentTag, read: (db: Db) => Promise<T>): () => Promise<T> {
-  return unstable_cache(async () => read(getContentDb()), ["content", name, version], {
+export function cachedRead<T>(
+  name: string,
+  version: string,
+  tag: ContentTag,
+  read: (db: Db, drafts: readonly PreviewDraft[]) => Promise<T>,
+): () => Promise<T> {
+  const cached = unstable_cache(async () => read(getContentDb(), []), ["content", name, version], {
     tags: [tag],
     revalidate: CONTENT_REVALIDATE_SECONDS,
   })
+  return async () => ((await isPreview()) ? read(getContentDb(), await previewDrafts()) : cached())
 }
 
 /** Khoá học, Đợt, Danh mục, Trường (chỉ khoá đang tuyển; `courseTitles` gồm mọi khoá). */
