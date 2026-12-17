@@ -17,7 +17,7 @@ import {
 } from "./headbanner-schema"
 
 // Headbanner của một trang (#168): một mục = một dòng `headbanner_pages` (id cố định của trang) + các slide
-// của trang trong `headbanner_slides`. Trang có Headbanner là danh sách cố định (migration 0008), nên không có
+// của trang trong `headbanner_slides`. Trang có Headbanner là danh sách cố định (migration 0009), nên không có
 // Thêm / Xoá: chỉ sửa và Xuất bản. Xuất bản thay cả danh sách slide (thứ tự = `position`).
 
 const IMAGE_GONE = { slides: "Một ảnh vừa bị xoá khỏi Thư viện ảnh. Chọn ảnh khác." }

@@ -1,4 +1,4 @@
-# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168)
+# Trang quản trị — đăng nhập (#155), Nháp / Xuất bản (#161), Người dùng (#160), Xem trước / Lịch sử (#163), Thư viện ảnh (#162), Banner (#168), Lead (#171)
 
 Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập bằng email + mật khẩu qua
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
@@ -23,7 +23,7 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 | `lib/admin-kit/email/` | Lớp gửi email chung (#160): `createMailer(env)` → `send({ to, subject, text, html })`; `renderEmail` (khung thư) |
 | `lib/admin-kit/auth/password-tokens.ts`, `permissions.ts` | Link đặt mật khẩu dùng một lần (mời + quên mật khẩu); bảng quyền theo vai trò |
 | `lib/admin/users.ts`, `user-actions.ts`, `password-actions.ts` | Màn Người dùng (mời, vai trò, khoá) và Quên / Đặt mật khẩu |
-| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit` |
+| `lib/admin/permissions.ts` | Quyền của VTN: `content.edit`, `users.manage`, `legal.edit`, `leads.manage` |
 | `lib/db/schema.ts` | Bảng `users` (+ `role`: `admin` = Quản trị viên, `editor` = Biên tập viên — mặc định O5), `sessions`, `accounts`, `verifications` — migration `0003_auth` |
 
 Kiểm tra phiên có hai lớp: proxy chỉ xem có cookie (lọc sớm, không đọc DB); layout `(khung)` đọc phiên thật
@@ -290,7 +290,7 @@ Màn `/admin/banner` (quyền `content.edit`): **Headbanner của từng trang**
 Lớp học thực tế) và **Banner nghề nghiệp**. Danh sách cố định: không Thêm / Xoá, chỉ sửa → Nháp → Xuất bản; Xem trước,
 Lịch sử, Khôi phục có sẵn của `EntityEditor`. Xuất bản làm mới tag `banners` (`lib/content-tags.ts`).
 
-### Dữ liệu (migration `0008_banner_admin`)
+### Dữ liệu (migration `0009_banner_admin`)
 
 - `headbanner_pages` (mới): một dòng mỗi trang (`page` unique) + `title` = `<h1>` ẩn của trang (rỗng = trang có `<h1>`
   thật — Blog). `id` của dòng là id của mục `headbanner` trong drafts / revisions. Migration tự thêm 5 dòng với
@@ -329,3 +329,66 @@ object = ảnh Thư viện. `pictureSources` / `imageSrc` dựng `<source>` (ả
 E2E: `e2e/admin-banner.spec.ts` (trang chủ: sửa alt, Xem trước, Xuất bản; `/khoa-hoc`: thêm rồi bỏ slide ảnh Thư viện,
 ảnh điện thoại ≤ 767px; Banner nghề nghiệp). DB: `lib/admin/banner.db.test.ts`.
 
+
+## Lead (#171)
+
+Màn `/admin/lead` (plan §7.1, D8, D19, O6): danh sách Lead mới nhất trước, trang một Lead, Xuất CSV. Không có Nháp /
+Xuất bản — mỗi thay đổi có hiệu lực ngay và ghi `audit_log`. Quyền `leads.manage`: Quản trị viên **và** Biên tập viên
+(plan §7.3 "xem/xử lý Lead"); owner thêm vai Tư vấn viên (O5) thì chỉ cần cho vai đó quyền này.
+
+### Trạng thái Lead (O6) là cấu hình
+
+`LEAD_STATUSES` ở `lib/lead-status.ts`: Mới → Đã liên hệ → Đã đăng ký / Không liên lạc được / Không quan tâm (mặc định
+O6). Cột `leads.status` là `text` + CHECK `leads_status_valid` **sinh từ danh sách đó** (không phải enum Postgres).
+Owner trả lời O6 khác: sửa `LEAD_STATUSES` → `pnpm db:generate` → thêm vào migration mới câu `UPDATE` chuyển Lead đang ở
+trạng thái bị bỏ → thêm kiểu badge (`components/admin/lead-badges.tsx`, TypeScript báo thiếu). Đổi trạng thái tự do
+(không ép thứ tự), để Tư vấn viên sửa được khi bấm nhầm. Migration `0008_lead_admin` chuyển `da_xu_ly` (bộ tạm của
+#157) sang `da_lien_he` và thêm cột `note`.
+
+### Màn danh sách
+
+- Tab trạng thái kèm số đếm (số tính theo bộ lọc đang chọn); lọc Khoá quan tâm / Nguồn (giá trị lấy từ chính bảng
+  `leads`), khoảng ngày nhận (giờ Việt Nam, tính cả hai đầu), ô tìm họ tên (không phân biệt dấu — `translate()`, không
+  cần extension) hoặc một phần SĐT. Phân trang ở server, 50 dòng (`LEAD_PAGE_SIZE`).
+- Mọi bộ lọc nằm trên query string (`lib/admin/lead-filters.ts`: `?trang-thai=&khoa=&nguon=&tu=&den=&q=&trang=`), nên
+  link phân trang, tab và **Xuất CSV** luôn mang đúng bộ lọc đang xem.
+- **Nhóm theo SĐT (D19):** mỗi lần gửi vẫn là một Lead riêng; cột SĐT ghi "N lần gửi" (đếm trên toàn bảng) và bấm vào
+  thì lọc mọi Lead của số đó. Lead có Lead khác **cùng SĐT gửi trước đó chưa tới 24 giờ** mang nhãn "Gửi lại trong 24
+  giờ" (`LEAD_DUPLICATE_WINDOW_HOURS`); lần gửi đầu không mang nhãn.
+- **Cột Sheet** đọc việc `lead.sheet` trong `outbox` (`dedupe_key = 'lead.sheet:<id>'`): Đã chép (`done`) / Đang chờ
+  (`pending`, kể cả đang thử lại) / Lỗi (`dead`). Máy chủ chưa cấu hình Sheet thì đầu trang có một dòng giải thích.
+
+### Trang một Lead
+
+Thông tin khách gửi + Nguồn + `policy_version` + `consent_shown_at` (bằng chứng đồng ý, D22); cảnh báo gửi lại; **Xử
+lý**: đổi trạng thái (`status-change` {from, to}), ghi chú của Tư vấn viên (`note` {note}; lưu đè bản người khác vừa
+sửa bị từ chối); **Chép sang Google Sheet**: trạng thái, số lần thử, lỗi gần nhất (không chứa dữ liệu khách), nút **Gửi
+lại sang Sheet** khi Lỗi (`sheet-retry`: việc về `pending`, `attempts = 0`, chạy ngay — worker nhận ở lượt kế); các
+Lead khác cùng SĐT; **Lịch sử** (audit_log `entity_type = 'lead'`).
+
+### Xuất CSV
+
+`/admin/lead/xuat-csv?<cùng query string>` (Route Handler, kiểm phiên + `leads.manage`, `Cache-Control: no-store`).
+UTF-8 có BOM + CRLF để Excel mở đúng tiếng Việt; mọi ô trong ngoặc kép; ô bắt đầu bằng `=`, `+`, `-`, `@`, tab, CR được
+thêm `'` (chống chèn công thức, cùng luật với `toSheetCell`). Tối đa `LEAD_EXPORT_MAX` dòng. Excel mở thẳng file có thể
+bỏ số 0 đầu SĐT; cần giữ thì mở bằng **Data › From Text/CSV** và chọn kiểu Text cho cột Số điện thoại.
+
+### Dùng lại (Tổng quan #172, email báo Lead #170)
+
+`lib/admin/leads.ts` (không `server-only`, có `pnpm test:db`): `countLeadsByStatus(db, filters?)`, `listLeads(db,
+filters, page)`, `getLead(db, id)`, `leadFilterOptions`, `exportLeads`; ghi: `changeLeadStatus`, `saveLeadNote`,
+`retryLeadSheet`. Bộ lọc thuần: `lib/admin/lead-filters.ts`; CSV thuần: `lib/admin/lead-csv.ts`.
+
+### Dữ liệu cá nhân
+
+- Không `console.*` nội dung Lead ở màn này; lỗi trả về là câu cố định (`LEAD_CHANGE_ERRORS`).
+- `/admin*` có noindex (meta + `X-Robots-Tag`), file CSV cũng có `X-Robots-Tag`. Tên Lead không đặt vào `<title>`.
+- Sentry (`lib/sentry-scrub.ts`): giá trị `?q=` (ô tìm họ tên / SĐT) luôn bị thay, khoá `note` / `ghi_chu` bị thay.
+- `audit_log.entity_label` của Lead là họ tên và `detail` có ghi chú: **xoá Lead** (hết hạn lưu O7, hoặc theo yêu cầu
+  khách) phải xoá luôn các dòng `audit_log` có `entity_type = 'lead'` và `entity_id` của nó.
+
+### Chưa làm
+
+- Phân Lead cho từng Tư vấn viên (O6 vế hai chưa trả lời), xoá Lead theo yêu cầu khách / hết hạn lưu (O7).
+- Nhật ký Xuất CSV (ai xuất, lúc nào): `audit_log.entity_id` bắt buộc là một mục, chưa có chỗ cho thao tác hàng loạt —
+  làm cùng Nhật ký hoạt động (#172).

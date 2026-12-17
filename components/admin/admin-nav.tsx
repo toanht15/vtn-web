@@ -1,6 +1,6 @@
 "use client"
 
-import { GalleryHorizontal, GraduationCap, Images, LayoutDashboard, type LucideIcon, Tags, Users } from "lucide-react"
+import { GalleryHorizontal, GraduationCap, Images, Inbox, LayoutDashboard, type LucideIcon, Tags, Users } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -13,6 +13,7 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   universities: GraduationCap,
   banners: GalleryHorizontal,
   media: Images,
+  leads: Inbox,
   users: Users,
 }
 

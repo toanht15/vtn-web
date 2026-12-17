@@ -12,7 +12,7 @@ describe("sidebar Trang quản trị", () => {
   })
 
   it("khu giới hạn vai trò bị ẩn hẳn với vai trò khác", () => {
-    expect(navFor("editor").map((i) => i.label)).toEqual(["Tổng quan", "Danh mục", "Trường", "Banner", "Thư viện ảnh"])
-    expect(navFor("admin").map((i) => i.label)).toEqual(["Tổng quan", "Danh mục", "Trường", "Banner", "Thư viện ảnh", "Người dùng"])
+    expect(navFor("editor").map((i) => i.label)).toEqual(["Tổng quan", "Danh mục", "Trường", "Banner", "Thư viện ảnh", "Lead"])
+    expect(navFor("admin").map((i) => i.label)).toEqual(["Tổng quan", "Danh mục", "Trường", "Banner", "Thư viện ảnh", "Lead", "Người dùng"])
   })
 })
