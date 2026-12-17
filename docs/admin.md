@@ -215,7 +215,7 @@ không xoá được; hộp báo lỗi liệt kê nơi dùng kèm link.
 
 ### Luồng upload
 
-`uploadMediaAction` (Server Action, `requireAdminUser()`) → `processImage` (`lib/admin-kit/media/process.ts`):
+`uploadMediaAction` (Server Action, `requirePermission("content.edit")`) → `processImage` (`lib/admin-kit/media/process.ts`):
 đọc nội dung để biết có phải ảnh (không tin tên file / MIME), chỉ nhận **JPG, PNG, WebP, AVIF**, tối đa
 **10 MB** và **40 triệu điểm ảnh**, xoay theo EXIF, bỏ metadata (GPS…) → sinh **AVIF + WebP** ở 480 / 960 /
 1440 / 1920 px (không phóng to quá ảnh gốc) → ghi lên lớp lưu trữ dưới khoá `<id>/<rộng>w.<định dạng>` →
@@ -236,7 +236,7 @@ dòng `media` + `audit_log` (`upload`). Ghi DB lỗi thì xoá file vừa ghi. F
 
 ### Bảng
 
-- `media` (migration `0006_media`): `key`, tên file, định dạng + dung lượng gốc, `width`/`height`, `variants`
+- `media` (migration `0007_media`): `key`, tên file, định dạng + dung lượng gốc, `width`/`height`, `variants`
   (jsonb: khoá, cỡ, định dạng, byte), `alt` mặc định, `uploaded_by`, `created_at`.
 - `media_usages`: một dòng cho mỗi trường ảnh của một mục **đã xuất bản** (`entity_type`, `entity_id`,
   `field`). Khoá ngoại sang `media` là `RESTRICT`: DB tự chặn xoá ảnh còn được dùng. Nháp không tính: Xuất bản

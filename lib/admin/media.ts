@@ -10,7 +10,7 @@ import { ENTITIES, isEntityType } from "./entities"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import type { DbOrTx, DbTx } from "./publishing-store"
 
-// Thư viện ảnh của VTN (#162): bảng `media` + `media_usages` (migration 0006), upload qua pipeline sharp
+// Thư viện ảnh của VTN (#162): bảng `media` + `media_usages` (migration 0007), upload qua pipeline sharp
 // (lib/admin-kit/media/process) và lớp lưu trữ chung (lib/admin-kit/media/storage). Không "server-only" để
 // `pnpm test:db` import được; chỉ gọi từ Server Action / server component.
 
