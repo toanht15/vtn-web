@@ -192,15 +192,19 @@ export function MediaPicker(props: MediaPickerProps) {
   )
 }
 
-function MediaPickerDialog({
-  open,
-  onOpenChange,
-  onPick,
-  search,
-  libraryHref,
-  expected,
-  value,
-}: MediaPickerProps & { open: boolean; onOpenChange(open: boolean): void; onPick(image: PickerImage): void }) {
+export type MediaPickerDialogProps = Pick<MediaPickerProps, "search" | "libraryHref" | "expected"> & {
+  /** Ảnh đang chọn của trường (được đánh dấu sẵn khi mở hộp). */
+  value?: MediaRef | null
+  open: boolean
+  onOpenChange(open: boolean): void
+  onPick(image: PickerImage): void
+}
+
+/**
+ * Hộp "Chọn từ Thư viện ảnh": tìm, xem thêm, chọn một ảnh. `MediaPicker` dùng cho một trường ảnh; trường nhiều ảnh
+ * (bộ ảnh Nhật ký lớp học) mở trực tiếp hộp này mỗi lần thêm ảnh.
+ */
+export function MediaPickerDialog({ open, onOpenChange, onPick, search, libraryHref, expected, value }: MediaPickerDialogProps) {
   const [query, setQuery] = useState("")
   const [items, setItems] = useState<PickerImage[]>([])
   const [more, setMore] = useState(false)

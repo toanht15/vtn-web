@@ -1,5 +1,5 @@
 {
-  "id": "bbca6395-e01a-4505-8880-6db8239f1c73",
+  "id": "bcc9e1e7-0a44-4910-a7bc-31dcaa6e8fd8",
   "prevId": "0264f3b7-bf34-4875-ac28-8e8ac4eb6a7d",
   "version": "7",
   "dialect": "postgresql",
@@ -937,7 +937,13 @@
           "name": "src",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "media_id": {
+          "name": "media_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         },
         "position": {
           "name": "position",
@@ -976,12 +982,30 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "class_journal_photos_media_id_media_id_fk": {
+          "name": "class_journal_photos_media_id_media_id_fk",
+          "tableFrom": "class_journal_photos",
+          "tableTo": "media",
+          "columnsFrom": [
+            "media_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "class_journal_photos_source": {
+          "name": "class_journal_photos_source",
+          "value": "(\"class_journal_photos\".\"src\" IS NULL) <> (\"class_journal_photos\".\"media_id\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.class_profile_stats": {
@@ -2329,70 +2353,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.redirects": {
-      "name": "redirects",
-      "schema": "",
-      "columns": {
-        "from_path": {
-          "name": "from_path",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "to_path": {
-          "name": "to_path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "redirects_to_path_idx": {
-          "name": "redirects_to_path_idx",
-          "columns": [
-            {
-              "expression": "to_path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "redirects_not_self": {
-          "name": "redirects_not_self",
-          "value": "\"redirects\".\"from_path\" <> \"redirects\".\"to_path\""
-        },
-        "redirects_paths_absolute": {
-          "name": "redirects_paths_absolute",
-          "value": "\"redirects\".\"from_path\" LIKE '/%' AND \"redirects\".\"to_path\" LIKE '/%'"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.revisions": {
       "name": "revisions",
       "schema": "",
@@ -2807,7 +2767,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "student_reviews_consent_given": {
+          "name": "student_reviews_consent_given",
+          "value": "\"student_reviews\".\"consent\""
+        }
+      },
       "isRLSEnabled": false
     },
     "public.universities": {
