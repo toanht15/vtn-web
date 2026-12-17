@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm"
 
 import { contentStatus, type ContentStatus } from "@/lib/admin-kit/publishing/status"
-import type { EntityData, EntityDefinition, VersionToken } from "@/lib/admin-kit/publishing/types"
+import type { EntityData, EntityDefinition, RevisionSummary, VersionToken } from "@/lib/admin-kit/publishing/types"
 import { drafts, revisions, users } from "@/lib/db/schema"
 
 import type { DbOrTx } from "./publishing-store"
@@ -18,35 +18,47 @@ export type EditState<T extends EntityData> = {
   draft: { data: EntityData; savedAt: Date; savedBy: string | null } | null
   token: VersionToken
   lastPublished: LastEdit | null
+  /** Tab Lịch sử (#163): các lần Xuất bản, mới nhất trước, tối đa `HISTORY_LIMIT`. */
+  history: RevisionSummary[]
 }
+
+/** Tab Lịch sử hiện ngần này lần Xuất bản gần nhất. */
+export const HISTORY_LIMIT = 50
 
 export async function loadEditState<T extends EntityData>(
   db: DbOrTx,
   entity: EntityDefinition<T, DbOrTx>,
   id: string,
 ): Promise<EditState<T>> {
-  const [published, [draft], [revision]] = await Promise.all([
+  const [published, [draft], history] = await Promise.all([
     entity.readPublished(db, id),
     db
       .select({ data: drafts.data, version: drafts.version, savedAt: drafts.updatedAt, savedBy: users.name })
       .from(drafts)
       .leftJoin(users, eq(users.id, drafts.updatedBy))
       .where(and(eq(drafts.entityType, entity.type), eq(drafts.entityId, id))),
-    db
-      .select({ id: revisions.id, at: revisions.publishedAt, by: users.name })
-      .from(revisions)
-      .leftJoin(users, eq(users.id, revisions.publishedBy))
-      .where(and(eq(revisions.entityType, entity.type), eq(revisions.entityId, id)))
-      .orderBy(desc(revisions.publishedAt), desc(revisions.id))
-      .limit(1),
+    loadHistory(db, entity.type, id),
   ])
+  const revision = history[0]
   return {
     id,
     published,
     draft: draft ? { data: draft.data as EntityData, savedAt: draft.savedAt, savedBy: draft.savedBy } : null,
     token: { draftVersion: draft?.version ?? null, revisionId: revision?.id ?? null },
-    lastPublished: revision ? { by: revision.by, at: revision.at } : null,
+    lastPublished: revision ? { by: revision.publishedBy, at: revision.publishedAt } : null,
+    history,
   }
+}
+
+/** Các lần Xuất bản của một mục (tab Lịch sử): người · lúc · trường đổi, mới nhất trước. */
+export async function loadHistory(db: DbOrTx, entityType: string, id: string): Promise<RevisionSummary[]> {
+  return db
+    .select({ id: revisions.id, publishedAt: revisions.publishedAt, publishedBy: users.name, changedFields: revisions.changedFields })
+    .from(revisions)
+    .leftJoin(users, eq(users.id, revisions.publishedBy))
+    .where(and(eq(revisions.entityType, entityType), eq(revisions.entityId, id)))
+    .orderBy(desc(revisions.publishedAt), desc(revisions.id))
+    .limit(HISTORY_LIMIT)
 }
 
 /** Một dòng của màn danh sách. `data` là nháp nếu có (tên đang soạn), không thì bản trên site. */
@@ -113,4 +125,9 @@ export async function listRows<T extends EntityData, Extra>(
   return rows.sort(
     (a, b) => (b.lastEdit?.at.getTime() ?? 0) - (a.lastEdit?.at.getTime() ?? 0) || order.get(a.id)! - order.get(b.id)!,
   )
+}
+
+/** Trạng thái của mục mới (`<khu>/moi`): chưa có bản trên site, nháp hay lịch sử. */
+export function newEditState(id: string): EditState<never> {
+  return { id, published: null, draft: null, token: { draftVersion: null, revisionId: null }, lastPublished: null, history: [] }
 }

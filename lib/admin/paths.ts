@@ -1,3 +1,5 @@
+import { PREVIEW_PATH_PARAM } from "@/lib/preview"
+
 // Đường dẫn của Trang quản trị. proxy.ts, layout và Server Action dùng chung để không lệch nhau.
 
 export const ADMIN_HOME = "/admin"
@@ -27,3 +29,7 @@ export const ADMIN_SECTIONS = {
 
 export const editPath = (section: string, id: string) => `${section}/${id}`
 export const newPath = (section: string) => `${section}/moi`
+
+/** Route bật Xem trước (draftMode) rồi mở trang `path` của site — app/(admin)/admin/xem-truoc (#163). */
+export const ADMIN_PREVIEW_PATH = "/admin/xem-truoc"
+export const adminPreviewHref = (path: string) => `${ADMIN_PREVIEW_PATH}?${PREVIEW_PATH_PARAM}=${encodeURIComponent(path)}`

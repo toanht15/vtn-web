@@ -1,12 +1,10 @@
-import type { Page } from "@playwright/test"
-
 import { PUBLISHING_MESSAGES as M } from "@/lib/admin-kit/publishing/messages"
 import { CATEGORY_FIELDS } from "@/lib/admin/entities/category-schema"
 import { UNIVERSITY_FIELDS } from "@/lib/admin/entities/university-schema"
 import { categories, universities } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
-import { signInAdmin } from "./helpers"
+import { adminNav as nav, adminStatus as status, openAdmin, publishConfirmed, signInAdmin } from "./helpers"
 
 // Nháp → Xuất bản (#161) trên Trường và Danh mục: Lưu nháp không đổi site, Xuất bản đổi ngay (updateTag),
 // lỗi validate chuyển tới đúng tab, hộp rời trang khi còn thay đổi chưa lưu. Mỗi test trả dữ liệu về như cũ
@@ -17,27 +15,6 @@ test.describe.configure({ mode: "serial" })
 
 const university = universities.find((u) => u.id === "dh-vinh")!
 const category = categories.find((c) => c.id === "bao-chi")!
-
-const status = (page: Page) => page.getByTestId("publishing-status")
-const nav = (page: Page) => page.getByRole("navigation", { name: "Trang quản trị" })
-
-async function openAdmin(page: Page, section: "Trường" | "Danh mục", row: string) {
-  await page.goto("/admin")
-  await signInAdmin(page)
-  await nav(page).getByRole("link", { name: section }).click()
-  await expect(page.getByRole("heading", { level: 1, name: section })).toBeVisible()
-  await page.getByRole("link", { name: row, exact: true }).click()
-  await expect(page.getByRole("heading", { level: 1, name: row })).toBeVisible()
-}
-
-async function publishConfirmed(page: Page, changedLabel: string) {
-  await page.getByRole("button", { name: M.buttons.publish, exact: true }).click()
-  const dialog = page.getByRole("dialog", { name: M.publishDialog.title })
-  await expect(dialog.getByRole("list", { name: "Các trường đã đổi" })).toContainText(changedLabel)
-  await dialog.getByRole("button", { name: M.publishDialog.confirm }).click()
-  await expect(page.getByText(M.toast.published)).toBeVisible()
-  await expect(status(page)).toHaveText(M.status.published)
-}
 
 test("Trường: sửa → Lưu nháp (khách chưa thấy) → Xuất bản (có Lịch sử) → khớp bản trên site", async ({ page }) => {
   await openAdmin(page, "Trường", university.fullName)

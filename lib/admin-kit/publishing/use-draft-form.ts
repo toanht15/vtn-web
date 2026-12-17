@@ -7,7 +7,7 @@ import type { z } from "zod"
 import { changedFields, sameData, validate } from "./data"
 import { PUBLISHING_MESSAGES as M } from "./messages"
 import { contentStatus, type ContentStatus } from "./status"
-import type { Conflict, EntityData, FieldErrors, PublishResult, SaveDraftResult, VersionToken } from "./types"
+import type { Conflict, EntityData, FieldErrors, PublishResult, RestoreResult, SaveDraftResult, VersionToken } from "./types"
 
 // Trạng thái form Nháp / Xuất bản ở trình duyệt (docs/admin-ui.md §5): giá trị đang sửa, bản đã lưu, bản
 // trên site, mốc phiên bản, lỗi theo trường. Lưu tay, không tự lưu. Gọi Server Action qua `actions`.
@@ -29,6 +29,7 @@ export type DraftFormInit<T extends EntityData> = {
 export type DraftFormActions<T extends EntityData> = {
   save(data: T, expected: VersionToken): Promise<SaveDraftResult>
   publish(data: T, expected: VersionToken): Promise<PublishResult<EntityData>>
+  restore(revisionId: string, expected: VersionToken): Promise<RestoreResult>
 }
 
 export function useDraftForm<T extends EntityData>({
@@ -56,7 +57,7 @@ export function useDraftForm<T extends EntityData>({
   const [token, setToken] = useState<VersionToken>(init.token)
   const [justPublished, setJustPublished] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [pending, setPending] = useState<"save" | "publish" | null>(null)
+  const [pending, setPending] = useState<"save" | "publish" | "restore" | null>(null)
   const [conflict, setConflict] = useState<Conflict | null>(null)
 
   const hasDraft = token.draftVersion !== null
@@ -85,7 +86,7 @@ export function useDraftForm<T extends EntityData>({
   }, [])
 
   /** Gọi action, bắt lỗi mạng / server thành lỗi chung đầu form. */
-  async function call<R>(kind: "save" | "publish", fn: () => Promise<R>): Promise<R | null> {
+  async function call<R>(kind: "save" | "publish" | "restore", fn: () => Promise<R>): Promise<R | null> {
     setPending(kind)
     try {
       return await fn()
@@ -156,6 +157,30 @@ export function useDraftForm<T extends EntityData>({
     return { ok: true }
   }
 
+  /**
+   * Khôi phục một revision (tab Lịch sử, #163): server lưu nó thành nháp; form nhận giá trị đó làm bản đã
+   * lưu. Thay đổi chưa lưu trên form bị bỏ (hộp xác nhận đã báo). Site không đổi.
+   */
+  async function restoreRevision(revisionId: string): Promise<{ ok: true } | { ok: false; errors?: FieldErrors }> {
+    const result = await call("restore", () => actions.restore(revisionId, token))
+    if (!result) return { ok: false }
+    if (!result.ok) {
+      if (result.reason === "conflict") setConflict(result)
+      else if (result.reason === "not-found") setErrors({ "": M.history.notFound })
+      else setErrors(result.errors)
+      return { ok: false }
+    }
+    const data = { ...empty, ...(result.data as Partial<T>) }
+    setValues(data)
+    setSaved(data)
+    setToken(result.token)
+    setSavedAt(result.draft?.savedAt ?? null)
+    setJustPublished(false)
+    setErrors({})
+    toast.success(result.draft ? M.toast.restored : M.toast.restoredSynced)
+    return { ok: true }
+  }
+
   const badge: ContentStatus = contentStatus({ published: published !== null, hasDraft })
 
   return {
@@ -178,6 +203,7 @@ export function useDraftForm<T extends EntityData>({
     save,
     preparePublish,
     confirmPublish,
+    restoreRevision,
   }
 }
 
