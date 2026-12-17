@@ -8,6 +8,7 @@ import type { MediaImage } from "@/lib/media"
 
 import { ENTITIES, isEntityType } from "./entities"
 import { headbannerImageFieldLabel } from "./entities/headbanner"
+import { journalPhotoFieldLabel } from "./entities/journal"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import type { DbOrTx } from "./publishing-store"
 
@@ -174,6 +175,8 @@ export const MEDIA_USAGE_TYPES: Record<
   university: { typeLabel: "Trường", section: ADMIN_SECTIONS.universities },
   // Tên mục đã gồm loại ("Headbanner · Trang chủ") — typeLabel để trống.
   headbanner: { typeLabel: "", section: ADMIN_SECTIONS.banners, fieldLabel: headbannerImageFieldLabel },
+  // Bộ ảnh Nhật ký lớp học (#167): trường `photos.<i>` → "Ảnh 3 của bộ ảnh".
+  journal: { typeLabel: "Nhật ký lớp học", section: ADMIN_SECTIONS.journal, fieldLabel: journalPhotoFieldLabel },
   "career-banner": { typeLabel: "", section: ADMIN_SECTIONS.banners, fields: { image: "Ảnh máy tính", mobileImage: "Ảnh điện thoại" } },
 }
 

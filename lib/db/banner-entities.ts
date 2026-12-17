@@ -158,7 +158,7 @@ export const toCareerValues = (row: CareerRow): CareerBannerValues => ({
 // ── Xem trước ────────────────────────────────────────────────────────────
 
 /** Ảnh trong nháp: đúng hình dạng thì giữ, sai thì null. */
-function draftImage(value: unknown): BannerImageValue | null {
+export function draftImage(value: unknown): BannerImageValue | null {
   if (typeof value !== "object" || value === null) return null
   const record = value as Record<string, unknown>
   if (typeof record.mediaId === "string" && UUID.test(record.mediaId)) return { mediaId: record.mediaId }

@@ -6,6 +6,8 @@ import { careerBannerEntity } from "./career-banner"
 import { categoryEntity } from "./category"
 import { courseEntity } from "./course"
 import { headbannerEntity } from "./headbanner"
+import { journalEntity } from "./journal"
+import { reviewEntity } from "./review"
 import { universityEntity } from "./university"
 
 // Các loại mục sửa được bằng Nháp / Xuất bản, và cache tag của site cần làm mới sau khi Xuất bản / Xoá
@@ -28,6 +30,10 @@ export const ENTITIES = {
   // Khoá học + Đợt (#164): site, Ô tìm kiếm, sitemap và Trợ lý đều đọc qua tag courses. Nhật ký lớp học
   // ghi tên khoá lấy từ catalog (cùng tag), nên không cần làm mới tag journal.
   course: reg(courseEntity, [CONTENT_TAGS.courses]),
+  // Lớp học thực tế (#167): Nhật ký lớp học + bộ ảnh, Cảm nhận học viên — trang Lớp học thực tế, trang từng
+  // nhật ký, "Lớp học gần đây" ở trang chủ, sitemap đều đọc qua tag journal.
+  journal: reg(journalEntity, [CONTENT_TAGS.journal]),
+  review: reg(reviewEntity, [CONTENT_TAGS.journal]),
 } as const satisfies Record<string, Registered>
 
 export type EntityType = keyof typeof ENTITIES

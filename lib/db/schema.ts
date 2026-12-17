@@ -252,12 +252,17 @@ export const classJournalPhotos = pgTable(
     entryId: uuid("entry_id")
       .notNull()
       .references(() => classJournalEntries.id, { onDelete: "cascade" }),
-    /** Đường dẫn ảnh (bảng media làm ở issue sau). */
-    src: text("src").notNull(),
+    /** Ảnh tĩnh có sẵn trong `public/` (dữ liệu seed, trước Thư viện ảnh). */
+    src: text("src"),
+    /** Ảnh từ Thư viện ảnh (#167). Đúng một trong `src` / `media_id` (CHECK `class_journal_photos_source`). */
+    mediaId: uuid("media_id").references(() => media.id, { onDelete: "restrict" }),
     position: position(),
   },
   // Không UNIQUE (entry_id, position): kéo thả đổi thứ tự cập nhật từng dòng sẽ trùng vị trí giữa chừng.
-  (t) => [index("class_journal_photos_entry_idx").on(t.entryId)],
+  (t) => [
+    index("class_journal_photos_entry_idx").on(t.entryId),
+    check("class_journal_photos_source", sql`(${t.src} IS NULL) <> (${t.mediaId} IS NULL)`),
+  ],
 )
 
 /** Cảm nhận học viên — chỉ đăng khi học viên đã đồng ý (`consent`). Trỏ tới khoá + đợt như nhật ký. */
@@ -274,11 +279,15 @@ export const studentReviews = pgTable(
     cohortId: uuid("cohort_id").notNull(),
     date: date("date").notNull(),
     text: text("text").notNull(),
-    /** Học viên đã đồng ý đăng. Bắt buộc khai báo, không có giá trị mặc định. */
+    /**
+     * Học viên đã đồng ý đăng. Bắt buộc khai báo, không có giá trị mặc định. Cảm nhận chưa được đồng ý chỉ được
+     * nằm trong nháp (bảng `drafts`), không lên bảng này (CHECK `student_reviews_consent_given`, #167).
+     */
     consent: boolean("consent").notNull(),
     position: position(),
   },
   (t) => [
+    check("student_reviews_consent_given", sql`${t.consent}`),
     foreignKey({
       name: "student_reviews_cohort_fk",
       columns: [t.courseId, t.cohortId],

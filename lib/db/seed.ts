@@ -14,6 +14,7 @@ import type { PgTable } from "drizzle-orm/pg-core"
 import type { SiteImage } from "@/lib/media"
 
 import { CAREER_BANNER_ENTITY, HEADBANNER_ENTITY } from "./banner-entities"
+import { JOURNAL_ENTITY } from "./journal-entities"
 import type { Db } from "./client"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
 import * as s from "./schema"
@@ -270,7 +271,11 @@ async function seedClassJournal(
       .returning({ id: s.classJournalEntries.id, slug: s.classJournalEntries.slug })
     const entryIds = new Map(entryRows.map((r) => [r.slug, r.id]))
 
+    // Seed chỉ có ảnh tĩnh: bộ ảnh ghi lại từ file, bỏ dòng "đang dùng ảnh" của các nhật ký này (#167).
     await tx.delete(s.classJournalPhotos).where(inArray(s.classJournalPhotos.entryId, [...entryIds.values()]))
+    await tx
+      .delete(s.mediaUsages)
+      .where(and(eq(s.mediaUsages.entityType, JOURNAL_ENTITY), inArray(s.mediaUsages.entityId, [...entryIds.values()])))
     const photos = content.classJournal.flatMap((e) =>
       e.photos.map((src, i) => ({ entryId: lookup(entryIds, e.slug, "nhật ký"), src, position: i })),
     )
