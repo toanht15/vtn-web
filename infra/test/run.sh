@@ -191,7 +191,8 @@ if [ -n "$APP_IMAGE" ]; then
 	running_image() { vm_deploy docker inspect -f '{{.Config.Image}}' vtn-web-app-1; }
 
 	vm_deploy sh -c 'echo APP_ENV=staging >> .env'
-	check "deploy A (lần đầu, kèm --config)" deploy_sh vtn-web:test-a
+	# DB trống: lần đầu kèm --seed như staging mới dựng (runbook §1.4); site cần nội dung mới trả 200.
+	check "deploy A (lần đầu, kèm --config --seed)" deploy_sh --seed vtn-web:test-a
 	check "APP_IMAGE trong .env = A" test "$(env_image)" = vtn-web:test-a
 	check "app chạy image A" test "$(running_image)" = vtn-web:test-a
 	check "/api/health qua Caddy" test "$(vm curl -fsS http://127.0.0.1/api/health)" = '{"status":"ok"}'

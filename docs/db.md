@@ -11,7 +11,7 @@ Schema nội dung của site (issue #127, plan §6). **Site đọc toàn bộ n�
 | `lib/db/migrate.ts` | `runMigrations(db)` — chạy migration chưa chạy (bảng theo dõi `drizzle.__drizzle_migrations`) |
 | `lib/db/content.ts` | `ContentSnapshot` + `contentFromFiles()` — toàn bộ nội dung `lib/data` trong một object |
 | `lib/db/seed.ts` | `seedContent(db, snapshot)` — ghi snapshot vào DB trong một transaction |
-| `lib/db/read-content.ts` | `readContent(db)` — đọc DB ra lại đúng hình dạng `ContentSnapshot` (kiểu trong `lib/types.ts`); `readCatalog(db)` — Khoá học (chỉ đang tuyển) + Đợt + Danh mục + Trường + tên mọi khoá, cho site |
+| `lib/db/read-content.ts` | `readContent(db)` — đọc DB ra lại đúng hình dạng `ContentSnapshot` (kiểu trong `lib/types.ts`); `readCatalog(db)` — Khoá học đang tuyển (`courses`) + khoá Ngừng tuyển tách riêng (`stoppedCourses`, chỉ cho `/khoa-hoc/[slug]`) + Đợt + Danh mục + Trường + tên mọi khoá, cho site |
 | `lib/db/client.ts` | `createDb(url)`, `databaseUrlFromEnv()` |
 | `lib/db/server.ts` | `getServerDb()` — một pool dùng chung cho Route Handler; `null` khi không có `DATABASE_URL`. `getContentDb()` — cùng pool cho nội dung site, ghép URL từ `POSTGRES_*` nếu thiếu `DATABASE_URL`, không bao giờ `null` |
 | `lib/content.ts` | Lớp đọc nội dung của site (`server-only`): mỗi hàm `read…` bọc `unstable_cache` với tag riêng — `getCatalog()`, `getBlog()`, `getClassJournal()`, và (nội bộ) banner, cài đặt, pháp lý |
@@ -47,7 +47,7 @@ Quyết định và lý do: [ADR-0012](adr/0012-site-renders-per-request-with-ta
 
   | Tag | Hàm đọc | Gồm |
   |---|---|---|
-  | `content:courses` | `readCatalog` | Khoá học (chỉ đang tuyển) + Đợt, Danh mục, Trường; `courseTitles` của mọi khoá |
+  | `content:courses` | `readCatalog` | Khoá học (đang tuyển; khoá Ngừng tuyển ở `stoppedCourses`) + Đợt, Danh mục, Trường; `courseTitles` của mọi khoá |
   | `content:blog` | `readBlog` | Danh mục bài viết, Bài viết, hashtag |
   | `content:journal` | `readClassJournal` | Nhật ký lớp học + ảnh, Cảm nhận học viên, số liệu hồ sơ lớp |
   | `content:banners` | `readBanners` | Headbanner mọi trang, Banner nghề nghiệp |
@@ -56,8 +56,9 @@ Quyết định và lý do: [ADR-0012](adr/0012-site-renders-per-request-with-ta
 
   `readContent` (test seed) ghép đúng các hàm này, nên `pnpm test:db` kiểm chính đường đọc của site. Các trang, sitemap và `/api/chat` dùng bản cache (Data Cache của Next, ghi ở `.next/cache/fetch-cache` trong container), không query DB mỗi request. Mỗi bundle (trang / Route Handler) giữ một mục cache riêng, cùng tag.
 - **Làm mới theo tag.** Sau khi ghi DB (Xuất bản ở Trang quản trị, sau này), code server gọi `revalidateTag(CONTENT_TAGS.courses, "max")` — hoặc `updateTag(CONTENT_TAGS.courses)` trong Server Action để người sửa thấy ngay. Request kế tiếp đọc lại DB; phần nội dung khác giữ cache. Chưa có Trang quản trị: dữ liệu cũ quá `CONTENT_REVALIDATE_SECONDS` (300 giây) thì tự đọc lại ở nền, nên sửa DB bằng tay trên staging hiện ra sau tối đa ~5 phút (hoặc restart app).
+- **Xem trước không chạm cache (#163).** Khi Next `draftMode` bật (người sửa bấm Xem trước trong Trang quản trị), `cachedRead` đọc thẳng DB rồi chồng nháp (`drafts`) lên, không đọc cũng không ghi Data Cache — khách không bao giờ nhận bản có nháp. Test: `lib/content.test.ts`; cách chồng nháp: `lib/db/draft-overlay.ts`.
 - **Route có slug** (`/blog/[slug]`, `/lop-hoc-thuc-te/[slug]`) không có `generateStaticParams` / `dynamicParams = false`: chúng chạy lúc build (không có DB) và sẽ chốt danh sách slug tới lần deploy sau. Slug không có trong DB → `notFound()` → HTTP 404 (E2E `pages.spec.ts` kiểm). `app/sitemap.ts` đặt `dynamic = "force-dynamic"` vì route này không nằm dưới layout.
-- **Ngừng tuyển** (`courses.status = 'ngung_tuyen'`): `readCatalog` bỏ khoá khỏi `courses`, nên khoá rời thanh danh mục, `/khoa-hoc`, slider liên quan, Ô tìm kiếm, tri thức Trợ lý (sitemap chưa bao giờ liệt kê khoá — chưa có route riêng, ADR-0011). Tên khoá vẫn có trong `courseTitles` cho Nhật ký lớp học / Cảm nhận học viên. Test: `lib/db/catalog.db.test.ts`.
+- **Ngừng tuyển** (`courses.status = 'ngung_tuyen'`): `readCatalog` chuyển khoá từ `courses` sang `stoppedCourses`, nên khoá rời thanh danh mục, `/khoa-hoc`, slider liên quan, Ô tìm kiếm, tri thức Trợ lý và sitemap; trang riêng `/khoa-hoc/<slug>` vẫn mở, ghi rõ đã ngừng tuyển (ADR-0011, #156). Tên khoá vẫn có trong `courseTitles` cho Nhật ký lớp học / Cảm nhận học viên. Test: `lib/db/catalog.db.test.ts`.
 - **DB không truy cập được:** cache còn → site vẫn phục vụ bản đang có (đọc lại ở nền lỗi thì giữ bản cũ). Cache trống (container vừa khởi động) → trang trả 500 và lỗi lên Sentry; `/api/chat` trả 500, khung chat hiện câu fallback. `/api/health` chạy `select 1`, DB không trả lời thì trả 503 (container unhealthy); smoke của `infra/deploy.sh` cũng mở `/` và `/khoa-hoc`, nên deploy lên DB hỏng sẽ tự quay về.
 - **Máy dev / E2E** cần DB đã migrate + seed (`pnpm db:migrate && pnpm db:seed`). `playwright.config.ts` xoá `.next/cache/fetch-cache` trước mỗi lượt để không đọc dữ liệu cache của lần trước. CI seed DB `vtn_ci` của service postgres trước E2E; `docker.yml` seed bằng `node db/seed.mjs` trong image rồi kiểm tra `/khoa-hoc` có khoá.
 
@@ -77,7 +78,30 @@ headbanner_slides (theo trang)   career_banners (placement)   class_profile_stat
 site_settings (1 dòng)   social_links   faqs   partner_badges   legal_documents
 
 rate_limits (hệ thống, không phải nội dung — seed không đụng)
+drafts   revisions   audit_log   (Nháp / Xuất bản của Trang quản trị — seed không đụng)
 ```
+
+### Đăng nhập Trang quản trị (#155)
+
+`users` (+ `role` enum `user_role`: `admin` / `editor`), `sessions`, `accounts` (mật khẩu băm ở `password`,
+`provider_id = 'credential'`), `verifications` — mô hình của Better Auth, tên số nhiều (`usePlural`). Seed
+không đụng các bảng này. Xem `docs/admin.md`.
+
+### Nháp / Xuất bản (#161, migration `0005_publishing`)
+
+Bảng typed ở trên chỉ giữ **bản đang chạy** — site chỉ đọc từ đó. Trang quản trị ghi thêm:
+
+- `drafts` — bản đang soạn, tối đa một nháp mỗi mục (`UNIQUE (entity_type, entity_id)`), `data` jsonb,
+  `version` tăng mỗi lần lưu, `updated_by` → `users` (`SET NULL`).
+- `revisions` — ảnh chụp `data` mỗi lần Xuất bản + `changed_fields` (text[]), `published_by`, `published_at`.
+- `audit_log` — Nhật ký hoạt động: `actor_id` (`SET NULL`) + `actor_name` chụp lại, `action` (`publish`,
+  `delete`), `entity_type`, `entity_id`, `entity_label`, `detail` jsonb, `at`.
+
+`entity_type` là tên loại mục (`category`, `university`… — `lib/admin/entities`), `entity_id` là `id` uuid
+của dòng bảng typed (mục mới được cấp id từ lần Lưu nháp đầu). Không có khoá ngoại sang bảng typed vì một
+cột trỏ tới nhiều bảng; Xoá mục thì code xoá nháp cùng, revision / nhật ký giữ lại. Seed không đụng ba bảng
+này — chạy lại `pnpm db:seed` (dev/staging) ghi đè bảng typed nhưng nháp vẫn còn. Cơ chế: `docs/admin.md`
+→ Nháp / Xuất bản.
 
 ## Quy ước & ràng buộc
 

@@ -1,5 +1,6 @@
 import type { CourseKnowledgeOptions } from "@/lib/course-knowledge"
 import {
+  CHALLENGE_FAILED_TEXT,
   FALLBACK_TEXT,
   MAX_CHAT_TURNS,
   MAX_MESSAGE_CHARS,
@@ -15,7 +16,8 @@ import {
 // - Mọi lỗi (429 quota, timeout, key sai, network) đều map sang CÙNG một thông báo
 //   fallback thân thiện; lỗi thật log ở server.
 
-export type ChatResponse = { reply: string; error?: boolean }
+/** `challenge`: token Turnstile thiếu/sai (#131) — client làm mới widget, route trả 403. */
+export type ChatResponse = { reply: string; error?: boolean; challenge?: true }
 
 /** Thời gian chờ model tối đa trước khi trả fallback. */
 export const CHAT_TIMEOUT_MS = 15_000
@@ -31,6 +33,11 @@ export type ChatDeps = {
    * Production: `requestRateLimit("chat", request)` (lib/rate-limit-server.ts).
    */
   rateLimit?: () => Promise<boolean>
+  /**
+   * Kiểm Cloudflare Turnstile (#131): `false` = token thiếu/sai. Không truyền = tắt hoặc phiên đã qua kiểm.
+   * Production: `chatTurnstile(request, token).verifyHuman` (lib/turnstile-server.ts).
+   */
+  verifyHuman?: () => Promise<boolean>
 }
 
 function isChatMessage(value: unknown): value is ChatMessage {
@@ -72,11 +79,14 @@ function sanitizeHistory(raw: unknown): ChatMessage[] {
  */
 export const MAX_BODY_BYTES = 128 * 1024
 
+/** Body JSON của /api/chat: `messages` và token Turnstile (TURNSTILE_FIELD), đều chưa kiểm kiểu. */
+export type ChatBody = Record<string, unknown>
+
 /**
- * Đọc `messages` thô từ body với trần byte — dừng đọc ngay khi vượt trần, không parse JSON.
+ * Đọc body với trần byte — dừng đọc ngay khi vượt trần, không parse JSON.
  * Quá trần, JSON hỏng hoặc body không phải object → `undefined` (handleChatMessages trả fallback).
  */
-export async function readChatMessages(request: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
+export async function readChatBody(request: Request, maxBytes = MAX_BODY_BYTES): Promise<ChatBody | undefined> {
   if (Number(request.headers.get("content-length")) > maxBytes || !request.body) return undefined
 
   const reader = request.body.getReader()
@@ -95,9 +105,7 @@ export async function readChatMessages(request: Request, maxBytes = MAX_BODY_BYT
       text += decoder.decode(value, { stream: true })
     }
     const body: unknown = JSON.parse(text + decoder.decode())
-    return typeof body === "object" && body !== null && !Array.isArray(body)
-      ? (body as { messages?: unknown }).messages
-      : undefined
+    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as ChatBody) : undefined
   } catch {
     return undefined
   }
@@ -125,11 +133,13 @@ async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms: numb
 /**
  * Nhận body `messages` thô từ client (chưa kiểm tra kiểu) và trả lời.
  * Đầu vào không hợp lệ → fallback ngay, không tốn một lần gọi model (cũng không tính vào rate-limit).
+ * Token Turnstile thiếu/sai → `challenge`, không gọi model, không trừ lượt.
  * Vượt rate-limit → cùng fallback thân thiện, không gọi model.
  */
 export async function handleChatMessages(rawMessages: unknown, deps: ChatDeps): Promise<ChatResponse> {
   const messages = sanitizeHistory(rawMessages)
   if (messages.length === 0) return { reply: FALLBACK_TEXT, error: true }
+  if (deps.verifyHuman && !(await deps.verifyHuman())) return { reply: CHALLENGE_FAILED_TEXT, error: true, challenge: true }
   if (deps.rateLimit && !(await deps.rateLimit())) return { reply: FALLBACK_TEXT, error: true }
 
   try {

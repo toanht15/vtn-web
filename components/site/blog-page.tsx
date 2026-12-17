@@ -69,7 +69,7 @@ export function BlogPage({ headbannerSlides, blogCategories, posts, hotOffers }:
               {tag ? (
                 <p className="mt-3 text-[18px] text-vtn-ink">
                   Chủ đề <strong className="text-vtn-primary">#{tag}</strong> ·{" "}
-                  <Link href="/blog" className="underline underline-offset-4" onClick={() => setTag(null)}>
+                  <Link href="/blog" className="tap-inline underline underline-offset-4" onClick={() => setTag(null)}>
                     xem tất cả
                   </Link>
                 </p>

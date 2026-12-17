@@ -37,6 +37,44 @@ const noDataInClient = {
   },
 }
 
+// ---- Ranh giới Trang quản trị (#155 · production-plan §5, D4) ----
+// Admin nằm chung app nhưng phải tách được: site không biết gì về admin; lib/admin-kit (đăng nhập, media,
+// nháp/xuất bản…) không biết gì về VTN. Mọi file ngoài khu admin tính là "site".
+const ADMIN_AREAS = ["app/(admin)", "app/api/auth", "components/admin", "lib/admin", "lib/admin-kit"]
+const inArea = (target, area) => target === area || target.startsWith(`${area}/`) || target.startsWith(`${area}.`)
+/** Những gì lib/admin-kit được import trong repo (ngoài chính nó): UI trung tính và helper cn(). */
+const ADMIN_KIT_ALLOWED = ["lib/admin-kit", "components/ui", "lib/utils"]
+const BOUNDARY_MESSAGES = {
+  siteImportsAdmin:
+    "Site không import khu admin ({{target}}). Ranh giới: production-plan §5 — admin dùng lại site, không có chiều ngược lại.",
+  adminKitImportsApp:
+    "lib/admin-kit không biết gì về VTN: không import {{target}}. Truyền thứ cần dùng vào qua tham số từ lib/admin (xem lib/admin-kit/README.md).",
+}
+
+// Luật cục bộ: vtn/import-boundaries — option `zone`: "site" hoặc "admin-kit".
+const importBoundaries = {
+  meta: {
+    type: "problem",
+    schema: [{ type: "object", properties: { zone: { enum: ["site", "admin-kit"] } }, additionalProperties: false }],
+    messages: BOUNDARY_MESSAGES,
+  },
+  create(context) {
+    const zone = context.options[0]?.zone ?? "site"
+    const check = (node) => {
+      if (!node.source || typeof node.source.value !== "string") return
+      const target = projectPath(node.source.value, context.filename)
+      if (target === null) return
+      if (zone === "site" && ADMIN_AREAS.some((area) => inArea(target, area))) {
+        context.report({ node: node.source, messageId: "siteImportsAdmin", data: { target } })
+      }
+      if (zone === "admin-kit" && !ADMIN_KIT_ALLOWED.some((area) => inArea(target, area))) {
+        context.report({ node: node.source, messageId: "adminKitImportsApp", data: { target } })
+      }
+    }
+    return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check, ImportExpression: check }
+  },
+}
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTypescript,
@@ -45,6 +83,20 @@ const eslintConfig = defineConfig([
     ignores: ["components/**"],
     plugins: { vtn: { rules: { "no-data-in-client": noDataInClient } } },
     rules: { "vtn/no-data-in-client": "error" },
+  },
+  {
+    plugins: { "vtn-boundaries": { rules: { "import-boundaries": importBoundaries } } },
+  },
+  {
+    // Site = mọi file ngoài khu admin. proxy.ts là cửa vào chung của app (chặn /admin khi chưa đăng nhập)
+    // nên được import cả hai phía; e2e/ test cả hai phía.
+    files: ["**/*.{ts,tsx,js,jsx,mjs}"],
+    ignores: [...ADMIN_AREAS.map((area) => `${area}/**`), "proxy.ts", "e2e/**", "eslint.config.mjs"],
+    rules: { "vtn-boundaries/import-boundaries": ["error", { zone: "site" }] },
+  },
+  {
+    files: ["lib/admin-kit/**"],
+    rules: { "vtn-boundaries/import-boundaries": ["error", { zone: "admin-kit" }] },
   },
   {
     // components/ là UI — kể cả file không có "use client" (vd lead-consent) vẫn bị file client import.

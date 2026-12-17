@@ -1,0 +1,43 @@
+import type { BrowserContext } from "@playwright/test"
+
+import { TURNSTILE_SCRIPT_URL } from "@/lib/turnstile-shared"
+
+// Cloudflare Turnstile trong E2E (#131).
+// Server của test chạy với KHOÁ TEST chính thức của Cloudflare (playwright.config.ts → webServer.env), nên
+// trang luôn render widget và form/Trợ lý luôn gửi kèm token — đúng như production.
+// Script thật ở challenges.cloudflare.com KHÔNG được tải: fixture chặn mọi host ngoài site, và route dưới đây
+// trả một script giả thay cho api.js. Script giả cấp token ngay (như sitekey test "luôn qua") và cấp token
+// MỚI sau mỗi reset() — test kiểm được form gửi token, và token dùng một lần.
+// /api/lead và /api/chat luôn được giả lập trong E2E, nên server không bao giờ gọi siteverify thật.
+
+/** Token thứ n (1, 2, …) mà widget giả cấp trong một trang. */
+export const e2eTurnstileToken = (n: number) => `e2e-turnstile-token-${n}`
+
+const FAKE_TURNSTILE_SCRIPT = `(() => {
+  let issued = 0
+  let nextId = 0
+  const widgets = new Map()
+  const issue = (id) => setTimeout(() => {
+    const options = widgets.get(id)
+    if (options) options.callback("e2e-turnstile-token-" + ++issued)
+  }, 50)
+  window.turnstile = {
+    render(container, options) {
+      const id = "e2e-widget-" + ++nextId
+      widgets.set(id, options)
+      issue(id)
+      return id
+    },
+    reset(id) { issue(id) },
+    remove(id) { widgets.delete(id) },
+  }
+})()`
+
+/** Thay script Turnstile thật bằng script giả. Gọi SAU route chặn host ngoài (route gắn sau được ưu tiên). */
+export async function fakeTurnstile(context: BrowserContext) {
+  const scriptUrl = new URL(TURNSTILE_SCRIPT_URL)
+  await context.route(
+    (url) => url.origin === scriptUrl.origin && url.pathname === scriptUrl.pathname,
+    (route) => route.fulfill({ contentType: "text/javascript", body: FAKE_TURNSTILE_SCRIPT }),
+  )
+}

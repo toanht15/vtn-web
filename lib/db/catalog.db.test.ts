@@ -66,6 +66,7 @@ describe("readCatalog — DB vừa seed", () => {
     expect(catalog.categories).toEqual(files.categories)
     expect(catalog.universities).toEqual(files.universities)
     expect(catalog.courses).toEqual(files.courses)
+    expect(catalog.stoppedCourses).toEqual([])
     expect(catalog.courseTitles).toEqual(Object.fromEntries(files.courses.map((c) => [c.slug, c.title])))
   })
 
@@ -91,11 +92,14 @@ describe("Ngừng tuyển (D18, CONTEXT.md)", () => {
       expect(searchSite("Tiếng Anh B2", index).courses.map((c) => c.slug)).not.toContain(slug)
       expect(knowledge).not.toContain(title)
       expect(catalog.courseTitles[slug]).toBe(title)
+      // Trang riêng /khoa-hoc/[slug] vẫn mở được, với đủ nội dung khoá (ADR-0011).
+      expect(catalog.stoppedCourses).toEqual([files.courses.find((c) => c.slug === slug)])
     } finally {
       await setStatus(slug, "dang_tuyen")
     }
     const { catalog, index, knowledge } = await siteViews()
     expect(catalog.courses.map((c) => c.slug)).toContain(slug)
+    expect(catalog.stoppedCourses).toEqual([])
     expect(index.courses.map((c) => c.slug)).toContain(slug)
     expect(knowledge).toContain(title)
   })

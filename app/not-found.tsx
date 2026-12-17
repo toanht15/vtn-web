@@ -2,13 +2,17 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { SitePageShell } from "@/components/site/site-page-shell"
+import { SiteProviders } from "./(site)/site-providers"
 
 export const metadata: Metadata = {
   title: "404 — Không tìm thấy trang",
 }
 
+// URL không khớp route nào (và notFound() ở trang site) rơi vào đây, ngoài layout của nhóm (site) — nên tự
+// bọc context của site để header/footer có dữ liệu.
 export default function NotFound() {
   return (
+    <SiteProviders>
     <SitePageShell
       headerContent={
         <div className="hero-page-content">
@@ -40,5 +44,6 @@ export default function NotFound() {
         </div>
       </section>
     </SitePageShell>
+    </SiteProviders>
   )
 }

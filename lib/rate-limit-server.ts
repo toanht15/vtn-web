@@ -18,9 +18,14 @@ function ruleFor(scope: RateLimitScope): RateLimitRule | null {
 }
 
 export function requestRateLimit(scope: RateLimitScope, request: Request): (() => Promise<boolean>) | undefined {
+  return headersRateLimit(scope, request.headers)
+}
+
+/** Như `requestRateLimit`, cho Server Action (chỉ có `headers()` của Next, không có `Request`). */
+export function headersRateLimit(scope: RateLimitScope, headers: Headers): (() => Promise<boolean>) | undefined {
   const rule = ruleFor(scope)
   const db = getServerDb()
   if (!rule || !db) return undefined
   const allow = createRateLimiter({ scope, rule, store: (hit) => hitRateLimit(db, hit) })
-  return () => allow(request.headers.get(CLIENT_IP_HEADER))
+  return () => allow(headers.get(CLIENT_IP_HEADER))
 }

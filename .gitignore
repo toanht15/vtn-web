@@ -46,3 +46,5 @@ skills-lock.json
 
 .claude/
 .codex/
+# Ảnh upload khi dev (MEDIA_DIR, #162) — Docker dùng volume `media`
+/.media/

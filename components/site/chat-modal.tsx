@@ -8,13 +8,40 @@ import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
+import { useTurnstile } from "@/components/site/turnstile"
 import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 import { useSearchIndex } from "@/components/site/search-index"
+import { coursePath } from "@/lib/course-catalog"
 import { searchSite } from "@/lib/site-search"
+import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 
 type Message = ChatMessage
 
 const WELCOME: Message = { role: "bot", text: WELCOME_TEXT }
+
+/**
+ * Trợ lý kiểm Turnstile một lần mỗi phiên (#131): qua kiểm thì server gắn cookie vtn_chat_pass (HttpOnly,
+ * JS không đọc được), còn client ghi cờ này để lần mở sau trong phiên khỏi chạy widget. Server trả
+ * `challenge` (cookie hết hạn/mất) → xoá cờ, chạy widget lại.
+ */
+const CHAT_VERIFIED_KEY = "vtn-chat-verified"
+
+function readVerified(): boolean {
+  try {
+    return window.sessionStorage.getItem(CHAT_VERIFIED_KEY) === "1"
+  } catch {
+    return false
+  }
+}
+
+function writeVerified(verified: boolean) {
+  try {
+    if (verified) window.sessionStorage.setItem(CHAT_VERIFIED_KEY, "1")
+    else window.sessionStorage.removeItem(CHAT_VERIFIED_KEY)
+  } catch {
+    // Trình duyệt chặn sessionStorage: chỉ mất phần tiết kiệm, server vẫn nhận cookie.
+  }
+}
 
 type ChatModalContextType = { openChat: (initialMessage?: string) => void }
 const ChatModalContext = createContext<ChatModalContextType>({ openChat: () => {} })
@@ -78,6 +105,9 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
   // Bàn phím ảo bật → khung chat co lại vừa phần màn hình còn thấy, ô nhập luôn ở trên bàn phím (feedback Hiệp #3).
   const viewport = useVisibleViewport()
+  // Khung chat chỉ mount khi mở → widget chạy ngay lúc mở Trợ lý, token sẵn sàng trước khi khách gõ xong.
+  const [verified, setVerified] = useState(readVerified)
+  const turnstile = useTurnstile("chat", !verified)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -100,6 +130,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
     setInput("")
     setPending(true)
     try {
+      const token = verified ? undefined : await turnstile.getToken()
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -109,9 +140,17 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
           messages: [WELCOME, ...history]
             .slice(-MAX_CHAT_TURNS)
             .map((message) => ({ role: message.role, text: message.text.slice(0, MAX_MESSAGE_CHARS) })),
+          [TURNSTILE_FIELD]: token,
         }),
       })
-      const data = (await res.json()) as { reply?: string }
+      const data = (await res.json()) as { reply?: string; challenge?: boolean }
+      if (token !== undefined || data.challenge) {
+        // Token đã dùng (một lần). Qua kiểm → khỏi chạy widget nữa; chưa qua → widget xin token mới.
+        const passed = !data.challenge
+        writeVerified(passed)
+        setVerified(passed)
+        turnstile.reset()
+      }
       setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? FALLBACK_TEXT }])
     } catch {
       setMessages((prev) => [...prev, { role: "bot", text: FALLBACK_TEXT }])
@@ -250,7 +289,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
               Đừng nhập số điện thoại hay thông tin cá nhân vào khung chat — để được tư vấn viên gọi lại, hãy dùng{" "}
               <button
                 type="button"
-                className="font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
+                className="tap-target font-bold text-vtn-primary underline underline-offset-2 hover:no-underline"
                 onClick={() => openConsultForm({ position: "Trợ lý AI" })}
               >
                 form Nhận tư vấn
@@ -259,6 +298,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
             </p>
             <p>Trợ lý AI có thể nhầm lẫn. Vui lòng kiểm tra lại thông tin quan trọng với tư vấn viên.</p>
           </div>
+          {turnstile.slot}
         </div>
       </div>
     </div>
@@ -275,7 +315,7 @@ function BotActions({ question, onConsult }: { question: string; onConsult: (cou
       {suggestions.map((course) => (
         <Link
           key={course.slug}
-          href={`/khoa-hoc?course=${course.slug}`}
+          href={coursePath(course.slug)}
           className="rounded-full border border-vtn-primary/30 px-3 py-1.5 text-[14px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white"
         >
           {course.title}

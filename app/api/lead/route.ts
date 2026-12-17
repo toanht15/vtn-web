@@ -1,40 +1,35 @@
-import { submitLead, type LeadPayload } from "@/lib/lead-service"
+import { getLegalDocument } from "@/lib/content"
+import { insertLead } from "@/lib/db/leads"
+import { getContentDb } from "@/lib/db/server"
+import { submitLead } from "@/lib/lead-service"
 import { requestRateLimit } from "@/lib/rate-limit-server"
+import { PRIVACY_POLICY_PATH } from "@/lib/seo"
+import { requestTurnstile } from "@/lib/turnstile-server"
 
-// Route Handler nhận Lead từ mọi form tư vấn (ADR-0007).
-// Contract: POST Lead (JSON) -> 200 { ok: true } | 400 { ok: false, error: "invalid", errors }
-//           | 429 rate-limited (vượt ngưỡng theo IP, #130) | 503 not-configured | 502 upstream. Ô bẫy bot có giá trị -> 200 { ok: true } nhưng không ghi.
+// Route Handler nhận Lead từ mọi form tư vấn (ADR-0010: ghi DB trước, Sheet là bản chép).
+// Contract: POST Lead (JSON) -> 200 { ok: true } ngay khi đã ghi vào bảng `leads` (+ việc chép Sheet vào
+//           `outbox`) | 400 { ok: false, error: "invalid", errors }
+//           | 403 challenge-failed (token Turnstile thiếu/sai khi đã cấu hình, #131) | 429 rate-limited (vượt ngưỡng theo IP, #130)
+//           | 503 unavailable (không ghi được DB). Ô bẫy bot có giá trị -> 200 { ok: true } nhưng không ghi.
+// Chép sang Google Sheet: worker nền (`pnpm worker`, service `worker` trong compose), không chờ ở đây.
 // Logic nằm ở lib/lead-service để test được.
 
 export const runtime = "nodejs"
 
-const STATUS = { invalid: 400, "rate-limited": 429, "not-configured": 503, upstream: 502 } as const
+const STATUS = { invalid: 400, "challenge-failed": 403, "rate-limited": 429, unavailable: 503 } as const
 
-/**
- * Gửi Lead sang Apps Script web app; Apps Script trả { ok: true } khi đã ghi dòng mới.
- * Secret nằm trong body vì doPost của Apps Script không đọc được header; không đặt lên query string để khỏi lọt vào log.
- */
-async function postToAppsScript(url: string, payload: LeadPayload): Promise<boolean> {
-  const response = await fetch(url, {
-    method: "POST",
-    // text/plain để Apps Script nhận body nguyên vẹn (e.postData.contents).
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload),
-    redirect: "follow",
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!response.ok) return false
-  const data = (await response.json().catch(() => null)) as { ok?: boolean } | null
-  return data?.ok === true
-}
+const PRIVACY_POLICY_SLUG = PRIVACY_POLICY_PATH.slice(1)
 
 export async function POST(request: Request): Promise<Response> {
   const body = await request.json().catch(() => null)
   const result = await submitLead(body, {
-    endpoint: process.env.LEAD_SHEET_WEBHOOK_URL,
-    secret: process.env.LEAD_SHEET_SECRET,
-    post: postToAppsScript,
+    save: async (lead) => {
+      await insertLead(getContentDb(), lead)
+    },
+    // Chưa seed Chính sách bảo mật (máy dev trống) vẫn nhận Lead: không mất Lead vì thiếu nội dung pháp lý.
+    policyVersion: async () => (await getLegalDocument(PRIVACY_POLICY_SLUG))?.updatedAt ?? "unknown",
     rateLimit: requestRateLimit("lead", request),
+    verifyHuman: requestTurnstile(request),
   })
   return Response.json(result, { status: result.ok ? 200 : STATUS[result.error] })
 }

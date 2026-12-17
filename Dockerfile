@@ -64,6 +64,7 @@ RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
  && mv /out/app/.next /out/next \
  && cp -a .next/static /out/next/static \
  && cp -a public /out/app/public \
+ && mkdir -p /out/media \
  && find /out/app/node_modules/.pnpm -maxdepth 1 -name '@img+sharp-*' ! -name "@img+sharp-*linuxmusl-$cpu@*" -exec rm -rf {} + \
  && ls -d /out/app/node_modules/.pnpm/@img+sharp-linuxmusl-$cpu@* /out/app/node_modules/.pnpm/@img+sharp-libvips-linuxmusl-$cpu@*
 
@@ -74,12 +75,19 @@ RUN case "$TARGETARCH" in amd64) cpu=x64 ;; *) cpu="$TARGETARCH" ;; esac \
 # Seed (#128) gói cùng cách, kèm nội dung lib/data: để staging mới dựng (và smoke của docker.yml) có
 # dữ liệu, vì site đọc Khoá học từ DB. Chạy: `docker compose run --rm migrate node db/seed.mjs` — tự
 # từ chối khi APP_ENV=production.
+# Worker nền (#157) gói cùng cách: xử lý bảng outbox (chép Lead sang Google Sheet). Chạy: service
+# `worker` trong compose.yaml (`node db/worker.mjs`).
+# Lệnh tạo Quản trị viên đầu tiên (#155) gói cùng cách (kèm better-auth, JS thuần):
+# `docker compose run --rm -it migrate node db/create-admin.mjs --email … --name "…"` — docs/admin.md.
 RUN mkdir -p /out/app/db \
- && for script in migrate seed; do \
+ && for script in migrate seed worker; do \
       node_modules/.bin/esbuild "lib/db/scripts/$script.ts" --bundle --platform=node --target=node24 --format=esm \
         --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
         --log-level=warning --outfile="/out/app/db/$script.mjs" || exit 1; \
     done \
+ && node_modules/.bin/esbuild lib/admin/scripts/create-admin.ts --bundle --platform=node --target=node24 --format=esm \
+      --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" \
+      --log-level=warning --outfile=/out/app/db/create-admin.mjs \
  && cp -a lib/db/migrations /out/app/db/migrations
 
 # ---- runner: image cuối, chỉ có Node + bản build ----
@@ -94,6 +102,11 @@ WORKDIR /app
 
 COPY --from=builder /out/app ./
 COPY --from=builder --chown=node:node /out/next ./.next
+# Ảnh upload của Thư viện ảnh (#162, MEDIA_STORAGE=local): thư mục rỗng của user node. compose.yaml gắn volume
+# `media` vào đây; volume mới được Docker chép quyền sở hữu từ thư mục này, nên user node ghi được.
+# Không dùng RUN mkdir/chown: stage runner không RUN (build arm64 không cần QEMU).
+COPY --from=builder --chown=node:node /out/media ./media
+ENV MEDIA_DIR=/app/media
 
 # User `node` (uid 1000) có sẵn trong image node:alpine — không chạy bằng root.
 USER node

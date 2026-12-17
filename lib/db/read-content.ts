@@ -5,7 +5,7 @@
 // `readCatalog` (#128), `readBlog`, `readClassJournal`, `readBanners`, `readSiteSettings`,
 // `readLegalDocuments` (#129). `readContent` ghép chúng lại thành `ContentSnapshot` cho test seed, nên
 // `pnpm test:db` kiểm chính các hàm site dùng.
-import { asc, eq } from "drizzle-orm"
+import { asc } from "drizzle-orm"
 
 import type { CareerBanner } from "@/lib/career-banner"
 import type {
@@ -26,7 +26,9 @@ import type {
   University,
 } from "@/lib/types"
 
+import { categoryOverlay, universityOverlay } from "./catalog-entities"
 import type { Db } from "./client"
+import { overlayRows, type PreviewDraft } from "./draft-overlay"
 import type { ContentSnapshot, HeadbannerPage } from "./content"
 import * as s from "./schema"
 
@@ -99,20 +101,27 @@ export type CourseCatalog = {
   /** Chỉ khoá **đang tuyển**: khoá Ngừng tuyển rời danh mục, Ô tìm kiếm, sitemap và Trợ lý (D18). */
   courses: Course[]
   /**
+   * Khoá **Ngừng tuyển**: chỉ trang riêng `/khoa-hoc/[slug]` dùng — trang vẫn mở được, ghi "đã ngừng
+   * tuyển" kèm nút tư vấn (CONTEXT.md → Ngừng tuyển, ADR-0011). Không đưa vào danh mục, tìm kiếm, sitemap, chat.
+   */
+  stoppedCourses: Course[]
+  /**
    * Tên của MỌI khoá, kể cả khoá Ngừng tuyển: Nhật ký lớp học / Cảm nhận học viên trỏ tới khoá đó
    * vẫn phải ghi được tên khoá (CONTEXT.md → Ngừng tuyển).
    */
   courseTitles: CourseTitles
 }
 
-/** Khoá học, Đợt, Danh mục, Trường cho site — theo `position`, cùng hình dạng như `lib/data`. */
-export async function readCatalog(db: Db): Promise<CourseCatalog> {
-  const [categoryRows, universityRows, courseRows, cohortRows, titleRows] = await Promise.all([
-    db.select().from(s.categories).orderBy(asc(s.categories.position)),
-    db.select().from(s.universities).orderBy(asc(s.universities.position)),
-    db.select().from(s.courses).where(eq(s.courses.status, "dang_tuyen")).orderBy(asc(s.courses.position)),
+/**
+ * Khoá học, Đợt, Danh mục, Trường cho site — theo `position`, cùng hình dạng như `lib/data`. `drafts` (chỉ
+ * khi Xem trước, #163): nháp chồng lên bản đang chạy trước khi đổi hình dạng — lib/db/draft-overlay.ts.
+ */
+export async function readCatalog(db: Db, drafts: readonly PreviewDraft[] = []): Promise<CourseCatalog> {
+  const [categoryRows, universityRows, courseRows, cohortRows] = await Promise.all([
+    db.select().from(s.categories).orderBy(asc(s.categories.position)).then((rows) => overlayRows(rows, drafts, categoryOverlay)),
+    db.select().from(s.universities).orderBy(asc(s.universities.position)).then((rows) => overlayRows(rows, drafts, universityOverlay)),
+    db.select().from(s.courses).orderBy(asc(s.courses.position)),
     db.select().from(s.cohorts).orderBy(asc(s.cohorts.position)),
-    db.select({ slug: s.courses.slug, title: s.courses.title }).from(s.courses).orderBy(asc(s.courses.position)),
   ])
 
   const refs = {
@@ -124,8 +133,9 @@ export async function readCatalog(db: Db): Promise<CourseCatalog> {
   return {
     categories: categoryRows.map(toCategory),
     universities: universityRows.map(toUniversity),
-    courses: courseRows.map((r) => toCourse(r, refs)),
-    courseTitles: Object.fromEntries(titleRows.map((r) => [r.slug, r.title])),
+    courses: courseRows.filter((r) => r.status === "dang_tuyen").map((r) => toCourse(r, refs)),
+    stoppedCourses: courseRows.filter((r) => r.status === "ngung_tuyen").map((r) => toCourse(r, refs)),
+    courseTitles: Object.fromEntries(courseRows.map((r) => [r.slug, r.title])),
   }
 }
 

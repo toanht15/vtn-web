@@ -4,7 +4,7 @@
 
 ## Khoá học (Course)
 
-Một khoá đào tạo / luyện thi chứng chỉ của VTN. Mỗi **Course** do **một** trường (`University`) cấp chứng chỉ và thuộc **một** danh mục (`Category`). Hai thông tin ngắn được hiển thị riêng trên thẻ khoá nên là **field văn bản thuần riêng**, không nằm trong Markdown: **Đối tượng học** (`audience`) và **Chứng chỉ** (`certificate` — câu viết tay, vd "do Trường ĐH KHXH&NV, ĐHQG-HCM cấp…", không tự suy từ `University`). Phần chuyên môn còn lại — giảng viên, thông tin khoá (hình thức, **học phí**), chương trình giảng dạy — viết tay bằng **Markdown** trong `instructors` / `info` / `syllabus`. **`slug` kebab-case là định danh duy nhất của Course** — mọi chỗ chọn/trỏ tới một khoá (danh mục, search, deep-link, form) đều đi qua `slug`, không qua cặp `(categoryId, universityId)` (xem ADR-0006). Học phí **viết tay trong `info`**, không có field giá riêng.
+Một khoá đào tạo / luyện thi chứng chỉ của VTN. Mỗi **Course** do **một** trường (`University`) cấp chứng chỉ và thuộc **một** danh mục (`Category`). Hai thông tin ngắn được hiển thị riêng trên thẻ khoá nên là **field văn bản thuần riêng**, không nằm trong Markdown: **Đối tượng học** (`audience`) và **Chứng chỉ** (`certificate` — câu viết tay, vd "do Trường ĐH KHXH&NV, ĐHQG-HCM cấp…", không tự suy từ `University`). Phần chuyên môn còn lại — giảng viên, thông tin khoá (hình thức, **học phí**), chương trình giảng dạy — viết tay bằng **Markdown** trong `instructors` / `info` / `syllabus`. **`slug` kebab-case là định danh duy nhất của Course** — mọi chỗ chọn/trỏ tới một khoá (danh mục, search, trang riêng `/khoa-hoc/<slug>`, form) đều đi qua `slug`, không qua cặp `(categoryId, universityId)` (xem ADR-0006). Học phí **viết tay trong `info`**, không có field giá riêng.
 
 **Ngừng tuyển** — trạng thái của một Course mà VTN không còn mở nữa. Khoá ngừng tuyển biến khỏi dãy danh mục, Ô tìm kiếm và Trợ lý tư vấn AI, nhưng **không bị xoá**: trang của khoá vẫn còn (ghi rõ đã ngừng tuyển, kèm nút tư vấn), và các Nhật ký lớp học, Cảm nhận học viên trỏ tới nó vẫn nguyên vẹn. Một Course còn được dữ liệu khác trỏ tới thì không xoá được, chỉ ngừng tuyển được.
 _Phân biệt_: "Ngừng tuyển" khác với "khoá chưa có **Đợt đang tuyển**" — khoá chưa có đợt vẫn đang mở, chỉ là chưa có lịch khai giảng.
@@ -20,7 +20,7 @@ _Tránh_: "khoá" để chỉ đợt (vd "Khoá 29") trong hội thoại kỹ th
 ## Category / University
 
 - **Category** — danh mục khoá học (vd "Văn thư lưu trữ"). `Course.categoryId` → `Category.id`.
-- **Khoá đại diện (Featured course)** — mỗi **Category** có đúng **một** Course được đánh dấu làm đại diện. Bấm một danh mục (HOME-04, COURSE-03) là hiện khoá đại diện của nó. Các khoá khác cùng danh mục vẫn tồn tại và tới được qua **Ô tìm kiếm**, deep-link hoặc slider "Khoá học liên quan" — chỉ là không có lối chọn trực tiếp từ dãy danh mục. Một danh mục chưa có khoá nào thì hiện thông báo trống + nút tư vấn.
+- **Khoá đại diện (Featured course)** — mỗi **Category** có đúng **một** Course được đánh dấu làm đại diện. Bấm một danh mục (HOME-04, COURSE-03) là hiện khoá đại diện của nó. Các khoá khác cùng danh mục vẫn tồn tại và tới được qua **Ô tìm kiếm**, trang riêng `/khoa-hoc/<slug>` hoặc slider "Khoá học liên quan" — chỉ là không có lối chọn trực tiếp từ dãy danh mục. Một danh mục chưa có khoá nào thì hiện thông báo trống + nút tư vấn.
   _Tránh_: "khoá mặc định", "khoá chính" — dùng "khoá đại diện".
 - **University** — trường cấp chứng chỉ, có `shortName` (cho tab, có thể chứa `\n`) và `fullName`. `Course.universityId` → `University.id`.
 
@@ -45,7 +45,7 @@ Cả hai chế độ đều cần ảnh riêng cho website và cho điện tho�
 Ô tìm kiếm **duy nhất** của site, có mặt trên **mọi trang có Headbanner** (Trang chủ, Khoá học, Blog, Bài viết, Liên hệ, Lớp học thực tế), nằm **đè lên mép dưới Headbanner** (Liên hệ và Lớp học thực tế: nằm giữa banner). Không có ô tìm kiếm phụ nào khác trên trang. Khi cuộn qua: desktop nổi ở đầu trang · mobile dính đáy màn hình (cuộn xuống ẩn, cuộn lên hiện; đang gõ thì luôn hiện và nằm **ngay trên bàn phím ảo**, danh sách gợi ý không bao giờ tràn ra ngoài phần màn hình còn nhìn thấy).
 
 Gõ **từ 2 ký tự trở lên** thì hiện dropdown gợi ý, khớp **không phân biệt dấu và hoa thường**, chia **3 nhóm** (nhóm trống thì ẩn):
-- **Khoá học** — khớp **chỉ trên tên khoá**, tối đa **5**. Chọn → trên `/khoa-hoc` hiển thị khoá đó inline theo `slug`; ở trang khác điều hướng sang `/khoa-hoc?course=<slug>`.
+- **Khoá học** — khớp **chỉ trên tên khoá**, tối đa **5**. Chọn → mở trang riêng của khoá `/khoa-hoc/<slug>` (ở mọi trang, kể cả `/khoa-hoc`).
 - **Bài viết & lớp học** — **BlogPost** và bài **Lớp học thực tế** (có nhãn nhỏ phân biệt), tối đa **3**. Chọn → mở trang riêng của bài.
 - **Hỏi trợ lý** — luôn có.
 
@@ -58,9 +58,13 @@ Submit **không** tự đoán "kết quả khớp nhất": gõ "văn thư" rồi
 
 _Tránh_: "Course Search" (tên cũ — ô này giờ tìm cả bài viết); "filter", "bộ lọc" (đó là dãy danh mục).
 
-## Course Detail View (Trang chi tiết khoá học — inline)
+## Course Detail View (Trang chi tiết khoá học)
 
-Khu nội dung đầy đủ của **một** `Course` trên `/khoa-hoc`: ảnh, giảng viên, **Thông tin khoá học** (`info`), **Chương trình giảng dạy** (`syllabus`), form đăng ký. Khác với **BlogPost** (có route riêng `/blog/[slug]`), `Course` **không có route detail riêng** — khoá được xác định bằng `slug` và hiển thị inline ngay trên `/khoa-hoc`; dãy danh mục là lối vào duy nhất trên trang (không còn bộ chọn Trường hay Đợt). "Trang detail khoá học" trong hội thoại nghĩa là khu inline này, không phải một URL riêng. Có thể **deep-link** tới một khoá qua query param `/khoa-hoc?course=<slug>` (trang đọc `slug`, chọn danh mục của khoá đó và hiển thị đúng khoá — kể cả khi nó không phải khoá đại diện); đây là deep-link bằng query param, **không phải** route detail riêng.
+Khu nội dung đầy đủ của **một** `Course`: ảnh, giảng viên, **Thông tin khoá học** (`info`), **Chương trình giảng dạy** (`syllabus`), form "Gọi lại cho tôi". Mỗi Course có **trang riêng `/khoa-hoc/<slug>`** (ADR-0011) — như **BlogPost** có `/blog/[slug]`: tên khoá là `<h1>`, có title/description riêng, JSON-LD `Course`, và có trong sitemap (chỉ khoá đang tuyển). Đây là **URL chính thức** của khoá: Ô tìm kiếm, Trợ lý tư vấn AI, Nhật ký lớp học và slider "Khoá học liên quan" trên trang riêng đều trỏ tới đây.
+Trên `/khoa-hoc`, cùng khu này vẫn hiện **inline** dưới dãy danh mục: bấm danh mục → hiện khoá đại diện (ADR-0006); slider "Khoá học liên quan" ở đó đổi khoá tại chỗ.
+Link cũ `/khoa-hoc?course=<slug>` chuyển hướng **308** sang `/khoa-hoc/<slug>`; slug lạ thì ở lại `/khoa-hoc`. Slug không có trong DB → `/khoa-hoc/<slug>` trả 404.
+Khoá **Ngừng tuyển**: trang riêng vẫn mở, ghi rõ "Khoá học này đã ngừng tuyển" kèm nút NHẬN TƯ VẤN NGAY, không hiện đợt/lịch khai giảng; không có trong sitemap.
+"Trang detail khoá học" trong hội thoại nghĩa là trang `/khoa-hoc/<slug>`.
 
 ## Countdown (Đếm ngược đăng ký)
 
@@ -140,9 +144,10 @@ Thương hiệu là **tím**, không phải xanh dương. Bảng màu xanh dươ
 
 ## Trang quản trị (CMS)
 
-**Trang quản trị** là nơi nhân viên VTN tự nhập và sửa nội dung của site: khoá học và đợt, bài viết, nhật ký lớp học, banner, thông tin công ty. Trong tài liệu của khách và anh Hiệp gọi là "CMS"; khi họ ghi "lấy từ CMS", hiểu là "lấy từ dữ liệu, VTN sửa được, không hard-code trong giao diện". (Bản demo chưa có trang quản trị: dữ liệu là file do dev sửa.)
+**Trang quản trị** là nơi nhân viên VTN tự nhập và sửa nội dung của site: khoá học và đợt, bài viết, nhật ký lớp học, banner, thông tin công ty. Trong tài liệu của khách và anh Hiệp gọi là "CMS"; khi họ ghi "lấy từ CMS", hiểu là "lấy từ dữ liệu, VTN sửa được, không hard-code trong giao diện". (Từ #155 đã có khung đăng nhập ở `/admin`; các màn sửa nội dung làm dần.)
 _Tránh_: "backend", "admin panel" trong tài liệu gửi khách — dùng "Trang quản trị".
 
+- **Quản trị viên** — người dùng Trang quản trị có toàn quyền, kể cả người dùng, cài đặt site, trang pháp lý. Quản trị viên đầu tiên được tạo bằng lệnh `pnpm admin:create` (không có trang đăng ký công khai).
 - **Biên tập viên** — nhân viên VTN đăng nhập Trang quản trị để soạn và xuất bản nội dung. Khác với **Tư vấn viên** (người gọi lại Lead); một người có thể kiêm cả hai vai.
 - **Bản nháp** — phiên bản đang soạn của một mục nội dung, khách chưa thấy. Sửa một mục đã đăng cũng tạo bản nháp; bản đang chạy trên site giữ nguyên cho tới khi xuất bản.
 - **Xuất bản** — hành động đưa bản nháp thành bản khách nhìn thấy trên site. Chỉ xuất bản mới làm site thay đổi; "Lưu" chỉ lưu bản nháp.

@@ -6,8 +6,10 @@
 #
 # app      Next.js standalone (Dockerfile), chạy user không phải root, có healthcheck
 # migrate  chạy migration DB rồi thoát, trước khi app lên (#134)
+# worker   worker nền cùng image: xử lý bảng outbox (chép Lead sang Google Sheet, #157)
 # db       Postgres 17. Schema + seed: lib/db, docs/db.md (#127). Máy dev mở cổng DB bằng compose.dev.yaml
 # caddy    reverse proxy, cổng duy nhất mở ra ngoài
+# volume `media` giữ ảnh upload của Thư viện ảnh (#162), gắn vào app ở /app/media
 name: vtn-web
 
 services:
@@ -35,6 +37,10 @@ services:
     # Không mở cổng ra host: mọi request đi qua Caddy.
     expose:
       - "3000"
+    # Ảnh upload của Thư viện ảnh (#162): MEDIA_DIR=/app/media trong image. Volume có tên, sống qua mọi lần
+    # deploy image mới; thư mục trong image thuộc user node nên volume mới tạo ghi được.
+    volumes:
+      - media:/app/media
 
   # Chạy migration DB (lib/db/migrations) rồi thoát. Cùng image với app, nên migration luôn khớp code
   # (#134). `docker compose up` tự chạy nó trước app; infra/deploy.sh chạy riêng trước bằng
@@ -52,6 +58,32 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Worker nền (#157, docs/ops/outbox.md): cùng image với app, lệnh khởi động khác. Đọc bảng `outbox`,
+  # chép Lead sang Google Sheet, lỗi thì thử lại có backoff. /api/lead không chờ nó: worker dừng thì
+  # Lead vẫn ghi DB, việc chép nằm chờ tới khi worker chạy lại.
+  worker:
+    image: ${APP_IMAGE:-vtn-web:local}
+    command: ["node", "db/worker.mjs"]
+    restart: unless-stopped
+    # Cần LEAD_SHEET_WEBHOOK_URL / LEAD_SHEET_SECRET (và OUTBOX_* nếu có) từ .env.
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      OUTBOX_HEARTBEAT_FILE: /tmp/outbox-worker-alive
+    # Healthy = mỗi lượt xử lý (mặc định 5 giây một lượt) chạy xong và chạm file trong 2 phút qua.
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/outbox-worker-alive -mmin -2 2>/dev/null)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17-alpine
@@ -94,5 +126,6 @@ services:
 
 volumes:
   pgdata:
+  media:
   caddy_data:
   caddy_config:

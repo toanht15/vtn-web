@@ -19,6 +19,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -435,7 +436,7 @@ export const legalDocuments = pgTable(
 export const rateLimits = pgTable(
   "rate_limits",
   {
-    /** "chat" | "lead" — RateLimitScope trong lib/rate-limit.ts. */
+    /** "chat" | "lead" | "sign-in" — RateLimitScope trong lib/rate-limit.ts. */
     scope: text("scope").notNull(),
     windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
     key: text("key").notNull(),
@@ -444,4 +445,298 @@ export const rateLimits = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.scope, t.windowStart, t.key] }), index("rate_limits_expires_at_idx").on(t.expiresAt)],
+)
+
+// ── Trang quản trị: đăng nhập (Better Auth, #155) ────────────────────────
+//
+// Bốn bảng theo mô hình của Better Auth (user / session / account / verification), đặt tên số nhiều như
+// các bảng khác (`usePlural` trong lib/admin-kit/auth). Tên cột (camelCase trong TS) là tên trường mà
+// Better Auth đọc/ghi — đừng đổi tên khoá TS. Mật khẩu chỉ nằm ở `accounts.password` dưới dạng băm (scrypt
+// của Better Auth); app không tự băm hay so mật khẩu.
+
+/** Vai trò trong Trang quản trị (plan §7.3, mặc định theo O5 — chờ owner). Nhãn tiếng Việt: lib/admin/roles.ts. */
+export const userRole = pgEnum("user_role", ["admin", "editor"])
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date())
+
+/** Người dùng Trang quản trị (Quản trị viên, Biên tập viên). Không có trang đăng ký công khai. */
+export const users = pgTable("users", {
+  id: id(),
+  name: text("name").notNull(),
+  /** Better Auth lưu email đã chuyển chữ thường. */
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  role: userRole("role").notNull().default("editor"),
+  /**
+   * Lúc Quản trị viên khoá tài khoản (#160); null = đang hoạt động. Bị khoá thì không tạo được phiên mới
+   * (lib/admin-kit/auth/create-auth.ts) và mọi phiên đang mở bị xoá ngay lúc khoá.
+   */
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+/** Phiên đăng nhập. Cookie chỉ giữ `token` đã ký; xoá dòng = đăng xuất phiên đó. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: id(),
+    token: text("token").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("sessions_user_id_idx").on(t.userId)],
+)
+
+/** Cách đăng nhập của người dùng. Hiện chỉ có `providerId = "credential"` (email + mật khẩu băm). */
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: id(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("accounts_user_id_idx").on(t.userId)],
+)
+
+/**
+ * Mã dùng một lần (đặt lại mật khẩu, lời mời — #160). `identifier` = `reset-password:<mã>` đã băm SHA-256
+ * (Better Auth `verification.storeIdentifier: "hashed"`): lộ bảng này không lộ link còn hạn. `value` = id
+ * người dùng. Dùng xong (đặt mật khẩu) thì dòng bị xoá.
+ */
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: id(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verifications_identifier_idx").on(t.identifier)],
+)
+
+// ── Lead (ADR-0010) ──────────────────────────────────────────────────────
+
+/** Trạng thái xử lý của Lead (ADR-0010: Tư vấn viên đánh dấu đã xử lý). Bộ trạng thái đầy đủ chờ owner (O6). */
+export const leadStatus = pgEnum("lead_status", ["moi", "da_xu_ly"])
+
+/**
+ * Lead (CONTEXT.md → Lead): mỗi lần gửi form là một dòng, kể cả cùng SĐT gửi lại (D19). Ghi ở đây TRƯỚC;
+ * việc chép sang Google Sheet đi qua `outbox` (ADR-0010). Giá trị lưu nguyên văn (đã validate,
+ * `validateLead`) — chỉ bản chép sang Sheet mới bọc chống chèn công thức. `policy_version` +
+ * `consent_shown_at` là bằng chứng đồng ý xử lý dữ liệu (D22).
+ */
+export const leads = pgTable(
+  "leads",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    /** YYYY-MM-DD. */
+    birthday: date("birthday"),
+    gender: text("gender"),
+    email: text("email"),
+    /** Khoá quan tâm (tên khoá như khách thấy trên form). */
+    course: text("course"),
+    /** Nguồn: "trang · vị trí nút · bài". */
+    source: text("source").notNull(),
+    status: leadStatus("status").notNull().default("moi"),
+    /** Ngày cập nhật (`updated_at`) của Chính sách bảo mật đang hiện khi khách gửi. */
+    policyVersion: text("policy_version").notNull(),
+    /** Lúc form (kèm dòng `LeadConsent`) hiện ra với khách; không có thì bằng lúc nhận. */
+    consentShownAt: timestamp("consent_shown_at", { withTimezone: true }).notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Nhóm các Lead cùng SĐT (D19), mới nhất trước.
+    index("leads_phone_received_at_idx").on(t.phone, t.receivedAt.desc()),
+    index("leads_received_at_idx").on(t.receivedAt.desc()),
+    check("leads_phone_format", sql`${t.phone} ~ '^[0-9]{9,11}$'`),
+  ],
+)
+
+// ── Outbox ───────────────────────────────────────────────────────────────
+
+/** pending: chờ chạy (hoặc chờ thử lại) · done: xong · dead: hết số lần thử, cần người xem (docs/ops/outbox.md). */
+export const outboxStatus = pgEnum("outbox_status", ["pending", "done", "dead"])
+
+/**
+ * Việc nền ghi cùng transaction với dữ liệu sinh ra nó, worker (`pnpm worker`, lib/outbox-worker.ts) chạy
+ * sau và thử lại có backoff. Không biết gì về Lead: `topic` chọn handler ("lead.sheet", sau này
+ * "lead.email" — #170), `payload` chỉ nên chứa khoá (vd id Lead), handler tự đọc dữ liệu mới nhất.
+ * `dedupe_key` duy nhất → ghi lại cùng một việc không tạo dòng thứ hai.
+ */
+export const outbox = pgTable(
+  "outbox",
+  {
+    id: id(),
+    topic: text("topic").notNull(),
+    payload: jsonb("payload").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: outboxStatus("status").notNull().default("pending"),
+    /** Số lần worker đã nhận việc (kể cả lần đang chạy). */
+    attempts: integer("attempts").notNull().default(0),
+    /** Sớm nhất lúc nào được chạy (lần đầu hoặc lần thử lại kế tiếp). */
+    runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Worker đang giữ việc tới lúc này; quá hạn (worker chết giữa chừng) thì worker khác nhận lại. */
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    /** Lỗi gần nhất — không chứa dữ liệu khách. */
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+  },
+  (t) => [
+    // Câu nhận việc chỉ quét việc pending, theo run_at.
+    index("outbox_pending_run_at_idx").on(t.runAt).where(sql`${t.status} = 'pending'`),
+    check("outbox_attempts_non_negative", sql`${t.attempts} >= 0`),
+  ],
+)
+
+// ── Nháp / Xuất bản (#161, plan §7.2) ────────────────────────────────────
+//
+// Bảng typed ở trên (categories, universities, courses…) chỉ giữ bản đang chạy trên site. Bản đang soạn
+// nằm ở `drafts`; mỗi lần Xuất bản chụp một ảnh vào `revisions` và ghi một dòng `audit_log`. Cơ chế ở
+// lib/admin-kit/publishing, cấu hình từng loại mục ở lib/admin/entities.
+//
+// `entity_type` là tên loại mục ("category", "university"…, xem lib/admin/entities); `entity_id` là `id`
+// uuid của dòng trong bảng typed — mục mới tạo được cấp id ngay từ lần Lưu nháp đầu, Xuất bản dùng lại id
+// đó. Không có khoá ngoại sang bảng typed (một cột trỏ tới nhiều bảng); xoá mục thì code xoá nháp cùng.
+
+/** Bản nháp: mỗi mục tối đa một nháp. `version` tăng mỗi lần lưu — lưu đè bản cũ hơn bị từ chối. */
+export const drafts = pgTable(
+  "drafts",
+  {
+    id: id(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    data: jsonb("data").notNull(),
+    version: integer("version").notNull().default(1),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("drafts_entity_unique").on(t.entityType, t.entityId),
+    check("drafts_version_positive", sql`${t.version} > 0`),
+  ],
+)
+
+/** Ảnh chụp mỗi lần Xuất bản (Lịch sử, #163). `changed_fields`: tên trường đổi so với bản trước. */
+export const revisions = pgTable(
+  "revisions",
+  {
+    id: id(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    data: jsonb("data").notNull(),
+    changedFields: text("changed_fields").array().notNull(),
+    publishedBy: uuid("published_by").references(() => users.id, { onDelete: "set null" }),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("revisions_entity_idx").on(t.entityType, t.entityId, t.publishedAt)],
+)
+
+/**
+ * Nhật ký hoạt động: ai làm gì, lúc nào. `actor_name` chụp lại tên lúc làm, để dòng cũ vẫn đọc được khi
+ * người dùng bị xoá (`actor_id` → null). `detail`: dữ liệu riêng của hành động (vd các trường đổi).
+ */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    actorName: text("actor_name").notNull(),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    /** Tên mục lúc làm (dòng nhật ký vẫn đọc được sau khi mục bị xoá). */
+    entityLabel: text("entity_label").notNull(),
+    detail: jsonb("detail"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_log_at_idx").on(t.at), index("audit_log_entity_idx").on(t.entityType, t.entityId)],
+)
+
+// ── Thư viện ảnh (#162, plan §6) ─────────────────────────────────────────
+//
+// Mỗi ảnh upload qua Trang quản trị được sharp chuyển thành WebP + AVIF ở vài chiều rộng (lib/admin-kit/
+// media). File nằm ở lớp lưu trữ chung (ổ đĩa local hoặc S3/R2 sau này), DB chỉ giữ khoá (`key`) của từng
+// biến thể. Đường dẫn công khai ổn định: `/media/<key>` (lib/media.ts).
+
+/** Một biến thể đã lưu: `{ key, width, height, format: "webp" | "avif", bytes }`. */
+export type MediaVariantRow = { key: string; width: number; height: number; format: "webp" | "avif"; bytes: number }
+
+export const media = pgTable(
+  "media",
+  {
+    id: id(),
+    /** Tiền tố khoá của mọi biến thể trên lớp lưu trữ (= id, để xoá cả thư mục một lần). */
+    key: text("key").notNull().unique(),
+    /** Tên file gốc lúc upload (để tìm). */
+    filename: text("filename").notNull(),
+    /** Định dạng file gốc (jpeg, png, webp…); file gốc không được giữ lại. */
+    sourceFormat: text("source_format").notNull(),
+    /** Dung lượng file gốc (byte). */
+    sourceBytes: integer("source_bytes").notNull(),
+    /** Kích thước ảnh gốc (đã xoay theo EXIF). */
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    variants: jsonb("variants").$type<MediaVariantRow[]>().notNull(),
+    /** Alt mặc định, điền sẵn khi chọn ảnh; mỗi nơi dùng vẫn có alt riêng. Rỗng = chưa đặt. */
+    alt: text("alt").notNull().default(""),
+    uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("media_created_at_idx").on(t.createdAt),
+    check("media_size_positive", sql`${t.width} > 0 AND ${t.height} > 0 AND ${t.sourceBytes} > 0`),
+  ],
+)
+
+/**
+ * Nơi đang dùng một ảnh: mỗi trường ảnh của một mục đã xuất bản là một dòng. Màn nào lưu ảnh (Banner,
+ * Khoá học…) ghi lại các dòng của mục khi Xuất bản và xoá khi xoá mục (`setMediaUsages` ở lib/admin/media).
+ * Khoá ngoại RESTRICT: DB tự chặn xoá ảnh còn dòng ở đây; màn Thư viện ảnh đọc bảng này để liệt kê nơi dùng.
+ */
+export const mediaUsages = pgTable(
+  "media_usages",
+  {
+    mediaId: uuid("media_id")
+      .notNull()
+      .references(() => media.id, { onDelete: "restrict" }),
+    /** Loại mục, như `drafts.entity_type` ("category", "headbanner"…). */
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    /** Tên trường trong dữ liệu của mục, vd "image", "mobileImage". */
+    field: text("field").notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "media_usages_pk", columns: [t.mediaId, t.entityType, t.entityId, t.field] }),
+    index("media_usages_entity_idx").on(t.entityType, t.entityId),
+  ],
 )
