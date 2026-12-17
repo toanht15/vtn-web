@@ -39,8 +39,9 @@ Sai mật khẩu hay email không tồn tại đều báo cùng một câu.
 `RESEND_API_KEY` → Resend; không thì `SMTP_HOST` → SMTP; không có gì → chỉ ghi log (dev in cả thư; production
 chỉ cảnh báo). Máy dev: Mailpit trong `compose.dev.yaml` (`up -d db mailpit`, `SMTP_HOST=localhost`,
 `SMTP_PORT=1025`, xem thư ở http://localhost:8025). Mẫu thư tiếng Việt: `lib/admin/emails.ts`. Link trong thư
-trỏ về `BETTER_AUTH_URL` (không lấy từ header Host). Việc khác cần gửi thư (vd #170) dùng lại
-`getMailer().send(...)` + `renderEmail`.
+trỏ về `BETTER_AUTH_URL` (không lấy từ header Host). Việc khác cần gửi thư dùng lại `getMailer().send(...)` +
+`renderEmail`; `to` nhận một địa chỉ hoặc một mảng (một thư, mọi người nhận). Thư gửi từ worker nền đi qua outbox để
+lỗi thì thử lại — ví dụ email báo Lead mới (#170, mục Lead → Email báo Lead mới).
 
 **Mời** (`/admin/nguoi-dung/moi`, chỉ Quản trị viên): tạo tài khoản chưa có mật khẩu + gửi link
 `/admin/dat-mat-khau?token=…&loai=moi`, hạn 7 ngày. **Quên mật khẩu** (`/admin/quen-mat-khau`, rate-limit
@@ -437,6 +438,14 @@ bỏ số 0 đầu SĐT; cần giữ thì mở bằng **Data › From Text/CSV**
 `lib/admin/leads.ts` (không `server-only`, có `pnpm test:db`): `countLeadsByStatus(db, filters?)`, `listLeads(db,
 filters, page)`, `getLead(db, id)`, `leadFilterOptions`, `exportLeads`; ghi: `changeLeadStatus`, `saveLeadNote`,
 `retryLeadSheet`. Bộ lọc thuần: `lib/admin/lead-filters.ts`; CSV thuần: `lib/admin/lead-csv.ts`.
+
+### Email báo Lead mới (#170)
+
+Worker nền gửi cho Tư vấn viên một thư mỗi Lead mới, tối đa một thư / SĐT / 24 giờ (D19), qua outbox (`lead.email`,
+lỗi → thử lại). Người nhận: `LEAD_NOTIFY_EMAILS` nếu đặt (O8 chưa chốt), không thì mọi người dùng có `leads.manage`
+dùng được. Thư chỉ có khoá học, Nguồn, lúc nhận, SĐT che bớt và link sang trang Lead — họ tên, SĐT đầy đủ chỉ xem sau
+khi đăng nhập. Code: `lib/lead-email.ts` (topic, luật 24 giờ), `lib/db/leads.ts` (ghi cùng Lead),
+`lib/admin/lead-email.ts` (người nhận, mẫu thư, handler). Vận hành: `docs/ops/outbox.md` → Email báo Lead mới.
 
 ### Dữ liệu cá nhân
 

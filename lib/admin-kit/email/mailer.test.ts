@@ -22,6 +22,14 @@ describe("chọn cách gửi email theo env", () => {
     expect(JSON.parse(init.body as string)).toMatchObject({ from: "VTN <a@vtn.vn>", to: ["a@example.com"], subject: "Lời mời" })
   })
 
+  it("Resend: nhiều người nhận → một thư, đủ địa chỉ", async () => {
+    const fetch = vi.fn(async () => new Response("{}", { status: 200 }))
+    await createMailer({ RESEND_API_KEY: "re_key" }, { defaultFrom: "x@y", fetch }).send({ ...MESSAGE, to: ["a@example.com", "b@example.com"] })
+    expect(fetch).toHaveBeenCalledOnce()
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(init.body as string).to).toEqual(["a@example.com", "b@example.com"])
+  })
+
   it("Resend từ chối → ném lỗi không chứa địa chỉ người nhận", async () => {
     const fetch = vi.fn(async () => new Response('{"to":"a@example.com"}', { status: 422 }))
     const mailer = createMailer({ RESEND_API_KEY: "re_key" }, { defaultFrom: "x@y", fetch })
