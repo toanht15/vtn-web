@@ -8,7 +8,7 @@ import { JournalCard, formatJournalDate } from "@/components/site/class-journal-
 import { Container } from "@/components/site/container"
 import { Markdown } from "@/components/site/markdown"
 import { SitePageShell } from "@/components/site/site-page-shell"
-import { courseTitle, journalCourseLabel } from "@/lib/class-journal"
+import { courseTitle, journalCourseLabel, journalPhotoAlt } from "@/lib/class-journal"
 import { coursePath } from "@/lib/course-catalog"
 import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 
@@ -59,7 +59,7 @@ function JournalDetailBody({ entry, related, courseTitles }: JournalDetailProps)
           <div className="journal-gallery">
             {entry.photos.map((src, index) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src + index} src={src} alt={`${entry.title} — ảnh ${index + 1}`} loading="lazy" />
+              <img key={src + index} src={src} alt={journalPhotoAlt(entry, index)} loading="lazy" />
             ))}
           </div>
 

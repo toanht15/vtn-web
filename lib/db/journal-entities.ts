@@ -14,8 +14,16 @@ export const REVIEW_ENTITY = "review"
 /** Bốn loại Nhật ký lớp học — giống enum `class_journal_type` (lib/db/schema.ts), CONTEXT.md. */
 export const JOURNAL_TYPES = ["Khai giảng", "Bế giảng", "Trao chứng chỉ", "Buổi học"] as const satisfies readonly ClassJournalType[]
 
-/** Một ảnh của bộ ảnh: ảnh Thư viện `{ mediaId }` hoặc ảnh tĩnh có sẵn trong public/ `{ path }` (dữ liệu seed). */
-export type JournalPhotoValue = BannerImageValue
+/**
+ * Một ảnh của bộ ảnh: ảnh Thư viện `{ mediaId }` hoặc ảnh tĩnh có sẵn trong public/ `{ path }` (dữ liệu seed), kèm
+ * `alt` riêng của ảnh đó (#197). Ảnh Thư viện bắt buộc có alt khi Xuất bản; ảnh seed để trống thì site dùng alt mặc
+ * định "<tiêu đề> — ảnh N" (`journalPhotoAlt`, lib/class-journal.ts).
+ */
+export type JournalPhotoValue = BannerImageValue & { alt: string }
+
+/** Nhật ký đang hiện trên site, hoặc đã Gỡ xuống (rời site, nội dung còn trong Trang quản trị — D18, #197). */
+export type JournalStatusValue = "dang_hien" | "go_xuong"
+export const JOURNAL_STATUSES = ["dang_hien", "go_xuong"] as const satisfies readonly JournalStatusValue[]
 
 /** Dữ liệu form của một Nhật ký lớp học. `courseId` / `cohortId`: uuid; đợt phải thuộc đúng khoá (FK ghép). */
 export type JournalValues = {
@@ -34,6 +42,8 @@ export type JournalValues = {
   certificate: string
   /** Markdown. */
   body: string
+  /** `go_xuong` = Gỡ xuống: rời mọi chỗ trên site sau khi Xuất bản. */
+  status: JournalStatusValue
   /** Bộ ảnh, theo thứ tự hiện trên site. */
   photos: JournalPhotoValue[]
 }
@@ -69,16 +79,20 @@ export const journalColumns = (data: JournalValues) => ({
   students: data.students,
   certificate: data.certificate,
   body: data.body,
+  status: data.status,
 })
 
 /** Dòng `class_journal_photos` của bộ ảnh, `position` theo thứ tự trên form. */
 export const journalPhotoColumns = (entryId: string, photos: readonly JournalPhotoValue[]) =>
   photos.map((photo, position) => {
     const { path, mediaId } = imageColumns(photo)
-    return { entryId, src: path, mediaId, position }
+    return { entryId, src: path, mediaId, alt: photo.alt.trim(), position }
   })
 
-export const toJournalPhotoValue = (row: Pick<PhotoRow, "src" | "mediaId">): JournalPhotoValue | null => imageValue(row.src, row.mediaId)
+export const toJournalPhotoValue = (row: Pick<PhotoRow, "src" | "mediaId" | "alt">): JournalPhotoValue | null => {
+  const image = imageValue(row.src, row.mediaId)
+  return image ? { ...image, alt: row.alt } : null
+}
 
 /** Khoá để so / phân biệt một ảnh trong bộ ảnh (một ảnh không được có hai lần). */
 export const photoKey = (photo: JournalPhotoValue) => ("mediaId" in photo ? `media:${photo.mediaId}` : `path:${photo.path}`)
@@ -130,6 +144,7 @@ export const journalOverlay: RowOverlay<EntryRow> = {
       students: Number.isInteger(data.students) && (data.students as number) >= 0 ? (data.students as number) : (current?.students ?? 0),
       certificate: draftString(data.certificate, current?.certificate ?? ""),
       body: typeof data.body === "string" ? data.body : (current?.body ?? ""),
+      status: data.status === "go_xuong" || data.status === "dang_hien" ? data.status : (current?.status ?? "dang_hien"),
     }
   },
 }
@@ -141,7 +156,8 @@ export function overlayJournalPhotos(rows: PhotoRow[], drafts: readonly PreviewD
     if (draft.entityType !== JOURNAL_ENTITY || !Array.isArray(draft.data.photos)) continue
     const photos = draft.data.photos.flatMap((value) => {
       const photo = draftImage(value)
-      return photo ? [photo] : []
+      const alt = (value as { alt?: unknown }).alt
+      return photo ? [{ ...photo, alt: typeof alt === "string" ? alt : "" }] : []
     })
     replaced.set(
       draft.entityId,

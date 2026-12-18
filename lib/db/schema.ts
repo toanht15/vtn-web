@@ -216,6 +216,9 @@ export const blogPostHashtags = pgTable(
 
 export const classJournalType = pgEnum("class_journal_type", ["Khai giảng", "Bế giảng", "Trao chứng chỉ", "Buổi học"])
 
+/** Nhật ký đang hiện trên site, hoặc đã Gỡ xuống (rời site, nội dung còn trong Trang quản trị — D18, #197). */
+export const classJournalStatus = pgEnum("class_journal_status", ["dang_hien", "go_xuong"])
+
 /**
  * Nhật ký lớp học — sự kiện thật của một lớp. Phải trỏ tới khoá + đợt có thật:
  * khoá ngoại ghép (course_id, cohort_id) → cohorts(course_id, id) buộc đợt thuộc đúng khoá đó.
@@ -240,6 +243,8 @@ export const classJournalEntries = pgTable(
     title: text("title").notNull(),
     /** Markdown. */
     body: text("body").notNull(),
+    /** `go_xuong` = Gỡ xuống: nhật ký rời site (Lớp học thực tế, trang nhật ký, trang chủ, sitemap), còn trong admin. */
+    status: classJournalStatus("status").notNull().default("dang_hien"),
     position: position(),
   },
   (t) => [
@@ -265,12 +270,18 @@ export const classJournalPhotos = pgTable(
     src: text("src"),
     /** Ảnh từ Thư viện ảnh (#167). Đúng một trong `src` / `media_id` (CHECK `class_journal_photos_source`). */
     mediaId: uuid("media_id").references(() => media.id, { onDelete: "restrict" }),
+    /**
+     * Alt riêng của ảnh (#197). Ảnh Thư viện bắt buộc có (CHECK `class_journal_photos_media_alt`); ảnh tĩnh của
+     * seed để trống thì site dùng alt mặc định "<tiêu đề> — ảnh N".
+     */
+    alt: text("alt").notNull().default(""),
     position: position(),
   },
   // Không UNIQUE (entry_id, position): kéo thả đổi thứ tự cập nhật từng dòng sẽ trùng vị trí giữa chừng.
   (t) => [
     index("class_journal_photos_entry_idx").on(t.entryId),
     check("class_journal_photos_source", sql`(${t.src} IS NULL) <> (${t.mediaId} IS NULL)`),
+    check("class_journal_photos_media_alt", sql`${t.mediaId} IS NULL OR btrim(${t.alt}) <> ''`),
   ],
 )
 

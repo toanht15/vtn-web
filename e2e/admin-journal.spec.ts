@@ -2,17 +2,20 @@ import type { Page } from "@playwright/test"
 import sharp from "sharp"
 
 import { PUBLISHING_MESSAGES as M } from "@/lib/admin-kit/publishing/messages"
-import { JOURNAL_FIELDS } from "@/lib/admin/entities/journal-schema"
+import { JOURNAL_FIELDS, PHOTO_ALT_MISSING } from "@/lib/admin/entities/journal-schema"
 import { CONSENT_MISSING, REVIEW_FIELDS } from "@/lib/admin/entities/review-schema"
+import { journalPath } from "@/lib/class-journal"
 import { courses } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
-import { adminNav, adminStatus as status, publishConfirmed, signInAdmin } from "./helpers"
+import { adminNav, adminStatus as status, expectRedirect, publishConfirmed, signInAdmin } from "./helpers"
 
-// Màn Lớp học thực tế (#167): thêm Nhật ký lớp học mới — chỉ chọn được đợt của khoá đã chọn, bộ ảnh từ Thư viện
-// ảnh đổi thứ tự bằng kéo thả, Xuất bản → `/lop-hoc-thuc-te/<slug>` hiện ảnh đúng thứ tự; Cảm nhận học viên chưa
-// tick đồng ý không Xuất bản được. Mỗi test tự xoá mục vừa tạo. Ngày nhật ký đặt năm 2020 để không thành bài mới
-// nhất (spec khác đọc "Lớp học gần đây").
+// Màn Lớp học thực tế (#167, #197): thêm Nhật ký lớp học mới — chỉ chọn được đợt của khoá đã chọn, bộ ảnh từ Thư
+// viện ảnh đổi thứ tự bằng kéo thả, mỗi ảnh một alt riêng (thiếu thì lỗi ở đúng ảnh), Xuất bản →
+// `/lop-hoc-thuc-te/<slug>` hiện ảnh đúng thứ tự với đúng alt → đổi đường dẫn, link cũ 308 → Gỡ xuống rời site,
+// Hiện lại thì về. Cảm nhận học viên chưa tick đồng ý không Xuất bản được. Nhật ký có đường dẫn riêng mỗi lần chạy
+// và kết thúc ở Gỡ xuống; cảm nhận tự xoá nháp. Ngày nhật ký đặt năm 2020 để không thành bài mới nhất (spec khác
+// đọc "Lớp học gần đây").
 test.describe.configure({ mode: "serial" })
 
 const courseA = courses.find((c) => c.slug === "nghiep-vu-van-thu-luu-tru")!
@@ -41,7 +44,7 @@ const cohortOptions = (page: Page) =>
     .locator("option")
     .evaluateAll((options) => options.map((o) => o.textContent ?? "").filter((text) => text.startsWith("Đợt ")))
 
-test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xuất bản → trang nhật ký đúng thứ tự", async ({ page, context }) => {
+test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng ảnh, Xuất bản → đổi đường dẫn → Gỡ xuống / Hiện lại", async ({ page, context, request }) => {
   test.setTimeout(120_000)
   const stamp = Date.now()
   const files = [1, 2, 3].map((n) => `e2e-nhat-ky-${stamp}-${n}.png`)
@@ -110,6 +113,19 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xu
   await expect(photo(3)).toHaveAccessibleName(`Ảnh 3: ${files[1]}`)
   const order = [ids[2], ids[0], ids[1]]
 
+  // Alt riêng từng ảnh: để trống ảnh 2 → Xuất bản báo lỗi ở đúng ảnh 2, không mở hộp xác nhận.
+  const alts = [`Ảnh lớp E2E ${stamp} đỏ`, `Ảnh lớp E2E ${stamp} tím`, `Ảnh lớp E2E ${stamp} xanh`]
+  const altBox = (n: number) => photo(n).getByRole("textbox", { name: `Mô tả ảnh ${n} (alt)` })
+  await altBox(1).fill(alts[0])
+  await altBox(3).fill(alts[2])
+  await page.getByRole("button", { name: M.buttons.publish, exact: true }).click()
+  await expect(page.getByRole("dialog", { name: M.publishDialog.title })).toHaveCount(0)
+  await expect(photo(2).getByText(PHOTO_ALT_MISSING)).toBeVisible()
+  await expect(altBox(2)).toHaveAttribute("aria-invalid", "true")
+  await expect(photo(1).getByText(PHOTO_ALT_MISSING)).toHaveCount(0)
+  await expect(photo(3).getByText(PHOTO_ALT_MISSING)).toHaveCount(0)
+  await altBox(2).fill(alts[1])
+
   // Xuất bản → trang nhật ký trên site hiện ảnh đúng thứ tự.
   // Mục mới: Xuất bản lần đầu chuyển sang /admin/lop-hoc-thuc-te/<id>, trang mở lại khớp bản trên site.
   await page.getByRole("button", { name: M.buttons.publish, exact: true }).click()
@@ -121,10 +137,11 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xu
   await expect(status(page)).toHaveText(M.status.synced)
   const site = await context.newPage()
   await site.goto(`/lop-hoc-thuc-te/${slug}`)
-  const gallerySrcs = () =>
-    site.getByRole("img", { name: new RegExp(`^${title} — ảnh \\d+$`) }).evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src") ?? ""))
+  const galleryImgs = () => site.getByRole("img", { name: new RegExp(`^Ảnh lớp E2E ${stamp} `) })
+  const gallerySrcs = () => galleryImgs().evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src") ?? ""))
   await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
   expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual(order)
+  expect(await galleryImgs().evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt")))).toEqual(alts)
 
   // Đổi thứ tự bằng nút (bàn phím): đưa ảnh 1 xuống → 1, 3, 2; Xuất bản → site đổi theo.
   await page.getByRole("tab", { name: /^Bộ ảnh/ }).click()
@@ -135,15 +152,45 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xu
   await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
   expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual([ids[0], ids[2], ids[1]])
 
-  // Danh sách: nhật ký mới có trong bảng. Xoá để trả dữ liệu như cũ → trang nhật ký 404.
+  // Đổi đường dẫn (#165, #197): link cũ 308 sang link mới.
+  await page.getByRole("tab", { name: "Thông tin chung" }).click()
+  const renamed = `${slug}-moi`
+  await page.getByLabel(JOURNAL_FIELDS.slug).fill(renamed)
+  await publishConfirmed(page, JOURNAL_FIELDS.slug)
+  await expectRedirect(site, journalPath(slug), journalPath(renamed))
+  await site.goto(journalPath(slug))
+  await expect(site).toHaveURL(journalPath(renamed))
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
+
+  // Gỡ xuống (Vùng nguy hiểm) → Xuất bản → nhật ký rời site: trang 404, không còn ở Lớp học thực tế và sitemap.
+  const takeDown = async () => {
+    await page.getByRole("button", { name: "Gỡ xuống" }).click()
+    await page.getByRole("dialog", { name: /^Gỡ xuống “/ }).getByRole("button", { name: "Gỡ xuống" }).click()
+    await expect(page.getByText("Nhật ký sẽ rời site khi bạn bấm Xuất bản.", { exact: false })).toBeVisible()
+    await publishConfirmed(page, JOURNAL_FIELDS.status)
+    await expect(page.getByRole("main").getByText("Gỡ xuống", { exact: true })).toBeVisible()
+    expect((await request.get(journalPath(renamed))).status()).toBe(404)
+  }
+  await expect(page.getByRole("button", { name: "Xoá nhật ký" })).toHaveCount(0)
+  await takeDown()
+  await site.goto("/lop-hoc-thuc-te")
+  await expect(site.getByRole("link", { name: title })).toHaveCount(0)
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(journalPath(renamed))
+
+  // Còn trong Trang quản trị: tab Gỡ xuống.
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Nhật ký lớp học" }).click()
-  await expect(page.getByRole("row", { name: new RegExp(title) })).toContainText(courseA.title)
+  await page.getByRole("link", { name: /^Gỡ xuống/ }).click()
+  await expect(page).toHaveURL(/trang-thai=go-xuong/)
+  await expect(page.getByRole("row", { name: new RegExp(title) })).toContainText("Gỡ xuống")
+
+  // Hiện lại trên site → Xuất bản → trang nhật ký về đúng link; rồi Gỡ xuống lại để site như cũ.
   await page.getByRole("link", { name: title, exact: true }).click()
-  await page.getByRole("button", { name: "Xoá nhật ký" }).click()
-  await page.getByRole("dialog", { name: new RegExp(`Xoá nhật ký “${title}”`) }).getByRole("button", { name: "Xoá nhật ký" }).click()
-  await expect(page.getByText("Đã xoá nhật ký.")).toBeVisible()
-  await site.reload()
-  await expect(site.getByRole("heading", { level: 1, name: title })).toHaveCount(0)
+  await page.getByRole("button", { name: "Hiện lại trên site" }).click()
+  await page.getByRole("dialog", { name: /^Hiện lại trên site “/ }).getByRole("button", { name: "Hiện lại trên site" }).click()
+  await publishConfirmed(page, JOURNAL_FIELDS.status)
+  await site.goto(journalPath(renamed))
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
+  await takeDown()
   await site.close()
 })
 
