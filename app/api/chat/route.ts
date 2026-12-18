@@ -1,5 +1,5 @@
 import { getCourseCatalog } from "@/lib/content"
-import { FALLBACK_TEXT } from "@/lib/chat-prompt"
+import { fallbackText } from "@/lib/chat-prompt"
 import { handleChatMessages, readChatBody } from "@/lib/chat-service"
 import { generateReply } from "@/lib/gemini"
 import { requestRateLimit } from "@/lib/rate-limit-server"
@@ -20,14 +20,14 @@ export const runtime = "nodejs"
 export const maxDuration = 30
 
 export async function POST(request: Request): Promise<Response> {
-  // Danh mục khoá học đọc từ DB (#128). DB không truy cập được (và chưa có cache) → câu fallback như mọi
-  // lỗi khác của Trợ lý, thay vì 500 (lỗi ghi vào log server).
+  // Danh mục khoá học + hotline đọc từ DB (#128, #198). DB không truy cập được (và chưa có cache) → câu fallback
+  // (không có hotline: chưa đọc được số) thay vì 500 (lỗi ghi vào log server).
   let data: Awaited<ReturnType<typeof getCourseCatalog>>
   try {
     data = await getCourseCatalog()
   } catch (error) {
     console.error("[chat] không đọc được danh mục khoá học", error)
-    return Response.json({ reply: FALLBACK_TEXT, error: true })
+    return Response.json({ reply: fallbackText(), error: true })
   }
   const body = await readChatBody(request)
   const turnstile = chatTurnstile(request, body?.[TURNSTILE_FIELD])

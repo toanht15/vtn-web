@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { CHALLENGE_FAILED_TEXT, FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatRequest } from "@/lib/chat-prompt"
+import { CHALLENGE_FAILED_TEXT, fallbackText, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatRequest } from "@/lib/chat-prompt"
 import { MAX_BODY_BYTES, handleChatMessages, readChatBody } from "@/lib/chat-service"
 
-const data = { courses: [], categories: [], universities: [] }
+const data = { courses: [], categories: [], universities: [], hotline: "0909.169.169" }
+const FALLBACK_TEXT = fallbackText(data.hotline)
 const messages = [{ role: "user" as const, text: "có khoá nào về văn thư?" }]
 
 /** Provider giả ghi lại request để kiểm tra lịch sử thực sự gửi cho model. */
@@ -17,6 +18,20 @@ function recordingProvider(reply = "Dạ, VTN có khoá Văn thư – Lưu trữ
 }
 
 describe("handleChatMessages", () => {
+  it("đổi hotline ở Thông tin công ty → Trợ lý dùng số mới, cả trong prompt lẫn câu fallback (#198)", async () => {
+    const { generateReply, requests } = recordingProvider()
+    await handleChatMessages(messages, { data, generateReply })
+    expect(requests[0].system).toContain("gọi hotline 0909.169.169")
+
+    const failed = await handleChatMessages(messages, {
+      data,
+      generateReply: async () => {
+        throw new Error("boom")
+      },
+    })
+    expect(failed.reply).toContain("gọi hotline 0909.169.169")
+  })
+
   it("trả về reply của provider khi thành công", async () => {
     const result = await handleChatMessages(messages, {
       data,

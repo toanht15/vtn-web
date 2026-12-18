@@ -113,6 +113,13 @@
       "when": 1797563305293,
       "tag": "0015_journal_status_photo_alt",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797565325166,
+      "tag": "0016_site_settings_legal",
+      "breakpoints": true
     }
   ]
 }

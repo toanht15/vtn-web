@@ -19,8 +19,9 @@ type SearchParams = Promise<{ "trang-thai"?: string; q?: string }>
 
 type Extra = { name: string; where: string; detail: string; order: number }
 
-// Màn Cài đặt site (#169): bốn mục cố định (Thông tin công ty, Mạng xã hội, FAQ, Huy hiệu đối tác) và — chỉ với
-// Quản trị viên (`legal.edit`) — hai trang Pháp lý. Không Thêm / Xoá; giữ thứ tự cố định thay vì "sửa gần nhất".
+// Màn Cài đặt site (#169): ba mục cố định (Thông tin công ty, Mạng xã hội, FAQ) và — chỉ với Quản trị viên
+// (`legal.edit`) — hai trang Pháp lý. Không Thêm / Xoá; giữ thứ tự cố định thay vì "sửa gần nhất".
+// Huy hiệu đối tác ẩn (#198): bản dựng v0.3 không có chỗ hiện — docs/admin.md → Cài đặt site và Pháp lý.
 export default async function SettingsPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requirePermission("content.edit")
   const params = await searchParams
@@ -30,14 +31,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   const legalAllowed = can(user.role, "legal.edit")
   const [sections, legal] = await Promise.all([readSettingsSections(db), legalAllowed ? listLegalDocuments(db) : []])
 
-  const { company, social, faq, partners } = SETTINGS_SECTIONS
+  const { company, social, faq } = SETTINGS_SECTIONS
   const settingsRows = await Promise.all([
     listRows(db, company.type, sections.company ? [{ id: company.id, data: sections.company, extra: row(company.label, "Footer mọi trang, Liên hệ", sections.company.hotline, 0) }] : []),
     listRows(db, social.type, [{ id: social.id, data: sections.social, extra: row(social.label, "Footer, Liên hệ, Giới thiệu", `${sections.social.links.length} mạng`, 1) }]),
     listRows(db, faq.type, [{ id: faq.id, data: sections.faq, extra: row(faq.label, "/lien-he", `${sections.faq.items.length} câu`, 2) }]),
-    listRows(db, partners.type, [
-      { id: partners.id, data: sections.partners, extra: row(partners.label, "Chưa hiện trên site", `${sections.partners.badges.length} huy hiệu`, 3) },
-    ]),
   ])
   const legalRows = await listRows<LegalDocumentData, Extra>(
     db,

@@ -9,8 +9,9 @@ import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { useConsultModal } from "@/components/site/consult-modal"
 import { Markdown } from "@/components/site/markdown"
 import { useTurnstile } from "@/components/site/turnstile"
-import { FALLBACK_TEXT, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
+import { fallbackText, MAX_CHAT_TURNS, MAX_MESSAGE_CHARS, WELCOME_TEXT, type ChatMessage } from "@/lib/chat-prompt"
 import { useSearchIndex } from "@/components/site/search-index"
+import { useSiteSettings } from "@/components/site/site-settings"
 import { coursePath } from "@/lib/course-catalog"
 import { searchSite } from "@/lib/site-search"
 import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
@@ -96,6 +97,8 @@ export function CloseCircleIcon({ color = "#5246f2" }: { color?: string }) {
 
 function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onClose: () => void }) {
   const { openModal: openConsultForm } = useConsultModal()
+  // Câu fallback khi mạng lỗi: hotline từ Thông tin công ty (#198), cùng câu /api/chat trả khi lỗi.
+  const fallback = fallbackText(useSiteSettings().companyInfo.hotline)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [pending, setPending] = useState(false)
@@ -151,9 +154,9 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
         setVerified(passed)
         turnstile.reset()
       }
-      setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? FALLBACK_TEXT }])
+      setMessages((prev) => [...prev, { role: "bot", text: data.reply ?? fallback }])
     } catch {
-      setMessages((prev) => [...prev, { role: "bot", text: FALLBACK_TEXT }])
+      setMessages((prev) => [...prev, { role: "bot", text: fallback }])
     } finally {
       pendingRef.current = false
       setPending(false)

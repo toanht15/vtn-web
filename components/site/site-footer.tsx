@@ -47,7 +47,7 @@ function ContactColumn({ title, children }: { title: string; children: ReactNode
 
 export function SiteFooter() {
   const [legalOpen, setLegalOpen] = useState(false)
-  // Điện thoại, email, địa chỉ: Trang quản trị → Cài đặt site → Thông tin công ty (#169).
+  // Điện thoại, email, địa chỉ, pháp nhân: Trang quản trị → Cài đặt site → Thông tin công ty (#169, #198).
   const { socialLinks, companyInfo: info } = useSiteSettings()
 
   return (
@@ -133,20 +133,20 @@ export function SiteFooter() {
           <div className="footer-bottom-inner">
             <div className="footer-company">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/footer/logo-home10-footer.svg" alt="Việt Tinh Nguyên" className="footer-logo" />
+              <img src="/footer/logo-home10-footer.svg" alt={info.brandName} className="footer-logo" />
               <div>
                 <p>
-                  Công ty TNHH Giáo dục Việt Tinh Nguyên
+                  {info.legalName}
                   <br />
                   <span className="footer-legal-x" data-open={legalOpen ? "true" : undefined}>
-                    Mã số thuế: 0318813550
+                    Mã số thuế: {info.taxCode}
                     <br />
                     Trụ sở chính: {info.headOffice}
                     <br />
-                    Tên thương hiệu: Việt Tinh Nguyên
+                    Tên thương hiệu: {info.brandName}
                     <br />
                   </span>
-                  © Copyright Việt Tinh Nguyên 2026
+                  © Copyright {info.brandName} 2026
                 </p>
                 {/* Điện thoại: phần "Thông tin doanh nghiệp" bấm để mở; website luôn hiện ở cột phải. */}
                 <button

@@ -1,10 +1,10 @@
-import type { CourseKnowledgeOptions } from "@/lib/course-knowledge"
 import {
   CHALLENGE_FAILED_TEXT,
-  FALLBACK_TEXT,
   MAX_CHAT_TURNS,
   MAX_MESSAGE_CHARS,
   buildChatRequestFromData,
+  fallbackText,
+  type ChatData,
   type ChatMessage,
   type ChatRequest,
 } from "@/lib/chat-prompt"
@@ -23,7 +23,7 @@ export type ChatResponse = { reply: string; error?: boolean; challenge?: true }
 export const CHAT_TIMEOUT_MS = 15_000
 
 export type ChatDeps = {
-  data: CourseKnowledgeOptions
+  data: ChatData
   /** Gọi model. Phải huỷ lời gọi mạng khi `signal` bị abort (hết giờ). */
   generateReply: (request: ChatRequest, signal: AbortSignal) => Promise<string>
   /** Mặc định CHAT_TIMEOUT_MS; test truyền số nhỏ. */
@@ -137,6 +137,7 @@ async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms: numb
  * Vượt rate-limit → cùng fallback thân thiện, không gọi model.
  */
 export async function handleChatMessages(rawMessages: unknown, deps: ChatDeps): Promise<ChatResponse> {
+  const FALLBACK_TEXT = fallbackText(deps.data.hotline)
   const messages = sanitizeHistory(rawMessages)
   if (messages.length === 0) return { reply: FALLBACK_TEXT, error: true }
   if (deps.verifyHuman && !(await deps.verifyHuman())) return { reply: CHALLENGE_FAILED_TEXT, error: true, challenge: true }
