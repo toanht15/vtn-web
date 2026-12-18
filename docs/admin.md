@@ -329,7 +329,7 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
 
 ## Cài đặt site và Pháp lý (#169)
 
-Màn `/admin/cai-dat` (quyền `content.edit`): bốn mục cố định, mỗi mục Nháp / Xuất bản / Xem trước / Lịch sử riêng của
+Màn `/admin/cai-dat` (quyền `content.edit`): ba mục cố định, mỗi mục Nháp / Xuất bản / Xem trước / Lịch sử riêng của
 `EntityEditor` (không Thêm / Xoá mục), và — **chỉ Quản trị viên** (`legal.edit`) — hai trang Pháp lý. Biên tập viên thấy
 khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang sửa Pháp lý → về Tổng quan `?khong-du-quyen=1`.
 
@@ -338,10 +338,10 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
 | Thông tin công ty | `company-info` | `site_settings` (một dòng) | Footer mọi trang (cả pháp nhân / MST), Liên hệ, Giới thiệu, trang khoá học / bài viết, popup Gọi lại (Zalo), Trợ lý tư vấn AI (hotline) | `settings` |
 | Mạng xã hội | `social-links` | `social_links` (cả danh sách) | Footer, Liên hệ, Giới thiệu | `settings` |
 | Câu hỏi thường gặp (FAQ) | `faqs` | `faqs` (cả danh sách, thứ tự = `position`) | `/lien-he` | `settings` |
-| Huy hiệu đối tác | `partner-badges` | `partner_badges` | Chưa trang nào (Xem trước mờ) | `settings` |
+| Huy hiệu đối tác (**ẩn**, #198) | `partner-badges` | `partner_badges` | Không trang nào — xem dưới | `settings` |
 | Chính sách bảo mật, Điều khoản sử dụng | `legal-document` | `legal_documents` (id dòng) | `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`, sitemap | `legal` |
 
-- **Id cố định:** bốn mục Cài đặt site là cả một bảng, nên id trong `drafts` / `revisions` là UUID cố định
+- **Id cố định:** các mục Cài đặt site là cả một bảng, nên id trong `drafts` / `revisions` là UUID cố định
   (`SETTINGS_SECTIONS`, `lib/db/settings-entities.ts`). Danh sách được thay cả khi Xuất bản; câu hỏi / huy hiệu giữ id
   dòng = `key` trên form.
 - **Quyền theo loại mục:** `ENTITIES` (`lib/admin/entities/index.ts`) có thêm `permission` (mặc định `content.edit`;
@@ -355,6 +355,12 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
 - **Pháp nhân** (#198, migration **`0015_site_settings_legal`**, tab "Pháp nhân" của form): `legal_name` (tên pháp
   nhân), `tax_code` (mã số thuế: 10 chữ số, chi nhánh thêm `-001`…), `brand_name` (dòng Tên thương hiệu, © Copyright,
   alt logo) — footer đọc từ `useSiteSettings()`. Migration điền đúng giá trị footer đang hiện cho dòng đã có.
+- **Huy hiệu đối tác ẩn khỏi admin** (#198, chủ dự án chốt 18/12/2026): các vòng tròn chữ (USSH, SGT, VINH…) chỉ có ở
+  mockup cũ `html/VTN Landing Page.html`; bản dựng v0.3 thay HOME-03 "Đối tác uy tín" bằng ảnh dải logo
+  `public/home/dstruong-home03-doitac.webp`, nên site không có chỗ hiện huy hiệu. Danh sách Cài đặt site không còn
+  dòng này, trang sửa (`SETTINGS_SECTIONS.partners.id`) trả 404, form `PartnerBadgesForm` đã xoá (còn trong lịch sử
+  git). Bảng `partner_badges`, seed, entity (`ENTITIES["partner-badges"]`, để Lịch sử / Nhật ký hoạt động cũ vẫn đọc
+  được) và Xem trước giữ nguyên — bật lại = thêm lại form, dòng danh sách và nhánh trang sửa.
 - **Trợ lý tư vấn AI** (#198): hotline trong system prompt và câu fallback lấy từ Thông tin công ty —
   `getCourseCatalog()` (`lib/content.ts`) trả kèm `hotline`; câu fallback là `fallbackText(hotline)`
   (`lib/chat-prompt.ts`), khung chat dựng cùng câu từ `useSiteSettings()` khi mạng lỗi. `/api/chat` không đọc được DB

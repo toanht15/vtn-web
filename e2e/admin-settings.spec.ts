@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm"
 import { COMPANY_INFO_FIELDS } from "@/lib/admin/entities/site-settings-schema"
 import { createDb, databaseUrlFromEnv } from "@/lib/db/client"
 import * as s from "@/lib/db/schema"
-import { PRIVACY_POLICY_SLUG } from "@/lib/db/settings-entities"
+import { PRIVACY_POLICY_SLUG, SETTINGS_SECTIONS } from "@/lib/db/settings-entities"
 import { companyInfo, faqs, privacyPolicy } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
@@ -100,6 +100,16 @@ test("sửa tên pháp nhân, mã số thuế → Xuất bản → footer mọi 
   await reloadUntil(site, "/", async () => {
     await expect(siteFooter(site)).toContainText(`Mã số thuế: ${companyInfo.taxCode}`)
   })
+})
+
+test("Huy hiệu đối tác ẩn khỏi Cài đặt site: không có dòng, mở thẳng trang sửa → 404 (#198)", async ({ page }) => {
+  await openSettings(page, "Thông tin công ty")
+  await adminNav(page).getByRole("link", { name: "Cài đặt site" }).click()
+  await expect(page.getByRole("link", { name: "Mạng xã hội", exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: SETTINGS_SECTIONS.partners.label })).toHaveCount(0)
+
+  const response = await page.goto(`/admin/cai-dat/${SETTINGS_SECTIONS.partners.id}`)
+  expect(response?.status()).toBe(404)
 })
 
 test("sửa FAQ: câu trả lời, thêm câu hỏi, đổi thứ tự → trang Liên hệ", async ({ page, context }) => {
