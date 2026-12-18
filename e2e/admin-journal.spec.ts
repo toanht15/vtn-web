@@ -35,14 +35,6 @@ async function uploadImage(page: Page, name: string, color: { r: number; g: numb
   return href!.split("/").pop()!
 }
 
-/** Tải lại trang site tới khi `check` qua (request đầu sau Xuất bản đôi khi còn bản cũ — docs/admin.md → Chưa làm). */
-async function reloadUntil(site: Page, check: () => Promise<void>) {
-  await expect(async () => {
-    await site.reload()
-    await check()
-  }).toPass({ timeout: 5_000 })
-}
-
 const cohortOptions = (page: Page) =>
   page
     .getByLabel(JOURNAL_FIELDS.cohortId)
@@ -131,9 +123,7 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xu
   await site.goto(`/lop-hoc-thuc-te/${slug}`)
   const gallerySrcs = () =>
     site.getByRole("img", { name: new RegExp(`^${title} — ảnh \\d+$`) }).evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src") ?? ""))
-  await reloadUntil(site, async () => {
-    await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 500 })
-  })
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
   expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual(order)
 
   // Đổi thứ tự bằng nút (bàn phím): đưa ảnh 1 xuống → 1, 3, 2; Xuất bản → site đổi theo.
@@ -141,9 +131,9 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xu
   await photo(1).getByRole("button", { name: "Đưa ảnh 1 xuống" }).click()
   await expect(photo(1)).toHaveAccessibleName(`Ảnh 1: ${files[0]}`)
   await publishConfirmed(page, JOURNAL_FIELDS.photos)
-  await reloadUntil(site, async () => {
-    expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual([ids[0], ids[2], ids[1]])
-  })
+  await site.reload()
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
+  expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual([ids[0], ids[2], ids[1]])
 
   // Danh sách: nhật ký mới có trong bảng. Xoá để trả dữ liệu như cũ → trang nhật ký 404.
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Nhật ký lớp học" }).click()
@@ -152,9 +142,8 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả thứ tự ảnh, Xu
   await page.getByRole("button", { name: "Xoá nhật ký" }).click()
   await page.getByRole("dialog", { name: new RegExp(`Xoá nhật ký “${title}”`) }).getByRole("button", { name: "Xoá nhật ký" }).click()
   await expect(page.getByText("Đã xoá nhật ký.")).toBeVisible()
-  await reloadUntil(site, async () => {
-    await expect(site.getByRole("heading", { level: 1, name: title })).toHaveCount(0, { timeout: 500 })
-  })
+  await site.reload()
+  await expect(site.getByRole("heading", { level: 1, name: title })).toHaveCount(0)
   await site.close()
 })
 

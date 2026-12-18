@@ -26,14 +26,6 @@ async function openBlogAdmin(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Bài viết" })).toBeVisible()
 }
 
-/** Ngay sau Xuất bản, request đầu của site đôi khi còn bản cũ (docs/admin.md → Chưa làm): thử lại tới 5 giây. */
-async function reloadUntil(site: Page, path: string, check: () => Promise<void>) {
-  await expect(async () => {
-    await site.goto(path)
-    await check()
-  }).toPass({ timeout: 5_000 })
-}
-
 test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xuống → rời site, còn trong admin", async ({ page, context, request }) => {
   // Ảnh cho bài: upload một ảnh màu trơn đúng cỡ "Ảnh khoá học / bài viết".
   const png = await sharp({ create: { width: 1600, height: 1000, channels: 3, background: { r: 82, g: 70, b: 242 } } }).png().toBuffer()
@@ -89,7 +81,8 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
 
   // 5. Site: /blog, trang bài, sitemap, Ô tìm kiếm.
   const site = await context.newPage()
-  await reloadUntil(site, "/blog", () => expect(site.getByRole("link", { name: new RegExp(title) }).first()).toBeVisible({ timeout: 500 }))
+  await site.goto("/blog")
+  await expect(site.getByRole("link", { name: new RegExp(title) }).first()).toBeVisible()
   await site.goto(blogPostPath(slug))
   await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
   await expect(site.getByText("Nội dung bài viết E2E.")).toBeVisible()
@@ -125,7 +118,7 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
   await expect(page.getByRole("main").getByText("Gỡ xuống", { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Hiện lại trên site" })).toBeVisible()
 
-  await expect.poll(async () => (await request.get(blogPostPath(finalSlug))).status(), { timeout: 5_000 }).toBe(404)
+  expect((await request.get(blogPostPath(finalSlug))).status()).toBe(404)
   await site.goto("/blog")
   await expect(site.getByRole("link", { name: new RegExp(title) })).toHaveCount(0)
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(blogPostPath(finalSlug))

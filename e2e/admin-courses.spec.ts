@@ -29,18 +29,6 @@ const editor = (page: Page, label: string) => page.getByRole("textbox", { name: 
 const toolbarButton = (page: Page, label: string, button: string) =>
   page.getByRole("toolbar", { name: `Định dạng ${label}` }).getByRole("button", { name: button, exact: true })
 
-/**
- * Tải lại trang site tới khi `check` qua (tối đa 5 giây). Ngay sau khi Xuất bản, request đầu tiên đôi khi
- * vẫn nhận bản cũ trong Data Cache (Server Action trả về trước khi tag hết hạn xong) — xem docs/admin.md →
- * Chưa làm.
- */
-async function reloadUntil(site: Page, check: () => Promise<void>) {
-  await expect(async () => {
-    await site.reload()
-    await check()
-  }).toPass({ timeout: 5_000 })
-}
-
 /** Đưa con trỏ về cuối trình soạn. */
 async function focusEnd(page: Page, box: Locator) {
   await box.click()
@@ -58,7 +46,7 @@ test("sửa khoá → Xuất bản → trang khoá đổi ngay; thêm đợt →
   await page.getByLabel(COURSE_FIELDS.summary).fill(summary)
   await publishConfirmed(page, COURSE_FIELDS.summary)
   await site.goto(coursePath(course.slug))
-  await reloadUntil(site, () => expect(site.getByText(summary)).toBeVisible({ timeout: 500 }))
+  await expect(site.getByText(summary)).toBeVisible()
 
   // 2. Markdown: thêm một đoạn có chữ đậm và một danh sách bằng thanh công cụ.
   await page.getByRole("tab", { name: "Giới thiệu & chương trình" }).click()
@@ -93,10 +81,13 @@ test("sửa khoá → Xuất bản → trang khoá đổi ngay; thêm đợt →
   await expect(dialog.getByRole("list", { name: "Các trường đã đổi" })).toContainText(COURSE_FIELDS.info)
   await expect(dialog.getByRole("list", { name: "Các trường đã đổi" })).toContainText(COURSE_FIELDS.cohorts)
   await dialog.getByRole("button", { name: M.publishDialog.confirm }).click()
-  await expect(page.getByText(M.toast.published)).toBeVisible()
+  // Chờ dòng trạng thái, không chờ toast: toast "Đã xuất bản" của lần 1 có thể còn trên màn hình — chờ nó thì
+  // site bị tải lại trước khi Server Action xong (đó là gốc của "site còn bản cũ" ở #196).
+  await expect(status(page)).toHaveText(M.status.published)
 
   // 4. Site đổi ngay: tên kèm đợt mới, định dạng Markdown đúng.
-  await reloadUntil(site, () => expect(site.getByRole("heading", { level: 1 })).toContainText(`(${cohortLabel("E2E1")})`, { timeout: 500 }))
+  await site.reload()
+  await expect(site.getByRole("heading", { level: 1 })).toContainText(`(${cohortLabel("E2E1")})`)
   await expect(site.locator("strong", { hasText: "Ưu đãi E2E" })).toBeVisible()
   await expect(site.getByRole("listitem").filter({ hasText: "Mục hai E2E" })).toBeVisible()
 
@@ -121,7 +112,8 @@ test("sửa khoá → Xuất bản → trang khoá đổi ngay; thêm đợt →
   await page.getByRole("tab", { name: "Giới thiệu & chương trình" }).click()
   await expect(info.locator("strong", { hasText: "Ưu đãi E2E" })).toHaveCount(0)
 
-  await reloadUntil(site, () => expect(site.getByText(summary)).toHaveCount(0, { timeout: 500 }))
+  await site.reload()
+  await expect(site.getByText(summary)).toHaveCount(0)
   await expect(site.getByRole("heading", { level: 1 })).not.toContainText("E2E1")
   await expect(site.getByText("Ưu đãi E2E")).toHaveCount(0)
 })
@@ -141,4 +133,23 @@ test("Xuất bản lỗi ở Đợt → không mở hộp xác nhận, chuyển 
   // Bỏ đợt vừa thêm → form khớp bản trên site.
   await page.getByRole("button", { name: `Xoá đợt dòng ${course.cohorts.length + 1}` }).click()
   await expect(status(page)).toHaveText(M.status.synced)
+})
+
+test("request đầu tiên của site ngay sau Xuất bản đã thấy bản mới (#196)", async ({ page, request }) => {
+  // Mỗi lần Xuất bản chỉ gửi ĐÚNG MỘT request tới trang khoá, không thử lại: Server Action trả kết quả sau khi
+  // updateTag đã hết hạn tag `courses` (Next gọi executeRevalidates trước khi render lại trang admin), nên
+  // request kế tiếp không bao giờ nhận bản cũ trong Data Cache. Cache đã nóng trước mỗi lần Xuất bản.
+  await openAdmin(page, "Khoá học", course.title)
+  const pageHtml = async () => (await request.get(coursePath(course.slug))).text()
+  for (let i = 1; i <= 5; i++) {
+    expect(await pageHtml()).not.toContain(`(E2E lần ${i})`)
+    await page.getByLabel(COURSE_FIELDS.summary).fill(`${course.summary} (E2E lần ${i})`)
+    await publishConfirmed(page, COURSE_FIELDS.summary)
+    expect(await pageHtml(), `lần ${i}`).toContain(`(E2E lần ${i})`)
+  }
+
+  // Trả về như cũ.
+  await page.getByLabel(COURSE_FIELDS.summary).fill(course.summary)
+  await publishConfirmed(page, COURSE_FIELDS.summary)
+  expect(await pageHtml()).not.toContain("(E2E lần")
 })

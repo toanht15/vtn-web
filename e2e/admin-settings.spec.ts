@@ -41,14 +41,6 @@ async function openSettings(page: Page, row: string) {
   await expect(page.getByRole("heading", { level: 1, name: row })).toBeVisible()
 }
 
-/** Ngay sau Xuất bản, request đầu của site đôi khi còn bản cũ (docs/admin.md → Chưa làm): thử lại tới 5 giây. */
-async function reloadUntil(site: Page, path: string, check: () => Promise<void>) {
-  await expect(async () => {
-    await site.goto(path)
-    await check()
-  }).toPass({ timeout: 5_000 })
-}
-
 async function publishHotline(page: Page, hotline: string) {
   await page.getByRole("textbox", { name: COMPANY_INFO_FIELDS.hotline }).fill(hotline)
   await publishConfirmed(page, COMPANY_INFO_FIELDS.hotline)
@@ -61,18 +53,15 @@ test("sửa hotline → Xuất bản → footer mọi trang đổi", async ({ pa
 
   const site = await context.newPage()
   for (const path of ["/", "/khoa-hoc", "/blog", "/lien-he"]) {
-    await reloadUntil(site, path, async () => {
-      const link = siteFooter(site).getByRole("link", { name: `Phòng Đào tạo: ${hotline}` })
-      await expect(link).toHaveAttribute("href", "tel:0909169169")
-    })
+    await site.goto(path)
+    await expect(siteFooter(site).getByRole("link", { name: `Phòng Đào tạo: ${hotline}` })).toHaveAttribute("href", "tel:0909169169")
   }
   await expect(site.getByRole("main").getByRole("link", { name: hotline })).toHaveAttribute("href", "tel:0909169169")
 
   // Trả về như cũ.
   await publishHotline(page, companyInfo.hotline)
-  await reloadUntil(site, "/", async () => {
-    await expect(siteFooter(site).getByRole("link", { name: `Phòng Đào tạo: ${companyInfo.hotline}` })).toBeVisible()
-  })
+  await site.goto("/")
+  await expect(siteFooter(site).getByRole("link", { name: `Phòng Đào tạo: ${companyInfo.hotline}` })).toBeVisible()
 })
 
 test("sửa FAQ: câu trả lời, thêm câu hỏi, đổi thứ tự → trang Liên hệ", async ({ page, context }) => {
@@ -93,9 +82,8 @@ test("sửa FAQ: câu trả lời, thêm câu hỏi, đổi thứ tự → trang
   await publishConfirmed(page, "Câu hỏi thường gặp")
 
   const site = await context.newPage()
-  await reloadUntil(site, "/lien-he", async () => {
-    await expect(site.getByRole("button", { name: newQuestion })).toBeVisible()
-  })
+  await site.goto("/lien-he")
+  await expect(site.getByRole("button", { name: newQuestion })).toBeVisible()
   const all = [newQuestion, ...faqs.map((f) => f.question)]
   const questions = site.getByRole("main").getByRole("button").filter({ hasText: new RegExp(`^(${all.map(escape).join("|")})$`) })
   await expect(questions).toHaveText(all)
@@ -106,9 +94,8 @@ test("sửa FAQ: câu trả lời, thêm câu hỏi, đổi thứ tự → trang
   await item(1).getByRole("button", { name: "Bỏ câu hỏi 1" }).click()
   await item(1).getByRole("textbox", { name: "Câu trả lời *" }).fill(faqs[0].answer)
   await publishConfirmed(page, "Câu hỏi thường gặp")
-  await reloadUntil(site, "/lien-he", async () => {
-    await expect(site.getByRole("button", { name: newQuestion })).toHaveCount(0)
-  })
+  await site.goto("/lien-he")
+  await expect(site.getByRole("button", { name: newQuestion })).toHaveCount(0)
 })
 
 test("Quản trị viên mở được trang Pháp lý: trình soạn Markdown, ngày cập nhật là phiên bản Chính sách", async ({ page }) => {

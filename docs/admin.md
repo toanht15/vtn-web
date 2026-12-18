@@ -102,6 +102,16 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
   đường dẫn) → rollback, trả lỗi theo trường. Sau khi commit, Server Action gọi `updateTag()` với tag của
   loại mục (`lib/content-tags.ts`): request kế tiếp của site đọc lại DB ngay. Xuất bản gửi luôn giá trị
   đang trên form, nên "còn thay đổi chưa lưu thì Xuất bản lưu luôn".
+- **Request đầu tiên sau Xuất bản thấy bản mới** (#196): Next hết hạn tag (`executeRevalidates`) *trước* khi
+  render lại trang admin và trả kết quả action, nên khi form hiện "Đã xuất bản · khách đang thấy bản này" thì
+  request kế tiếp của site không còn nhận bản cũ. E2E kiểm bằng **một** request, không thử lại
+  (`e2e/admin-courses.spec.ts` → "request đầu tiên…"). Trong E2E, chờ **dòng trạng thái** chứ đừng chờ toast:
+  toast của lần Xuất bản trước còn trên màn hình vài giây — chờ nó là tải site trước khi action xong (đó mới là
+  gốc của "site còn bản cũ ~1 giây" từng thấy ở #164, không phải Data Cache).
+- Giới hạn còn lại của Next (không sửa ở app): một request site **đang** đọc DB đúng lúc Xuất bản commit (cửa sổ
+  bằng một lượt đọc, ~10–30 ms) có thể ghi bản cũ vào cache *sau* khi tag đã hết hạn — Next đóng dấu thời gian
+  lúc ghi, không phải lúc bắt đầu đọc. Bản cũ đó tự hết sau `CONTENT_REVALIDATE_SECONDS` (300 giây) hoặc lần
+  Xuất bản kế tiếp của cùng loại mục. Chưa quan sát được trong E2E (kể cả khi có request song song liên tục).
 - **Xoá** (Vùng nguy hiểm) → `usages()` khác rỗng thì từ chối và liệt kê nơi đang dùng (kèm link); không thì
   xoá bản đang chạy + nháp, ghi nhật ký. Mục chưa từng xuất bản: chỉ xoá nháp.
 - **Hai người cùng sửa:** client giữ mốc `{ draftVersion, revisionId }`. Lưu / Xuất bản / Xoá với mốc cũ →
@@ -394,9 +404,6 @@ Bài viết #166, trang Pháp lý #169):
 
 ## Chưa làm
 
-- Ngay sau Xuất bản, request **đầu tiên** của site đôi khi vẫn nhận bản cũ từ Data Cache (đo được ở E2E #164:
-  Server Action trả về trước khi tag hết hạn xong; ~1 giây sau là bản mới). E2E Khoá học tải lại tới 5 giây
-  (`reloadUntil`). Chung cho mọi loại mục, chưa điều tra gốc ở Next.
 - `LeaveGuard` bắt click link và form `data-leave-guard` (Đăng xuất) + `beforeunload`; nút Back của trình
   duyệt chưa chặn được (App Router chưa có API).
 - Đổi thứ tự Danh mục / Trường (kéo thả `position`): mục mới đứng cuối.

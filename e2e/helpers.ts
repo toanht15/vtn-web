@@ -92,17 +92,10 @@ export async function publishConfirmed(page: Page, changedLabel: string) {
 }
 
 /**
- * `from` trả 308 sang đúng `to` (một bước, không theo chuyển hướng). Thử lại tới 5 giây: ngay sau Xuất bản,
- * request đầu của site đôi khi còn bản cũ trong Data Cache (docs/admin.md → Chưa làm).
+ * `from` trả 308 sang đúng `to` (một bước, không theo chuyển hướng). Một request, không thử lại: gọi sau
+ * `publishConfirmed` (Server Action đã xong, tag đã hết hạn) thì request đầu tiên đã thấy bản mới (#196).
  */
 export async function expectRedirect(page: Page, from: string, to: string) {
-  await expect
-    .poll(
-      async () => {
-        const response = await page.request.get(from, { maxRedirects: 0 })
-        return `${response.status()} ${response.headers().location ?? ""}`
-      },
-      { timeout: 5_000, message: `${from} → ${to}` },
-    )
-    .toBe(`308 ${to}`)
+  const response = await page.request.get(from, { maxRedirects: 0 })
+  expect(`${response.status()} ${response.headers().location ?? ""}`, `${from} → ${to}`).toBe(`308 ${to}`)
 }
