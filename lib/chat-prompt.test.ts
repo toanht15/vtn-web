@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { WELCOME_TEXT, buildChatRequest } from "@/lib/chat-prompt"
+import { WELCOME_TEXT, buildChatRequest as buildWithHotline, fallbackText } from "@/lib/chat-prompt"
 
 const KNOWLEDGE = "Khoá học: Nghiệp vụ Văn thư Lưu trữ"
+const HOTLINE = "038.260.2840"
+
+const buildChatRequest = (messages: Parameters<typeof buildWithHotline>[0], knowledge: string) =>
+  buildWithHotline(messages, knowledge, HOTLINE)
 
 describe("buildChatRequest", () => {
   it("loại bỏ message WELCOME (chỉ là UI) khỏi các lượt gửi model", () => {
@@ -61,6 +65,12 @@ describe("buildChatRequest", () => {
     expect(system).toContain("để lại thông tin")
   })
 
+  it("hotline trong system prompt lấy từ Thông tin công ty, không viết cứng (#198)", () => {
+    const { system } = buildWithHotline([{ role: "user", text: "hi" }], KNOWLEDGE, "0909.169.169")
+    expect(system).toContain("gọi hotline 0909.169.169")
+    expect(system).not.toContain("038.260.2840")
+  })
+
   it("system prompt cấm xin số điện thoại/thông tin cá nhân trong chat, hướng sang Form (D10)", () => {
     const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
     expect(system).toContain("Không xin số điện thoại")
@@ -71,5 +81,18 @@ describe("buildChatRequest", () => {
     const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
     expect(system).toContain("Markdown")
     expect(system).toContain("danh sách")
+  })
+})
+
+describe("fallbackText", () => {
+  it("mời gọi đúng hotline đang cài ở Thông tin công ty (#198)", () => {
+    expect(fallbackText("0909.169.169")).toBe(
+      "Xin lỗi, hệ thống tư vấn đang bận. Bạn vui lòng gọi hotline 0909.169.169 hoặc để lại thông tin để tư vấn viên liên hệ nhé.",
+    )
+  })
+
+  it("chưa biết hotline (không đọc được DB) → chỉ mời để lại thông tin, không bịa số", () => {
+    expect(fallbackText()).toBe("Xin lỗi, hệ thống tư vấn đang bận. Bạn vui lòng để lại thông tin để tư vấn viên liên hệ nhé.")
+    expect(fallbackText("  ")).toBe(fallbackText())
   })
 })

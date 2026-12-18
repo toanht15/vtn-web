@@ -351,19 +351,19 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
 
 ## Cài đặt site và Pháp lý (#169)
 
-Màn `/admin/cai-dat` (quyền `content.edit`): bốn mục cố định, mỗi mục Nháp / Xuất bản / Xem trước / Lịch sử riêng của
+Màn `/admin/cai-dat` (quyền `content.edit`): ba mục cố định, mỗi mục Nháp / Xuất bản / Xem trước / Lịch sử riêng của
 `EntityEditor` (không Thêm / Xoá mục), và — **chỉ Quản trị viên** (`legal.edit`) — hai trang Pháp lý. Biên tập viên thấy
 khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang sửa Pháp lý → về Tổng quan `?khong-du-quyen=1`.
 
 | Mục | Loại mục (`entity_type`) | Bảng | Hiện ở | Tag |
 |---|---|---|---|---|
-| Thông tin công ty | `company-info` | `site_settings` (một dòng) | Footer mọi trang, Liên hệ, Giới thiệu, trang khoá học / bài viết, popup Gọi lại (Zalo) | `settings` |
+| Thông tin công ty | `company-info` | `site_settings` (một dòng) | Footer mọi trang (cả pháp nhân / MST), Liên hệ, Giới thiệu, trang khoá học / bài viết, popup Gọi lại (Zalo), Trợ lý tư vấn AI (hotline) | `settings` |
 | Mạng xã hội | `social-links` | `social_links` (cả danh sách) | Footer, Liên hệ, Giới thiệu | `settings` |
 | Câu hỏi thường gặp (FAQ) | `faqs` | `faqs` (cả danh sách, thứ tự = `position`) | `/lien-he` | `settings` |
-| Huy hiệu đối tác | `partner-badges` | `partner_badges` | Chưa trang nào (Xem trước mờ) | `settings` |
+| Huy hiệu đối tác (**ẩn**, #198) | `partner-badges` | `partner_badges` | Không trang nào — xem dưới | `settings` |
 | Chính sách bảo mật, Điều khoản sử dụng | `legal-document` | `legal_documents` (id dòng) | `/chinh-sach-bao-mat`, `/dieu-khoan-su-dung`, sitemap | `legal` |
 
-- **Id cố định:** bốn mục Cài đặt site là cả một bảng, nên id trong `drafts` / `revisions` là UUID cố định
+- **Id cố định:** các mục Cài đặt site là cả một bảng, nên id trong `drafts` / `revisions` là UUID cố định
   (`SETTINGS_SECTIONS`, `lib/db/settings-entities.ts`). Danh sách được thay cả khi Xuất bản; câu hỏi / huy hiệu giữ id
   dòng = `key` trên form.
 - **Quyền theo loại mục:** `ENTITIES` (`lib/admin/entities/index.ts`) có thêm `permission` (mặc định `content.edit`;
@@ -374,6 +374,20 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
   trang Giới thiệu, popup Gọi lại. Migration điền đúng giá trị đang hiện cho dòng đã có và đổi `hotline` thành chỉ
   số (`038.260.2840`; nhãn "Phòng Đào tạo" nằm ở chỗ hiện). Số điện thoại: chỉ số, dấu chấm, khoảng trắng, 9–12 chữ
   số; link gọi `telHref` (`lib/contact.ts`). Header của site không có số điện thoại.
+- **Pháp nhân** (#198, migration **`0016_site_settings_legal`**, tab "Pháp nhân" của form): `legal_name` (tên pháp
+  nhân), `tax_code` (mã số thuế: 10 chữ số, chi nhánh thêm `-001`…), `brand_name` (dòng Tên thương hiệu, © Copyright,
+  alt logo) — footer đọc từ `useSiteSettings()`. Migration điền đúng giá trị footer đang hiện cho dòng đã có.
+- **Huy hiệu đối tác ẩn khỏi admin** (#198, chủ dự án chốt 18/12/2026): các vòng tròn chữ (USSH, SGT, VINH…) chỉ có ở
+  mockup cũ `html/VTN Landing Page.html`; bản dựng v0.3 thay HOME-03 "Đối tác uy tín" bằng ảnh dải logo
+  `public/home/dstruong-home03-doitac.webp`, nên site không có chỗ hiện huy hiệu. Danh sách Cài đặt site không còn
+  dòng này, trang sửa (`SETTINGS_SECTIONS.partners.id`) trả 404, form `PartnerBadgesForm` đã xoá (còn trong lịch sử
+  git). Bảng `partner_badges`, seed, entity (`ENTITIES["partner-badges"]`, để Lịch sử / Nhật ký hoạt động cũ vẫn đọc
+  được) và Xem trước giữ nguyên — bật lại = thêm lại form, dòng danh sách và nhánh trang sửa.
+- **Trợ lý tư vấn AI** (#198): hotline trong system prompt và câu fallback lấy từ Thông tin công ty —
+  `getCourseCatalog()` (`lib/content.ts`) trả kèm `hotline`; câu fallback là `fallbackText(hotline)`
+  (`lib/chat-prompt.ts`), khung chat dựng cùng câu từ `useSiteSettings()` khi mạng lỗi. `/api/chat` không đọc được DB
+  thì câu fallback không có số (`fallbackText()`), không viết cứng số nào. E2E so khớp bằng
+  `fallbackText(companyInfo.hotline)`.
 - **Mạng xã hội:** chỉ các mạng có icon trong `public/footer/` (`SOCIAL_NETWORKS`), mỗi mạng một link (slug = mạng).
   Link trống → icon ẩn; "Link tạm" phải trỏ về trang của site (`/…`) và mở tại tab.
 - **Trang Pháp lý:** sửa tiêu đề, tóm tắt (meta description) và nội dung bằng `MarkdownEditor`; đường dẫn không đổi
@@ -387,9 +401,8 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
   nội dung (đúng như sau khi Xuất bản).
 - Test: `lib/admin/entities/site-settings-schema.test.ts`, `lib/db/settings-entities.test.ts`, `lib/contact.test.ts`,
   `lib/admin/site-settings.db.test.ts`, E2E `e2e/admin-settings.spec.ts` (hotline → footer mọi trang, sửa FAQ, Biên
-  tập viên không vào được Pháp lý).
-- **Chưa làm:** câu "gọi hotline 038.260.2840" của Trợ lý tư vấn AI (`lib/chat-prompt.ts`: `FALLBACK_TEXT`, system
-  prompt) và tên pháp nhân / mã số thuế ở footer vẫn viết cứng.
+  tập viên không vào được Pháp lý; pháp nhân / MST → footer mọi trang), `lib/chat-prompt.test.ts`,
+  `lib/chat-service.test.ts` (đổi hotline → Trợ lý dùng số mới).
 
 ## Trình soạn Markdown (#164)
 

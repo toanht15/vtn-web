@@ -318,6 +318,9 @@ describe("ràng buộc nghiệp vụ trong DB", () => {
         officeAddress: "x",
         partnerPhone: "x",
         partnerEmail: "x",
+        legalName: "x",
+        taxCode: "x",
+        brandName: "x",
       }),
     )
     expect(error.constraint_name).toBe("site_settings_singleton")

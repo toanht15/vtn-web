@@ -16,14 +16,8 @@ import {
   FAQS_FIELDS,
   type FaqsData,
   faqsPublishSchema,
-  MAX_BADGES,
   MAX_FAQS,
-  newBadge,
   newFaq,
-  PARTNER_BADGES_FIELDS,
-  type PartnerBadgeData,
-  type PartnerBadgesData,
-  partnerBadgesPublishSchema,
   SETTINGS_SECTIONS,
   SOCIAL_LINKS_FIELDS,
   type SocialLinksData,
@@ -34,7 +28,7 @@ import { SOCIAL_NETWORKS, socialNetworkInfo } from "@/lib/db/settings-entities"
 import { EntityEditor } from "./entity-editor"
 import { CheckboxField, Field, FormCard } from "./form-field"
 
-// Bốn mục của Cài đặt site (#169). Mỗi mục một trang sửa với Nháp / Xuất bản / Xem trước / Lịch sử của
+// Ba mục của Cài đặt site (#169; Huy hiệu đối tác ẩn từ #198, form cũ còn trong lịch sử git). Mỗi mục một trang sửa với Nháp / Xuất bản / Xem trước / Lịch sử của
 // `EntityEditor`; danh sách cố định nên không có Thêm / Xoá mục, không có Vùng nguy hiểm.
 
 const SECTION = { label: "Cài đặt site", href: ADMIN_SECTIONS.settings }
@@ -120,7 +114,7 @@ function EmptyList({ children }: { children: ReactNode }) {
 
 // ── Thông tin công ty ────────────────────────────────────────────────────
 
-/** Thông tin công ty: hotline, email, Zalo, địa chỉ — footer mọi trang, trang Liên hệ, khoá học, bài viết. */
+/** Thông tin công ty: hotline, email, Zalo, địa chỉ, pháp nhân — footer mọi trang, trang Liên hệ, khoá học, bài viết, Trợ lý AI. */
 export function CompanyInfoForm({ state }: { state: EditState<CompanyInfoData> }) {
   const F = COMPANY_INFO_FIELDS
   return (
@@ -185,6 +179,22 @@ export function CompanyInfoForm({ state }: { state: EditState<CompanyInfoData> }
                     <Textarea {...control} rows={3} value={values.officeAddress} onChange={(e) => setValue("officeAddress", e.target.value)} />
                   )}
                 </Field>
+              </FormCard>
+            ),
+          },
+          {
+            id: "phap-nhan",
+            label: "Pháp nhân",
+            fields: ["legalName", "taxCode", "brandName"],
+            content: (
+              <FormCard>
+                {text("legalName", "Footer mọi trang, dòng đầu của phần Thông tin doanh nghiệp. Ghi đúng như giấy đăng ký kinh doanh.", {
+                  placeholder: "Công ty TNHH Giáo dục Việt Tinh Nguyên",
+                })}
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {text("taxCode", "Footer (Thông tin doanh nghiệp). 10 chữ số; chi nhánh thêm -001…", { placeholder: "0318813550" })}
+                  {text("brandName", "Footer: dòng Tên thương hiệu và © Copyright.", { placeholder: "Việt Tinh Nguyên" })}
+                </div>
               </FormCard>
             ),
           },
@@ -350,93 +360,6 @@ export function FaqsForm({ state }: { state: EditState<FaqsData> }) {
                   disabled={items.length >= MAX_FAQS}
                   onClick={() => setItems([...items, newFaq()])}
                   hint={items.length >= MAX_FAQS ? `Tối đa ${MAX_FAQS} câu.` : "Câu hỏi hiện ở trang Liên hệ theo đúng thứ tự này."}
-                />
-              </div>
-            ),
-          },
-        ]
-      }}
-    />
-  )
-}
-
-// ── Huy hiệu đối tác ─────────────────────────────────────────────────────
-
-/** Huy hiệu đối tác (vòng tròn chữ) — dữ liệu có sẵn, chưa trang nào của site hiện. */
-export function PartnerBadgesForm({ state }: { state: EditState<PartnerBadgesData> }) {
-  return (
-    <EntityEditor<PartnerBadgesData>
-      type="partner-badges"
-      state={state}
-      isNew={false}
-      empty={{ badges: [] }}
-      publishSchema={partnerBadgesPublishSchema}
-      fieldLabels={PARTNER_BADGES_FIELDS}
-      section={SECTION}
-      title={() => SETTINGS_SECTIONS.partners.label}
-      untitled={SETTINGS_SECTIONS.partners.label}
-      preview={{ unavailable: "Huy hiệu đối tác chưa hiện trên trang nào của site." }}
-      tabs={({ values, setValue, errors }) => {
-        const badges = values.badges
-        const setBadges = (next: PartnerBadgeData[]) => setValue("badges", next)
-        const update = (index: number, patch: Partial<PartnerBadgeData>) =>
-          setBadges(badges.map((badge, i) => (i === index ? { ...badge, ...patch } : badge)))
-        const number = (index: number, field: "size" | "fontSize", label: string, hint: string) => (
-          <Field name={`badges.${index}.${field}`} label={label} error={errors[`badges.${index}.${field}`]} hint={hint}>
-            {(control) => (
-              <Input
-                {...control}
-                type="number"
-                inputMode="numeric"
-                value={badges[index][field] || ""}
-                // Ô trống → 0: Xuất bản báo "Từ …" ngay dưới ô (nháp lưu JSON, không giữ được NaN).
-                onChange={(e) => update(index, { [field]: Math.trunc(Number(e.target.value)) || 0 })}
-              />
-            )}
-          </Field>
-        )
-        return [
-          {
-            id: "huy-hieu",
-            label: `Huy hiệu (${badges.length})`,
-            fields: ["badges"],
-            content: (
-              <div className="space-y-4">
-                <p className="rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-600">
-                  Huy hiệu đối tác chưa hiện trên trang nào của site; dữ liệu giữ sẵn cho khối đối tác sau này.
-                </p>
-                {badges.length === 0 ? <EmptyList>Chưa có huy hiệu nào.</EmptyList> : null}
-                {badges.map((badge, index) => {
-                  const err = (field: string) => errors[`badges.${index}.${field}`]
-                  return (
-                    <ListItem
-                      key={badge.key}
-                      name="Huy hiệu"
-                      index={index}
-                      count={badges.length}
-                      onMove={(delta) => setBadges(moved(badges, index, delta))}
-                      onRemove={() => setBadges(badges.filter((_, i) => i !== index))}
-                    >
-                      <Field name={`badges.${index}.label`} label="Chữ trên huy hiệu *" error={err("label")} hint="Tối đa 3 dòng, mỗi dòng 20 ký tự.">
-                        {(control) => <Textarea {...control} rows={2} value={badge.label} onChange={(e) => update(index, { label: e.target.value })} />}
-                      </Field>
-                      <div className="grid gap-6 sm:grid-cols-3">
-                        {number(index, "size", "Đường kính (px)", "30–160")}
-                        {number(index, "fontSize", "Cỡ chữ (px)", "8–24")}
-                        <Field name={`badges.${index}.background`} label="Màu nền" error={err("background")} hint="#RRGGBB">
-                          {(control) => (
-                            <Input {...control} value={badge.background} onChange={(e) => update(index, { background: e.target.value })} />
-                          )}
-                        </Field>
-                      </div>
-                    </ListItem>
-                  )
-                })}
-                <AddButton
-                  label="Thêm huy hiệu"
-                  disabled={badges.length >= MAX_BADGES}
-                  onClick={() => setBadges([...badges, newBadge()])}
-                  hint={badges.length >= MAX_BADGES ? `Tối đa ${MAX_BADGES} huy hiệu.` : "Thứ tự trên form là thứ tự hiện."}
                 />
               </div>
             ),

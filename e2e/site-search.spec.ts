@@ -1,6 +1,6 @@
-import { CHALLENGE_FAILED_TEXT, FALLBACK_TEXT } from "@/lib/chat-prompt"
+import { CHALLENGE_FAILED_TEXT, fallbackText } from "@/lib/chat-prompt"
 import { courseBySlug, coursePath } from "@/lib/course-catalog"
-import { courses } from "@/lib/site-data"
+import { companyInfo, courses } from "@/lib/site-data"
 import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 
 import { expect, test } from "./fixtures"
@@ -115,5 +115,5 @@ test("Trợ lý AI: /api/chat lỗi mạng → hiện câu fallback, không treo
 
   const dialog = chatDialog(page)
   await expect(dialog.getByText(QUESTION, { exact: true })).toBeVisible()
-  await expect(dialog.getByText(FALLBACK_TEXT)).toBeVisible()
+  await expect(dialog.getByText(fallbackText(companyInfo.hotline))).toBeVisible()
 })

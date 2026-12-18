@@ -34,6 +34,31 @@ describe("Thông tin công ty — validate Xuất bản", () => {
   })
 })
 
+describe("Thông tin công ty — pháp nhân ở footer (#198)", () => {
+  it("seed có tên pháp nhân, mã số thuế, tên thương hiệu đang hiện ở footer", () => {
+    expect(companyInfo).toMatchObject({
+      legalName: "Công ty TNHH Giáo dục Việt Tinh Nguyên",
+      taxCode: "0318813550",
+      brandName: "Việt Tinh Nguyên",
+    })
+  })
+
+  it("mã số thuế: 10 chữ số, hoặc 10 chữ số + mã chi nhánh 3 chữ số", () => {
+    const check = (taxCode: string) => errorsOf(companyInfoPublishSchema.safeParse({ ...companyInfo, taxCode })).taxCode
+    expect(check("0318813550")).toBeUndefined()
+    expect(check("0318813550-001")).toBeUndefined()
+    expect(check(" 0318813550 ")).toBeUndefined()
+    expect(check("031881355")).toMatch(/10 chữ số/)
+    expect(check("0318 813 550")).toMatch(/10 chữ số/)
+    expect(check("")).toBe("Nhập mã số thuế.")
+  })
+
+  it("tên pháp nhân và tên thương hiệu bắt buộc", () => {
+    const errors = errorsOf(companyInfoPublishSchema.safeParse({ ...companyInfo, legalName: " ", brandName: "" }))
+    expect(errors).toEqual({ legalName: "Nhập tên pháp nhân.", brandName: "Nhập tên thương hiệu." })
+  })
+})
+
 describe("Mạng xã hội, Huy hiệu đối tác", () => {
   it("mỗi mạng một link", () => {
     const link = { network: "facebook" as const, label: "Facebook", href: "", isPlaceholder: false }

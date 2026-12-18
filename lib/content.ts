@@ -28,6 +28,7 @@ import { readPreviewDrafts } from "@/lib/db/read-drafts"
 import { readRedirects, redirectTarget } from "@/lib/db/redirects"
 import { PRIVACY_POLICY_SLUG } from "@/lib/db/settings-entities"
 import { getContentDb } from "@/lib/db/server"
+import type { ChatData } from "@/lib/chat-prompt"
 import { navItems } from "@/lib/site-config"
 import type {
   BlogPost,
@@ -205,10 +206,13 @@ export async function getCoursePageContent(slug: string) {
   }
 }
 
-/** Dữ liệu cho Trợ lý tư vấn AI (/api/chat) — chỉ khoá đang tuyển (ADR-0004: điểm đọc tri thức duy nhất). */
-export async function getCourseCatalog() {
-  const { courses, categories, universities } = await getCatalog()
-  return { courses, categories, universities }
+/**
+ * Dữ liệu cho Trợ lý tư vấn AI (/api/chat) — chỉ khoá đang tuyển (ADR-0004: điểm đọc tri thức duy nhất), kèm hotline
+ * Phòng Đào tạo của Thông tin công ty cho prompt và câu fallback (#198).
+ */
+export async function getCourseCatalog(): Promise<ChatData> {
+  const [{ courses, categories, universities }, { companyInfo }] = await Promise.all([getCatalog(), getSettingsContent()])
+  return { courses, categories, universities, hotline: companyInfo.hotline }
 }
 
 // ---- Blog ----

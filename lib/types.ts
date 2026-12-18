@@ -173,6 +173,12 @@ export type CompanyInfo = {
   /** Hợp tác tuyển sinh (footer). */
   partnerPhone: string
   partnerEmail: string
+  /** Tên pháp nhân đầy đủ (footer → Thông tin doanh nghiệp), vd "Công ty TNHH Giáo dục Việt Tinh Nguyên" (#198). */
+  legalName: string
+  /** Mã số thuế: 10 chữ số, hoặc 10 chữ số + "-" + mã chi nhánh 3 chữ số. */
+  taxCode: string
+  /** Tên thương hiệu (footer: dòng Tên thương hiệu, © Copyright). */
+  brandName: string
 }
 
 export type FaqItem = {
