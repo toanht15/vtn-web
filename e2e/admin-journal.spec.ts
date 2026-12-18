@@ -38,14 +38,6 @@ async function uploadImage(page: Page, name: string, color: { r: number; g: numb
   return href!.split("/").pop()!
 }
 
-/** Tải lại trang site tới khi `check` qua (request đầu sau Xuất bản đôi khi còn bản cũ — docs/admin.md → Chưa làm). */
-async function reloadUntil(site: Page, check: () => Promise<void>) {
-  await expect(async () => {
-    await site.reload()
-    await check()
-  }).toPass({ timeout: 5_000 })
-}
-
 const cohortOptions = (page: Page) =>
   page
     .getByLabel(JOURNAL_FIELDS.cohortId)
@@ -147,9 +139,7 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
   await site.goto(`/lop-hoc-thuc-te/${slug}`)
   const galleryImgs = () => site.getByRole("img", { name: new RegExp(`^Ảnh lớp E2E ${stamp} `) })
   const gallerySrcs = () => galleryImgs().evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src") ?? ""))
-  await reloadUntil(site, async () => {
-    await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 500 })
-  })
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
   expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual(order)
   expect(await galleryImgs().evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt")))).toEqual(alts)
 
@@ -158,9 +148,9 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
   await photo(1).getByRole("button", { name: "Đưa ảnh 1 xuống" }).click()
   await expect(photo(1)).toHaveAccessibleName(`Ảnh 1: ${files[0]}`)
   await publishConfirmed(page, JOURNAL_FIELDS.photos)
-  await reloadUntil(site, async () => {
-    expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual([ids[0], ids[2], ids[1]])
-  })
+  await site.reload()
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
+  expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual([ids[0], ids[2], ids[1]])
 
   // Đổi đường dẫn (#165, #197): link cũ 308 sang link mới.
   await page.getByRole("tab", { name: "Thông tin chung" }).click()
@@ -179,7 +169,7 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
     await expect(page.getByText("Nhật ký sẽ rời site khi bạn bấm Xuất bản.", { exact: false })).toBeVisible()
     await publishConfirmed(page, JOURNAL_FIELDS.status)
     await expect(page.getByRole("main").getByText("Gỡ xuống", { exact: true })).toBeVisible()
-    await expect.poll(async () => (await request.get(journalPath(renamed))).status(), { timeout: 5_000 }).toBe(404)
+    expect((await request.get(journalPath(renamed))).status()).toBe(404)
   }
   await expect(page.getByRole("button", { name: "Xoá nhật ký" })).toHaveCount(0)
   await takeDown()
@@ -198,10 +188,8 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
   await page.getByRole("button", { name: "Hiện lại trên site" }).click()
   await page.getByRole("dialog", { name: /^Hiện lại trên site “/ }).getByRole("button", { name: "Hiện lại trên site" }).click()
   await publishConfirmed(page, JOURNAL_FIELDS.status)
-  await reloadUntil(site, async () => {
-    await site.goto(journalPath(renamed))
-    await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 500 })
-  })
+  await site.goto(journalPath(renamed))
+  await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
   await takeDown()
   await site.close()
 })
