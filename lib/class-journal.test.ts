@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import type { ClassJournalEntry, StudentReview } from "@/lib/types"
 import {
+  journalPath,
+  journalPhotoAlt,
   courseTitle,
   journalCourseFilters,
   journalCourseLabel,
@@ -132,5 +134,17 @@ describe("recentClasses — dải Lớp học gần đây (HOME-08)", () => {
   it("slug từ URL trùng tên thuộc tính của Object.prototype không ra tên khoá", () => {
     expect(courseTitle("constructor", titles)).toBeUndefined()
     expect(courseTitle("van-thu", titles)).toBe("Văn thư – Lưu trữ")
+  })
+})
+
+describe("journalPhotoAlt / journalPath — ảnh và link của một nhật ký (#197)", () => {
+  it("alt riêng nhập ở Trang quản trị; trống hoặc không có thì “<tiêu đề> — ảnh N”", () => {
+    expect(journalPhotoAlt({ title: "Bế giảng K37", photoAlts: ["Cả lớp chụp ảnh", ""] }, 0)).toBe("Cả lớp chụp ảnh")
+    expect(journalPhotoAlt({ title: "Bế giảng K37", photoAlts: ["Cả lớp chụp ảnh", ""] }, 1)).toBe("Bế giảng K37 — ảnh 2")
+    expect(journalPhotoAlt({ title: "Bế giảng K37" }, 2)).toBe("Bế giảng K37 — ảnh 3")
+  })
+
+  it("link trang nhật ký", () => {
+    expect(journalPath("be-giang-k37")).toBe("/lop-hoc-thuc-te/be-giang-k37")
   })
 })

@@ -7,7 +7,7 @@ import { journalOverlay, overlayJournalPhotos, overlayReviews } from "@/lib/db/j
 import { classJournal, studentReviews } from "@/lib/site-data"
 
 import { journalPhotoFieldLabel } from "./journal"
-import { type JournalData, journalDraftSchema, journalPublishSchema, movePhoto } from "./journal-schema"
+import { type JournalData, journalDraftSchema, journalPublishSchema, movePhoto, PHOTO_ALT_MISSING } from "./journal-schema"
 import { CONSENT_MISSING, type ReviewData, reviewDraftSchema, reviewPublishSchema } from "./review-schema"
 
 const COURSE = "3f2c1b8e-2c43-4c1e-9a43-0d6f5b0f2a11"
@@ -27,7 +27,8 @@ const asData = (entry: (typeof classJournal)[number]): JournalData => ({
   students: entry.students,
   certificate: entry.certificate,
   body: entry.body,
-  photos: entry.photos.map((path) => ({ path })),
+  status: "dang_hien",
+  photos: entry.photos.map((path) => ({ path, alt: "" })),
 })
 
 describe("Nhật ký lớp học: schema Xuất bản", () => {
@@ -47,11 +48,30 @@ describe("Nhật ký lớp học: schema Xuất bản", () => {
 
   it("một ảnh không được có hai lần; ảnh tĩnh phải là đường dẫn trong public/", () => {
     const data = asData(classJournal[0])
-    expect(validate(journalPublishSchema, { ...data, photos: [{ mediaId: MEDIA }, { mediaId: MEDIA }] })).toMatchObject({
+    expect(validate(journalPublishSchema, { ...data, photos: [{ mediaId: MEDIA, alt: "Lớp học" }, { mediaId: MEDIA, alt: "Lớp học" }] })).toMatchObject({
       ok: false,
       errors: { photos: expect.stringContaining("hai lần") },
     })
-    expect(validate(journalDraftSchema, { ...data, photos: [{ path: "https://evil.example/a.jpg" }] })).toMatchObject({ ok: false })
+    expect(validate(journalDraftSchema, { ...data, photos: [{ path: "https://evil.example/a.jpg", alt: "" }] })).toMatchObject({ ok: false })
+  })
+
+  it("ảnh Thư viện phải có alt riêng khi Xuất bản — lỗi ở đúng ảnh; ảnh seed (ảnh tĩnh) được để trống", () => {
+    const data = asData(classJournal[0])
+    const other = "9c1f0c11-2222-4a2b-9c3d-0e1f2a3b4c5d"
+    const photos = [{ path: "/class/a.webp", alt: "" }, { mediaId: MEDIA, alt: "Học viên nhận chứng chỉ" }, { mediaId: other, alt: "   " }]
+    expect(validate(journalDraftSchema, { ...data, photos })).toMatchObject({ ok: true })
+    const result = validate(journalPublishSchema, { ...data, photos })
+    expect(result).toMatchObject({ ok: false, errors: { photos: PHOTO_ALT_MISSING, "photos.2.alt": PHOTO_ALT_MISSING } })
+    expect(result.ok ? [] : Object.keys(result.errors)).not.toContain("photos.1.alt")
+
+    const fixed = [photos[0], photos[1], { mediaId: other, alt: "  Cả lớp chụp ảnh  " }]
+    expect(validate(journalPublishSchema, { ...data, photos: fixed })).toMatchObject({ ok: true, data: { photos: [photos[0], photos[1], { mediaId: other, alt: "Cả lớp chụp ảnh" }] } })
+  })
+
+  it("Gỡ xuống: trạng thái chỉ nhận dang_hien / go_xuong", () => {
+    const data = asData(classJournal[0])
+    expect(validate(journalPublishSchema, { ...data, status: "go_xuong" })).toMatchObject({ ok: true })
+    expect(validate(journalDraftSchema, { ...data, status: "xoa" })).toMatchObject({ ok: false })
   })
 })
 
@@ -104,19 +124,23 @@ describe("Xem trước: chồng nháp", () => {
     expect(journalOverlay.toRow({ slug: "a", title: "T", type: "Bế giảng", courseId: COURSE, cohortId: "", date: "2026-01-01" }, undefined)).toBeNull()
     expect(
       journalOverlay.toRow({ slug: "a", title: " T ", type: "Bế giảng", courseId: COURSE, cohortId: COHORT, date: "2026-01-01", students: 5 }, undefined),
-    ).toMatchObject({ slug: "a", title: "T", type: "Bế giảng", students: 5, place: "", body: "" })
+    ).toMatchObject({ slug: "a", title: "T", type: "Bế giảng", students: 5, place: "", body: "", status: "dang_hien" })
+    expect(
+      journalOverlay.toRow({ slug: "a", title: "T", type: "Bế giảng", courseId: COURSE, cohortId: COHORT, date: "2026-01-01", status: "go_xuong" }, undefined),
+    ).toMatchObject({ status: "go_xuong" })
   })
 
   it("bộ ảnh trong nháp thay toàn bộ ảnh của nhật ký đó, đúng thứ tự; ảnh sai hình dạng bị bỏ", () => {
     const other = randomUUID()
     const rows = [
-      { id: "1", entryId, src: "/home/a.webp", mediaId: null, position: 0 },
-      { id: "2", entryId: other, src: "/home/b.webp", mediaId: null, position: 0 },
+      { id: "1", entryId, src: "/home/a.webp", mediaId: null, alt: "", position: 0 },
+      { id: "2", entryId: other, src: "/home/b.webp", mediaId: null, alt: "", position: 0 },
     ]
-    const result = overlayJournalPhotos(rows, [draft({ photos: [{ mediaId: MEDIA }, { path: "//evil" }, { path: "/home/c.webp" }] })])
-    expect(result.filter((r) => r.entryId === entryId).map((r) => [r.mediaId ?? r.src, r.position])).toEqual([
-      [MEDIA, 0],
-      ["/home/c.webp", 1],
+    // Nháp cũ (trước #197) chưa có alt → alt trống.
+    const result = overlayJournalPhotos(rows, [draft({ photos: [{ mediaId: MEDIA, alt: " Cả lớp " }, { path: "//evil" }, { path: "/home/c.webp" }] })])
+    expect(result.filter((r) => r.entryId === entryId).map((r) => [r.mediaId ?? r.src, r.alt, r.position])).toEqual([
+      [MEDIA, "Cả lớp", 0],
+      ["/home/c.webp", "", 1],
     ])
     expect(result.filter((r) => r.entryId === other)).toEqual([rows[1]])
   })

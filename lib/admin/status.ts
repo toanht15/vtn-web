@@ -29,6 +29,9 @@ export const COURSE_STATUS_FILTERS: readonly StatusFilter[] = [...STATUS_FILTERS
 /** Bài viết thêm tab Gỡ xuống (#166). */
 export const BLOG_POST_STATUS_FILTERS: readonly StatusFilter[] = [...STATUS_FILTERS, { slug: "go-xuong", label: "Gỡ xuống", status: "unpublished" }]
 
+/** Nhật ký lớp học cũng Gỡ xuống được (#197): cùng các tab với Bài viết. */
+export const JOURNAL_STATUS_FILTERS = BLOG_POST_STATUS_FILTERS
+
 export function statusFilter(slug: unknown, filters: readonly StatusFilter[] = STATUS_FILTERS): StatusFilter {
   return filters.find((f) => f.slug === slug) ?? filters[0]
 }

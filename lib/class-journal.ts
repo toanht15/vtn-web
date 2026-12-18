@@ -3,6 +3,14 @@ import type { ClassJournalEntry, CourseTitles, RecentClass, StudentReview } from
 
 // Quy tắc Lớp học thực tế (CONTEXT.md → Nhật ký lớp học). Hàm thuần.
 
+/** Trang riêng của một Nhật ký lớp học trên site (`app/(site)/lop-hoc-thuc-te/[slug]`). */
+export const journalPath = (slug: string) => `/lop-hoc-thuc-te/${encodeURIComponent(slug)}`
+
+/** Alt của ảnh thứ `index` (0-based): alt riêng nhập ở Trang quản trị (#197), không có thì "<tiêu đề> — ảnh N". */
+export function journalPhotoAlt(entry: Pick<ClassJournalEntry, "title" | "photoAlts">, index: number): string {
+  return entry.photoAlts?.[index] || `${entry.title} — ảnh ${index + 1}`
+}
+
 const byNewest = (a: ClassJournalEntry, b: ClassJournalEntry) => b.date.localeCompare(a.date)
 
 /** Bảng tin: mới nhất trước; có `courseSlug` thì chỉ bài của khoá đó. */

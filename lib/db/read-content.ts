@@ -267,7 +267,9 @@ export async function readClassJournal(db: Db, drafts: readonly PreviewDraft[] =
   const cohortCode = new Map(cohortRows.map((r) => [r.id, r.code]))
   const cohortCourse = new Map(cohortRows.map((r) => [r.id, r.courseId]))
   const valid = (r: { courseId: string; cohortId: string }) => courseSlug.has(r.courseId) && cohortCourse.get(r.cohortId) === r.courseId
-  const entryRows = drafts.length ? allEntryRows.filter(valid) : allEntryRows
+  // Nhật ký Gỡ xuống (#197) rời mọi chỗ của site: Lớp học thực tế, trang nhật ký (404), trang chủ, sitemap.
+  const shownEntries = allEntryRows.filter((r) => r.status === "dang_hien")
+  const entryRows = drafts.length ? shownEntries.filter(valid) : shownEntries
   const reviewRows = drafts.length ? allReviewRows.filter(valid) : allReviewRows
 
   const mediaIds = [...new Set(photoRows.flatMap((r) => (r.mediaId ? [r.mediaId] : [])))]
@@ -283,6 +285,14 @@ export async function readClassJournal(db: Db, drafts: readonly PreviewDraft[] =
   // Ảnh Thư viện không còn (chỉ có thể xảy ra với nháp lúc Xem trước) → bỏ ảnh đó.
   const photoSrc = (p: (typeof photoRows)[number]) => (p.mediaId ? photoUrl.get(p.mediaId) : (p.src ?? undefined))
   const photosByEntry = groupBy(photoRows, (r) => r.entryId)
+  const entryPhotos = (rows: typeof photoRows): Pick<ClassJournalEntry, "photos" | "photoAlts"> => {
+    const shown = rows.flatMap((p) => {
+      const src = photoSrc(p)
+      return src ? [{ src, alt: p.alt.trim() }] : []
+    })
+    const photoAlts = shown.map((p) => p.alt)
+    return { photos: shown.map((p) => p.src), ...(photoAlts.some(Boolean) ? { photoAlts } : {}) }
+  }
 
   return {
     classJournal: entryRows.map((r) => ({
@@ -297,10 +307,7 @@ export async function readClassJournal(db: Db, drafts: readonly PreviewDraft[] =
       certificate: r.certificate,
       title: r.title,
       body: r.body,
-      photos: (photosByEntry.get(r.id) ?? []).flatMap((p) => {
-        const src = photoSrc(p)
-        return src ? [src] : []
-      }),
+      ...entryPhotos(photosByEntry.get(r.id) ?? []),
     })),
     studentReviews: reviewRows.map((r) => ({
       name: r.name,
