@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, GripVertical, ImageIcon, Plus, X } from "lucide-rea
 import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { MediaPickerDialog, type PickerImage } from "@/lib/admin-kit/ui/media-picker"
 import { type JournalPhoto, movePhoto } from "@/lib/admin/entities/journal-schema"
 import { photoKey } from "@/lib/db/journal-entities"
@@ -13,21 +14,27 @@ import { useMediaLibrary } from "./media-field"
 
 // Bộ ảnh của Nhật ký lớp học (#167, docs/admin-ui.md §4 "Danh sách con"): ảnh chọn từ Thư viện ảnh (không upload
 // trong form), đổi thứ tự bằng kéo thả — hoặc nút Lên / Xuống cho bàn phím —, bỏ từng ảnh. Thứ tự ở đây là thứ tự
-// trên trang `/lop-hoc-thuc-te/<slug>`; ảnh đầu tiên là ảnh đại diện.
+// trên trang `/lop-hoc-thuc-te/<slug>`; ảnh đầu tiên là ảnh đại diện. Mỗi ảnh có ô mô tả (alt) riêng (#197): bắt
+// buộc với ảnh Thư viện khi Xuất bản, lỗi hiện ngay dưới ô của đúng ảnh (`errors["photos.<i>.alt"]`).
 
 const fileName = (path: string) => path.split("/").pop() ?? path
 
 export function PhotoAlbumField({
   value,
   onChange,
-  error,
+  errors,
   max,
 }: {
   value: readonly JournalPhoto[]
   onChange(value: JournalPhoto[]): void
-  error?: string
+  /** Lỗi của form: `photos` (cả bộ ảnh) và `photos.<i>.alt` (từng ảnh). */
+  errors: Readonly<Record<string, string | undefined>>
   max: number
 }) {
+  const itemError = (index: number) => errors[`photos.${index}.alt`]
+  // Lỗi chung chỉ hiện khi không ảnh nào có lỗi riêng (lỗi riêng đã nằm ở đúng ảnh).
+  const hasItemErrors = Object.keys(errors).some((key) => key.startsWith("photos.") && errors[key])
+  const error = hasItemErrors ? undefined : errors.photos
   const library = useMediaLibrary()
   const { resolve } = library
   const [open, setOpen] = useState(false)
@@ -76,6 +83,8 @@ export function PhotoAlbumField({
           {value.map((photo, index) => {
             const info = describe(photo)
             const n = index + 1
+            const altError = itemError(index)
+            const altId = `photo-alt-${index}`
             return (
               <li
                 key={photoKey(photo)}
@@ -104,7 +113,7 @@ export function PhotoAlbumField({
                   setOver(null)
                 }}
                 className={cn(
-                  "flex items-center gap-3 rounded-md border p-2",
+                  "flex items-start gap-3 rounded-md border p-2",
                   over === index && dragging !== index ? "border-vtn-primary bg-vtn-primary/5" : "border-transparent",
                   dragging === index && "opacity-50",
                 )}
@@ -127,6 +136,31 @@ export function PhotoAlbumField({
                     {index === 0 ? "Ảnh đại diện" : null}
                     {index === 0 && info.note ? " · " : null}
                     {info.note}
+                  </span>
+                  <span className="mt-2 block space-y-1">
+                    <label htmlFor={altId} className="block text-xs font-medium text-neutral-700">
+                      Mô tả ảnh {n} (alt){"path" in photo ? " — để trống thì site dùng “<tiêu đề> — ảnh N”" : null}
+                    </label>
+                    <Input
+                      id={altId}
+                      value={photo.alt ?? ""}
+                      placeholder="Ví dụ: Học viên lớp K37 nhận chứng chỉ"
+                      aria-invalid={altError ? true : undefined}
+                      aria-describedby={altError ? `${altId}-error` : undefined}
+                      draggable={false}
+                      onDragStart={(event) => {
+                        // Bôi chữ trong ô không được kéo cả ảnh đi.
+                        event.preventDefault()
+                        event.stopPropagation()
+                      }}
+                      onChange={(event) => onChange(value.map((item, i) => (i === index ? { ...item, alt: event.target.value } : item)))}
+                      className="h-8 text-sm"
+                    />
+                    {altError ? (
+                      <span id={`${altId}-error`} className="block text-xs font-medium text-vtn-accent-ink">
+                        {altError}
+                      </span>
+                    ) : null}
                   </span>
                 </span>
                 <span className="flex shrink-0 gap-1">
@@ -191,7 +225,7 @@ export function PhotoAlbumField({
           }
           setImages((current) => ({ ...current, [image.id]: image }))
           setNotice(null)
-          onChange([...value, { mediaId: image.id }])
+          onChange([...value, { mediaId: image.id, alt: "" }])
         }}
       />
     </fieldset>

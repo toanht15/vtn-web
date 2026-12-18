@@ -113,6 +113,11 @@ export type ClassJournalEntry = {
   /** Markdown */
   body: string
   photos: string[]
+  /**
+   * Alt riêng của từng ảnh, cùng thứ tự với `photos` (#197); "" = dùng alt mặc định (`journalPhotoAlt`). Không có
+   * khi không ảnh nào có alt riêng (dữ liệu seed).
+   */
+  photoAlts?: string[]
 }
 
 /** Cảm nhận học viên — chỉ hiển thị khi học viên đã đồng ý (consent). */

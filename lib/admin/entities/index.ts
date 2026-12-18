@@ -46,7 +46,7 @@ export const ENTITIES = {
   "blog-post": reg(blogPostEntity, [CONTENT_TAGS.blog, CONTENT_TAGS.redirects]),
   // Lớp học thực tế (#167): Nhật ký lớp học + bộ ảnh, Cảm nhận học viên — trang Lớp học thực tế, trang từng
   // nhật ký, "Lớp học gần đây" ở trang chủ, sitemap đều đọc qua tag journal.
-  journal: reg(journalEntity, [CONTENT_TAGS.journal]),
+  journal: reg(journalEntity, [CONTENT_TAGS.journal, CONTENT_TAGS.redirects]),
   review: reg(reviewEntity, [CONTENT_TAGS.journal]),
   // Cài đặt site (#169): header, footer, trang Liên hệ, popup Gọi lại đọc qua tag settings.
   "company-info": reg(companyInfoEntity, [CONTENT_TAGS.settings]),
