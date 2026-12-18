@@ -433,6 +433,13 @@ export const siteSettings = pgTable(
     /** Liên hệ Hợp tác tuyển sinh (footer). */
     partnerPhone: text("partner_phone").notNull(),
     partnerEmail: text("partner_email").notNull(),
+    // #198 — trước đây viết cứng trong footer (Thông tin doanh nghiệp).
+    /** Tên pháp nhân đầy đủ, vd "Công ty TNHH Giáo dục Việt Tinh Nguyên". */
+    legalName: text("legal_name").notNull(),
+    /** Mã số thuế (10 chữ số, hoặc 10 chữ số + "-" + 3 chữ số chi nhánh). */
+    taxCode: text("tax_code").notNull(),
+    /** Tên thương hiệu (footer: Tên thương hiệu, © Copyright). */
+    brandName: text("brand_name").notNull(),
   },
   (t) => [check("site_settings_singleton", sql`${t.id} = 1`)],
 )

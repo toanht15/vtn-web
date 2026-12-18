@@ -120,7 +120,7 @@ function EmptyList({ children }: { children: ReactNode }) {
 
 // ── Thông tin công ty ────────────────────────────────────────────────────
 
-/** Thông tin công ty: hotline, email, Zalo, địa chỉ — footer mọi trang, trang Liên hệ, khoá học, bài viết. */
+/** Thông tin công ty: hotline, email, Zalo, địa chỉ, pháp nhân — footer mọi trang, trang Liên hệ, khoá học, bài viết, Trợ lý AI. */
 export function CompanyInfoForm({ state }: { state: EditState<CompanyInfoData> }) {
   const F = COMPANY_INFO_FIELDS
   return (
@@ -185,6 +185,22 @@ export function CompanyInfoForm({ state }: { state: EditState<CompanyInfoData> }
                     <Textarea {...control} rows={3} value={values.officeAddress} onChange={(e) => setValue("officeAddress", e.target.value)} />
                   )}
                 </Field>
+              </FormCard>
+            ),
+          },
+          {
+            id: "phap-nhan",
+            label: "Pháp nhân",
+            fields: ["legalName", "taxCode", "brandName"],
+            content: (
+              <FormCard>
+                {text("legalName", "Footer mọi trang, dòng đầu của phần Thông tin doanh nghiệp. Ghi đúng như giấy đăng ký kinh doanh.", {
+                  placeholder: "Công ty TNHH Giáo dục Việt Tinh Nguyên",
+                })}
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {text("taxCode", "Footer (Thông tin doanh nghiệp). 10 chữ số; chi nhánh thêm -001…", { placeholder: "0318813550" })}
+                  {text("brandName", "Footer: dòng Tên thương hiệu và © Copyright.", { placeholder: "Việt Tinh Nguyên" })}
+                </div>
               </FormCard>
             ),
           },

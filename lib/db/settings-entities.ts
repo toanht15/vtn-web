@@ -38,6 +38,9 @@ export type CompanyInfoValues = {
   officeAddress: string
   partnerPhone: string
   partnerEmail: string
+  legalName: string
+  taxCode: string
+  brandName: string
 }
 
 /** Mạng xã hội có icon sẵn trong public/footer/. Đường dẫn (slug) của link = mạng, nên mỗi mạng một link. */
@@ -93,6 +96,9 @@ export function companyColumns(data: CompanyInfoValues): Omit<SettingsRow, "id">
     officeAddress: data.officeAddress,
     partnerPhone: data.partnerPhone,
     partnerEmail: data.partnerEmail,
+    legalName: data.legalName,
+    taxCode: data.taxCode,
+    brandName: data.brandName,
   }
 }
 
@@ -107,6 +113,9 @@ export const toCompanyValues = (row: SettingsRow): CompanyInfoValues => ({
   officeAddress: row.officeAddress,
   partnerPhone: row.partnerPhone,
   partnerEmail: row.partnerEmail,
+  legalName: row.legalName,
+  taxCode: row.taxCode,
+  brandName: row.brandName,
 })
 
 export function socialColumns(link: SocialLinkValues, position: number): Omit<SocialRow, "id"> {

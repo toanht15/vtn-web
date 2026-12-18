@@ -12,6 +12,9 @@ export const companyInfo: CompanyInfo = {
   officeAddress: "Block B - Tầng 16, Luxcity\n528 Huỳnh Tấn Phát\nPhường Tân Thuận, TP. Hồ Chí Minh",
   partnerPhone: "0785.427.056",
   partnerEmail: "doitac.ctv@viettinhnguyen.com",
+  legalName: "Công ty TNHH Giáo dục Việt Tinh Nguyên",
+  taxCode: "0318813550",
+  brandName: "Việt Tinh Nguyên",
 }
 
 // <h1> ẩn của từng trang có Headbanner: chép đúng headline in trong ảnh (CONTEXT.md → Headbanner).

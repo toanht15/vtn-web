@@ -13,7 +13,7 @@ import { companyInfo, faqs, privacyPolicy } from "@/lib/site-data"
 import { expect, test } from "./fixtures"
 import { adminNav, publishConfirmed, signInAdmin, signInAs, siteFooter } from "./helpers"
 
-// Cài đặt site + Pháp lý (#169): sửa hotline → Xuất bản → footer mọi trang đổi; sửa FAQ (câu trả lời, thêm, đổi thứ
+// Cài đặt site + Pháp lý (#169): sửa hotline, pháp nhân / MST (#198) → Xuất bản → footer mọi trang đổi; sửa FAQ (câu trả lời, thêm, đổi thứ
 // tự) → trang Liên hệ; Biên tập viên thấy Cài đặt site nhưng không vào được trang Pháp lý. Mỗi test trả dữ liệu về
 // như cũ. Biên tập viên E2E (`e2e-bien-tap-cai-dat@vtn.test`) tạo bằng `pnpm admin:create` rồi hạ vai trò, xoá ở cuối.
 test.describe.configure({ mode: "serial" })
@@ -72,6 +72,33 @@ test("sửa hotline → Xuất bản → footer mọi trang đổi", async ({ pa
   await publishHotline(page, companyInfo.hotline)
   await reloadUntil(site, "/", async () => {
     await expect(siteFooter(site).getByRole("link", { name: `Phòng Đào tạo: ${companyInfo.hotline}` })).toBeVisible()
+  })
+})
+
+async function publishLegalEntity(page: Page, values: { legalName: string; taxCode: string }) {
+  await page.getByRole("tab", { name: "Pháp nhân" }).click()
+  await page.getByRole("textbox", { name: COMPANY_INFO_FIELDS.legalName }).fill(values.legalName)
+  await page.getByRole("textbox", { name: COMPANY_INFO_FIELDS.taxCode }).fill(values.taxCode)
+  await publishConfirmed(page, COMPANY_INFO_FIELDS.taxCode)
+}
+
+test("sửa tên pháp nhân, mã số thuế → Xuất bản → footer mọi trang đổi (#198)", async ({ page, context }) => {
+  const changed = { legalName: "Công ty TNHH Giáo dục Việt Tinh Nguyên E2E", taxCode: "0318813550-001" }
+  await openSettings(page, "Thông tin công ty")
+  await publishLegalEntity(page, changed)
+
+  const site = await context.newPage()
+  for (const path of ["/", "/khoa-hoc", "/blog", "/lien-he"]) {
+    await reloadUntil(site, path, async () => {
+      await expect(siteFooter(site)).toContainText(changed.legalName)
+      await expect(siteFooter(site)).toContainText(`Mã số thuế: ${changed.taxCode}`)
+    })
+  }
+
+  // Trả về như cũ.
+  await publishLegalEntity(page, companyInfo)
+  await reloadUntil(site, "/", async () => {
+    await expect(siteFooter(site)).toContainText(`Mã số thuế: ${companyInfo.taxCode}`)
   })
 })
 

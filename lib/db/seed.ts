@@ -395,6 +395,9 @@ async function seedSiteSettings(tx: Tx, content: ContentSnapshot) {
         "officeAddress",
         "partnerPhone",
         "partnerEmail",
+        "legalName",
+        "taxCode",
+        "brandName",
       ]),
     })
 

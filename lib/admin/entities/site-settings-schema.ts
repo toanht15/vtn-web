@@ -65,6 +65,9 @@ export const companyInfoDraftSchema = z.object({
   officeAddress: draftText(400),
   partnerPhone: draftText(40),
   partnerEmail: draftText(200),
+  legalName: draftText(200),
+  taxCode: draftText(20),
+  brandName: draftText(120),
 })
 
 export const companyInfoPublishSchema = z.object({
@@ -78,6 +81,13 @@ export const companyInfoPublishSchema = z.object({
   officeAddress: multilineText({ maxLines: 4, maxLineLength: 80 }).refine((value) => value !== "", "Nhập địa chỉ văn phòng."),
   partnerPhone: phoneText(),
   partnerEmail: emailText(),
+  legalName: requiredText(200, "Nhập tên pháp nhân."),
+  taxCode: z
+    .string()
+    .trim()
+    .min(1, "Nhập mã số thuế.")
+    .regex(/^[0-9]{10}(-[0-9]{3})?$/, "Mã số thuế gồm 10 chữ số (chi nhánh thêm -001…), ví dụ 0318813550."),
+  brandName: requiredText(120, "Nhập tên thương hiệu."),
 }) satisfies z.ZodType<CompanyInfoData>
 
 export const COMPANY_INFO_FIELDS: Record<keyof CompanyInfoData, string> = {
@@ -91,6 +101,9 @@ export const COMPANY_INFO_FIELDS: Record<keyof CompanyInfoData, string> = {
   officeAddress: "Văn phòng nhận hồ sơ online",
   partnerPhone: "Điện thoại Hợp tác tuyển sinh",
   partnerEmail: "Email Hợp tác tuyển sinh",
+  legalName: "Tên pháp nhân",
+  taxCode: "Mã số thuế",
+  brandName: "Tên thương hiệu",
 }
 
 // ── Mạng xã hội ──────────────────────────────────────────────────────────

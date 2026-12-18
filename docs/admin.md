@@ -335,7 +335,7 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
 
 | Mục | Loại mục (`entity_type`) | Bảng | Hiện ở | Tag |
 |---|---|---|---|---|
-| Thông tin công ty | `company-info` | `site_settings` (một dòng) | Footer mọi trang, Liên hệ, Giới thiệu, trang khoá học / bài viết, popup Gọi lại (Zalo) | `settings` |
+| Thông tin công ty | `company-info` | `site_settings` (một dòng) | Footer mọi trang (cả pháp nhân / MST), Liên hệ, Giới thiệu, trang khoá học / bài viết, popup Gọi lại (Zalo), Trợ lý tư vấn AI (hotline) | `settings` |
 | Mạng xã hội | `social-links` | `social_links` (cả danh sách) | Footer, Liên hệ, Giới thiệu | `settings` |
 | Câu hỏi thường gặp (FAQ) | `faqs` | `faqs` (cả danh sách, thứ tự = `position`) | `/lien-he` | `settings` |
 | Huy hiệu đối tác | `partner-badges` | `partner_badges` | Chưa trang nào (Xem trước mờ) | `settings` |
@@ -352,6 +352,14 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
   trang Giới thiệu, popup Gọi lại. Migration điền đúng giá trị đang hiện cho dòng đã có và đổi `hotline` thành chỉ
   số (`038.260.2840`; nhãn "Phòng Đào tạo" nằm ở chỗ hiện). Số điện thoại: chỉ số, dấu chấm, khoảng trắng, 9–12 chữ
   số; link gọi `telHref` (`lib/contact.ts`). Header của site không có số điện thoại.
+- **Pháp nhân** (#198, migration **`0015_site_settings_legal`**, tab "Pháp nhân" của form): `legal_name` (tên pháp
+  nhân), `tax_code` (mã số thuế: 10 chữ số, chi nhánh thêm `-001`…), `brand_name` (dòng Tên thương hiệu, © Copyright,
+  alt logo) — footer đọc từ `useSiteSettings()`. Migration điền đúng giá trị footer đang hiện cho dòng đã có.
+- **Trợ lý tư vấn AI** (#198): hotline trong system prompt và câu fallback lấy từ Thông tin công ty —
+  `getCourseCatalog()` (`lib/content.ts`) trả kèm `hotline`; câu fallback là `fallbackText(hotline)`
+  (`lib/chat-prompt.ts`), khung chat dựng cùng câu từ `useSiteSettings()` khi mạng lỗi. `/api/chat` không đọc được DB
+  thì câu fallback không có số (`fallbackText()`), không viết cứng số nào. E2E so khớp bằng
+  `fallbackText(companyInfo.hotline)`.
 - **Mạng xã hội:** chỉ các mạng có icon trong `public/footer/` (`SOCIAL_NETWORKS`), mỗi mạng một link (slug = mạng).
   Link trống → icon ẩn; "Link tạm" phải trỏ về trang của site (`/…`) và mở tại tab.
 - **Trang Pháp lý:** sửa tiêu đề, tóm tắt (meta description) và nội dung bằng `MarkdownEditor`; đường dẫn không đổi
@@ -365,9 +373,8 @@ khu Cài đặt site nhưng không thấy dòng Pháp lý; mở thẳng trang s�
   nội dung (đúng như sau khi Xuất bản).
 - Test: `lib/admin/entities/site-settings-schema.test.ts`, `lib/db/settings-entities.test.ts`, `lib/contact.test.ts`,
   `lib/admin/site-settings.db.test.ts`, E2E `e2e/admin-settings.spec.ts` (hotline → footer mọi trang, sửa FAQ, Biên
-  tập viên không vào được Pháp lý).
-- **Chưa làm:** câu "gọi hotline 038.260.2840" của Trợ lý tư vấn AI (`lib/chat-prompt.ts`: `FALLBACK_TEXT`, system
-  prompt) và tên pháp nhân / mã số thuế ở footer vẫn viết cứng.
+  tập viên không vào được Pháp lý; pháp nhân / MST → footer mọi trang), `lib/chat-prompt.test.ts`,
+  `lib/chat-service.test.ts` (đổi hotline → Trợ lý dùng số mới).
 
 ## Trình soạn Markdown (#164)
 
