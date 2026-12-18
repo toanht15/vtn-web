@@ -78,17 +78,15 @@ test("sửa tên pháp nhân, mã số thuế → Xuất bản → footer mọi 
 
   const site = await context.newPage()
   for (const path of ["/", "/khoa-hoc", "/blog", "/lien-he"]) {
-    await reloadUntil(site, path, async () => {
-      await expect(siteFooter(site)).toContainText(changed.legalName)
-      await expect(siteFooter(site)).toContainText(`Mã số thuế: ${changed.taxCode}`)
-    })
+    await site.goto(path)
+    await expect(siteFooter(site)).toContainText(changed.legalName)
+    await expect(siteFooter(site)).toContainText(`Mã số thuế: ${changed.taxCode}`)
   }
 
   // Trả về như cũ.
   await publishLegalEntity(page, companyInfo)
-  await reloadUntil(site, "/", async () => {
-    await expect(siteFooter(site)).toContainText(`Mã số thuế: ${companyInfo.taxCode}`)
-  })
+  await site.goto("/")
+  await expect(siteFooter(site)).toContainText(`Mã số thuế: ${companyInfo.taxCode}`)
 })
 
 test("Huy hiệu đối tác ẩn khỏi Cài đặt site: không có dòng, mở thẳng trang sửa → 404 (#198)", async ({ page }) => {
