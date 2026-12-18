@@ -271,26 +271,26 @@ ADR-0011 → Consequences: slug của Khoá học / Bài viết là một phần
 link đã chia sẻ và mất thứ hạng tìm kiếm.
 
 - **Trang sửa:** ô Đường dẫn (`SlugField` với prop `redirect`) vẫn sửa được sau khi đã xuất bản; gợi ý dưới ô nói
-  trước "Khi Xuất bản, link cũ /khoa-hoc/a tự chuyển sang /khoa-hoc/b." Danh mục, Trường, Nhật ký lớp học vẫn khoá slug sau lần
-  Xuất bản đầu (`checkPublish`; Nhật ký có trang riêng nhưng chưa ghi chuyển hướng — xem cách thêm ở dưới).
-- **Xuất bản:** `writePublished` của `courseEntity` / `blogPostEntity` gọi `syncRedirect(db, đường dẫn cũ | null,
+  trước "Khi Xuất bản, link cũ /khoa-hoc/a tự chuyển sang /khoa-hoc/b." Nhật ký lớp học (`/lop-hoc-thuc-te/<slug>`) làm
+  giống hệt từ #197. Danh mục, Trường vẫn khoá slug sau lần Xuất bản đầu (`checkPublish` — không có trang riêng).
+- **Xuất bản:** `writePublished` của `courseEntity` / `blogPostEntity` / `journalEntity` gọi `syncRedirect(db, đường dẫn cũ | null,
   đường dẫn mới)` (`lib/db/redirects.ts`) trong **cùng transaction** — trùng slug với mục khác thì rollback cả
   chuyển hướng. Ba quy tắc giữ bảng `redirects` luôn rút gọn (không chuỗi, không vòng):
   1. đường dẫn mới có trang → gỡ dòng chuyển hướng **đi từ** nó (đổi về slug cũ, hoặc mục mới lấy lại slug cũ);
   2. các dòng đang trỏ tới đường dẫn cũ trỏ thẳng tới đường dẫn mới (đổi hai lần: link đầu đi thẳng tới link cuối);
   3. thêm dòng cũ → mới.
   Xoá hẳn một khoá (chỉ khi không còn gì trỏ tới) gỡ luôn các chuyển hướng tới nó (`dropRedirectsTo`).
-- **Site:** `/khoa-hoc/[slug]`, `/blog/[slug]` và link cũ `/khoa-hoc?course=<slug>` tra bảng **chỉ khi** slug không
+- **Site:** `/khoa-hoc/[slug]`, `/blog/[slug]`, `/lop-hoc-thuc-te/[slug]` và link cũ `/khoa-hoc?course=<slug>` tra bảng **chỉ khi** slug không
   còn trang nào (`getRedirect`, `lib/content.ts`, cache tag `redirects` — làm mới khi Xuất bản Khoá học / Bài viết)
-  → `permanentRedirect` (308). Trang đang sống luôn thắng chuyển hướng. Sitemap, Ô tìm kiếm, Trợ lý đọc slug hiện tại
+  → `permanentRedirect` (308). Cache tag `redirects` được làm mới khi Xuất bản Khoá học / Bài viết / Nhật ký. Trang đang sống luôn thắng chuyển hướng. Sitemap, Ô tìm kiếm, Trợ lý đọc slug hiện tại
   nên không bao giờ chứa link cũ.
-- Bài **Gỡ xuống** giữ chuyển hướng tới nó: link cũ 308 sang trang bài, trang bài 404 như mọi bài Gỡ xuống.
-- Thêm cho loại mục khác có trang riêng (vd Nhật ký lớp học `/lop-hoc-thuc-te/<slug>`): gọi `syncRedirect` trong
+- Bài / nhật ký **Gỡ xuống** giữ chuyển hướng tới nó: link cũ 308 sang trang của nó, trang đó 404 như mọi mục Gỡ xuống.
+- Thêm cho loại mục khác có trang riêng (như Nhật ký lớp học đã làm ở #197): gọi `syncRedirect` trong
   `writePublished`, thêm `CONTENT_TAGS.redirects` vào dòng `ENTITIES`, tra `getRedirect` trước `notFound()` ở trang,
   truyền `redirect` cho `SlugField`.
 - Test: `lib/db/redirects.test.ts` (quy tắc thuần, mọi dãy 5 lần đổi slug), `lib/admin/course.db.test.ts` +
-  `blog-post.db.test.ts` (SQL thật), E2E `e2e/slug-redirect.spec.ts` (khoá Ngừng tuyển riêng mỗi lần chạy) +
-  `e2e/admin-blog.spec.ts` bước 6.
+  `blog-post.db.test.ts` + `journal.db.test.ts` (SQL thật), E2E `e2e/slug-redirect.spec.ts` (khoá Ngừng tuyển riêng mỗi
+  lần chạy) + `e2e/admin-blog.spec.ts` bước 6 + `e2e/admin-journal.spec.ts`.
 ## Lớp học thực tế: Nhật ký, bộ ảnh, Cảm nhận học viên (#167)
 
 Khu `/admin/lop-hoc-thuc-te` (quyền `content.edit`) có hai danh sách, chuyển bằng hàng nút đầu trang
@@ -303,16 +303,29 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
   đang chọn** (kể cả đợt đã qua, mới nhất trước; khoá Ngừng tuyển vẫn chọn được và có ghi chú); đổi khoá thì bỏ đợt đã
   chọn; chưa chọn khoá thì ô Đợt mờ. DB chặn thêm bằng khoá ngoại ghép (`*_cohort_fk` → lỗi ở ô Đợt). Danh sách lấy từ
   `courseCohortOptions` (`lib/admin/entities/journal.ts`).
-- **Nhật ký** (`components/admin/journal-form.tsx`): Thông tin chung (tiêu đề, đường dẫn — khoá sau lần Xuất bản đầu —,
-  loại, ngày, khoá + đợt, địa điểm, hình thức, số học viên, chứng chỉ) · Nội dung (`MarkdownEditor`) · Bộ ảnh (N) · Lịch
-  sử. Xem trước mở `/lop-hoc-thuc-te/<slug>`. Xoá ở Vùng nguy hiểm (ảnh vẫn ở Thư viện ảnh).
+- **Nhật ký** (`components/admin/journal-form.tsx`): Thông tin chung (tiêu đề, đường dẫn — đổi được sau khi đã lên site,
+  link cũ tự chuyển 308, xem Đổi đường dẫn —, loại, ngày, khoá + đợt, địa điểm, hình thức, số học viên, chứng chỉ) · Nội
+  dung (`MarkdownEditor`) · Bộ ảnh (N) · Lịch sử. Xem trước mở `/lop-hoc-thuc-te/<slug>`.
+- **Gỡ xuống thay cho xoá** (D18, #197): migration **`0015_journal_status_photo_alt`** thêm `class_journal_entries.status`
+  (enum `class_journal_status`: `dang_hien` / `go_xuong`). Vùng nguy hiểm có "Gỡ xuống" / "Hiện lại trên site" — chỉ đổi
+  trạng thái trên form, Xuất bản mới có hiệu lực (ghi `audit_log` như mọi lần Xuất bản). `readClassJournal` bỏ nhật ký Gỡ
+  xuống, nên nhật ký rời `/lop-hoc-thuc-te` (bảng tin, Thư viện ảnh, bài liên quan), "Lớp học gần đây" ở trang chủ,
+  sitemap, và `/lop-hoc-thuc-te/<slug>` trả 404; dữ liệu, bộ ảnh (vẫn tính là "đang dùng" ở Thư viện ảnh) và Lịch sử còn
+  nguyên. Danh sách có tab **Gỡ xuống** (`JOURNAL_STATUS_FILTERS`). Nhật ký đã từng Xuất bản **không xoá được**
+  (`journalEntity` không có `deletePublished`); nhật ký chỉ có nháp thì "Xoá nhật ký".
 - **Bộ ảnh** (`components/admin/photo-album-field.tsx`): `+ Thêm ảnh từ Thư viện` mở `MediaPickerDialog`
   (`lib/admin-kit/ui/media-picker.tsx`, giờ được export) — mỗi lần một ảnh, một ảnh không thêm hai lần. Đổi thứ tự bằng
   **kéo thả** (HTML5 drag & drop) hoặc nút Lên / Xuống (bàn phím); ảnh đầu tiên là ảnh đại diện. Xuất bản bắt buộc ≥ 1
-  ảnh, tối đa `MAX_JOURNAL_PHOTOS`. Không có alt riêng từng ảnh: site đặt alt "<tiêu đề> — ảnh N" như trước.
+  ảnh, tối đa `MAX_JOURNAL_PHOTOS`.
+- **Alt từng ảnh** (#197): mỗi ảnh trong bộ ảnh có ô "Mô tả ảnh N (alt)". Ảnh Thư viện bắt buộc có alt khi Xuất bản —
+  lỗi `PHOTO_ALT_MISSING` hiện ngay dưới ô của đúng ảnh (khoá lỗi `photos.<i>.alt`); ảnh tĩnh của seed để trống được.
+  DB chặn thêm bằng `CHECK class_journal_photos_media_alt` (cột `class_journal_photos.alt`); migration 0015 điền alt cho
+  ảnh Thư viện đã Xuất bản trước đó bằng đúng câu site đang hiện. Site: `ClassJournalEntry.photoAlts` (cùng thứ tự với
+  `photos`, chỉ có khi có ít nhất một alt riêng) → `journalPhotoAlt` (`lib/class-journal.ts`): alt riêng, trống thì
+  "<tiêu đề> — ảnh N". Nháp cũ chưa có `alt` được coi là alt trống.
 - **Dữ liệu** (migration **`0012_journal_admin`**): `class_journal_photos.src` thành nullable + cột `media_id` (FK
   `RESTRICT` sang `media`), `CHECK class_journal_photos_source` (đúng một trong hai). Giá trị form một ảnh là `{ mediaId }`
-  hoặc `{ path }` (ảnh tĩnh của seed, chỉ giữ hoặc bỏ được) — cùng kiểu với ảnh Banner. Xuất bản thay cả bộ ảnh (thứ tự =
+  hoặc `{ path }` (ảnh tĩnh của seed, chỉ giữ hoặc bỏ được), kèm `alt`. Xuất bản thay cả bộ ảnh (thứ tự =
   `position`) và ghi `media_usages` với trường `photos.<i>` (Thư viện ảnh hiện "Nhật ký lớp học “…” · Ảnh 3 của bộ ảnh").
   Site: ảnh Thư viện là biến thể WebP rộng `JOURNAL_PHOTO_WIDTH` (1440px) — `ClassJournalEntry.photos` vẫn là `string[]`.
 - **Cảm nhận học viên** (`components/admin/review-form.tsx`): checkbox **"Học viên đã đồng ý cho VTN đăng cảm nhận này"**
@@ -322,10 +335,9 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
   ở bản xem trước.
 - **Xem trước:** `journalOverlay`, `overlayJournalPhotos`, `overlayReviews` (`lib/db/journal-entities.ts`, gọi trong
   `readClassJournal`). Nháp trỏ tới đợt không thuộc khoá bị bỏ qua.
-- Test: `lib/admin/entities/journal-schema.test.ts`, `lib/admin/journal.db.test.ts`, E2E `e2e/admin-journal.spec.ts`
-  (thêm nhật ký mới, kéo thả thứ tự ảnh, cảm nhận chưa đồng ý).
-- **Chưa làm:** Gỡ xuống nhật ký (giữ nội dung, rời site — `docs/admin-ui.md` §2) cần cột trạng thái mới; hiện chỉ có Xoá.
-  Alt riêng từng ảnh của bộ ảnh.
+- Test: `lib/admin/entities/journal-schema.test.ts`, `lib/class-journal.test.ts`, `lib/admin/journal.db.test.ts`, E2E
+  `e2e/admin-journal.spec.ts` (thêm nhật ký mới, kéo thả thứ tự ảnh, alt thiếu ở đúng ảnh, đổi đường dẫn → 308, Gỡ xuống →
+  404 / Hiện lại, cảm nhận chưa đồng ý; nhật ký E2E kết thúc ở Gỡ xuống).
 
 ## Cài đặt site và Pháp lý (#169)
 

@@ -1,17 +1,20 @@
 import { asc, eq, sql } from "drizzle-orm"
 
 import type { EntityDefinition, FieldErrors } from "@/lib/admin-kit/publishing/types"
+import { journalPath } from "@/lib/class-journal"
 import { journalColumns, journalPhotoColumns, toJournalPhotoValue } from "@/lib/db/journal-entities"
+import { syncRedirect } from "@/lib/db/redirects"
 import { classJournalEntries, classJournalPhotos, cohorts, courses } from "@/lib/db/schema"
 
-import { clearMediaUsages, MEDIA_USAGE_FK, setMediaUsages } from "../media-usages"
+import { MEDIA_USAGE_FK, setMediaUsages } from "../media-usages"
 import type { DbOrTx, DbTx } from "../publishing-store"
 import { constraintErrors } from "./db-errors"
 import { type JournalData, journalDraftSchema, journalPublishSchema, JOURNAL_TYPE } from "./journal-schema"
 
 // Nhật ký lớp học + bộ ảnh: đọc/ghi bảng `class_journal_entries` / `class_journal_photos` cho cơ chế Nháp /
 // Xuất bản (#167). Ràng buộc DB giữ nguyên (#127): slug unique, khoá ngoại ghép (course_id, cohort_id) →
-// cohorts(course_id, id) buộc đợt thuộc đúng khoá đã chọn; ảnh Thư viện FK RESTRICT (#162).
+// cohorts(course_id, id) buộc đợt thuộc đúng khoá đã chọn; ảnh Thư viện FK RESTRICT (#162), có alt (#197).
+// Gỡ xuống thay cho xoá (D18, #197): nhật ký đã lên site không xoá được — không có `deletePublished`.
 
 type EntryRow = typeof classJournalEntries.$inferSelect
 type PhotoRow = typeof classJournalPhotos.$inferSelect
@@ -28,6 +31,7 @@ export const toJournalData = (row: EntryRow, photoRows: PhotoRow[]): JournalData
   students: row.students,
   certificate: row.certificate,
   body: row.body,
+  status: row.status,
   photos: photoRows.flatMap((photo) => {
     const value = toJournalPhotoValue(photo)
     return value ? [value] : []
@@ -43,6 +47,7 @@ export const journalErrorToFields: (error: unknown) => FieldErrors | null = cons
   class_journal_entries_course_id_courses_id_fk: { courseId: "Khoá học này vừa bị xoá. Chọn khoá khác." },
   class_journal_entries_students_non_negative: { students: "Số học viên không âm." },
   class_journal_photos_media_id_media_id_fk: { photos: PHOTO_MEDIA_GONE },
+  class_journal_photos_media_alt: { photos: "Mỗi ảnh từ Thư viện ảnh cần mô tả ảnh (alt)." },
   [MEDIA_USAGE_FK]: { photos: PHOTO_MEDIA_GONE },
 })
 
@@ -88,15 +93,11 @@ export const journalEntity: EntityDefinition<JournalData, DbOrTx> = {
       id,
       Object.fromEntries(data.photos.map((photo, index) => [journalPhotoField(index), "mediaId" in photo ? photo.mediaId : null])),
     )
+    // Đổi đường dẫn → link cũ chuyển 308 sang link mới (#165, #197); đường dẫn mới không còn là nguồn chuyển hướng.
+    await syncRedirect(db, before ? journalPath(before.slug) : null, journalPath(data.slug))
   },
-  checkPublish: (data, before) =>
-    before && before.slug !== data.slug ? { slug: "Nhật ký đã xuất bản thì không đổi đường dẫn được." } : null,
   dbErrorToFields: journalErrorToFields,
-  async deletePublished(db, id) {
-    await clearMediaUsages(db as DbTx, JOURNAL_TYPE, id)
-    // Ảnh xoá theo (ON DELETE CASCADE); file ảnh vẫn ở Thư viện ảnh.
-    await db.delete(classJournalEntries).where(eq(classJournalEntries.id, id))
-  },
+  // Không có `deletePublished`: nhật ký đã lên site chỉ Gỡ xuống (D18). Xoá chỉ dùng cho nhật ký chưa từng Xuất bản.
 }
 
 /** Nhật ký đang chạy cho màn danh sách. */

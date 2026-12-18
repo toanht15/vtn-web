@@ -13,6 +13,7 @@ import { contentFromFiles } from "@/lib/db/content"
 import { runMigrations } from "@/lib/db/migrate"
 import { readClassJournal } from "@/lib/db/read-content"
 import { readPreviewDrafts } from "@/lib/db/read-drafts"
+import { readRedirects } from "@/lib/db/redirects"
 import * as s from "@/lib/db/schema"
 import { seedContent } from "@/lib/db/seed"
 
@@ -96,7 +97,7 @@ async function newJournal(change: Partial<JournalData> = {}): Promise<{ id: stri
     students: 30,
     certificate: "Trường ĐH Thử",
     body: "Đoạn một.\n\nĐoạn hai.",
-    photos: [{ mediaId: photo }],
+    photos: [{ mediaId: photo, alt: "Học viên lớp thử" }],
     ...change,
   }
   return { id: randomUUID(), data }
@@ -120,7 +121,7 @@ describe("Nhật ký lớp học: Xuất bản", () => {
     const { id, data } = await newJournal()
     const second = await addMedia("lop-thu-hai.jpg")
     const third = await addMedia("lop-thu-ba.jpg")
-    const photos = [...data.photos, { mediaId: second }, { mediaId: third }]
+    const photos = [...data.photos, { mediaId: second, alt: "Ảnh thứ hai" }, { mediaId: third, alt: "Ảnh thứ ba" }]
     expect(await publish(store, journalEntity, { id, data: { ...data, photos }, expected: fresh, actor })).toMatchObject({ ok: true })
 
     const keyOf = (src: string) => /\/media\/([^/]+)\/1440w\.webp$/.exec(src)?.[1]
@@ -141,11 +142,70 @@ describe("Nhật ký lớp học: Xuất bản", () => {
     ])
     await expect(db.delete(s.media).where(eq(s.media.id, second))).rejects.toThrow()
 
-    // Xoá nhật ký → hết nơi dùng, site mất bài.
+    // Nhật ký đã lên site không xoá được (D18) — chỉ Gỡ xuống.
     const latest = await loadEditState(db, journalEntity, id)
-    expect(await remove(store, journalEntity, { id, expected: latest.token, actor })).toMatchObject({ ok: true })
-    expect(await mediaUsageList(db, second)).toEqual([])
+    await expect(remove(store, journalEntity, { id, expected: latest.token, actor })).rejects.toThrow()
+    expect(await siteEntry(data.slug)).toBeDefined()
+  })
+
+  it("alt riêng từng ảnh lên site; ảnh seed để trống alt → site dùng alt mặc định", async () => {
+    const { id, data } = await newJournal()
+    const second = await addMedia("alt-thu-hai.jpg")
+    const photos = [...data.photos, { path: "/class/seed.webp", alt: "" }, { mediaId: second, alt: "  Cả lớp chụp ảnh  " }]
+    expect(await publish(store, journalEntity, { id, data: { ...data, photos }, expected: fresh, actor })).toMatchObject({ ok: true })
+    expect((await siteEntry(data.slug))?.photoAlts).toEqual(["Học viên lớp thử", "", "Cả lớp chụp ảnh"])
+    expect((await loadEditState(db, journalEntity, id)).published?.photos[2]).toEqual({ mediaId: second, alt: "Cả lớp chụp ảnh" })
+
+    // Thiếu alt ở ảnh Thư viện → lỗi ở đúng ảnh, không ghi gì; DB cũng chặn (CHECK).
+    const state = await loadEditState(db, journalEntity, id)
+    const missing = photos.map((p, i) => (i === 2 ? { ...p, alt: " " } : p))
+    expect(await publish(store, journalEntity, { id, data: { ...data, photos: missing }, expected: state.token, actor })).toMatchObject({
+      ok: false,
+      errors: { "photos.2.alt": expect.stringContaining("alt") },
+    })
+    await expect(db.update(s.classJournalPhotos).set({ alt: "" }).where(eq(s.classJournalPhotos.mediaId, second))).rejects.toMatchObject({
+      cause: { constraint_name: "class_journal_photos_media_alt" },
+    })
+  })
+
+  it("Gỡ xuống: nhật ký rời site, dữ liệu còn nguyên; Hiện lại thì về đúng link cũ", async () => {
+    const { id, data } = await newJournal()
+    expect(await publish(store, journalEntity, { id, data, expected: fresh, actor })).toMatchObject({ ok: true })
+    expect(await siteEntry(data.slug)).toBeDefined()
+
+    const state = await loadEditState(db, journalEntity, id)
+    expect(await publish(store, journalEntity, { id, data: { ...data, status: "go_xuong" }, expected: state.token, actor })).toMatchObject({
+      ok: true,
+      changedFields: ["status"],
+    })
     expect(await siteEntry(data.slug)).toBeUndefined()
+    expect((await listPublishedJournal(db)).find((row) => row.id === id)?.data).toMatchObject({ title: data.title, status: "go_xuong" })
+    expect(await mediaUsageList(db, (data.photos[0] as { mediaId: string }).mediaId)).toHaveLength(1)
+
+    const hidden = await loadEditState(db, journalEntity, id)
+    expect(await publish(store, journalEntity, { id, data: { ...data, status: "dang_hien" }, expected: hidden.token, actor })).toMatchObject({ ok: true })
+    expect(await siteEntry(data.slug)).toMatchObject({ title: data.title })
+  })
+
+  it("đổi đường dẫn đã Xuất bản → link cũ chuyển sang link mới (rút gọn khi đổi lần hai)", async () => {
+    await db.delete(s.redirects)
+    const { id, data } = await newJournal({ slug: "nhat-ky-197" })
+    expect(await publish(store, journalEntity, { id, data, expected: fresh, actor })).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({})
+
+    const publishSlug = async (slug: string) => {
+      const state = await loadEditState(db, journalEntity, id)
+      return publish(store, journalEntity, { id, data: { ...state.published!, slug }, expected: state.token, actor })
+    }
+    expect(await publishSlug("nhat-ky-197-moi")).toMatchObject({ ok: true, changedFields: ["slug"] })
+    expect(await readRedirects(db)).toEqual({ "/lop-hoc-thuc-te/nhat-ky-197": "/lop-hoc-thuc-te/nhat-ky-197-moi" })
+    expect(await siteEntry("nhat-ky-197-moi")).toBeDefined()
+    expect(await publishSlug("nhat-ky-197-cuoi")).toMatchObject({ ok: true })
+    expect(await readRedirects(db)).toEqual({
+      "/lop-hoc-thuc-te/nhat-ky-197": "/lop-hoc-thuc-te/nhat-ky-197-cuoi",
+      "/lop-hoc-thuc-te/nhat-ky-197-moi": "/lop-hoc-thuc-te/nhat-ky-197-cuoi",
+    })
+    await db.delete(s.redirects)
   })
 
   it("đợt không thuộc khoá đã chọn → lỗi ở ô Đợt (khoá ngoại ghép), không ghi gì", async () => {
@@ -156,7 +216,7 @@ describe("Nhật ký lớp học: Xuất bản", () => {
     expect(await siteEntry(data.slug)).toBeUndefined()
   })
 
-  it("ảnh seed (ảnh tĩnh) giữ nguyên khi chỉ đổi tiêu đề; không có ảnh → không Xuất bản được; slug khoá sau lần đầu", async () => {
+  it("ảnh seed (ảnh tĩnh) giữ nguyên khi chỉ đổi tiêu đề; không có ảnh → không Xuất bản được", async () => {
     const [row] = await listPublishedJournal(db)
     const state = await loadEditState(db, journalEntity, row.id)
     expect(state.published!.photos.every((p) => "path" in p)).toBe(true)
@@ -168,10 +228,6 @@ describe("Nhật ký lớp học: Xuất bản", () => {
     expect(await publish(store, journalEntity, { id: row.id, data: { ...next.published!, photos: [] }, expected: next.token, actor })).toMatchObject({
       ok: false,
       errors: { photos: "Chọn ít nhất một ảnh từ Thư viện ảnh." },
-    })
-    expect(await publish(store, journalEntity, { id: row.id, data: { ...next.published!, slug: "duong-dan-khac" }, expected: next.token, actor })).toMatchObject({
-      ok: false,
-      errors: { slug: expect.any(String) },
     })
   })
 })
@@ -214,7 +270,7 @@ describe("Xem trước: nháp Nhật ký / Cảm nhận chồng lên bản đang
   it("nhật ký mới + đổi thứ tự ảnh chỉ hiện khi xem trước; cảm nhận chưa đồng ý không hiện", async () => {
     const { id, data } = await newJournal()
     const extra = await addMedia("xem-truoc.jpg")
-    const photos = [{ mediaId: extra }, ...data.photos]
+    const photos = [{ mediaId: extra, alt: "Ảnh xem trước" }, ...data.photos]
     await saveDraft(store, journalEntity, { id, data: { ...data, photos }, expected: newEditState(id).token, actor })
 
     const { a, cohortA } = await twoCourses()
@@ -235,6 +291,7 @@ describe("Xem trước: nháp Nhật ký / Cảm nhận chồng lên bản đang
     const preview = await readClassJournal(db, await readPreviewDrafts(db))
     const entry = preview.classJournal.find((e) => e.slug === data.slug)
     expect(entry?.photos.map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual(photos.map((p) => ("mediaId" in p ? p.mediaId : null)))
+    expect(entry?.photoAlts).toEqual(["Ảnh xem trước", "Học viên lớp thử"])
     expect(preview.classJournal.some((e) => e.slug === `${data.slug}-sai-dot`)).toBe(false)
     expect(preview.studentReviews.map((r) => r.name)).toContain(consented.name)
     expect(preview.studentReviews.map((r) => r.name)).not.toContain(unconsented.name)

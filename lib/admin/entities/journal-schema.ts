@@ -1,8 +1,9 @@
 import { z } from "zod"
 
-import { JOURNAL_ENTITY, JOURNAL_TYPES, type JournalPhotoValue, type JournalValues, photoKey } from "@/lib/db/journal-entities"
+import { JOURNAL_ENTITY, JOURNAL_STATUSES, JOURNAL_TYPES, type JournalPhotoValue, type JournalValues, photoKey } from "@/lib/db/journal-entities"
 
-import { bannerImage } from "./banner-image"
+import { STATIC_IMAGE_PATTERN } from "@/lib/db/banner-entities"
+
 import { isIsoDate } from "./course-schema"
 import { draftText, requiredText, slugText } from "./fields"
 
@@ -31,12 +32,30 @@ export const EMPTY_JOURNAL: JournalData = {
   students: 0,
   certificate: "",
   body: "",
+  status: "dang_hien",
   photos: [],
 }
 
 const uuidOrEmpty = z.union([z.uuid(), z.literal("")])
 
-const photos = z.array(bannerImage()).max(MAX_JOURNAL_PHOTOS, `Tối đa ${MAX_JOURNAL_PHOTOS} ảnh.`)
+/** Lỗi ở ảnh Thư viện chưa có alt khi Xuất bản (ô alt của đúng ảnh đó: `photos.<i>.alt`). */
+export const PHOTO_ALT_MISSING = "Nhập mô tả ảnh (alt) — người dùng trình đọc màn hình và Google nghe/đọc câu này."
+
+const ALT_MAX = 300
+
+// Nháp cũ (trước #197) chưa có `alt`: coi như trống.
+const draftAlt = z.string().max(ALT_MAX, `Tối đa ${ALT_MAX} ký tự.`).default("")
+const draftPhoto = z.union([
+  z.strictObject({ mediaId: z.uuid(), alt: draftAlt }),
+  z.strictObject({ path: z.string().regex(STATIC_IMAGE_PATTERN, "Đường dẫn ảnh không hợp lệ."), alt: draftAlt }),
+])
+// Ảnh Thư viện bắt buộc có alt; ảnh tĩnh của seed để trống được (site dùng alt mặc định).
+const publishPhoto = z.union([
+  z.strictObject({ mediaId: z.uuid(), alt: z.string().trim().min(1, PHOTO_ALT_MISSING).max(ALT_MAX, `Tối đa ${ALT_MAX} ký tự.`) }),
+  z.strictObject({ path: z.string().regex(STATIC_IMAGE_PATTERN, "Đường dẫn ảnh không hợp lệ."), alt: z.string().trim().max(ALT_MAX).default("") }),
+])
+
+const photos = z.array(draftPhoto).max(MAX_JOURNAL_PHOTOS, `Tối đa ${MAX_JOURNAL_PHOTOS} ảnh.`)
 
 export const journalDraftSchema = z.object({
   slug: draftText(80),
@@ -50,6 +69,7 @@ export const journalDraftSchema = z.object({
   students: z.number().int().min(0).max(100_000),
   certificate: draftText(300),
   body: draftText(BODY_MAX),
+  status: z.enum(JOURNAL_STATUSES),
   photos,
 })
 
@@ -65,7 +85,10 @@ export const journalPublishSchema = z.object({
   students: z.number("Nhập số học viên.").int("Số học viên là số nguyên.").min(0, "Số học viên không âm.").max(100_000),
   certificate: requiredText(300, "Nhập chứng chỉ học viên nhận."),
   body: requiredText(BODY_MAX, "Nhập nội dung nhật ký."),
-  photos: photos
+  status: z.enum(JOURNAL_STATUSES),
+  photos: z
+    .array(publishPhoto)
+    .max(MAX_JOURNAL_PHOTOS, `Tối đa ${MAX_JOURNAL_PHOTOS} ảnh.`)
     .min(1, "Chọn ít nhất một ảnh từ Thư viện ảnh.")
     .refine((list) => new Set(list.map(photoKey)).size === list.length, "Một ảnh có hai lần trong bộ ảnh. Bỏ bớt một."),
 }) satisfies z.ZodType<JournalData>
@@ -83,6 +106,7 @@ export const JOURNAL_FIELDS: Record<keyof JournalData, string> = {
   students: "Số học viên",
   certificate: "Chứng chỉ",
   body: "Nội dung",
+  status: "Trạng thái trên site",
   photos: "Bộ ảnh",
 }
 
