@@ -766,7 +766,11 @@ export const auditLog = pgTable(
     actorName: text("actor_name").notNull(),
     action: text("action").notNull(),
     entityType: text("entity_type").notNull(),
-    entityId: uuid("entity_id").notNull(),
+    /**
+     * Mục bị tác động. NULL = thao tác hàng loạt không thuộc mục nào — hiện chỉ có Xuất CSV Lead (#199,
+     * `action = 'export'`, `entity_type = 'lead'`): quy tắc xoá Lead (O7) xoá theo `entity_id` nên không đụng tới nó.
+     */
+    entityId: uuid("entity_id"),
     /** Tên mục lúc làm (dòng nhật ký vẫn đọc được sau khi mục bị xoá). */
     entityLabel: text("entity_label").notNull(),
     detail: jsonb("detail"),

@@ -44,6 +44,14 @@ describe("loại nội dung của Nhật ký hoạt động / Tổng quan (#172)
     expect(activityDetail("course", "publish", null)).toBe("")
     expect(activityDetail("course", "publish", "chuỗi")).toBe("")
   })
+
+  it("Xuất CSV Lead (#199): không link tới mục nào; chi tiết là bộ lọc, chuỗi tìm chỉ còn \"có tìm\"", () => {
+    expect(activityHref("lead", null, "export")).toBeNull()
+    expect(activityActionLabel("export")).toBe("Xuất CSV")
+    expect(activityDetail("lead", "export", { count: 3, filters: { course: "NVSP", to: "2026-12-31" } })).toBe("Khoá: NVSP; Đến 31/12/2026")
+    expect(activityDetail("lead", "export", { count: 3, filters: { from: "2026-01-02", search: true } })).toBe("Từ 02/01/2026; Có tìm theo từ khoá")
+    expect(activityDetail("lead", "export", { count: 0, filters: {} })).toBe("Toàn bộ Lead (không lọc)")
+  })
 })
 
 describe("bộ lọc Nhật ký hoạt động trên query string", () => {

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 
-import { inArray } from "drizzle-orm"
+import { and, eq, gte, inArray, isNull } from "drizzle-orm"
 
 import { createDb, databaseUrlFromEnv } from "@/lib/db/client"
 import { insertLead } from "@/lib/db/leads"
@@ -13,8 +13,8 @@ import { expect, test } from "./fixtures"
 import { consultDialog, signInAdmin, siteFooter } from "./helpers"
 
 // Màn Lead (#171): khách gửi Popup "Nhận tư vấn ngay" trên site → Lead hiện trong Trang quản trị (nhóm theo SĐT,
-// cảnh báo gửi lại trong 24 giờ, cột Sheet) → đổi trạng thái + ghi chú (Lịch sử) → Xuất CSV đúng bộ lọc →
-// gửi lại sang Sheet một Lead chép lỗi.
+// cảnh báo gửi lại trong 24 giờ, cột Sheet) → đổi trạng thái + ghi chú (Lịch sử) → Xuất CSV đúng bộ lọc (và vào
+// Nhật ký hoạt động, #199) → gửi lại sang Sheet một Lead chép lỗi.
 //
 // /api/lead vẫn bị chặn ở tầng mạng như mọi E2E (e2e/fixtures.ts) — server test không gọi Cloudflare. Test thay
 // Route Handler bằng đúng logic của nó: `submitLead` (validate, bằng chứng đồng ý) + `insertLead` (Lead + việc
@@ -29,6 +29,7 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
   const phone = `09${stamp.slice(-8)}`
   const name = `Nguyễn E2E ${stamp.slice(-6)}`
   const ids: string[] = []
+  const startedAt = new Date()
 
   try {
     await page.route("**/api/lead", async (route) => {
@@ -131,6 +132,14 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     expect(lines[1]).toContain(`"${name}","${phone}","2"`)
     expect(lines[1]).toContain('"Đã liên hệ","Đã gọi, hẹn chiều mai gọi lại"')
 
+    // Lần xuất vừa rồi vào Nhật ký hoạt động (#199): người xuất, bộ lọc — chuỗi tìm (SĐT) không được ghi —, số Lead.
+    await page.goto("/admin/nhat-ky-hoat-dong?loai=lead")
+    const exported = page.getByRole("row").filter({ hasText: "Xuất CSV Lead (1 dòng)" }).first()
+    await expect(exported).toContainText("Quản trị E2E")
+    await expect(exported).toContainText("Trạng thái: Đã liên hệ; Có tìm theo từ khoá")
+    await expect(exported).not.toContainText(phone)
+    await expect(exported.getByRole("link")).toHaveCount(0)
+
     // 5. Lead chép sang Sheet lỗi (hết lượt thử) → Gửi lại → về hàng chờ.
     await db
       .update(s.outbox)
@@ -146,6 +155,9 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     await expect(sheet.getByRole("button", { name: "Gửi lại sang Sheet" })).toHaveCount(0)
   } finally {
     // Trả DB về như cũ: Lead của test, việc outbox và dòng nhật ký của chúng.
+    await db
+      .delete(s.auditLog)
+      .where(and(eq(s.auditLog.action, "export"), isNull(s.auditLog.entityId), gte(s.auditLog.at, startedAt)))
     if (ids.length) {
       await db.delete(s.auditLog).where(inArray(s.auditLog.entityId, ids))
       const keys = ids.flatMap((id) => [`${LEAD_SHEET_TOPIC}:${id}`, leadEmailDedupeKey(id)])

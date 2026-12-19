@@ -97,7 +97,8 @@ Bảng typed ở trên chỉ giữ **bản đang chạy** — site chỉ đọc 
   `version` tăng mỗi lần lưu, `updated_by` → `users` (`SET NULL`).
 - `revisions` — ảnh chụp `data` mỗi lần Xuất bản + `changed_fields` (text[]), `published_by`, `published_at`.
 - `audit_log` — Nhật ký hoạt động: `actor_id` (`SET NULL`) + `actor_name` chụp lại, `action` (`publish`,
-  `delete`), `entity_type`, `entity_id`, `entity_label`, `detail` jsonb, `at`.
+  `delete`…), `entity_type`, `entity_id`, `entity_label`, `detail` jsonb, `at`. `entity_id` NULL = thao tác hàng loạt
+  không thuộc mục nào (Xuất CSV Lead, #199 — `docs/admin.md` → Lead → Xuất CSV).
 
 `entity_type` là tên loại mục (`category`, `university`… — `lib/admin/entities`), `entity_id` là `id` uuid
 của dòng bảng typed (mục mới được cấp id từ lần Lưu nháp đầu). Không có khoá ngoại sang bảng typed vì một

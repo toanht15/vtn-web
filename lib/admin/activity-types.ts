@@ -57,10 +57,13 @@ export function activityType(entityType: string): ActivityType {
   return ACTIVITY_TYPES[entityType] ?? { label: entityType }
 }
 
-/** Link tới trang của mục; `null` nếu loại không có trang hoặc mục đã bị xoá. */
-export function activityHref(entityType: string, entityId: string, action?: string): string | null {
+/**
+ * Link tới trang của mục; `null` nếu loại không có trang, mục đã bị xoá, hoặc dòng không thuộc mục nào
+ * (`entity_id` NULL — Xuất CSV Lead, #199).
+ */
+export function activityHref(entityType: string, entityId: string | null, action?: string): string | null {
   const section = activityType(entityType).section
-  if (!section || action === "delete") return null
+  if (!section || !entityId || action === "delete") return null
   return editPath(section, entityId)
 }
 
@@ -78,6 +81,7 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   "status-change": "Đổi trạng thái",
   note: "Sửa ghi chú",
   "sheet-retry": "Gửi lại sang Google Sheet",
+  export: "Xuất CSV",
 }
 
 /** Tên hành động ("Xuất bản", "Đổi vai trò"…); hành động lạ hiện nguyên mã. */
@@ -114,7 +118,25 @@ export function activityDetail(entityType: string, action: string, detail: unkno
       return d.from ? `${leadStatusLabel(String(d.from))} → ${leadStatusLabel(String(d.to))}` : ""
     case "note":
       return typeof d.note === "string" && d.note ? `“${d.note}”` : "Xoá ghi chú"
+    case "export":
+      return exportFilters(record(d.filters))
     default:
       return ""
   }
+}
+
+/** `dd/MM/yyyy` — đủ năm, vì nhật ký đọc lại lâu sau. */
+const fullDate = (iso: unknown) => (typeof iso === "string" ? iso.split("-").reverse().join("/") : "")
+
+/** Bộ lọc của một lần Xuất CSV Lead (#199). Chuỗi tìm không bao giờ được ghi — chỉ biết là "có tìm". */
+function exportFilters(f: Record<string, unknown>): string {
+  const parts: string[] = []
+  if (typeof f.status === "string") parts.push(`Trạng thái: ${leadStatusLabel(f.status)}`)
+  if (typeof f.course === "string") parts.push(`Khoá: ${f.course}`)
+  if (typeof f.source === "string") parts.push(`Nguồn: ${f.source}`)
+  if (f.from && f.to) parts.push(`Từ ${fullDate(f.from)} đến ${fullDate(f.to)}`)
+  else if (f.from) parts.push(`Từ ${fullDate(f.from)}`)
+  else if (f.to) parts.push(`Đến ${fullDate(f.to)}`)
+  if (f.search === true) parts.push("Có tìm theo từ khoá")
+  return parts.length ? parts.join("; ") : "Toàn bộ Lead (không lọc)"
 }
