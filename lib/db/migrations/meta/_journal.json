@@ -120,6 +120,13 @@
       "when": 1797565325166,
       "tag": "0016_site_settings_legal",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797651530649,
+      "tag": "0017_audit_log_nullable_entity",
+      "breakpoints": true
     }
   ]
 }

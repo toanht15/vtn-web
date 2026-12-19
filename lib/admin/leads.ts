@@ -282,11 +282,34 @@ export async function getLead(db: Db, id: string): Promise<LeadDetail | null> {
 /** Tối đa chừng này dòng một file CSV (bảo vệ bộ nhớ); lọc hẹp hơn nếu chạm ngưỡng. */
 export const LEAD_EXPORT_MAX = 20_000
 
-/** Mọi Lead khớp bộ lọc (kể cả tab trạng thái), mới nhất trước — cho Xuất CSV. */
-export async function exportLeads(db: Db, filters: LeadFilters): Promise<LeadCsvRow[]> {
+/** `audit_log.action` của một lần Xuất CSV (#199). */
+export const LEAD_EXPORT_ACTION = "export"
+
+/** Bộ lọc của một lần Xuất CSV trong `audit_log.detail` — không định danh: chuỗi tìm (họ tên / SĐT) chỉ còn `search: true`. */
+export type LeadExportDetail = {
+  count: number
+  filters: { status?: LeadStatus; course?: string; source?: string; from?: string; to?: string; search?: true }
+}
+
+export function leadExportDetail(filters: LeadFilters, count: number): LeadExportDetail {
+  const f: LeadExportDetail["filters"] = {}
+  if (filters.status) f.status = filters.status
+  if (filters.course) f.course = filters.course
+  if (filters.source) f.source = filters.source
+  if (filters.from) f.from = filters.from
+  if (filters.to) f.to = filters.to
+  if (filters.q) f.search = true
+  return { count, filters: f }
+}
+
+/**
+ * Mọi Lead khớp bộ lọc (kể cả tab trạng thái), mới nhất trước — cho Xuất CSV; ghi lần xuất vào Nhật ký hoạt động.
+ * Route chỉ gọi sau khi kiểm quyền `leads.manage`.
+ */
+export async function exportLeads(db: Db, actor: Actor, filters: LeadFilters): Promise<LeadCsvRow[]> {
   const base = filterConditions(filters)
   const where = filters.status ? [...base, eq(leads.status, filters.status)] : base
-  return db
+  const rows = await db
     .select({
       receivedAt: leads.receivedAt,
       name: leads.name,
@@ -307,6 +330,18 @@ export async function exportLeads(db: Db, filters: LeadFilters): Promise<LeadCsv
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(leads.receivedAt), desc(leads.id))
     .limit(LEAD_EXPORT_MAX)
+  // Ghi Nhật ký hoạt động (#199) sau khi đọc xong: người xuất, bộ lọc (không có chuỗi tìm), số Lead. Không thuộc Lead
+  // nào (`entity_id` NULL) — quy tắc xoá Lead (O7) xoá theo `entity_id` nên không xoá dòng này.
+  await db.insert(auditLog).values({
+    actorId: actor.id,
+    actorName: actor.name,
+    action: LEAD_EXPORT_ACTION,
+    entityType: LEAD_ENTITY,
+    entityId: null,
+    entityLabel: `Xuất CSV Lead (${rows.length} dòng)`,
+    detail: leadExportDetail(filters, rows.length),
+  })
+  return rows
 }
 
 // ── Ghi ──────────────────────────────────────────────────────────────────

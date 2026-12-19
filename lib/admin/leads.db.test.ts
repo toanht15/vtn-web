@@ -1,7 +1,7 @@
 // Chạy bằng `pnpm test:db` trên Postgres thật (xem vitest.db.config.ts, docs/db.md).
 import { randomBytes } from "node:crypto"
 
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import postgres from "postgres"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
@@ -11,6 +11,7 @@ import { runMigrations } from "@/lib/db/migrate"
 import * as s from "@/lib/db/schema"
 import { LEAD_SHEET_TOPIC } from "@/lib/lead-sheet"
 
+import { listActivity } from "./activity"
 import { EMPTY_LEAD_FILTERS, type LeadFilters } from "./lead-filters"
 import {
   type Actor,
@@ -184,11 +185,54 @@ describe("xử lý Lead", () => {
 describe("Xuất CSV", () => {
   it("đúng bộ lọc đang chọn, kể cả tab trạng thái, không phân trang", async () => {
     for (let i = 0; i < 55; i++) await add({ name: `L${i}`, phone: `09${String(i).padStart(8, "0")}`, course: i % 2 ? "NVSP" : "Kế toán", receivedAt: new Date(Date.UTC(2026, 11, 1, 0, i)).toISOString() })
-    const rows = await exportLeads(db, filters({ course: "NVSP" }))
+    const rows = await exportLeads(db, actor, filters({ course: "NVSP" }))
     expect(rows).toHaveLength(27)
     expect(rows[0]).toMatchObject({ name: "L53", status: "moi", phoneCount: 1, recentDuplicate: false, policyVersion: "2026-12-16" })
     const [one] = await db.select({ id: s.leads.id }).from(s.leads).where(eq(s.leads.name, "L1"))
     await changeLeadStatus(db, actor, one.id, "khong_quan_tam")
-    expect((await exportLeads(db, filters({ status: "khong_quan_tam" }))).map((r) => r.name)).toEqual(["L1"])
+    expect((await exportLeads(db, actor, filters({ status: "khong_quan_tam" }))).map((r) => r.name)).toEqual(["L1"])
+  })
+
+  it("mỗi lần xuất ghi một dòng Nhật ký hoạt động: người xuất, bộ lọc không định danh, số Lead (#199)", async () => {
+    const lead = await add({ name: "Nguyễn Văn An", phone: "0901234567", receivedAt: "2026-12-05T03:00:00Z" })
+    await add({ name: "Trần Thị Bình", phone: "0907654321", receivedAt: "2026-12-06T03:00:00Z" })
+    await add({ name: "Lê Văn Cường", phone: "0912345678", source: "Liên hệ", receivedAt: "2026-12-07T03:00:00Z" })
+
+    const rows = await exportLeads(db, actor, filters({ status: "moi", source: "Trang chủ · Chân trang", from: "2026-12-01", to: "2026-12-31", q: "0901234567" }))
+    expect(rows).toHaveLength(1)
+
+    const activity = await listActivity(db, { actorId: actor.id, entityType: "lead" })
+    expect(activity.rows).toEqual([
+      expect.objectContaining({
+        actorName: "Tư vấn Lan",
+        actionLabel: "Xuất CSV",
+        typeLabel: "Lead",
+        entityLabel: "Xuất CSV Lead (1 dòng)",
+        href: null,
+        detail: "Trạng thái: Mới; Nguồn: Trang chủ · Chân trang; Từ 01/12/2026 đến 31/12/2026; Có tìm theo từ khoá",
+      }),
+    ])
+
+    // Không ghi dữ liệu cá nhân: chuỗi tìm (SĐT / họ tên) không nằm trong dòng nhật ký.
+    const [raw] = await db.select().from(s.auditLog)
+    expect(raw.entityId).toBeNull()
+    expect(JSON.stringify(raw)).not.toMatch(/0901234567|Nguyễn/)
+
+    // Dòng export không thuộc Lead nào: không hiện ở Lịch sử của Lead.
+    expect((await getLead(db, lead))?.history).toEqual([])
+
+    // Quy tắc xoá Lead (O7) xoá audit_log theo (entity_type, entity_id) của Lead đó — dòng export ở lại.
+    await changeLeadStatus(db, actor, lead, "da_lien_he")
+    await db.delete(s.auditLog).where(and(eq(s.auditLog.entityType, "lead"), eq(s.auditLog.entityId, lead)))
+    await db.delete(s.leads).where(eq(s.leads.id, lead))
+    expect((await listActivity(db, { actorId: null, entityType: "lead" })).rows.map((r) => r.action)).toEqual(["export"])
+  })
+
+  it("không lọc gì → ghi \"Toàn bộ Lead\" và đúng số dòng", async () => {
+    await add({ name: "A", phone: "0900000001", receivedAt: "2026-12-05T03:00:00Z" })
+    await add({ name: "B", phone: "0900000002", receivedAt: "2026-12-06T03:00:00Z" })
+    await exportLeads(db, actor, filters())
+    const { rows } = await listActivity(db, { actorId: null, entityType: null })
+    expect(rows).toEqual([expect.objectContaining({ entityLabel: "Xuất CSV Lead (2 dòng)", detail: "Toàn bộ Lead (không lọc)" })])
   })
 })

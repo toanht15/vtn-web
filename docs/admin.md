@@ -602,6 +602,13 @@ UTF-8 có BOM + CRLF để Excel mở đúng tiếng Việt; mọi ô trong ngo�
 thêm `'` (chống chèn công thức, cùng luật với `toSheetCell`). Tối đa `LEAD_EXPORT_MAX` dòng. Excel mở thẳng file có thể
 bỏ số 0 đầu SĐT; cần giữ thì mở bằng **Data › From Text/CSV** và chọn kiểu Text cho cột Số điện thoại.
 
+**Mỗi lần xuất vào Nhật ký hoạt động** (#199): `exportLeads(db, actor, filters)` đọc xong thì ghi một dòng `audit_log`
+`action = 'export'`, `entity_type = 'lead'`, **`entity_id` NULL** (thao tác hàng loạt, không thuộc Lead nào),
+`entity_label = "Xuất CSV Lead (N dòng)"`, `detail = { count, filters }` (`leadExportDetail`). Route chỉ gọi tới sau khi
+kiểm quyền, nên lần bị chặn không ghi gì. `detail.filters` chỉ có bộ lọc không định danh — trạng thái, khoá, nguồn, ngày
+từ / đến — và `search: true` khi có ô tìm: **chuỗi `?q=` (họ tên / SĐT) không bao giờ được ghi**. Dòng này không hiện ở
+Lịch sử của Lead nào.
+
 ### Dùng lại (Tổng quan #172, email báo Lead #170)
 
 `lib/admin/leads.ts` (không `server-only`, có `pnpm test:db`): `countLeadsByStatus(db, filters?)`, `listLeads(db,
@@ -622,13 +629,13 @@ khi đăng nhập. Code: `lib/lead-email.ts` (topic, luật 24 giờ), `lib/db/l
 - `/admin*` có noindex (meta + `X-Robots-Tag`), file CSV cũng có `X-Robots-Tag`. Tên Lead không đặt vào `<title>`.
 - Sentry (`lib/sentry-scrub.ts`): giá trị `?q=` (ô tìm họ tên / SĐT) luôn bị thay, khoá `note` / `ghi_chu` bị thay.
 - `audit_log.entity_label` của Lead là họ tên và `detail` có ghi chú: **xoá Lead** (hết hạn lưu O7, hoặc theo yêu cầu
-  khách) phải xoá luôn các dòng `audit_log` có `entity_type = 'lead'` và `entity_id` của nó.
+  khách) phải xoá luôn các dòng `audit_log` có `entity_type = 'lead'` và `entity_id` của nó. Dòng Xuất CSV
+  (`action = 'export'`, `entity_id` NULL, #199) không thuộc Lead nào nên **không** bị xoá theo — và không chứa dữ liệu
+  cá nhân (chỉ bộ lọc không định danh + số dòng), nên giữ lại được.
 
 ### Chưa làm
 
 - Phân Lead cho từng Tư vấn viên (O6 vế hai chưa trả lời), xoá Lead theo yêu cầu khách / hết hạn lưu (O7).
-- Nhật ký Xuất CSV (ai xuất, lúc nào): `audit_log.entity_id` bắt buộc là một mục, chưa có chỗ cho thao tác hàng loạt.
-  Nhật ký hoạt động (#172) chưa làm phần này — cần quyết định chỗ ghi (cột `entity_id` cho phép NULL, hoặc bảng riêng).
 
 ## Tổng quan và Nhật ký hoạt động (#172)
 
@@ -651,9 +658,15 @@ thì về Tổng quan kèm "không đủ quyền"). Chỉ đọc `audit_log`, m�
 Cột: Lúc · Người (tên lúc làm — đọc được cả khi tài khoản đã xoá) · Hành động · Nội dung (loại + tên, link tới trang của
 mục trừ khi đã xoá) · Chi tiết (các trường đổi theo nhãn của form, vai trò cũ → mới, trạng thái Lead…).
 
+`audit_log.entity_id` được phép NULL (migration `0017`, #199) cho thao tác hàng loạt không thuộc mục nào — hiện chỉ có
+**Xuất CSV Lead**: Hành động "Xuất CSV", Nội dung "Lead · Xuất CSV Lead (N dòng)" không link, Chi tiết là bộ lọc
+("Trạng thái: Đã liên hệ; Nguồn: …; Từ 01/12/2026 đến 31/12/2026; Có tìm theo từ khoá", hoặc "Toàn bộ Lead (không
+lọc)"). Mọi chỗ đọc `entity_id` phải chịu được NULL: `activityHref` trả `null`; Lịch sử của một mục lọc
+`entity_id = <id>` nên không bao giờ gặp dòng NULL.
+
 Ghi vào nhật ký (không đổi gì ở #172): Xuất bản / Khôi phục / Xoá của mọi loại mục Nháp–Xuất bản, Thư viện ảnh (tải lên,
 sửa alt, xoá), Người dùng (mời, gửi lại lời mời, đổi vai trò, khoá / mở khoá), Lead (đổi trạng thái, ghi chú, gửi lại
-sang Sheet). **Lưu nháp không ghi** — khách chưa thấy gì; nháp đang dở xem ở Tổng quan.
+sang Sheet, Xuất CSV — #199). **Lưu nháp không ghi** — khách chưa thấy gì; nháp đang dở xem ở Tổng quan.
 
 **Thêm loại mục / loại nhật ký mới** (vd Nhật ký lớp học #167, Cài đặt site #169): thêm một dòng vào `ACTIVITY_TYPES`
 (`lib/admin/activity-types.ts`: tên loại, khu admin, nhãn trường `…_FIELDS`); hành động mới thì thêm nhãn vào
@@ -663,4 +676,5 @@ cho mọi loại trong `ENTITIES`. Loại chưa khai báo vẫn hiện (tên mã
 Dữ liệu cá nhân: dòng Lead có họ tên (`entity_label`) và ghi chú (`detail`) — vì vậy màn này chỉ dành cho Quản trị viên.
 
 E2E: `e2e/admin-overview.spec.ts` (Lưu nháp Trường mới → Tổng quan → Xuất bản → Tổng quan → Nhật ký, lọc; xoá ở cuối);
+dòng Xuất CSV: `e2e/admin-leads.spec.ts`;
 Biên tập viên bị chặn: `e2e/admin-users.spec.ts`.
