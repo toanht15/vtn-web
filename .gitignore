@@ -48,3 +48,6 @@ skills-lock.json
 .codex/
 # Ảnh upload khi dev (MEDIA_DIR, #162) — Docker dùng volume `media`
 /.media/
+
+# Bằng chứng kiểm thử thủ công (docs/qa/test-plan.md) — đính vào issue, không commit
+/qa-evidence/
