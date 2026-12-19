@@ -131,6 +131,9 @@ const eslintConfig = defineConfig([
     "test-results/**",
     // Bản dựng tham chiếu (HTML/JS tĩnh của khách), không phải mã của site.
     "html/**",
+    // Worktree của các phiên Claude chạy song song (.claude/worktrees/*, gitignore): mỗi cái là cả một bản repo kèm
+    // .next riêng. Không bỏ qua thì `pnpm lint` ở checkout chính quét hết chúng, chạy hàng chục phút.
+    ".claude/**",
   ]),
 ])
 
