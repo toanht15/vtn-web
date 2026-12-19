@@ -37,13 +37,15 @@ permissions:
 
 jobs:
   image:
-    name: Image linux/${{ matrix.arch }}
+    name: Image linux/${{ matrix.arch }} (thử ${{ matrix.rep }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
+        # TẠM (bắt lỗi treo arm64): chỉ arm64, 4 job song song.
+        arch: [arm64]
+        rep: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
 
@@ -77,7 +79,7 @@ jobs:
             NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
             NEXT_PUBLIC_SENTRY_RELEASE=${{ github.sha }}
           cache-from: type=gha,scope=vtn-web-${{ matrix.arch }}
-          cache-to: type=gha,scope=vtn-web-${{ matrix.arch }},mode=max
+          cache-to: type=gha,scope=vtn-web-${{ matrix.arch }},mode=max,ignore-error=true
 
       - name: Chạy compose (app + Postgres + Caddy)
         env:
@@ -114,12 +116,24 @@ jobs:
           urls=$(curl -fsS --max-time "$CURL_MAX" "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g; s#^https?://[^/]+##')
           test -n "$urls"
           failed=0
-          for path in $urls /api/health /robots.txt /icon.svg; do
+          # TẠM: 8 vòng, giữa các vòng khởi động lại app (lượt treo cũ hay rơi vào request đầu sau khi app lên).
+          for round in 1 2 3 4 5 6 7 8; do
+          echo "=== vòng $round"
+          if [ "$round" -gt 1 ]; then
+            docker compose restart app
+            for _ in $(seq 1 120); do
+              [ "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$base/api/health")" = 200 ] && break
+              sleep 1
+            done
+          fi
+          for path in /khoa-hoc $urls /api/health /robots.txt /icon.svg; do
             # Treo quá CURL_MAX: curl trả 000, dừng ngay để log + báo cáo chụp đúng lúc đang treo.
-            code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code}' "$base$path") || true
+            code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code} %{time_total}s' "$base$path") || true
             echo "$code $path"
+            code=${code%% *}
             [ "$code" != 000 ] || { echo "::error::$path không trả lời sau ${CURL_MAX}s"; exit 1; }
             [ "$code" = 200 ] || failed=1
+          done
           done
           exit "$failed"
 
