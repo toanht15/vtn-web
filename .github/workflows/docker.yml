@@ -187,6 +187,8 @@ jobs:
           failed=0
           retried=0
           for path in $urls /api/health /robots.txt /icon.svg; do
+            # TẠM: giả lập treo để thử đường chẩn đoán + thử lại.
+            if [ "$MATRIX_ARCH" = arm64 ] && [ "$path" = /lien-he ]; then docker compose kill -s SIGSTOP app; fi
             code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code}' "$base$path") || true
             echo "$code $path"
             if [ "$code" = 000 ]; then
