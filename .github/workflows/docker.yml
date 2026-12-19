@@ -37,15 +37,13 @@ permissions:
 
 jobs:
   image:
-    name: Image linux/${{ matrix.arch }} (thử ${{ matrix.rep }})
+    name: Image linux/${{ matrix.arch }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # TẠM (bắt lỗi treo arm64): chỉ arm64, 4 job song song.
-        arch: [arm64]
-        rep: [1, 2, 3, 4]
+        arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@v5
 
@@ -58,91 +56,13 @@ jobs:
           cp .env.example .env
           echo 'NODE_OPTIONS=--report-on-signal --report-signal=SIGUSR2 --report-filename=stdout --report-compact' >> .env
 
-      # Để chạy thử container arm64 trên runner x86. Bước build không cần QEMU.
-      - uses: docker/setup-qemu-action@v4
-        if: matrix.arch != 'amd64'
-
-      - uses: docker/setup-buildx-action@v4
-
-      - name: Build
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          platforms: linux/${{ matrix.arch }}
-          push: false
-          # Nạp image vào Docker của runner để bước sau chạy compose với đúng image vừa build.
-          load: true
-          tags: vtn-web:local
-          # Biến NEXT_PUBLIC_* nhúng lúc build (Sentry, #132). DSN lấy từ biến repo (Settings →
-          # Variables), chưa đặt thì để trống và Sentry tắt.
-          build-args: |
-            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
-            NEXT_PUBLIC_SENTRY_RELEASE=${{ github.sha }}
-          cache-from: type=gha,scope=vtn-web-${{ matrix.arch }}
-          cache-to: type=gha,scope=vtn-web-${{ matrix.arch }},mode=max,ignore-error=true
-
-      - name: Chạy compose (app + Postgres + Caddy)
-        env:
-          # Postgres và Caddy cũng kéo đúng kiến trúc đang thử. Chỉ đặt ở bước này:
-          # đặt cho cả job thì setup-qemu kéo nhầm image binfmt arm64, không chạy được trên runner x86.
-          DOCKER_DEFAULT_PLATFORM: linux/${{ matrix.arch }}
+      # Script chẩn đoán lúc treo: smoke test gọi nó ngay khi một request không trả lời (trước khi thử lại),
+      # bước "Log compose khi lỗi" gọi lại khi job đỏ. Chụp trạng thái TRƯỚC khi gửi signal hay khởi động lại.
+      # Mọi lệnh có giới hạn thời gian và lỗi không làm dừng script: một lệnh kẹt không được che mất phần còn lại.
+      - name: Script chẩn đoán treo
         run: |
-          docker compose up --detach --no-build --wait --wait-timeout 300
-          docker compose ps
-
-      # Site đọc Khoá học từ DB (#128): seed bằng script trong chính image, như dựng staging mới.
-      - name: Seed DB bằng image vừa build
-        run: docker compose run --rm migrate node db/seed.mjs
-
-      - name: Smoke test qua Caddy
-        run: |
-          set -euo pipefail
-          base=http://localhost
-          # Mỗi request tối đa 60 giây (QEMU: một trang thường < 1 giây). Không có giới hạn này, một request treo
-          # giữ job tới hết timeout-minutes, job bị huỷ chứ không đỏ, và bước "Log compose khi lỗi" không chạy.
-          export CURL_MAX=60
-
-          # Trang Khoá học thật sự hiện khoá đọc từ DB. Đọc hết HTML trước rồi mới grep: `curl | grep -q`
-          # dưới pipefail có thể đỏ vì curl nhận SIGPIPE khi grep thoát sớm.
-          courses_html=$(curl -fsS --max-time "$CURL_MAX" "$base/khoa-hoc")
-          grep -q 'nghiep-vu-van-thu-luu-tru' <<<"$courses_html"
-
-          test "$(docker inspect vtn-web-app-1 --format '{{.State.Health.Status}}')" = healthy
-          uid=$(docker compose exec -T app id -u)
-          echo "app chạy với uid $uid"
-          test "$uid" != 0
-
-          # Mọi trang trong sitemap, cộng health và vài file không nằm trong sitemap.
-          urls=$(curl -fsS --max-time "$CURL_MAX" "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g; s#^https?://[^/]+##')
-          test -n "$urls"
-          failed=0
-          # TẠM: 10 vòng, mỗi vòng tạo lại container app (Data Cache trống, như lần đầu): lượt treo trên main đều rơi
-          # vào ~15 request đầu sau khi app lên.
-          for round in 1 2 3 4 5 6 7 8 9 10; do
-          echo "=== vòng $round"
-          if [ "$round" -gt 1 ]; then
-            DOCKER_DEFAULT_PLATFORM=linux/${{ matrix.arch }} docker compose up -d --no-deps --no-build --force-recreate app
-            for _ in $(seq 1 120); do
-              [ "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$base/api/health")" = 200 ] && break
-              sleep 1
-            done
-          fi
-          for path in /khoa-hoc $urls /api/health /robots.txt /icon.svg; do
-            # Treo quá CURL_MAX: curl trả 000, dừng ngay để log + báo cáo chụp đúng lúc đang treo.
-            code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code} %{time_total}s' "$base$path") || true
-            echo "$code $path"
-            code=${code%% *}
-            [ "$code" != 000 ] || { echo "::error::$path không trả lời sau ${CURL_MAX}s"; exit 1; }
-            [ "$code" = 200 ] || failed=1
-          done
-          done
-          exit "$failed"
-
-      # Chụp trạng thái lúc đang treo, TRƯỚC khi gửi signal hay in log. Mọi lệnh có giới hạn thời gian và không
-      # làm đỏ bước này (set +e): một lệnh kẹt không được che mất phần chẩn đoán còn lại.
-      - name: Chẩn đoán khi lỗi
-        if: failure()
-        run: |
+          cat > "$RUNNER_TEMP/diagnose-hang.sh" <<'DIAG'
+          #!/usr/bin/env bash
           set +e
           t() { timeout 20 "$@"; }
           echo "::group::Còn trả lời không? (Caddy → app, và thẳng vào app)"
@@ -202,10 +122,102 @@ jobs:
           from pg_stat_activity where backend_type = 'client backend' and pid <> pg_backend_pid();
           SQL
           echo "::endgroup::"
+          DIAG
+          chmod +x "$RUNNER_TEMP/diagnose-hang.sh"
+
+      # Để chạy thử container arm64 trên runner x86. Bước build không cần QEMU.
+      - uses: docker/setup-qemu-action@v4
+        if: matrix.arch != 'amd64'
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          push: false
+          # Nạp image vào Docker của runner để bước sau chạy compose với đúng image vừa build.
+          load: true
+          tags: vtn-web:local
+          # Biến NEXT_PUBLIC_* nhúng lúc build (Sentry, #132). DSN lấy từ biến repo (Settings →
+          # Variables), chưa đặt thì để trống và Sentry tắt.
+          build-args: |
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_SENTRY_RELEASE=${{ github.sha }}
+          cache-from: type=gha,scope=vtn-web-${{ matrix.arch }}
+          cache-to: type=gha,scope=vtn-web-${{ matrix.arch }},mode=max
+
+      - name: Chạy compose (app + Postgres + Caddy)
+        env:
+          # Postgres và Caddy cũng kéo đúng kiến trúc đang thử. Chỉ đặt ở bước này:
+          # đặt cho cả job thì setup-qemu kéo nhầm image binfmt arm64, không chạy được trên runner x86.
+          DOCKER_DEFAULT_PLATFORM: linux/${{ matrix.arch }}
+        run: |
+          docker compose up --detach --no-build --wait --wait-timeout 300
+          docker compose ps
+
+      # Site đọc Khoá học từ DB (#128): seed bằng script trong chính image, như dựng staging mới.
+      - name: Seed DB bằng image vừa build
+        run: docker compose run --rm migrate node db/seed.mjs
+
+      - name: Smoke test qua Caddy
+        env:
+          MATRIX_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          base=http://localhost
+          # Mỗi request tối đa 60 giây (QEMU: một trang thường < 1 giây). Không có giới hạn này, một request treo
+          # giữ job tới hết timeout-minutes, job bị huỷ chứ không đỏ, và bước "Log compose khi lỗi" không chạy.
+          export CURL_MAX=60
+
+          # Trang Khoá học thật sự hiện khoá đọc từ DB. Đọc hết HTML trước rồi mới grep: `curl | grep -q`
+          # dưới pipefail có thể đỏ vì curl nhận SIGPIPE khi grep thoát sớm.
+          courses_html=$(curl -fsS --max-time "$CURL_MAX" "$base/khoa-hoc")
+          grep -q 'nghiep-vu-van-thu-luu-tru' <<<"$courses_html"
+
+          test "$(docker inspect vtn-web-app-1 --format '{{.State.Health.Status}}')" = healthy
+          uid=$(docker compose exec -T app id -u)
+          echo "app chạy với uid $uid"
+          test "$uid" != 0
+
+          # Mọi trang trong sitemap, cộng health và vài file không nằm trong sitemap.
+          urls=$(curl -fsS --max-time "$CURL_MAX" "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g; s#^https?://[^/]+##')
+          test -n "$urls"
+          failed=0
+          retried=0
+          for path in $urls /api/health /robots.txt /icon.svg; do
+            code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code}' "$base$path") || true
+            echo "$code $path"
+            if [ "$code" = 000 ]; then
+              # Treo quá CURL_MAX: chụp chẩn đoán ngay lúc đang treo.
+              echo "::warning::$path không trả lời sau ${CURL_MAX}s, chụp chẩn đoán"
+              "$RUNNER_TEMP/diagnose-hang.sh"
+              # arm64 chạy dưới QEMU: cả app thỉnh thoảng ngừng trả lời (main thread Node kẹt, xem docs/ops/
+              # docker-arm64-qemu.md), chưa từng thấy trên arm64 thật hay amd64. Khởi động lại app và thử lại đúng
+              # một lần; treo lần thứ hai, hoặc treo trên amd64, thì đỏ.
+              if [ "$MATRIX_ARCH" = amd64 ] || [ "$retried" = 1 ]; then
+                echo "::error::$path không trả lời sau ${CURL_MAX}s"; exit 1
+              fi
+              retried=1
+              docker compose restart app
+              for _ in $(seq 1 120); do
+                [ "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$base/api/health")" = 200 ] && break
+                sleep 1
+              done
+              code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code}' "$base$path") || true
+              echo "$code $path (thử lại sau khi khởi động lại app)"
+              [ "$code" != 000 ] || { echo "::error::$path vẫn không trả lời sau khi khởi động lại app"; exit 1; }
+              echo "::warning title=arm64 QEMU treo::$path treo, khởi động lại app thì qua. Chẩn đoán ở log bước này."
+            fi
+            [ "$code" = 200 ] || failed=1
+          done
+          exit "$failed"
 
       - name: Log compose khi lỗi
         if: failure()
         run: |
+          "$RUNNER_TEMP/diagnose-hang.sh" || true
           # Báo cáo chẩn đoán của Node (xem NODE_OPTIONS ở bước tạo .env): in vào log của app. Handler của
           # --report-on-signal chạy trên main thread, nên không có báo cáo = main thread không chạy được JS.
           docker compose kill -s SIGUSR2 app || true
