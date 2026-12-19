@@ -31,7 +31,7 @@ Cổng **3200** để không đụng `pnpm dev` (3000) và E2E (3100).
 
 | Email | Vai trò | Trạng thái | Mật khẩu | Cách tạo |
 |---|---|---|---|---|
-| `qa-admin@vtn.test` | Quản trị viên | Hoạt động | `QaAdmin#2026-vtn` | `pnpm admin:create --email qa-admin@vtn.test --name "QA Quản trị"` → đặt mật khẩu qua link trong Mailpit |
+| `qa-admin@vtn.test` | Quản trị viên | Hoạt động | `QaAdmin#2026-vtn` | `ADMIN_PASSWORD=<mật khẩu> pnpm admin:create --email qa-admin@vtn.test --name "QA Quản trị"` (env của `vtn_qa`; không có TTY thì script đòi `ADMIN_PASSWORD`) |
 | `qa-editor@vtn.test` | Biên tập viên | Hoạt động | `QaEditor#2026-vtn` | qa-admin mời ở `/admin/nguoi-dung` → đặt mật khẩu qua Mailpit |
 | `qa-locked@vtn.test` | Biên tập viên | Đã khoá | `QaLocked#2026-vtn` | Mời + đặt mật khẩu như trên, rồi qa-admin bấm Khoá |
 | `qa-invited@vtn.test` | Biên tập viên | Đã mời, chưa đặt mật khẩu | — | qa-admin mời, **không** mở link |

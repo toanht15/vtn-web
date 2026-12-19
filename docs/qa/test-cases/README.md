@@ -1,7 +1,7 @@
 # Bộ test case — mục lục
 
 > Thiết kế ngày 19/12/2026 theo `docs/qa/test-plan.md`. Dữ liệu và tài khoản: `docs/qa/test-data.md`.
-> Trạng thái: **chờ dev duyệt**, chưa chạy vòng nào.
+> Trạng thái: **dev đã duyệt 19/12/2026** (Q1–Q8 chưa chốt). Lượt chạy: `docs/qa/runs/`.
 
 ## 1. Số liệu
 
