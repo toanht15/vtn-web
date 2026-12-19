@@ -116,11 +116,12 @@ jobs:
           urls=$(curl -fsS --max-time "$CURL_MAX" "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g; s#^https?://[^/]+##')
           test -n "$urls"
           failed=0
-          # TẠM: 8 vòng, giữa các vòng khởi động lại app (lượt treo cũ hay rơi vào request đầu sau khi app lên).
-          for round in 1 2 3 4 5 6 7 8; do
+          # TẠM: 10 vòng, mỗi vòng tạo lại container app (Data Cache trống, như lần đầu): lượt treo trên main đều rơi
+          # vào ~15 request đầu sau khi app lên.
+          for round in 1 2 3 4 5 6 7 8 9 10; do
           echo "=== vòng $round"
           if [ "$round" -gt 1 ]; then
-            docker compose restart app
+            DOCKER_DEFAULT_PLATFORM=linux/${{ matrix.arch }} docker compose up -d --no-deps --no-build --force-recreate app
             for _ in $(seq 1 120); do
               [ "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$base/api/health")" = 200 ] && break
               sleep 1
