@@ -68,7 +68,10 @@
 ## Tổng kết
 
 - 18 case: **17 Pass, 1 Fail** (F4-SETTING-001 → D-R0-001 = #209, S3), 0 Blocked.
-- Không có S1 / S2 → **đủ điều kiện vào R1**.
+- Không có S1 / S2. Test-plan §8 đòi smoke Pass hết mới vào R1 → **R0 chưa đạt theo tiêu chí**.
+- **Quyết định miễn (dev, 19/12/2026):** vào R1 trên `9c127f1` dù F4-SETTING-001 Fail. Lý do: code chạy đúng
+  (mọi chỗ đọc hotline từ Cài đặt đều đổi), lỗi là số viết cứng trong nội dung seed, không chặn case nào khác.
+  #209 sửa sau; F4-SETTING-001 chạy lại ở R2.
 - 3 case sửa lời kỳ vọng cho khớp code (không phải lỗi sản phẩm): F3-LEADADM-001, F3-PUB-004, F4-PREVIEW-001.
 - Quan sát khác: `defects.md` → Quan sát.
 
