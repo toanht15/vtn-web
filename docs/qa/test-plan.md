@@ -87,7 +87,7 @@ Case đã có E2E vẫn liệt kê đủ, cột **Tự động** ghi spec (vd `e
 
 ### 5.4 Ước lượng
 
-Ước lượng ban đầu ~250–300; sau thiết kế thực tế là **444 case** (96 P1 / 285 P2 / 63 P3) + 6–8 phiên exploratory — chi tiết `test-cases/README.md`.
+Ước lượng ban đầu ~250–300; sau thiết kế thực tế là **445 case** (96 P1 / 286 P2 / 63 P3) + 6–8 phiên exploratory — chi tiết `test-cases/README.md`.
 
 ## 6. Tài liệu test và cấu trúc thư mục
 
