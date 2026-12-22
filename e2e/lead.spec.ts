@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { LEAD_MESSAGES } from "@/lib/lead"
+import { LEAD_MESSAGES, LEAD_SEND_TIMEOUT_MS } from "@/lib/lead"
 import { AA_NORMAL_TEXT } from "@/lib/palette"
 import { companyInfo } from "@/lib/site-data"
 import { TURNSTILE_FIELD, TURNSTILE_SCRIPT_URL } from "@/lib/turnstile-shared"
@@ -272,6 +272,36 @@ test("Đóng popup khi đang gửi mà Cloudflare đòi bấm ô kiểm → ô k
   await expect.poll(() => tokens).toEqual([e2eTurnstileToken(1)])
   await expect(page.getByText(LEAD_MESSAGES.confirmHuman)).toHaveCount(0)
 })
+
+// #247: /api/lead nhận kết nối nhưng không trả lời.
+for (const { name, path, button } of [
+  { name: "Popup", path: "/", button: "NHẬN TƯ VẤN NGAY" },
+  { name: "Form Gọi lại", path: "/khoa-hoc", button: "GỌI LẠI CHO TÔI" },
+]) {
+  test(`${name}: server không trả lời → hết hạn thì báo lỗi, giữ dữ liệu, gửi lại được (#247)`, async ({ page }) => {
+    const tokens: unknown[] = []
+    await page.route("**/api/lead", async (route) => {
+      tokens.push(route.request().postDataJSON()[TURNSTILE_FIELD])
+      // Lần đầu: để treo, không fulfill.
+      if (tokens.length > 1) await route.fulfill({ json: { ok: true } })
+    })
+    await page.clock.install()
+    await page.goto(path)
+    if (path === "/") await openFromFooter(page)
+    const form = page.locator("form").filter({ has: page.getByLabel("Họ và tên", { exact: true }) })
+    await submitWhileWaiting(form, button)
+    await expect.poll(() => tokens.length).toBe(1)
+
+    await page.clock.fastForward(LEAD_SEND_TIMEOUT_MS)
+    await expect(form.getByRole("alert")).toHaveText(LEAD_MESSAGES.sendFailed)
+    await expect(form.getByLabel("Số điện thoại", { exact: true })).toHaveValue("0901234567")
+
+    await form.getByRole("button", { name: button }).click()
+    await expect(page.getByRole("status").filter({ hasText: "Đã nhận!" })).toBeVisible()
+    expect(tokens).toHaveLength(2)
+    expect(tokens[1]).not.toBe(tokens[0])
+  })
+}
 
 // #213: sửa ô đang báo lỗi rồi bấm gửi — dòng lỗi biến mất không được đẩy nút ra khỏi con trỏ.
 for (const at of [0.5, 0.85]) {

@@ -11,7 +11,7 @@ import { LeadHoneypot } from "@/components/site/lead-honeypot"
 import { useSiteSettings } from "@/components/site/site-settings"
 import { useTurnstile } from "@/components/site/turnstile"
 import { telHref } from "@/lib/contact"
-import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, LEAD_MESSAGES, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
+import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, LEAD_MESSAGES, LEAD_SEND_TIMEOUT_MS, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
 import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 import { cn } from "@/lib/utils"
 
@@ -96,6 +96,7 @@ export type LeadSendResult = "success" | "rate-limited" | "failed"
  * (`LeadHoneypot`) — khách thật luôn để trống, máy chủ quyết định bỏ qua nếu ô có giá trị.
  * `consentShownAt`: lúc form hiện ra (`useConsentShownAt`), bằng chứng đồng ý (D22).
  * `turnstileToken`: token Cloudflare Turnstile của form (#131); `undefined` khi Turnstile tắt.
+ * Quá `LEAD_SEND_TIMEOUT_MS` không có trả lời thì coi là lỗi (#247).
  */
 async function sendLead(
   lead: Lead,
@@ -103,9 +104,13 @@ async function sendLead(
   consentShownAt: string,
   turnstileToken?: string,
 ): Promise<LeadSendResult> {
+  // Không dùng AbortSignal.timeout: Safari trước 16 chưa có, gọi là lỗi và không gửi được Lead nào.
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), LEAD_SEND_TIMEOUT_MS)
   try {
     const response = await fetch("/api/lead", {
       method: "POST",
+      signal: controller.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...lead, [LEAD_HONEYPOT]: honeypot, consentShownAt, [TURNSTILE_FIELD]: turnstileToken }),
     })
@@ -113,6 +118,8 @@ async function sendLead(
     return response.status === 429 ? "rate-limited" : "failed"
   } catch {
     return "failed"
+  } finally {
+    window.clearTimeout(timer)
   }
 }
 
