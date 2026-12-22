@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { hasSessionCookie } from "@/lib/admin-kit/auth/cookie"
-import { isAdminPath, isAdminPublicPath, signInUrl } from "@/lib/admin/paths"
+import { ADMIN_REQUEST_PATH_HEADER, isAdminPath, isAdminPublicPath, signInUrl } from "@/lib/admin/paths"
 import { NOINDEX_HEADER, isNoIndexEnv } from "@/lib/site-env"
 
 // Cửa vào chung của app (chạy trước mọi request, trừ file build có hash).
@@ -10,6 +10,8 @@ import { NOINDEX_HEADER, isNoIndexEnv } from "@/lib/site-env"
 // 2. Trang quản trị (#155) luôn noindex, ở mọi môi trường. Request vào /admin* (trừ đăng nhập, quên mật
 //    khẩu, đặt mật khẩu — #160) mà không có cookie phiên → về trang đăng nhập kèm ?next=. Đây chỉ là lọc
 //    sớm: cookie có thể hết hạn hay giả, nên layout app/(admin)/admin/(khung) vẫn kiểm tra phiên thật trong DB.
+//    Request được đi tiếp mang theo đường dẫn đang mở (ADMIN_REQUEST_PATH_HEADER) để lớp kiểm tra đó cũng
+//    giữ được ?next= khi phiên đã hết hạn (#231).
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const admin = isAdminPath(pathname)
@@ -17,6 +19,10 @@ export function proxy(request: NextRequest) {
   let response: NextResponse
   if (admin && !isAdminPublicPath(pathname) && !hasSessionCookie(request)) {
     response = NextResponse.redirect(new URL(signInUrl(`${pathname}${search}`), request.url))
+  } else if (admin) {
+    const headers = new Headers(request.headers)
+    headers.set(ADMIN_REQUEST_PATH_HEADER, `${pathname}${search}`)
+    response = NextResponse.next({ request: { headers } })
   } else {
     response = NextResponse.next()
   }

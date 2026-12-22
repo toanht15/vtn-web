@@ -27,6 +27,12 @@ export function signInUrl(next?: string): string {
   return `${ADMIN_SIGN_IN_PATH}?next=${encodeURIComponent(next)}`
 }
 
+/**
+ * Header nội bộ: đường dẫn + query của request vào /admin*, do proxy.ts luôn ghi đè (client không tự đặt được).
+ * Layout và Server Action không biết URL đang mở; requireAdminUser() đọc header này để dựng `?next=` (#231).
+ */
+export const ADMIN_REQUEST_PATH_HEADER = "x-vtn-admin-path"
+
 /** Các khu nhập liệu (plan §7.1). Trang sửa: `<khu>/<id uuid>`; mục mới: `<khu>/moi`. */
 export const ADMIN_SECTIONS = {
   courses: "/admin/khoa-hoc",

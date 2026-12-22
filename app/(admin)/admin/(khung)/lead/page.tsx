@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Lead" }
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export default async function LeadsPage({ searchParams }: { searchParams: SearchParams }) {
-  await requirePermission("leads.manage", ADMIN_SECTIONS.leads)
+  await requirePermission("leads.manage")
   const params = await searchParams
   const filters = parseLeadFilters(params)
   const db = getContentDb()

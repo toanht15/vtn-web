@@ -22,6 +22,25 @@ test("cookie phiên giả không qua được lớp kiểm tra phiên trong DB",
   await expect(page).toHaveURL(/\/admin\/dang-nhap/)
 })
 
+// #231: còn cookie nhưng phiên đã hết hạn → proxy cho qua, layout / trang mới chặn; vẫn phải giữ đích quay lại.
+test("phiên hết hạn: giữ đích quay lại, đăng nhập xong về đúng trang", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "better-auth.session_token", value: "het.han", url: baseURL! }])
+  const signInWith = (next: string) => `${baseURL}/admin/dang-nhap?next=${encodeURIComponent(next)}`
+  const targets = [
+    "/admin/lead/00000000-0000-4000-8000-000000000000",
+    "/admin/nguoi-dung",
+    "/admin/khoa-hoc/moi",
+    "/admin/lead?trang-thai=moi",
+    "/admin/khoa-hoc?trang=2",
+  ]
+  for (const next of targets) {
+    await page.goto(next)
+    await expect(page).toHaveURL(signInWith(next))
+  }
+  await signIn(page)
+  await expect(page).toHaveURL(`${baseURL}${targets.at(-1)}`)
+})
+
 test("sai mật khẩu → báo lỗi, vẫn ở trang đăng nhập", async ({ page }) => {
   await page.goto("/admin/dang-nhap")
   await signIn(page, "sai-mat-khau-roi")

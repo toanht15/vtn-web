@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { UserEditor } from "@/components/admin/user-forms"
 import { UserStatusBadge } from "@/components/admin/user-status-badge"
 import { requirePermission } from "@/lib/admin/auth"
-import { ADMIN_SECTIONS, editPath } from "@/lib/admin/paths"
+import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { getUser } from "@/lib/admin/users"
 import { getContentDb } from "@/lib/db/server"
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Người dùng" }
 
 export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const me = await requirePermission("users.manage", editPath(ADMIN_SECTIONS.users, id))
+  const me = await requirePermission("users.manage")
   const user = await getUser(getContentDb(), id)
   if (!user) notFound()
 

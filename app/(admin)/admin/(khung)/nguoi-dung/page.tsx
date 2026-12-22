@@ -12,7 +12,7 @@ import { getContentDb } from "@/lib/db/server"
 export const metadata: Metadata = { title: "Người dùng" }
 
 export default async function UsersPage() {
-  const me = await requirePermission("users.manage", ADMIN_SECTIONS.users)
+  const me = await requirePermission("users.manage")
   const rows = await listUsers(getContentDb())
 
   return (

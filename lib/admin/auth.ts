@@ -8,7 +8,7 @@ import { cache } from "react"
 import { getContentDb } from "@/lib/db/server"
 
 import { createVtnAuth } from "./auth-config"
-import { ADMIN_HOME, signInUrl } from "./paths"
+import { ADMIN_HOME, ADMIN_REQUEST_PATH_HEADER, signInUrl } from "./paths"
 import { can, type Permission } from "./permissions"
 import { isRole, type Role } from "./roles"
 
@@ -41,10 +41,14 @@ export const getAdminUser = cache(async (): Promise<AdminUser | null> => {
   return { id, name, email, role }
 })
 
-/** Bắt buộc đăng nhập: chưa có phiên → về trang đăng nhập. Dùng ở đầu mọi layout/Server Action của admin. */
-export async function requireAdminUser(next?: string): Promise<AdminUser> {
+/**
+ * Bắt buộc đăng nhập: chưa có phiên (hoặc phiên đã hết hạn) → về trang đăng nhập, kèm `?next=` là trang đang mở
+ * (proxy.ts ghi vào header, #231). Dùng ở đầu mọi layout/Server Action của admin. Trang đăng nhập vẫn lọc `next`
+ * bằng safeNextPath().
+ */
+export async function requireAdminUser(): Promise<AdminUser> {
   const user = await getAdminUser()
-  if (!user) redirect(signInUrl(next))
+  if (!user) redirect(signInUrl((await headers()).get(ADMIN_REQUEST_PATH_HEADER) ?? undefined))
   return user
 }
 
@@ -55,8 +59,8 @@ export const FORBIDDEN_REDIRECT = `${ADMIN_HOME}?khong-du-quyen=1`
  * Bắt buộc có quyền (lib/admin/permissions.ts): chưa đăng nhập → trang đăng nhập; thiếu quyền → về Tổng
  * quan kèm lời báo. Dùng ở layout/trang của khu bị giới hạn VÀ ở đầu mọi Server Action của khu đó.
  */
-export async function requirePermission(permission: Permission, next?: string): Promise<AdminUser> {
-  const user = await requireAdminUser(next)
+export async function requirePermission(permission: Permission): Promise<AdminUser> {
+  const user = await requireAdminUser()
   if (!can(user.role, permission)) redirect(FORBIDDEN_REDIRECT)
   return user
 }

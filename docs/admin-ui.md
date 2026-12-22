@@ -142,6 +142,8 @@ Gồm Xoá, Ngừng tuyển, Gỡ xuống, Khoá tài khoản.
 - **Ngày giờ** dạng `dd/MM HH:mm` trong năm hiện tại, `dd/MM/yyyy` cho ngày khác năm. Giờ Việt Nam.
 - **Bàn phím:** dùng được hoàn toàn bằng bàn phím, có focus ring. Dòng bảng có `<a>` hoặc nút thật, không
   chỉ `onClick` trên `<tr>`.
+- **Hộp thoại:** dùng `components/ui/dialog.tsx`. Đóng hộp thì focus tự về nút vừa mở (#228), tên dài tự ngắt dòng
+  (#218); màn mới không phải làm thêm gì.
 - **Mobile:** chỉ cần **dùng được**: sidebar thu thành nút menu, bảng cuộn ngang. Không thiết kế riêng.
 - **Admin không index:** `noindex`, không vào sitemap (#155).
 

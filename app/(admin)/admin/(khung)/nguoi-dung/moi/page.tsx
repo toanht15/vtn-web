@@ -3,12 +3,12 @@ import Link from "next/link"
 
 import { InviteUserForm } from "@/components/admin/user-forms"
 import { requirePermission } from "@/lib/admin/auth"
-import { ADMIN_SECTIONS, newPath } from "@/lib/admin/paths"
+import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 
 export const metadata: Metadata = { title: "Mời người dùng" }
 
 export default async function InviteUserPage() {
-  await requirePermission("users.manage", newPath(ADMIN_SECTIONS.users))
+  await requirePermission("users.manage")
   return (
     <div className="mx-auto max-w-4xl pb-12">
       <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
