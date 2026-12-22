@@ -35,6 +35,23 @@ App không mở route `/api/auth/*`: mọi thao tác gọi `getAuth().api.*` t�
 theo IP bằng bảng `rate_limits` (scope `sign-in`, mặc định 10 lần / 15 phút, `SIGN_IN_RATE_LIMIT_*`).
 Sai mật khẩu hay email không tồn tại đều báo cùng một câu.
 
+## Header bảo mật (#224)
+
+Khai báo ở `next.config.ts` (`headers()`, `poweredByHeader: false`), nằm trong image nên local, staging và
+production giống nhau. Test: `e2e/security-headers.spec.ts`.
+
+| Phạm vi | Header |
+|---|---|
+| Mọi response | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`; không có `X-Powered-By` |
+| `/admin*` | Thêm `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`; `Referrer-Policy: same-origin` (URL admin có thể chứa token đặt mật khẩu, id Lead) |
+
+- Không trang nào nhúng được `/admin*` vào iframe, kể cả chính site. Xem trước mở tab riêng nên không bị ảnh
+  hưởng; màn mới cần xem trước trong khung thì nhúng trang của site, không nhúng trang admin.
+- Trang công khai không bị cấm nhúng. Chưa có CSP đầy đủ (`script-src`, `frame-src`…): thêm sau phải tính tới
+  iframe Google Maps ở `/lien-he`, Turnstile và Sentry.
+- HSTS không đặt trong app: TLS kết thúc ở Cloudflare, bật ở đó khi domain đã chạy HTTPS ổn định
+  ([runbook VPS §8](ops/vps-runbook.md#8-deploy-tự-động-từ-github-actions)).
+
 ## Người dùng, email, phân quyền (#160)
 
 **Email** (`lib/admin-kit/email`, app lấy qua `getMailer()` ở `lib/admin/mailer.ts`): theo env lúc chạy —
