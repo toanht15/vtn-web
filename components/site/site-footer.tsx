@@ -34,12 +34,12 @@ function ContactColumn({ title, children }: { title: string; children: ReactNode
   const [open, setOpen] = useState(false)
   return (
     <div className="footer-col footer-col-contact" data-open={open ? "true" : undefined}>
-      <h3>
+      <h2>
         <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
           {title}
           <ChevronDown className="footer-col-chevron h-4 w-4" aria-hidden="true" />
         </button>
-      </h3>
+      </h2>
       <div className="footer-col-body">{children}</div>
     </div>
   )
@@ -56,7 +56,7 @@ export function SiteFooter() {
         <Container>
           <div className="footer-grid">
             <div className="footer-col">
-              <h3>Về chúng tôi</h3>
+              <h2>Về chúng tôi</h2>
               <nav className="footer-links" aria-label="Trang">
                 {PAGE_LINKS.map((item) => (
                   <Link key={item.href} href={item.href}>
@@ -85,7 +85,7 @@ export function SiteFooter() {
             </div>
 
             <div className="footer-col">
-              <h3>Khoá học nổi bật</h3>
+              <h2>Khoá học nổi bật</h2>
               <nav className="footer-links" aria-label="Khoá học nổi bật">
                 {FEATURED_CATEGORIES.map((item) => (
                   <Link key={item.id} href={`/khoa-hoc?cat=${item.id}`}>

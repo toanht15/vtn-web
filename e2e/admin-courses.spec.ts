@@ -7,7 +7,7 @@ import { cohortLabel, coursePath } from "@/lib/course-catalog"
 import { courses } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
-import { adminStatus as status, openAdmin, publishConfirmed } from "./helpers"
+import { adminStatus as status, expectNoHorizontalScroll, openAdmin, publishConfirmed } from "./helpers"
 
 // Màn Khoá học + Đợt + trình soạn Markdown (#164): sửa → Xuất bản → /khoa-hoc/<slug> đổi ngay (updateTag
 // `courses`); thêm đợt → đúng Đợt đang tuyển ở admin lẫn site; Markdown soạn bằng thanh công cụ ra đúng
@@ -133,6 +133,23 @@ test("Xuất bản lỗi ở Đợt → không mở hộp xác nhận, chuyển 
   // Bỏ đợt vừa thêm → form khớp bản trên site.
   await page.getByRole("button", { name: `Xoá đợt dòng ${course.cohorts.length + 1}` }).click()
   await expect(status(page)).toHaveText(M.status.synced)
+})
+
+// #242
+test("cửa sổ hẹp: bảng Đợt cuộn trong khung của nó, trang không trượt ngang", async ({ page }) => {
+  await openAdmin(page, "Khoá học", course.title)
+  await page.getByRole("tab", { name: /^Đợt/ }).click()
+  const table = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "Mã đợt" }) })
+  await expect(table).toBeVisible()
+  for (const width of [768, 900, 1024]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expectNoHorizontalScroll(page, width)
+  }
+  await page.setViewportSize({ width: 768, height: 800 })
+  const remove = page.getByRole("button", { name: `Xoá đợt ${course.cohorts[0].code}`, exact: true })
+  await expect(remove).not.toBeInViewport()
+  await table.locator("..").evaluate((frame) => frame.scrollTo({ left: frame.scrollWidth }))
+  await expect(remove).toBeInViewport({ ratio: 1 })
 })
 
 test("request đầu tiên của site ngay sau Xuất bản đã thấy bản mới (#196)", async ({ page, request }) => {

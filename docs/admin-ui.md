@@ -152,6 +152,7 @@ Gồm Xoá, Ngừng tuyển, Gỡ xuống, Khoá tài khoản.
 - **Hộp thoại:** dùng `components/ui/dialog.tsx`. Đóng hộp thì focus tự về nút vừa mở (#228), tên dài tự ngắt dòng
   (#218); màn mới không phải làm thêm gì.
 - **Mobile:** chỉ cần **dùng được**: sidebar thu thành nút menu, bảng cuộn ngang. Không thiết kế riêng.
+  Khung cuộn của bảng cần `relative`, không thì chữ ẩn `sr-only` trong bảng làm cả trang trượt ngang (#242).
 - **Admin không index:** `noindex`, không vào sitemap (#155).
 
 ## 9. Khung hiện có
