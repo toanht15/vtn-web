@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import { Check, X } from "lucide-react"
 
@@ -8,7 +8,9 @@ import { useDialogFocus } from "@/components/site/use-dialog-focus"
 import { useVisibleViewport } from "@/components/site/use-visible-viewport"
 import { LeadConsent, useConsentShownAt } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
+import { useSiteSettings } from "@/components/site/site-settings"
 import { useTurnstile } from "@/components/site/turnstile"
+import { telHref } from "@/lib/contact"
 import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, LEAD_MESSAGES, leadSource, validateLead, type Lead, type LeadField } from "@/lib/lead"
 import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 import { cn } from "@/lib/utils"
@@ -27,9 +29,11 @@ export type ConsultOptions = {
 type ConsultModalContextType = {
   /** Gọi trực tiếp làm onClick cũng được — sự kiện click bị bỏ qua. */
   openModal: (options?: ConsultOptions | unknown) => void
+  /** Lead gửi lỗi mà form không còn trên trang để báo (#245). */
+  reportUnsent: (result: LeadSendResult) => void
 }
 
-const ConsultModalContext = createContext<ConsultModalContextType>({ openModal: () => {} })
+const ConsultModalContext = createContext<ConsultModalContextType>({ openModal: () => {}, reportUnsent: () => {} })
 
 export function useConsultModal() {
   return useContext(ConsultModalContext)
@@ -42,12 +46,43 @@ function toOptions(value: unknown): ConsultOptions {
 
 export function ConsultModalProvider({ children }: { children: ReactNode }) {
   const [options, setOptions] = useState<ConsultOptions | null>(null)
+  const [unsent, setUnsent] = useState<LeadSendResult | null>(null)
 
   return (
-    <ConsultModalContext.Provider value={{ openModal: (value) => setOptions(toOptions(value)) }}>
+    <ConsultModalContext.Provider value={{ openModal: (value) => setOptions(toOptions(value)), reportUnsent: setUnsent }}>
       {children}
       {options && <ConsultModalUI options={options} onClose={() => setOptions(null)} />}
+      {unsent && <UnsentNotice result={unsent} onClose={() => setUnsent(null)} />}
     </ConsultModalContext.Provider>
+  )
+}
+
+/** Thông báo ở đầu màn hình: Lead chưa gửi được mà khách đã rời form (#245). Ở lại tới khi khách đóng. */
+function UnsentNotice({ result, onClose }: { result: LeadSendResult; onClose: () => void }) {
+  const { hotline } = useSiteSettings().companyInfo
+  return (
+    <div
+      className="fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-[480px] items-start gap-3 rounded-[18px] bg-white p-4 text-[16px] leading-[1.45] text-vtn-ink shadow-2xl"
+      role="alert"
+    >
+      <p className="flex-1">
+        <strong className="text-vtn-accent-ink">{LEAD_MESSAGES.unsent}</strong>{" "}
+        {result === "rate-limited" ? LEAD_MESSAGES.rateLimited : "Vui lòng gửi lại"}
+        {result === "rate-limited" ? " Hoặc gọi " : " hoặc gọi "}
+        <a href={telHref(hotline)} className="font-bold text-vtn-primary underline underline-offset-4">
+          {hotline}
+        </a>
+        .
+      </p>
+      <button
+        type="button"
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-vtn-ink transition hover:bg-vtn-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+        onClick={onClose}
+        aria-label="Đóng thông báo"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
   )
 }
 
@@ -62,7 +97,7 @@ export type LeadSendResult = "success" | "rate-limited" | "failed"
  * `consentShownAt`: lúc form hiện ra (`useConsentShownAt`), bằng chứng đồng ý (D22).
  * `turnstileToken`: token Cloudflare Turnstile của form (#131); `undefined` khi Turnstile tắt.
  */
-export async function sendLead(
+async function sendLead(
   lead: Lead,
   honeypot: string,
   consentShownAt: string,
@@ -79,6 +114,33 @@ export async function sendLead(
   } catch {
     return "failed"
   }
+}
+
+/**
+ * Gửi Lead kèm token Turnstile cho mọi form Lead; đặt `turnstileSlot` dưới nút gửi. Khách rời form lúc đang gửi thì
+ * việc gửi vẫn chạy tiếp, và nếu lỗi thì báo bằng `UnsentNotice` vì form không còn trên trang (#245).
+ */
+export function useSendLead() {
+  const { reportUnsent } = useConsultModal()
+  const { slot, getToken, reset } = useTurnstile("lead")
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const send = useCallback(
+    async (lead: Lead, honeypot: string, consentShownAt: string): Promise<LeadSendResult> => {
+      const result = await sendLead(lead, honeypot, consentShownAt, await getToken())
+      reset()
+      if (result !== "success" && !mountedRef.current) reportUnsent(result)
+      return result
+    },
+    [getToken, reset, reportUnsent],
+  )
+  return { send, turnstileSlot: slot }
 }
 
 /** Dòng báo lỗi dưới nút gửi, dùng chung cho mọi form Lead. */
@@ -101,7 +163,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
   const consentShownAt = useConsentShownAt()
   const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({})
   const formRef = useRef<HTMLFormElement>(null)
-  const turnstile = useTurnstile("lead")
+  const { send, turnstileSlot } = useSendLead()
   const nameInputRef = useRef<HTMLInputElement>(null)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: nameInputRef })
   // Bàn phím ảo bật → popup co lại vừa phần màn hình còn thấy, cuộn bên trong (cùng cách với Trợ lý AI).
@@ -130,8 +192,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
     }
     setErrors({})
     setStatus("submitting")
-    const result = await sendLead(validation.lead, field(LEAD_HONEYPOT), consentShownAt(), await turnstile.getToken())
-    turnstile.reset()
+    const result = await send(validation.lead, field(LEAD_HONEYPOT), consentShownAt())
     setStatus(result)
   }
 
@@ -304,7 +365,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 "NHẬN TƯ VẤN NGAY"
               )}
             </button>
-            {turnstile.slot}
+            {turnstileSlot}
             <LeadConsent />
             <LeadSendError status={status} />
           </form>
