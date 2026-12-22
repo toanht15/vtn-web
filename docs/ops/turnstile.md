@@ -22,6 +22,9 @@ thái mặc định của `.env.example` và của máy dev. E2E/CI thì **luôn
 - **Cloudflare sự cố** (siteverify không trả lời, 5xx): server **cho qua** và log lỗi `[turnstile]` — khách thật
   không bị chặn vì lỗi phía Cloudflare; bot không tự gây ra được trường hợp này.
 - Script widget bị chặn (adblock, mạng): form vẫn gửi nhưng không có token → server từ chối → form báo lỗi.
+- Khách bấm gửi khi token chưa về rồi rời form (đóng popup, đổi khoá, sang trang khác của site): một widget ngoài form
+  xin token và gửi tiếp (#245); cần bấm ô kiểm thì ô hiện ở đầu màn hình. Vẫn không gửi được thì hiện thông báo "Yêu
+  cầu tư vấn của bạn chưa gửi được" kèm hotline. Tải lại trang hoặc đóng tab lúc đang gửi thì không cứu được.
 - Code: `lib/turnstile.ts` (hàm thuần: cấu hình, siteverify, cookie), `lib/turnstile-server.ts` (nối env +
   request), `components/site/turnstile.tsx` (widget, `useTurnstile`).
 

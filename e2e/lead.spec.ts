@@ -2,11 +2,12 @@ import type { Locator, Page } from "@playwright/test"
 
 import { LEAD_MESSAGES } from "@/lib/lead"
 import { AA_NORMAL_TEXT } from "@/lib/palette"
-import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
+import { companyInfo } from "@/lib/site-data"
+import { TURNSTILE_FIELD, TURNSTILE_SCRIPT_URL } from "@/lib/turnstile-shared"
 
 import { expect, test } from "./fixtures"
 import { callbackForm, consultDialog, fixNameThenPressOnce, renderedContrast, siteFooter } from "./helpers"
-import { e2eTurnstileToken } from "./turnstile"
+import { E2E_TURNSTILE_CHECKBOX, e2eTurnstileToken } from "./turnstile"
 
 // Popup "Nhận tư vấn ngay" (CONTEXT.md → Lead). /api/lead bị chặn ở tầng mạng — không ghi DB.
 
@@ -166,6 +167,111 @@ for (const { name, stall, recover, within } of [
     expect(tokens).toEqual([e2eTurnstileToken(2)])
   })
 }
+
+// #245: khách bấm gửi khi token chưa về rồi rời form → Lead vẫn tới server, hoặc khách biết là chưa gửi.
+/** Script Turnstile chưa tải xong cho tới khi gọi hàm trả về (mạng chậm). */
+async function holdTurnstileScript(page: Page) {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(TURNSTILE_SCRIPT_URL, async (route) => {
+    await held
+    await route.fallback()
+  })
+  return release
+}
+
+async function submitWhileWaiting(form: Locator, buttonName: string) {
+  await form.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+  await form.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await form.getByRole("button", { name: buttonName }).click()
+  await expect(form.getByRole("button", { name: "ĐANG GỬI…" })).toBeVisible()
+}
+
+const unsentNotice = (page: Page) => page.getByRole("alert").filter({ hasText: LEAD_MESSAGES.unsent })
+
+for (const { name, path, leave } of [
+  {
+    name: "đóng popup",
+    path: "/",
+    leave: async (page: Page) => {
+      await page.keyboard.press("Escape")
+      await expect(consultDialog(page)).toHaveCount(0)
+    },
+  },
+  {
+    name: "đổi danh mục ở /khoa-hoc",
+    path: "/khoa-hoc",
+    leave: async (page: Page) => {
+      await page.getByRole("button", { name: "Danh mục tiếp theo" }).click()
+      await expect(callbackForm(page).getByRole("button", { name: "GỌI LẠI CHO TÔI" })).toBeVisible()
+    },
+  },
+]) {
+  const open = async (page: Page) => {
+    if (path === "/khoa-hoc") {
+      // Form có sẵn trong trang nên script bị giữ chặn luôn sự kiện load: không chờ load, chờ form xin script
+      // (= React đã gắn xong).
+      const requested = page.waitForRequest(TURNSTILE_SCRIPT_URL)
+      await page.goto(path, { waitUntil: "commit" })
+      await requested
+      return submitWhileWaiting(page.locator("form").filter({ has: page.getByLabel("Họ và tên", { exact: true }) }), "GỌI LẠI CHO TÔI")
+    }
+    await page.goto(path)
+    await openFromFooter(page)
+    await submitWhileWaiting(consultDialog(page), "NHẬN TƯ VẤN NGAY")
+  }
+
+  test(`Bấm gửi khi token chưa về rồi ${name} → Lead vẫn được gửi kèm token (#245)`, async ({ page }) => {
+    const leads: Record<string, unknown>[] = []
+    await page.route("**/api/lead", async (route) => {
+      leads.push(route.request().postDataJSON())
+      await route.fulfill({ json: { ok: true } })
+    })
+    const release = await holdTurnstileScript(page)
+    await open(page)
+    await leave(page)
+    release()
+
+    await expect.poll(() => leads.length).toBe(1)
+    expect(leads[0]).toMatchObject({ name: "Nguyễn Văn E2E", phone: "0901234567" })
+    expect(leads[0][TURNSTILE_FIELD]).toMatch(/^e2e-turnstile-token-/)
+    await expect(unsentNotice(page)).toHaveCount(0)
+  })
+
+  test(`Bấm gửi khi token chưa về rồi ${name}, gửi lỗi → khách được báo là chưa gửi (#245)`, async ({ page }) => {
+    await page.route("**/api/lead", (route) => route.fulfill({ status: 503, json: { ok: false, error: "unavailable" } }))
+    const release = await holdTurnstileScript(page)
+    await open(page)
+    await leave(page)
+    release()
+
+    const notice = unsentNotice(page)
+    await expect(notice).toBeVisible()
+    await expect(notice.getByRole("link", { name: companyInfo.hotline })).toBeVisible()
+    await notice.getByRole("button", { name: "Đóng thông báo" }).click()
+    await expect(notice).toHaveCount(0)
+  })
+}
+
+test("Đóng popup khi đang gửi mà Cloudflare đòi bấm ô kiểm → ô kiểm hiện ngoài popup, bấm xong Lead được gửi (#245)", async ({ page }) => {
+  const tokens: unknown[] = []
+  await page.route("**/api/lead", async (route) => {
+    tokens.push(route.request().postDataJSON()[TURNSTILE_FIELD])
+    await route.fulfill({ json: { ok: true } })
+  })
+  await page.addInitScript(() => void Object.assign(window, { e2eTurnstileInteractive: true }))
+  await page.goto("/")
+  await openFromFooter(page)
+  await submitWhileWaiting(consultDialog(page), "NHẬN TƯ VẤN NGAY")
+  await expect(consultDialog(page).getByRole("button", { name: E2E_TURNSTILE_CHECKBOX })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(consultDialog(page)).toHaveCount(0)
+
+  await expect(page.getByText(LEAD_MESSAGES.confirmHuman)).toBeVisible()
+  await page.getByRole("button", { name: E2E_TURNSTILE_CHECKBOX }).click()
+  await expect.poll(() => tokens).toEqual([e2eTurnstileToken(1)])
+  await expect(page.getByText(LEAD_MESSAGES.confirmHuman)).toHaveCount(0)
+})
 
 // #213: sửa ô đang báo lỗi rồi bấm gửi — dòng lỗi biến mất không được đẩy nút ra khỏi con trỏ.
 for (const at of [0.5, 0.85]) {

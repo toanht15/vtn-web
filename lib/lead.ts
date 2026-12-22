@@ -35,6 +35,10 @@ export const LEAD_MESSAGES = {
   rateLimited: "Bạn gửi quá nhiều lần, vui lòng thử lại sau.",
   /** Mọi lỗi gửi khác (mạng, 5xx). */
   sendFailed: "Gửi chưa được, vui lòng thử lại.",
+  /** Gửi lỗi khi khách đã đóng popup / rời form (#245) — hiện ở thông báo chung của site. */
+  unsent: "Yêu cầu tư vấn của bạn chưa gửi được.",
+  /** Ô kiểm Turnstile hiện ngoài form, sau khi khách đã rời form lúc đang gửi (#245). */
+  confirmHuman: "Bấm ô bên dưới để gửi nốt yêu cầu tư vấn của bạn.",
 } as const
 
 const GENDERS = ["Nam", "Nữ"]

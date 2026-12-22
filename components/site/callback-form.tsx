@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Check } from "lucide-react"
 
-import { LeadSendError, sendLead } from "@/components/site/consult-modal"
+import { LeadSendError, useSendLead } from "@/components/site/consult-modal"
 import { LeadConsent, useConsentShownAt } from "@/components/site/lead-consent"
 import { LeadHoneypot } from "@/components/site/lead-honeypot"
 import { useSiteSettings } from "@/components/site/site-settings"
-import { useTurnstile } from "@/components/site/turnstile"
 import { isPhoneOrTablet } from "@/lib/device"
 import { LEAD_HONEYPOT, LEAD_MAX_LENGTH, validateLead, type LeadField } from "@/lib/lead"
 import { cn } from "@/lib/utils"
@@ -44,7 +43,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
   const [handheld, setHandheld] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
-  const turnstile = useTurnstile("lead")
+  const { send, turnstileSlot } = useSendLead()
   // Link Zalo: Trang quản trị → Cài đặt site → Thông tin công ty (#169).
   const zaloUrl = useSiteSettings().companyInfo.zaloUrl
 
@@ -73,8 +72,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
     }
     setErrors({})
     setStatus("submitting")
-    const result = await sendLead(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""), consentShownAt(), await turnstile.getToken())
-    turnstile.reset()
+    const result = await send(validation.lead, String(form.get(LEAD_HONEYPOT) ?? ""), consentShownAt())
     if (result === "success") {
       setHandheld(isPhoneOrTablet(navigator.userAgent, navigator.maxTouchPoints ?? 0))
       formRef.current?.reset()
@@ -206,7 +204,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               "GỌI LẠI CHO TÔI"
             )}
           </button>
-          {turnstile.slot}
+          {turnstileSlot}
           <LeadConsent />
           <LeadSendError status={status} />
         </form>
