@@ -2,7 +2,7 @@
 
 Build `920b482` (tag `qa-r2`), chạy ở máy, DB `vtn_qa`. Kết quả từng case ở `log.md`, lỗi mới ở `defects.md`.
 
-**Chưa đủ điều kiện ra:** còn các case cần người chạy và phần exploratory chưa chốt. Case P1 Fail duy nhất (F4-SETTING-001, #209) đã được dev miễn cho R2 ngày 22/12/2026.
+**Chưa đủ điều kiện ra:** còn các case cần người chạy, và hai lỗi S2 từ exploratory chưa sửa (#245, #246). Case P1 Fail duy nhất (F4-SETTING-001, #209) đã được dev miễn cho R2 ngày 22/12/2026.
 
 ## Kết quả
 
@@ -45,6 +45,13 @@ Build `920b482` (tag `qa-r2`), chạy ở máy, DB `vtn_qa`. Kết quả từng 
 
 Cả hai có từ trước, không do các bản sửa của R1.
 
+Từ 3 phiên exploratory:
+
+- D-R2-003 (S2, #245): đóng popup hoặc đổi khoá khi đang gửi thì mất Lead.
+- D-R2-004 (S2, #246): mục mới, gõ tiếp ngay sau Lưu nháp thì mất phần vừa gõ.
+- S3: D-R2-005 (#247), D-R2-006 (#248), D-R2-007 (#249).
+- S4: D-R2-008 (#250), D-R2-009 (#251), D-R2-010 (#252).
+
 ## Quyết định miễn (dev, 22/12/2026)
 
 F4-SETTING-001 được miễn cho R2; kết quả vẫn ghi Fail. Hotline trong hai trang Pháp lý hiện vẫn đúng, lỗi chỉ lộ khi VTN đổi số. #209 vẫn mở, chờ VTN trả lời về cách ghi hotline trong văn bản Pháp lý.
@@ -52,6 +59,6 @@ F4-SETTING-001 được miễn cho R2; kết quả vẫn ghi Fail. Hotline trong
 ## Còn lại
 
 - **Cần người chạy:** NF-RESP-007, NF-UI-005, NF-BROWSER-002, NF-BROWSER-003, NF-A11Y-008, NF-A11Y-012, F3-LEADADM-017; và bước 3 của F3-LEADADM-016.
-- **Cần chốt:** test-plan yêu cầu 6–8 phiên exploratory ở R1 nhưng `docs/qa` chưa có ghi chép phiên nào; chạy hay bỏ.
+- **Exploratory:** dev chọn chạy rút gọn 3 phiên thay cho 6–8 phiên của test-plan (22/12/2026). Đã chạy xong bằng script, ghi chép ở `docs/qa/exploratory/`.
 - **Câu hỏi mở:** log Caddy có `?q=` chứa họ tên / SĐT; ảnh ngoài trong Markdown vẫn được tải.
 - **Bản Excel cho owner:** chưa xuất, làm khi các case trên xong.
