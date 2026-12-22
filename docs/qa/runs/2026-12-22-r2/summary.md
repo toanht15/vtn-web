@@ -2,7 +2,7 @@
 
 Build `920b482` (tag `qa-r2`), chạy ở máy, DB `vtn_qa`. Kết quả từng case ở `log.md`, lỗi mới ở `defects.md`.
 
-**Chưa đủ điều kiện ra:** còn 1 case P1 Fail (#209, chờ VTN) và các case cần người chạy.
+**Chưa đủ điều kiện ra:** còn các case cần người chạy, và hai lỗi S2 từ exploratory chưa sửa (#245, #246). Case P1 Fail duy nhất (F4-SETTING-001, #209) đã được dev miễn cho R2 ngày 22/12/2026.
 
 ## Kết quả
 
@@ -26,7 +26,7 @@ Build `920b482` (tag `qa-r2`), chạy ở máy, DB `vtn_qa`. Kết quả từng 
 
 | Điều kiện | Kết quả |
 |---|---|
-| P1 đạt 100% | Chưa: 94/95 case đã chạy. Còn F4-SETTING-001: hotline viết cứng ở hai trang Pháp lý |
+| P1 đạt 100% | 94/95 case đã chạy; case còn lại, F4-SETTING-001 (hotline viết cứng ở hai trang Pháp lý), được miễn |
 | P2 đạt ≥ 95% | Đạt: 140/142 = 98,6% số case đã chạy |
 | Không còn lỗi S1 / S2 mở | Không có lỗi S1 / S2 mới ở R2 |
 | Không cặp màu nào dưới AA | Đạt |
@@ -40,14 +40,25 @@ Build `920b482` (tag `qa-r2`), chạy ở máy, DB `vtn_qa`. Kết quả từng 
 
 ## Lỗi mới
 
-- D-R2-001 (S3): màn sửa khoá, tab Đợt, cuộn ngang cả trang khi cửa sổ hẹp.
-- D-R2-002 (S4): trang 404 nhảy cấp tiêu đề h1 → h3.
+- D-R2-001 (S3, #242): màn sửa khoá, tab Đợt, cuộn ngang cả trang khi cửa sổ hẹp.
+- D-R2-002 (S4, #243): trang 404 nhảy cấp tiêu đề h1 → h3.
 
 Cả hai có từ trước, không do các bản sửa của R1.
+
+Từ 3 phiên exploratory:
+
+- D-R2-003 (S2, #245): đóng popup hoặc đổi khoá khi đang gửi thì mất Lead.
+- D-R2-004 (S2, #246): mục mới, gõ tiếp ngay sau Lưu nháp thì mất phần vừa gõ.
+- S3: D-R2-005 (#247), D-R2-006 (#248), D-R2-007 (#249).
+- S4: D-R2-008 (#250), D-R2-009 (#251), D-R2-010 (#252).
+
+## Quyết định miễn (dev, 22/12/2026)
+
+F4-SETTING-001 được miễn cho R2; kết quả vẫn ghi Fail. Hotline trong hai trang Pháp lý hiện vẫn đúng, lỗi chỉ lộ khi VTN đổi số. #209 vẫn mở, chờ VTN trả lời về cách ghi hotline trong văn bản Pháp lý.
 
 ## Còn lại
 
 - **Cần người chạy:** NF-RESP-007, NF-UI-005, NF-BROWSER-002, NF-BROWSER-003, NF-A11Y-008, NF-A11Y-012, F3-LEADADM-017; và bước 3 của F3-LEADADM-016.
-- **Cần chốt:** miễn F4-SETTING-001 cho R2 hay chờ VTN trả lời về hotline trong văn bản Pháp lý.
+- **Exploratory:** dev chọn chạy rút gọn 3 phiên thay cho 6–8 phiên của test-plan (22/12/2026). Đã chạy xong bằng script, ghi chép ở `docs/qa/exploratory/`.
 - **Câu hỏi mở:** log Caddy có `?q=` chứa họ tên / SĐT; ảnh ngoài trong Markdown vẫn được tải.
 - **Bản Excel cho owner:** chưa xuất, làm khi các case trên xong.
