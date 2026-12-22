@@ -21,16 +21,16 @@ Một case có thể có nhiều lý do. Case ngoài danh sách giữ kết qu�
 - [ ] Gắn tag `qa-r2` ở máy trên commit được test, ghi sha vào đây.
 - [ ] Làm lại `vtn_qa`: migrate + seed, rồi tạo lại dữ liệu QA theo `test-data.md` với T = ngày chạy (backup DB R1 trước khi làm lại).
 - [ ] Build mới, chạy ở :3200; khởi động lại worker.
-- [ ] Chốt các điểm ở dưới.
+- [x] Chốt các điểm ở dưới.
 
-## Cần chốt trước khi chạy
+## Đã chốt (dev, 22/12/2026)
 
-| Điểm | Case | Nếu chưa chốt |
+| Điểm | Case | Quyết định |
 |---|---|---|
-| Vùng chạm tối thiểu 44px hay 24px (D-R1-012) | NF-RESP-005 | vẫn Fail |
-| Sentry tải ngay lúc mở trang có chủ ý không (D-R1-021) | NF-PERF-007 | vẫn Fail |
-| Cách chạy và phiên bản Lighthouse | NF-A11Y-013, NF-SEO-009, NF-PERF-001, NF-PERF-002 | vẫn Blocked, thiếu tiêu chí ra |
-| Số hotline viết cứng trong hai văn bản Pháp lý (#209) | F4-SETTING-001 | vẫn Fail ở `/chinh-sach-bao-mat` |
+| Vùng chạm tối thiểu (D-R1-012) | NF-RESP-005 | 24px; đã sửa case, không mở issue |
+| Sentry tải ngay lúc mở trang (D-R1-021) | NF-PERF-007 | Giữ nguyên; đã sửa case, không mở issue |
+| Lighthouse | NF-A11Y-013, NF-SEO-009, NF-PERF-001, NF-PERF-002 | Dùng `lighthouse@13.9.1`, cài ngoài repo |
+| Hotline viết cứng trong hai văn bản Pháp lý (#209) | F4-SETTING-001 | Chờ VTN; case vẫn Fail ở hai trang Pháp lý, miễn cho R2 hay không thì chốt khi có kết quả |
 
 ## Đã biết trước khi chạy
 
