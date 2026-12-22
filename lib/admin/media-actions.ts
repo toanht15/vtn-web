@@ -4,9 +4,10 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { DEFAULT_LIMITS, processErrorMessage } from "@/lib/admin-kit/media/limits"
+import type { SignedOut } from "@/lib/admin-kit/publishing/types"
 import { getContentDb } from "@/lib/db/server"
 
-import { requirePermission } from "./auth"
+import { hasAdminSession, requirePermission } from "./auth"
 import { type DeleteMediaResult, deleteMedia, getMedia, listMedia, type MediaItem, updateMediaAlt, type UploadResult, uploadMedia } from "./media"
 import { getMediaStorage } from "./media-storage"
 import { ADMIN_SECTIONS } from "./paths"
@@ -28,12 +29,16 @@ export async function uploadMediaAction(formData: FormData): Promise<UploadResul
 
 const altSchema = z.object({ id: z.uuid(), alt: z.string().max(300, "Alt tối đa 300 ký tự.") })
 
-export async function updateMediaAltAction(id: string, alt: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export type UpdateAltResult = { ok: true } | { ok: false; reason: "invalid"; message: string } | SignedOut
+
+/** Hết phiên thì trả `signed-out`, không chuyển trang: alt đang gõ còn nguyên (như publishing-actions.ts, #248, #249). */
+export async function updateMediaAltAction(id: string, alt: string): Promise<UpdateAltResult> {
+  if (!(await hasAdminSession())) return { ok: false, reason: "signed-out" }
   const user = await requirePermission("content.edit")
   const parsed = altSchema.safeParse({ id, alt })
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Alt không hợp lệ." }
+  if (!parsed.success) return { ok: false, reason: "invalid", message: parsed.error.issues[0]?.message ?? "Alt không hợp lệ." }
   const found = await updateMediaAlt(getContentDb(), parsed.data.id, parsed.data.alt, actorOf(user))
-  return found ? { ok: true } : { ok: false, message: "Ảnh này đã bị xoá." }
+  return found ? { ok: true } : { ok: false, reason: "invalid", message: "Ảnh này đã bị xoá." }
 }
 
 /**

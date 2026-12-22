@@ -7,8 +7,11 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
+import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
+import { isSignedOut } from "@/lib/admin-kit/signed-out"
+import { SignedOutDialog } from "@/lib/admin-kit/ui/signed-out-dialog"
 import { deleteMediaAction, updateMediaAltAction } from "@/lib/admin/media-actions"
-import { ADMIN_SECTIONS } from "@/lib/admin/paths"
+import { ADMIN_SECTIONS, ADMIN_SIGN_IN_PATH } from "@/lib/admin/paths"
 
 import { DangerZone } from "./danger-zone"
 import { Field } from "./form-field"
@@ -21,20 +24,36 @@ export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
   const [saved, setSaved] = useState(alt)
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const [signedOut, setSignedOut] = useState(false)
+
+  // Không lưu được thì alt đang gõ vẫn còn và bấm lại được, dù mất mạng hay hết phiên (#249).
+  async function save() {
+    setPending(true)
+    setError(undefined)
+    try {
+      const result = await updateMediaAltAction(id, value)
+      if (result.ok) {
+        setSaved(value.trim())
+        toast.success("Đã lưu alt mặc định.")
+        router.refresh()
+      } else if (result.reason === "signed-out") setSignedOut(true)
+      else setError(result.message)
+    } catch (error) {
+      // Mất quyền: server đang chuyển trang, không phải lỗi mạng.
+      if (actionRedirectPath(error) !== null) return
+      if (await isSignedOut(window.location.href)) setSignedOut(true)
+      else setError(PUBLISHING_MESSAGES.errors.network)
+    } finally {
+      setPending(false)
+    }
+  }
 
   return (
     <form
       className="space-y-3"
-      onSubmit={async (event) => {
+      onSubmit={(event) => {
         event.preventDefault()
-        setPending(true)
-        const result = await updateMediaAltAction(id, value)
-        setPending(false)
-        if (!result.ok) return setError(result.message)
-        setError(undefined)
-        setSaved(value.trim())
-        toast.success("Đã lưu alt mặc định.")
-        router.refresh()
+        void save()
       }}
     >
       <Field
@@ -48,6 +67,7 @@ export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
       <Button type="submit" variant="outline" disabled={pending || value.trim() === saved}>
         {pending ? "Đang lưu…" : "Lưu alt"}
       </Button>
+      <SignedOutDialog open={signedOut} signInHref={ADMIN_SIGN_IN_PATH} onClose={() => setSignedOut(false)} />
     </form>
   )
 }
