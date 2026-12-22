@@ -1,13 +1,25 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { z } from "zod"
 
 import { changedFields, sameData, validate } from "./data"
 import { PUBLISHING_MESSAGES as M } from "./messages"
 import { contentStatus, type ContentStatus } from "./status"
-import type { Conflict, EntityData, FieldErrors, PublishResult, RestoreResult, SaveDraftResult, SignedOut, VersionToken } from "./types"
+import {
+  type Conflict,
+  type Deleted,
+  type EditBase,
+  type EntityData,
+  type FieldErrors,
+  MAX_UNCONFIRMED,
+  type PublishResult,
+  type RestoreResult,
+  type SaveDraftResult,
+  type SignedOut,
+  type VersionToken,
+} from "./types"
 
 // Trạng thái form Nháp / Xuất bản ở trình duyệt (docs/admin-ui.md §5): giá trị đang sửa, bản đã lưu, bản
 // trên site, mốc phiên bản, lỗi theo trường. Lưu tay, không tự lưu. Gọi Server Action qua `actions`.
@@ -27,9 +39,9 @@ export type DraftFormInit<T extends EntityData> = {
 }
 
 export type DraftFormActions<T extends EntityData> = {
-  save(data: T, expected: VersionToken): Promise<SaveDraftResult | SignedOut>
-  publish(data: T, expected: VersionToken): Promise<PublishResult<EntityData> | SignedOut>
-  restore(revisionId: string, expected: VersionToken): Promise<RestoreResult | SignedOut>
+  save(data: T, base: EditBase): Promise<SaveDraftResult | SignedOut>
+  publish(data: T, base: EditBase): Promise<PublishResult<EntityData> | SignedOut>
+  restore(revisionId: string, base: EditBase): Promise<RestoreResult | SignedOut>
   /** Action không có phản hồi dùng được: do phiên đăng nhập đã mất (true) hay do mạng / server (false)? */
   isSignedOut(): Promise<boolean>
 }
@@ -63,7 +75,10 @@ export function useDraftForm<T extends EntityData>({
   const [errors, setErrors] = useState<FieldErrors>({})
   const [pending, setPending] = useState<"save" | "publish" | "restore" | null>(null)
   const [conflict, setConflict] = useState<Conflict | null>(null)
+  const [deleted, setDeleted] = useState(false)
   const [signedOut, setSignedOut] = useState(false)
+  // Nội dung những lần Lưu / Xuất bản không nhận được phản hồi: có thể server đã ghi (EditBase.unconfirmed, #250).
+  const unconfirmed = useRef<T[]>([])
 
   const hasDraft = token.draftVersion !== null
   const dirty = !sameData(values, saved)
@@ -90,18 +105,38 @@ export function useDraftForm<T extends EntityData>({
     })
   }, [])
 
+  /** Bản mà form đang sửa trên đó, gửi kèm mọi action. */
+  const base = (): EditBase => ({
+    expected: token,
+    exists: published !== null || hasDraft,
+    ...(unconfirmed.current.length ? { unconfirmed: unconfirmed.current } : {}),
+  })
+
+  /** Bị từ chối vì bản trong DB đã khác: người khác vừa lưu, hoặc mục đã bị xoá. */
+  function refuse(result: Conflict | Deleted) {
+    if (result.reason === "deleted") setDeleted(true)
+    else setConflict(result)
+  }
+
   /** Gọi action. Hết phiên → hộp mời đăng nhập lại; lỗi mạng / server → lỗi chung đầu form. Cả hai trả null. */
   async function call<R extends { ok: boolean }>(
     kind: "save" | "publish" | "restore",
     fn: () => Promise<R | SignedOut>,
+    /** Nội dung gửi đi (Lưu, Xuất bản): nhớ lại nếu không có phản hồi. */
+    sent?: T,
   ): Promise<Exclude<R, SignedOut> | null> {
     setPending(kind)
     try {
       const result = await fn()
-      if (!isSignedOutResult(result)) return result as Exclude<R, SignedOut>
+      if (!isSignedOutResult(result)) {
+        // Mốc mới từ server đã gồm mọi lần ghi trước.
+        if (result.ok) unconfirmed.current = []
+        return result as Exclude<R, SignedOut>
+      }
       setSignedOut(true)
       return null
     } catch {
+      if (sent) unconfirmed.current = [...unconfirmed.current, sent].slice(-MAX_UNCONFIRMED)
       if (await actions.isSignedOut()) setSignedOut(true)
       else setErrors({ "": M.errors.network })
       return null
@@ -113,17 +148,18 @@ export function useDraftForm<T extends EntityData>({
   /** Lưu nháp. `ok: false` kèm `errors` khi validate nhẹ không qua (để chuyển tới tab có lỗi). */
   async function save(): Promise<{ ok: true } | { ok: false; errors?: FieldErrors }> {
     const snapshot = values
-    const result = await call("save", () => actions.save(snapshot, token))
+    const result = await call("save", () => actions.save(snapshot, base()), snapshot)
     if (!result) return { ok: false }
     if (!result.ok) {
-      if (result.reason === "conflict") {
-        setConflict(result)
+      if (result.reason === "conflict" || result.reason === "deleted") {
+        refuse(result)
         return { ok: false }
       }
       setErrors(result.errors)
       return { ok: false, errors: result.errors }
     }
     setSaved(snapshot)
+    if (result.published) setPublished(result.published as T)
     setToken(result.token)
     setSavedAt(result.draft?.savedAt ?? null)
     setJustPublished(false)
@@ -147,11 +183,11 @@ export function useDraftForm<T extends EntityData>({
 
   /** Bước 2: Xuất bản (server validate lại, ghi trong một transaction). */
   async function confirmPublish(): Promise<{ ok: true } | { ok: false; errors?: FieldErrors }> {
-    const result = await call("publish", () => actions.publish(values, token))
+    const result = await call("publish", () => actions.publish(values, base()), values)
     if (!result) return { ok: false }
     if (!result.ok) {
-      if (result.reason === "conflict") {
-        setConflict(result)
+      if (result.reason === "conflict" || result.reason === "deleted") {
+        refuse(result)
         return { ok: false }
       }
       setErrors(result.errors)
@@ -174,10 +210,10 @@ export function useDraftForm<T extends EntityData>({
    * lưu. Thay đổi chưa lưu trên form bị bỏ (hộp xác nhận đã báo). Site không đổi.
    */
   async function restoreRevision(revisionId: string): Promise<{ ok: true } | { ok: false; errors?: FieldErrors }> {
-    const result = await call("restore", () => actions.restore(revisionId, token))
+    const result = await call("restore", () => actions.restore(revisionId, base()))
     if (!result) return { ok: false }
     if (!result.ok) {
-      if (result.reason === "conflict") setConflict(result)
+      if (result.reason === "conflict" || result.reason === "deleted") refuse(result)
       else if (result.reason === "not-found") setErrors({ "": M.history.notFound })
       else setErrors(result.errors)
       return { ok: false }
@@ -185,6 +221,7 @@ export function useDraftForm<T extends EntityData>({
     const data = { ...empty, ...(result.data as Partial<T>) }
     setValues(data)
     setSaved(data)
+    if (result.published) setPublished(result.published as T)
     setToken(result.token)
     setSavedAt(result.draft?.savedAt ?? null)
     setJustPublished(false)
@@ -207,7 +244,10 @@ export function useDraftForm<T extends EntityData>({
     pending,
     conflict,
     dismissConflict: () => setConflict(null),
-    showConflict: setConflict,
+    deleted,
+    dismissDeleted: () => setDeleted(false),
+    refuse,
+    base,
     signedOut,
     dismissSignedOut: () => setSignedOut(false),
     showSignedOut: () => setSignedOut(true),

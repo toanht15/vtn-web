@@ -60,6 +60,12 @@ export const PUBLISHING_MESSAGES = {
     reload: "Tải lại",
     stay: "Ở lại để chép",
   },
+  deleted: {
+    title: "Mục này đã bị xoá",
+    body: "Mục đã bị xoá trong lúc bạn đang sửa nên không lưu được nữa. Những gì bạn gõ vẫn còn trên trang này: chép ra nếu cần dùng lại.",
+    leave: "Về danh sách",
+    stay: "Ở lại để chép",
+  },
   signedOut: {
     title: "Phiên đăng nhập đã hết",
     body: "Chưa lưu được, nhưng những gì bạn đang sửa vẫn còn trên trang này. Đăng nhập lại ở tab mới rồi quay về đây bấm lại.",

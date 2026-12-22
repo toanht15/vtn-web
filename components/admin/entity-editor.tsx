@@ -7,12 +7,13 @@ import { toast } from "sonner"
 import type { z } from "zod"
 
 import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
-import type { EntityData } from "@/lib/admin-kit/publishing/types"
+import type { EditBase, EntityData } from "@/lib/admin-kit/publishing/types"
 import { type DraftForm, useDraftForm } from "@/lib/admin-kit/publishing/use-draft-form"
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
 import { isSignedOut } from "@/lib/admin-kit/signed-out"
 import { ActionBar } from "@/lib/admin-kit/ui/action-bar"
 import { ConflictDialog } from "@/lib/admin-kit/ui/conflict-dialog"
+import { DeletedDialog } from "@/lib/admin-kit/ui/deleted-dialog"
 import { type FormTab, FormTabs, firstTabWithError } from "@/lib/admin-kit/ui/form-tabs"
 import { HistoryList } from "@/lib/admin-kit/ui/history-list"
 import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
@@ -73,15 +74,15 @@ export type EntityEditorProps<T extends EntityData> = {
 export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) {
   const { type, state, isNew, section } = props
   const router = useRouter()
-  const target = (expected: EditState<T>["token"]) => ({ type, id: state.id, expected })
+  const target = (base: EditBase) => ({ type, id: state.id, ...base })
   const form = useDraftForm<T>({
     init: state,
     empty: props.empty,
     publishSchema: props.publishSchema,
     actions: {
-      save: (data, expected) => saveDraftAction(target(expected), data),
-      publish: (data, expected) => publishAction(target(expected), data),
-      restore: (revisionId, expected) => restoreAction(target(expected), revisionId),
+      save: (data, base) => saveDraftAction(target(base), data),
+      publish: (data, base) => publishAction(target(base), data),
+      restore: (revisionId, base) => restoreAction(target(base), revisionId),
       isSignedOut: () => isSignedOut(window.location.href),
     },
   })
@@ -111,7 +112,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
     },
   ]
   const [dialog, setDialog] = useState<{ changed: string[]; created: boolean } | null>(null)
-  const [leaving, setLeaving] = useState(false)
+  const [leaving, setLeaving] = useState<"reload" | "list" | null>(null)
   const [focusError, setFocusError] = useState(0)
   const [askPreview, setAskPreview] = useState(false)
 
@@ -124,10 +125,11 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
     return () => cancelAnimationFrame(frame)
   }, [focusError])
 
-  // Tải lại sau xung đột: tắt chặn rời trang trước.
+  // Tải lại sau xung đột, về danh sách khi mục đã bị xoá: tắt chặn rời trang trước.
   useEffect(() => {
-    if (leaving) window.location.reload()
-  }, [leaving])
+    if (leaving === "reload") window.location.reload()
+    if (leaving === "list") window.location.assign(section.href)
+  }, [leaving, section.href])
 
   function showErrors(errors: Record<string, string>) {
     const tab = firstTabWithError(tabs, errors)
@@ -182,12 +184,12 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
             inUse: danger.inUse,
             run: async () => {
               try {
-                const result = await deleteAction(target(form.token))
+                const result = await deleteAction(target(form.base()))
                 if (result.reason === "signed-out") {
                   form.showSignedOut()
                   return null
                 }
-                if (result.reason === "conflict") form.showConflict(result)
+                if (result.reason === "conflict" || result.reason === "deleted") form.refuse(result)
                 return result
               } catch (error) {
                 // Xoá xong: server đã chuyển về danh sách (chuyển trong app, không qua chặn rời trang).
@@ -253,7 +255,8 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
         onConfirm={() => void confirmPublish()}
       />
       <PreviewDialog open={askPreview} pending={form.pending === "save"} onCancel={() => setAskPreview(false)} onConfirm={() => void saveThenPreview()} />
-      <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving(true)} />
+      <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving("reload")} />
+      <DeletedDialog open={form.deleted} onStay={form.dismissDeleted} onLeave={() => setLeaving("list")} />
       <SignedOutDialog open={form.signedOut} signInHref={ADMIN_SIGN_IN_PATH} onClose={form.dismissSignedOut} />
       <LeaveGuard when={form.dirty && !leaving} onSave={save} />
     </div>

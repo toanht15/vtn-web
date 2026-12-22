@@ -18,11 +18,26 @@ export type EntityData = Record<string, unknown>
  */
 export type VersionToken = { draftVersion: number | null; revisionId: string | null }
 
+/** Form đang sửa dựa trên bản nào: gửi kèm mọi lần Lưu / Xuất bản / Khôi phục / Xoá. */
+export type EditBase = {
+  expected: VersionToken
+  /** Form đã thấy mục này trong DB (có nháp hoặc bản trên site). Giờ không còn nữa → mục đã bị xoá (#251). */
+  exists?: boolean
+  /**
+   * Nội dung những lần Lưu / Xuất bản trước của chính form này mà không nhận được phản hồi: có thể server đã ghi rồi (#250).
+   * Mốc lệch mà bản đang có đúng là một trong số này thì không phải xung đột.
+   */
+  unconfirmed?: unknown[]
+}
+
+/** Form gửi kèm nhiều nhất ngần này lần ghi chưa rõ kết quả (`EditBase.unconfirmed`), mới nhất. */
+export const MAX_UNCONFIRMED = 5
+
 /** Nháp đang lưu trong DB. */
-export type StoredDraft = { data: unknown; version: number; updatedAt: Date; updatedByName: string | null }
+export type StoredDraft = { data: unknown; version: number; updatedAt: Date; updatedById: string | null; updatedByName: string | null }
 
 /** Revision mới nhất của một mục. */
-export type StoredRevision = { id: string; publishedAt: Date; publishedByName: string | null }
+export type StoredRevision = { id: string; data: unknown; publishedAt: Date; publishedById: string | null; publishedByName: string | null }
 
 /** Một dòng của tab Lịch sử: một lần Xuất bản (docs/admin-ui.md §4). */
 export type RevisionSummary = { id: string; publishedAt: Date; publishedBy: string | null; changedFields: string[] }
@@ -94,27 +109,37 @@ export type EntityDefinition<T extends EntityData, Db> = {
 
 export type Conflict = { reason: "conflict"; by: string | null; at: Date }
 
+/** Mục đã bị xoá trong lúc form này đang sửa (#251): không ghi gì, không tạo lại mục. */
+export type Deleted = { reason: "deleted" }
+
 /** Phiên đăng nhập đã hết: chưa ghi gì, form giữ nội dung và mời đăng nhập lại (#248). */
 export type SignedOut = { ok: false; reason: "signed-out" }
 
+/** `published` chỉ có khi lần Xuất bản trước đã lên site mà form không nhận được phản hồi: bản trên site bây giờ. */
+type DraftStored = { ok: true; draft: { version: number; savedAt: Date } | null; token: VersionToken; published?: EntityData }
+
 export type SaveDraftResult =
-  | { ok: true; draft: { version: number; savedAt: Date } | null; token: VersionToken }
+  | DraftStored
   | { ok: false; reason: "invalid"; errors: FieldErrors }
+  | ({ ok: false } & Deleted)
   | ({ ok: false } & Conflict)
 
 export type PublishResult<T> =
   | { ok: true; data: T; changedFields: string[]; publishedAt: Date | null; token: VersionToken }
   | { ok: false; reason: "invalid"; errors: FieldErrors }
+  | ({ ok: false } & Deleted)
   | ({ ok: false } & Conflict)
 
 /** Khôi phục: revision thành nháp (`data` = giá trị mới của form). */
 export type RestoreResult =
-  | { ok: true; data: EntityData; draft: { version: number; savedAt: Date } | null; token: VersionToken }
+  | (DraftStored & { data: EntityData })
   | { ok: false; reason: "invalid"; errors: FieldErrors }
   | { ok: false; reason: "not-found" }
+  | ({ ok: false } & Deleted)
   | ({ ok: false } & Conflict)
 
 export type DeleteResult =
   | { ok: true }
   | { ok: false; reason: "in-use"; usages: Usage[] }
+  | ({ ok: false } & Deleted)
   | ({ ok: false } & Conflict)

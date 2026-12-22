@@ -140,6 +140,11 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 - **Hai người cùng sửa:** client giữ mốc `{ draftVersion, revisionId }`. Lưu / Xuất bản / Xoá với mốc cũ →
   `conflict` (ai, lúc nào) → hộp "… vừa lưu bản mới hơn lúc HH:MM". Mọi thao tác trên một mục chạy lần
   lượt nhờ `pg_advisory_xact_lock` theo (loại, id).
+- **Mất phản hồi khi lưu** (#250): client nhớ nội dung những lần Lưu / Xuất bản không có phản hồi và gửi kèm lần sau
+  (`EditBase.unconfirmed`, tối đa 5). Mốc lệch nhưng bản đang có do đúng người này ghi *và* đúng nội dung đã gửi →
+  không phải xung đột (`isOwnLostWrite`). Nội dung khác, kể cả của chính họ ở tab khác, vẫn là `conflict`.
+- **Mục bị xoá khi đang sửa** (#251): form gửi kèm `exists` (đã thấy mục trong DB); giờ không còn cả nháp lẫn bản trên
+  site → `deleted`. Không dựa vào mốc được: Xoá giữ lại revision, và mục của seed chưa có mốc nào.
 - **Hết phiên khi đang sửa** (#248) — chỉ form Nháp / Xuất bản, các màn khác vẫn về trang đăng nhập như cũ:
   - Còn cookie, phiên đã hết trong DB: action trả `signed-out` thay vì `redirect()`. Kiểm bằng `hasAdminSession()` (chỉ
     đọc) trước `requirePermission()`: `getAdminUser()` làm Better Auth xoá cookie, mà action ghi cookie thì Next vẽ lại
@@ -157,7 +162,7 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 | Luồng `saveDraft` / `publish` / `restore` / `remove` | `lib/admin-kit/publishing/workflow.ts` | Không phụ thuộc ORM/Next; test trong bộ nhớ: `workflow.test.ts` |
 | Kiểu `EntityDefinition`, `PublishingStore` | `lib/admin-kit/publishing/types.ts` | Một loại mục = một `EntityDefinition` |
 | Hook form `useDraftForm` | `lib/admin-kit/publishing/use-draft-form.ts` | Giá trị đang sửa, 4 câu trạng thái, lỗi theo trường, gọi action |
-| `ActionBar`, `PublishDialog`, `PreviewDialog`, `ConflictDialog`, `SignedOutDialog`, `HistoryList`, `LeaveGuard`, `FormTabs` | `lib/admin-kit/ui/` | Câu chữ ở `lib/admin-kit/publishing/messages.ts` |
+| `ActionBar`, `PublishDialog`, `PreviewDialog`, `ConflictDialog`, `DeletedDialog`, `SignedOutDialog`, `HistoryList`, `LeaveGuard`, `FormTabs` | `lib/admin-kit/ui/` | Câu chữ ở `lib/admin-kit/publishing/messages.ts` |
 | Store Drizzle (drafts / revisions / audit_log) | `lib/admin/publishing-store.ts` | |
 | Server Action `saveDraftAction` / `publishAction` / `restoreAction` / `deleteAction` | `lib/admin/publishing-actions.ts` | Tự `requireAdminUser()`, `updateTag` sau khi commit. Xoá xong thì `redirect()` về danh sách ngay trong action: để client tự chuyển thì Next vẽ lại trang của mục vừa mất, nháy 404. Client nhận biết bằng `actionRedirectPath` (`lib/admin-kit/action-redirect.ts`) |
 | Đăng ký loại mục + cache tag | `lib/admin/entities/index.ts` | |

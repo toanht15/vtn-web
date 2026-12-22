@@ -12,7 +12,7 @@ type Thing = { slug: string; name: string }
 type State = {
   published: Map<string, Thing>
   drafts: Map<string, StoredDraft>
-  revisions: { id: string; entityId: string; data: unknown; changedFields: string[]; publishedAt: Date; by: string }[]
+  revisions: { id: string; entityId: string; data: unknown; changedFields: string[]; publishedAt: Date; by: string; byId: string }[]
   audit: AuditEntry[]
 }
 
@@ -27,16 +27,16 @@ function memoryStore() {
         getDraft: async (_t, id) => state.drafts.get(id) ?? null,
         putDraft: async (_t, id, data, version, actor) => {
           const updatedAt = now()
-          state.drafts.set(id, { data, version, updatedAt, updatedByName: actor.name })
+          state.drafts.set(id, { data, version, updatedAt, updatedById: actor.id, updatedByName: actor.name })
           return { updatedAt }
         },
         deleteDraft: async (_t, id) => void state.drafts.delete(id),
         latestRevision: async (_t, id) => {
           const last = state.revisions.filter((r) => r.entityId === id).at(-1)
-          return last ? { id: last.id, publishedAt: last.publishedAt, publishedByName: last.by } : null
+          return last ? { id: last.id, data: last.data, publishedAt: last.publishedAt, publishedById: last.byId, publishedByName: last.by } : null
         },
         addRevision: async (_t, id, data, changed, actor) => {
-          const row = { id: `rev-${state.revisions.length + 1}`, entityId: id, data, changedFields: changed, publishedAt: now(), by: actor.name }
+          const row = { id: `rev-${state.revisions.length + 1}`, entityId: id, data, changedFields: changed, publishedAt: now(), by: actor.name, byId: actor.id }
           state.revisions.push(row)
           return { id: row.id, publishedAt: row.publishedAt }
         },
@@ -274,5 +274,128 @@ describe("Khôi phục (Lịch sử, #163)", () => {
   it("revision của mục khác / không có → not-found", async () => {
     const { m, token } = await twoVersions()
     expect(await restore(m.store, thing, { id: "a", revisionId: "rev-9", expected: token, actor })).toEqual({ ok: false, reason: "not-found" })
+  })
+})
+
+describe("Mất phản hồi: bản mới hơn là của chính lần ghi trước (#250)", () => {
+  const lan = { id: "u2", name: "Lan" }
+  const d = (name: string) => ({ slug: "a", name })
+  /** Mục đã xuất bản "Bản 1"; form của Minh mở ở mốc này. */
+  async function opened() {
+    const m = memoryStore()
+    const pub = await publish(m.store, thing, { id: "a", data: d("Bản 1"), expected: fresh, actor })
+    if (!pub.ok) throw new Error("publish")
+    return { m, expected: pub.token }
+  }
+
+  it("Lưu nháp lại (nội dung cũ hoặc gõ thêm) → lưu tiếp; không kèm lần trước thì vẫn là xung đột", async () => {
+    const { m, expected } = await opened()
+    await saveDraft(m.store, thing, { id: "a", data: d("Lần 1"), expected, actor })
+    expect(await saveDraft(m.store, thing, { id: "a", data: d("Lần 2"), expected, actor })).toMatchObject({ ok: false, reason: "conflict" })
+    const retry = await saveDraft(m.store, thing, { id: "a", data: d("Lần 2"), expected, actor, unconfirmed: [d("Lần 1")] })
+    expect(retry).toMatchObject({ ok: true, token: { draftVersion: 2 } })
+    expect(m.state.drafts.get("a")?.data).toEqual(d("Lần 2"))
+  })
+
+  it("mục mới: lần lưu đầu mất phản hồi, bấm lại → lưu tiếp", async () => {
+    const m = memoryStore()
+    await saveDraft(m.store, thing, { id: "a", data: d("Mới"), expected: fresh, actor, exists: false })
+    expect(await saveDraft(m.store, thing, { id: "a", data: d("Mới"), expected: fresh, actor, exists: false, unconfirmed: [d("Mới")] })).toMatchObject({ ok: true })
+  })
+
+  it("mất nhiều lần liên tiếp: khớp lần nào cũng được", async () => {
+    const { m, expected } = await opened()
+    await saveDraft(m.store, thing, { id: "a", data: d("1"), expected, actor })
+    await saveDraft(m.store, thing, { id: "a", data: d("2"), expected, actor, unconfirmed: [d("1")] })
+    // Lần 3 không tới server.
+    expect(await saveDraft(m.store, thing, { id: "a", data: d("4"), expected, actor, unconfirmed: [d("1"), d("2"), d("3")] })).toMatchObject({ ok: true })
+  })
+
+  it("người khác lưu sau lần đó → vẫn từ chối, kể cả khi trùng nội dung", async () => {
+    for (const name of ["Của Lan", "Lần 1"]) {
+      const { m, expected } = await opened()
+      const lost = await saveDraft(m.store, thing, { id: "a", data: d("Lần 1"), expected, actor })
+      if (!lost.ok) throw new Error("save")
+      await saveDraft(m.store, thing, { id: "a", data: d(name), expected: lost.token, actor: lan })
+      const retry = await saveDraft(m.store, thing, { id: "a", data: d("Lần 2"), expected, actor, unconfirmed: [d("Lần 1")] })
+      expect(retry).toMatchObject({ ok: false, reason: "conflict", by: "Lan" })
+      expect(m.state.drafts.get("a")?.data).toEqual(d(name))
+    }
+  })
+
+  it("chính mình lưu nội dung khác ở tab khác → vẫn từ chối", async () => {
+    const { m, expected } = await opened()
+    await saveDraft(m.store, thing, { id: "a", data: d("Tab kia"), expected, actor })
+    expect(await saveDraft(m.store, thing, { id: "a", data: d("Lần 2"), expected, actor, unconfirmed: [d("Lần 1")] })).toMatchObject({ ok: false, reason: "conflict" })
+  })
+
+  it("lưu trùng bản trên site (nháp bị bỏ) rồi mất phản hồi → lưu tiếp", async () => {
+    const { m, expected } = await opened()
+    const draft = await saveDraft(m.store, thing, { id: "a", data: d("Nháp"), expected, actor })
+    if (!draft.ok) throw new Error("save")
+    await saveDraft(m.store, thing, { id: "a", data: d("Bản 1"), expected: draft.token, actor })
+    expect(await saveDraft(m.store, thing, { id: "a", data: d("X"), expected: draft.token, actor, unconfirmed: [d("Bản 1")] })).toMatchObject({ ok: true })
+  })
+
+  it("Xuất bản lại → thành công, không thêm revision; dữ liệu so sau khi chuẩn hoá", async () => {
+    const { m, expected } = await opened()
+    const sent = d("  Bản 2 ")
+    await publish(m.store, thing, { id: "a", data: sent, expected, actor })
+    const retry = await publish(m.store, thing, { id: "a", data: sent, expected, actor, unconfirmed: [sent] })
+    expect(retry).toMatchObject({ ok: true, changedFields: [], token: { draftVersion: null, revisionId: "rev-2" } })
+    expect(m.state.revisions).toHaveLength(2)
+  })
+
+  it("Xuất bản mất phản hồi rồi Lưu nháp → lưu tiếp, trả bản đang trên site cho form", async () => {
+    const { m, expected } = await opened()
+    await publish(m.store, thing, { id: "a", data: d("Bản 2"), expected, actor })
+    const saved = await saveDraft(m.store, thing, { id: "a", data: d("Sửa tiếp"), expected, actor, unconfirmed: [d("Bản 2")] })
+    expect(saved).toMatchObject({ ok: true, published: d("Bản 2"), token: { draftVersion: 1, revisionId: "rev-2" } })
+  })
+
+  it("sau lần Xuất bản đó người khác đã lưu nháp trùng số version với mốc cũ → vẫn từ chối", async () => {
+    const { m, expected } = await opened()
+    const draft = await saveDraft(m.store, thing, { id: "a", data: d("Nháp"), expected, actor })
+    if (!draft.ok) throw new Error("save")
+    const lost = await publish(m.store, thing, { id: "a", data: d("Bản 2"), expected: draft.token, actor })
+    if (!lost.ok) throw new Error("publish")
+    await saveDraft(m.store, thing, { id: "a", data: d("Của Lan"), expected: lost.token, actor: lan })
+    const retry = await publish(m.store, thing, { id: "a", data: d("Bản 2"), expected: draft.token, actor, unconfirmed: [d("Bản 2")] })
+    expect(retry).toMatchObject({ ok: false, reason: "conflict", by: "Lan" })
+    expect(m.state.drafts.get("a")?.data).toEqual(d("Của Lan"))
+  })
+})
+
+describe("Mục bị xoá khi đang sửa (#251)", () => {
+  const data = { slug: "a", name: "Sửa dở" }
+  const gone = { ok: false, reason: "deleted" }
+
+  it("nháp chưa từng xuất bản: Lưu, Xuất bản, Xoá đều báo đã bị xoá, không tạo lại mục", async () => {
+    const m = memoryStore()
+    const saved = await saveDraft(m.store, thing, { id: "a", data, expected: fresh, actor })
+    if (!saved.ok) throw new Error("save")
+    await remove(m.store, thing, { id: "a", expected: saved.token, actor })
+    const input = { id: "a", data, expected: saved.token, actor, exists: true }
+    expect(await saveDraft(m.store, thing, input)).toEqual(gone)
+    expect(await publish(m.store, thing, input)).toEqual(gone)
+    expect(await remove(m.store, thing, input)).toEqual(gone)
+    expect(m.state.drafts.size + m.state.published.size).toBe(0)
+  })
+
+  it("mục đã xuất bản: revision còn nên mốc vẫn khớp, vẫn nhận ra đã bị xoá", async () => {
+    const m = memoryStore()
+    const pub = await publish(m.store, thing, { id: "a", data, expected: fresh, actor })
+    if (!pub.ok) throw new Error("publish")
+    await remove(m.store, thing, { id: "a", expected: pub.token, actor })
+    const input = { id: "a", data, expected: pub.token, actor, exists: true }
+    expect(await saveDraft(m.store, thing, input)).toEqual(gone)
+    expect(await publish(m.store, thing, input)).toEqual(gone)
+    expect(await restore(m.store, thing, { ...input, revisionId: "rev-1" })).toEqual(gone)
+  })
+
+  it("mục của seed (chưa có mốc nào) bị xoá → nhận ra nhờ `exists`; mục mới thật thì vẫn lưu được", async () => {
+    const m = memoryStore()
+    expect(await saveDraft(m.store, thing, { id: "a", data, expected: fresh, actor, exists: true })).toEqual(gone)
+    expect(await saveDraft(m.store, thing, { id: "a", data, expected: fresh, actor, exists: false })).toMatchObject({ ok: true })
   })
 })
