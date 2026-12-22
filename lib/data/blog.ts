@@ -26,7 +26,7 @@ export const blogPosts: BlogPost[] = [
     publishedAt: "2026-05-16",
     image: blogImages.offer,
     hotOffer: true,
-    body: "Nhân dịp hè 2026, Việt Tinh Nguyên triển khai chương trình ưu đãi giảm 200.000 đồng học phí cho tất cả các khóa học nghiệp vụ sư phạm khai giảng trong tháng 7. Đây là cơ hội tốt để các giáo viên, giảng viên hoàn thiện hồ sơ chuyên môn với chi phí tiết kiệm nhất trong năm.\n\nƯu đãi áp dụng cho học viên đăng ký theo nhóm từ 2 người trở lên, hoặc đăng ký sớm trước ngày 20/7/2026. Các khóa học bao gồm: Nghiệp vụ Sư phạm bậc Tiểu học, THCS, THPT và Giáo dục Nghề nghiệp — tất cả đều được cấp chứng chỉ bởi Bộ Giáo dục và Đào tạo, có giá trị sử dụng toàn quốc.\n\nĐể đăng ký hoặc nhận tư vấn chi tiết, học viên liên hệ Phòng Đào tạo qua hotline 038.260.2840 hoặc để lại thông tin để tư vấn viên liên hệ lại trong vòng 24 giờ.",
+    body: "Nhân dịp hè 2026, Việt Tinh Nguyên triển khai chương trình ưu đãi giảm 200.000 đồng học phí cho tất cả các khóa học nghiệp vụ sư phạm khai giảng trong tháng 7. Đây là cơ hội tốt để các giáo viên, giảng viên hoàn thiện hồ sơ chuyên môn với chi phí tiết kiệm nhất trong năm.\n\nƯu đãi áp dụng cho học viên đăng ký theo nhóm từ 2 người trở lên, hoặc đăng ký sớm trước ngày 20/7/2026. Các khóa học bao gồm: Nghiệp vụ Sư phạm bậc Tiểu học, THCS, THPT và Giáo dục Nghề nghiệp — tất cả đều được cấp chứng chỉ bởi Bộ Giáo dục và Đào tạo, có giá trị sử dụng toàn quốc.\n\nĐể đăng ký hoặc nhận tư vấn chi tiết, học viên liên hệ Phòng Đào tạo qua hotline hoặc để lại thông tin để tư vấn viên liên hệ lại trong vòng 24 giờ.",
   },
   {
     slug: "dang-ky-nhom-giam-15",
@@ -58,7 +58,7 @@ export const blogPosts: BlogPost[] = [
     excerpt: "Danh sách các lớp dự kiến khai giảng tháng 6–7, học trực tuyến, lịch học linh hoạt.",
     publishedAt: "2026-05-09",
     image: blogImages.event,
-    body: "Việt Tinh Nguyên công bố lịch khai giảng các lớp bồi dưỡng nghiệp vụ trong mùa hè 2026. Đây là thời điểm lý tưởng để thầy cô tranh thủ thời gian nghỉ hè hoàn thiện các chứng chỉ còn thiếu trước năm học mới.\n\nCác lớp dự kiến khai giảng trong tháng 6–7/2026 bao gồm: Nghiệp vụ Văn thư – Lưu trữ (Khóa 34), Tâm lý học đường, Kỹ năng sống, Nghiệp vụ Sư phạm các cấp. Tất cả đều học trực tuyến, lịch học linh hoạt vào buổi tối hoặc cuối tuần để không ảnh hưởng đến công việc.\n\nĐăng ký sớm trước ngày 10/6/2026 để nhận ưu đãi học phí và được xếp lịch theo nhóm cùng đồng nghiệp. Liên hệ hotline 038.260.2840 để được tư vấn và gửi hồ sơ.",
+    body: "Việt Tinh Nguyên công bố lịch khai giảng các lớp bồi dưỡng nghiệp vụ trong mùa hè 2026. Đây là thời điểm lý tưởng để thầy cô tranh thủ thời gian nghỉ hè hoàn thiện các chứng chỉ còn thiếu trước năm học mới.\n\nCác lớp dự kiến khai giảng trong tháng 6–7/2026 bao gồm: Nghiệp vụ Văn thư – Lưu trữ (Khóa 34), Tâm lý học đường, Kỹ năng sống, Nghiệp vụ Sư phạm các cấp. Tất cả đều học trực tuyến, lịch học linh hoạt vào buổi tối hoặc cuối tuần để không ảnh hưởng đến công việc.\n\nĐăng ký sớm trước ngày 10/6/2026 để nhận ưu đãi học phí và được xếp lịch theo nhóm cùng đồng nghiệp. Liên hệ hotline Phòng Đào tạo để được tư vấn và gửi hồ sơ.",
   },
   {
     slug: "sap-nhap-truong-hoc-ca-nuoc",

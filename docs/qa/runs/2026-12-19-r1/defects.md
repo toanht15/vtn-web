@@ -1,6 +1,6 @@
 # Lỗi lượt R1 (19/12/2026)
 
-> Mã tạm `D-R1-NNN`. Issue cha: #211. Đã mở issue cho 20 lỗi ngày 22/12/2026; D-R1-012 và D-R1-021 chưa mở, chờ dev chốt.
+> Mã tạm `D-R1-NNN`. Issue cha: #211. Đã mở issue cho 20 lỗi ngày 22/12/2026; D-R1-012 (chọn 24px) và D-R1-021 (Sentry giữ nguyên) không mở issue, dev chốt 22/12/2026: sửa case, không sửa code.
 >
 > **Tình trạng 22/12/2026:** đã merge bản sửa cho #217, #219, #226 (PR #232), #218, #228, #231 (PR #233), #213, #214, #215, #223 (PR #234). #220 đóng `wontfix`: giữ thứ tự Ưu đãi hot như cũ. Tất cả chưa retest, chờ lượt R2.
 
@@ -123,7 +123,7 @@
 - **Bằng chứng:** `qa-evidence/r1/NF-RESP-006-1.png`.
 - **Vì sao S3:** khách mất ngày khai giảng ngay ở tiêu đề, chỉ với khoá tên dài.
 
-## D-R1-012 · chưa mở issue · S4 · [NF-RESP-005] Một số nút chính nhỏ hơn 44×44px ở điện thoại
+## D-R1-012 · không sửa · S4 · [NF-RESP-005] Một số nút chính nhỏ hơn 44×44px ở điện thoại
 
 - **Đo ở 375px:** Đóng Popup 40×40, Đóng menu 40×40, Đóng Trợ lý 32×32, Gửi Trợ lý 40×40, mũi tên danh mục 40×40, Tìm kiếm 23×23 (vùng bấm nới tới 24).
 - **Kỳ vọng:** 44px (`docs/design/shared-header-hero-spec.md:110`, `docs/feedback-v1.md:174`). Mọi nút đều đạt mức 24px mà E2E kiểm; bản dựng v0.3 cũng vẽ nút Đóng và mũi tên 40px.
@@ -203,7 +203,7 @@
 - **Hướng sửa:** chỉnh cỡ font dự phòng, hoặc cố định chiều cao nhãn Ô tìm kiếm ở điện thoại.
 - **Bằng chứng:** `qa-evidence/r1/NF-PERF-005-1.txt`.
 
-## D-R1-021 · chưa mở issue · S4 · [NF-PERF-007] Build có Sentry: SDK 83 KB tải ngay lúc mở trang
+## D-R1-021 · không sửa · S4 · [NF-PERF-007] Build có Sentry: SDK 83 KB tải ngay lúc mở trang
 
 - **Kết quả thực tế:** chunk SDK về ở khoảng 0,4 giây, `__SENTRY__` có sẵn khi chưa có lỗi nào.
 - **Kỳ vọng của case:** chỉ tải sau khi có lỗi.

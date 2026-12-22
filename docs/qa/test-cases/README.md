@@ -1,6 +1,7 @@
 # Bộ test case — mục lục
 
 > Thiết kế ngày 19/12/2026 theo `docs/qa/test-plan.md`. Dữ liệu và tài khoản: `docs/qa/test-data.md`.
+> Cập nhật 22/12/2026 sau R1: sửa lời các case ghi ở "Case cần sửa" của log R1, thêm F3-PUB-018.
 > Trạng thái: **dev đã duyệt 19/12/2026** (Q1–Q8 chưa chốt). Lượt chạy: `docs/qa/runs/`.
 
 ## 1. Số liệu
@@ -10,10 +11,10 @@
 | [F1-site.md](F1-site.md) | Site công khai | 75 | 4 | 58 | 13 | 0 | 0 | 38 |
 | [F2-chuyen-doi.md](F2-chuyen-doi.md) | Lead, Turnstile, outbox, email, Ô tìm kiếm, Trợ lý | 76 | 24 | 46 | 6 | 0 | 3 | 57 |
 | [F3a-quan-tri-tai-khoan.md](F3a-quan-tri-tai-khoan.md) | Đăng nhập, người dùng, phân quyền, Lead, Tổng quan, Nhật ký hoạt động | 77 | 42 | 29 | 6 | 2 | 0 | 59 |
-| [F3b-quan-tri-noi-dung.md](F3b-quan-tri-noi-dung.md) | Nháp / Xuất bản, các màn nhập nội dung, Thư viện ảnh | 95 | 5 | 70 | 20 | 0 | 0 | 80 |
+| [F3b-quan-tri-noi-dung.md](F3b-quan-tri-noi-dung.md) | Nháp / Xuất bản, các màn nhập nội dung, Thư viện ảnh | 96 | 5 | 71 | 20 | 0 | 0 | 81 |
 | [F4-lien-thong.md](F4-lien-thong.md) | Xuất bản trong admin → site đổi đúng mọi chỗ | 52 | 7 | 42 | 3 | 0 | 1 | 26 |
 | [NF-phi-chuc-nang.md](NF-phi-chuc-nang.md) | Responsive, giao diện, a11y, SEO, hiệu năng, bảo mật | 69 | 14 | 40 | 15 | 6 | 6 | 25 |
-| **Tổng** | | **444** | **96** | **285** | **63** | **8** | **10** | **285** |
+| **Tổng** | | **445** | **96** | **286** | **63** | **8** | **10** | **286** |
 
 "Đã có test tự động" gồm cả E2E (`e2e/*.spec.ts`) lẫn unit test (`unit: lib/…`), ghi ở cột **Tự động**. Theo
 test-plan §5.3, kết quả các case này lấy từ lượt CI xanh của đúng commit; riêng P1 chạy tay thêm một lần ở R1.
