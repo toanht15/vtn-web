@@ -1,7 +1,8 @@
 # Kiểm script dựng VPS (issue #133) và deploy (#134): shellcheck, rồi chạy infra/bootstrap.sh hai lần
 # trên một "máy Ubuntu 24.04 trống" (container systemd, xem infra/test/run.sh) và kiểm SSH, firewall,
 # backup/khôi phục, rồi infra/deploy.sh với image app build từ repo (deploy, migration, tự quay về khi
-# smoke lỗi, rollback). Workflow riêng, không đụng ci.yml.
+# smoke lỗi, rollback). Job riêng kiểm IP khách mà Caddy đưa cho app (infra/test/caddy-client-ip.sh, #216).
+# Workflow riêng, không đụng ci.yml.
 name: Infra
 
 on:
@@ -40,6 +41,14 @@ jobs:
       - uses: actions/checkout@v5
       # Runner có sẵn shellcheck.
       - run: shellcheck --version && shellcheck infra/*.sh infra/test/*.sh
+
+  caddy-client-ip:
+    name: IP khách qua Caddy (mặc định + Tunnel)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: infra/test/caddy-client-ip.sh
 
   bootstrap:
     name: Bootstrap chạy 2 lần + deploy (Ubuntu 24.04, amd64)

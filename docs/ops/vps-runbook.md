@@ -38,7 +38,7 @@ Dùng khi có máy mới, hoặc máy cũ mất (Oracle thu hồi, VPS hỏng) v
    | `--firewall` | 80/443 mở cho | Khi nào dùng |
    |---|---|---|
    | `cloudflare` (mặc định) | chỉ dải IP Cloudflare | DNS trỏ thẳng về IP máy, bật proxy (mây cam) |
-   | `tunnel` | không ai | Dùng Cloudflare Tunnel (máy không có IP công khai, hoặc máy dev dự phòng) |
+   | `tunnel` | không ai | Dùng Cloudflare Tunnel (máy không có IP công khai, hoặc máy dev dự phòng). Phải đặt thêm một biến trong `.env`, xem [§1.3](#13-cấu-hình-app) |
    | `open` | mọi nơi | Thử nghiệm trước khi có domain, truy cập thẳng bằng IP |
 
    Cổng SSH (cổng sshd đang nghe, đọc từ `sshd -T`) luôn mở. Script cũng chặn được cổng do Docker publish
@@ -102,11 +102,27 @@ docker login ghcr.io -u <github-user> --password-stdin   # dán token, Enter, Ct
 Đổi máy (khác IP): sửa bản ghi DNS `A` trên Cloudflare (proxied) sang IP mới, hoặc với Tunnel thì token
 cũ vẫn dùng được (Cloudflare chuyển sang connector mới).
 
-> **IP khách cho rate-limit (#130):** `Caddyfile` chỉ tin header `CF-Connecting-IP` khi kết nối đến từ
-> dải IP Cloudflare (hoặc dải nội bộ — cloudflared của chế độ Tunnel) và ghi IP đó vào `X-Real-IP` cho app.
+> **IP khách cho rate-limit (#130, #216):** `Caddyfile` chỉ tin header `CF-Connecting-IP` khi kết nối đến từ
+> dải IP Cloudflare, và ghi IP đó vào `X-Real-IP` cho app. Kết nối khác, kể cả từ IP nội bộ, tính theo IP kết nối.
+>
+> **Máy dùng Cloudflare Tunnel phải thêm vào `.env`:**
+>
+> ```
+> CADDY_EXTRA_TRUSTED_PROXIES=private_ranges
+> ```
+>
+> cloudflared nối vào Caddy bằng IP nội bộ. Thiếu biến này thì mọi khách bị tính chung một IP: **cả site chung
+> một giới hạn 5 Lead/giờ**, giới hạn chat và đăng nhập admin cũng vậy. Máy không dùng Tunnel thì đừng đặt: khách
+> tới bằng IP nội bộ sẽ giả được IP. Đổi biến xong chạy `docker compose up -d caddy`. Giá trị sai (vd `true`) làm
+> Caddy không khởi động.
+>
+> DNS trỏ thẳng về máy thì chỉ dùng bản ghi `A`: kết nối IPv6 có thể đi qua docker-proxy và mang IP nội bộ, khi đó
+> khách cũng bị tính chung.
+>
 > Cloudflare đổi dải IP thì sửa cả `trusted_proxies` trong `Caddyfile` lẫn firewall. Kiểm tra: gửi vài
-> request rồi xem `docker compose exec db psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c 'table rate_limits'`
-> — mỗi khách một `key` riêng; nếu mọi request dồn vào một `key` thì app đang thấy IP của proxy.
+> request từ hai mạng khác nhau rồi xem `docker compose exec db psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c 'table
+> rate_limits'` — mỗi khách một `key` riêng; nếu mọi request dồn vào một `key` thì app đang thấy IP của proxy.
+> Test tự động cả hai chế độ: [`infra/test/caddy-client-ip.sh`](../../infra/test/caddy-client-ip.sh).
 
 > **SSL mode của Cloudflare:** Caddy hiện chỉ nghe HTTP cổng 80 (xem comment trong `Caddyfile`). Với DNS
 > trỏ thẳng IP, phải để SSL mode **Flexible** cho tới khi có cert Origin CA ở Caddy (plan §9 muốn
@@ -297,7 +313,7 @@ Plan §9 yêu cầu thử khôi phục mỗi quý. Làm trên **staging**, khôn
 | Đổi chế độ firewall, hoặc Cloudflare đổi dải IP | `sudo bootstrap.sh --firewall <mode> --reset-firewall` (xoá hết luật ufw rồi đặt lại; SSH vẫn mở) |
 | Nâng cấp Docker | Docker **không** tự nâng cấp (chỉ kho security của Ubuntu tự vá). `sudo apt-get update && sudo apt-get install --only-upgrade docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin`. Nhờ `live-restore`, container vẫn chạy trong lúc nâng |
 | Máy tự khởi động lại | Khi bản vá cần reboot, máy tự khởi động lại lúc **04:00**; container tự chạy lại (`restart: unless-stopped`). Tắt: chạy lại script với `--no-auto-reboot` |
-| Cài / đổi token Cloudflare Tunnel | Lần đầu: `sudo CLOUDFLARED_TOKEN=<token> bootstrap.sh --firewall tunnel --with-cloudflared`. Đổi token: `sudo cloudflared service uninstall` rồi chạy lại lệnh đó. Public hostname trong dashboard trỏ về `http://localhost:80` |
+| Cài / đổi token Cloudflare Tunnel | Lần đầu: `sudo CLOUDFLARED_TOKEN=<token> bootstrap.sh --firewall tunnel --with-cloudflared`. Đổi token: `sudo cloudflared service uninstall` rồi chạy lại lệnh đó. Public hostname trong dashboard trỏ về `http://localhost:80`. Đặt `CADDY_EXTRA_TRUSTED_PROXIES=private_ranges` trong `.env` ([§1.3](#13-cấu-hình-app)); bỏ Tunnel thì xoá biến này |
 | Xem luật firewall | `sudo ufw status verbose`; luật cho cổng Docker: `sudo iptables -S DOCKER-USER` và `sudo iptables -S ufw-user-forward` |
 
 ---
