@@ -380,6 +380,8 @@ khai báo `packages: write`/`read` nên vẫn chạy.
    O3; mở `https://staging.<domain>` khi chưa đăng nhập phải ra trang Access. Kiểm noindex sau khi đăng
    nhập: `/robots.txt` là `Disallow: /`, và response của trang có header `x-robots-tag: noindex, nofollow`
    (DevTools → Network). Trên máy: `curl -sI http://127.0.0.1/ | grep -i x-robots-tag`.
+   HSTS bật ở Cloudflare (SSL/TLS → Edge Certificates), app không gửi; chỉ bật khi mọi tên miền con đã chạy
+   HTTPS ổn định, vì trình duyệt nhớ rất lâu. Header bảo mật khác: [docs/admin.md](../admin.md#header-bảo-mật-224).
 7. Staging ổn định: tắt bản demo Vercel (`vtn-ui-demo-site`, plan §10.5).
 
 Thu hồi quyền deploy của CI: xoá dòng `github-actions-staging` trong `/home/deploy/.ssh/authorized_keys`, hoặc
