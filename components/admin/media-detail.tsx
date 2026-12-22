@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
 import { deleteMediaAction, updateMediaAltAction } from "@/lib/admin/media-actions"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 
@@ -52,7 +53,6 @@ export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
 }
 
 export function MediaDangerZone({ id, filename }: { id: string; filename: string }) {
-  const router = useRouter()
   return (
     <DangerZone
       itemName={filename}
@@ -61,13 +61,13 @@ export function MediaDangerZone({ id, filename }: { id: string; filename: string
         consequence: "Xoá ảnh khỏi thư viện và xoá mọi cỡ đã nén. Không khôi phục được.",
         inUse: (count) => `Ảnh đang được dùng ở ${count} nơi. Bỏ ảnh khỏi các nơi này (rồi Xuất bản) trước khi xoá:`,
         run: async () => {
-          const result = await deleteMediaAction(id)
-          if (result.ok || result.reason === "not-found") {
-            toast.success("Đã xoá ảnh.")
-            router.push(ADMIN_SECTIONS.media)
+          try {
+            return await deleteMediaAction(id)
+          } catch (error) {
+            // Xoá xong: server đã chuyển về Thư viện ảnh.
+            if (actionRedirectPath(error) === ADMIN_SECTIONS.media) toast.success("Đã xoá ảnh.")
             return null
           }
-          return result
         },
       }}
     />

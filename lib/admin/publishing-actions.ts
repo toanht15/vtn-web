@@ -1,14 +1,17 @@
 "use server"
 
 import { updateTag } from "next/cache"
+import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import type { DeleteResult, EntityData, PublishResult, RestoreResult, SaveDraftResult } from "@/lib/admin-kit/publishing/types"
 import { publish, remove, restore, saveDraft } from "@/lib/admin-kit/publishing/workflow"
 import { getContentDb } from "@/lib/db/server"
 
+import { activityType } from "./activity-types"
 import { requirePermission } from "./auth"
 import { ENTITIES, type EntityType, isEntityType } from "./entities"
+import { ADMIN_HOME } from "./paths"
 import { createPublishingStore } from "./publishing-store"
 
 // Server Action Lưu nháp / Xuất bản / Khôi phục / Xoá cho mọi loại mục trong lib/admin/entities (#161). Mỗi action tự
@@ -54,9 +57,15 @@ export async function restoreAction(target: Target, revisionId: string): Promise
   return restore(store, definition, { ...input, revisionId: z.uuid().parse(revisionId) })
 }
 
-export async function deleteAction(target: Target): Promise<DeleteResult> {
+/**
+ * Xoá xong thì chuyển về danh sách NGAY TRONG phản hồi này, không trả `{ ok: true }` cho client tự chuyển: updateTag làm
+ * Next vẽ lại trang đang mở, mà mục vừa mất nên trang đó là 404 — người dùng thấy nháy 404. Client nhận biết đã xoá
+ * bằng `actionRedirectPath` (lib/admin-kit/action-redirect.ts).
+ */
+export async function deleteAction(target: Target): Promise<Exclude<DeleteResult, { ok: true }>> {
   const { store, definition, tags, input } = await prepare(target)
   const result = await remove(store, definition, input)
-  if (result.ok) tags.forEach((tag) => updateTag(tag))
-  return result
+  if (!result.ok) return result
+  tags.forEach((tag) => updateTag(tag))
+  redirect(activityType(target.type).section ?? ADMIN_HOME)
 }
