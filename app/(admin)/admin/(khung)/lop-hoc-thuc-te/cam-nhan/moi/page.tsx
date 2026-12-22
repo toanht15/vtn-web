@@ -1,17 +1,12 @@
 import { randomUUID } from "node:crypto"
 
-import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import { ReviewForm } from "@/components/admin/review-form"
 import { requirePermission } from "@/lib/admin/auth"
-import { newEditState } from "@/lib/admin/edit-state"
-import { courseCohortOptions } from "@/lib/admin/entities/journal"
-import { getContentDb } from "@/lib/db/server"
+import { ADMIN_SECTIONS, newItemPath } from "@/lib/admin/paths"
 
-export const metadata: Metadata = { title: "Thêm cảm nhận học viên" }
-
+/** Thêm cảm nhận học viên: cấp id rồi mở form trống ngay ở trang sửa của id đó (vì sao: `newItemPath`). */
 export default async function NewReviewPage() {
   await requirePermission("content.edit")
-  const options = await courseCohortOptions(getContentDb())
-  return <ReviewForm isNew state={newEditState(randomUUID())} options={options} />
+  redirect(newItemPath(ADMIN_SECTIONS.reviews, randomUUID()))
 }

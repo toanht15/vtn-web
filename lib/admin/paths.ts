@@ -33,7 +33,7 @@ export function signInUrl(next?: string): string {
  */
 export const ADMIN_REQUEST_PATH_HEADER = "x-vtn-admin-path"
 
-/** Các khu nhập liệu (plan §7.1). Trang sửa: `<khu>/<id uuid>`; mục mới: `<khu>/moi`. */
+/** Các khu nhập liệu (plan §7.1). Trang sửa: `<khu>/<id uuid>`; mục mới: `<khu>/moi` → `newItemPath`. */
 export const ADMIN_SECTIONS = {
   courses: "/admin/khoa-hoc",
   categories: "/admin/danh-muc",
@@ -55,6 +55,16 @@ export const LEAD_EXPORT_PATH = `${ADMIN_SECTIONS.leads}/xuat-csv`
 
 export const editPath = (section: string, id: string) => `${section}/${id}`
 export const newPath = (section: string) => `${section}/moi`
+
+/**
+ * Form của mục mới chưa lưu lần nào: `<khu>/<id>?moi=1`. `<khu>/moi` cấp id rồi chuyển ngay tới đây, để lần Lưu nháp /
+ * Xuất bản đầu chỉ bỏ query: vẫn là một trang nên Next không dựng lại form, người dùng gõ tiếp ngay không mất chữ
+ * (#246). Đừng dựng form ở route riêng (`moi/page.tsx`): chuyển route là dựng lại form từ DB.
+ */
+export const newItemPath = (section: string, id: string) => `${editPath(section, id)}?${NEW_ITEM_PARAM}=1`
+const NEW_ITEM_PARAM = "moi"
+export type NewItemSearch = { [NEW_ITEM_PARAM]?: string | string[] }
+export const isNewItemUrl = (search: NewItemSearch) => search[NEW_ITEM_PARAM] === "1"
 
 /** Link đặt mật khẩu trong email. `baseUrl`: URL gốc trình duyệt mở app (BETTER_AUTH_URL). */
 export function setPasswordUrl(baseUrl: string, token: string, kind: "invite" | "reset"): string {

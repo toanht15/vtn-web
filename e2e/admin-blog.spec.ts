@@ -77,7 +77,7 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
   await dialog.getByRole("button", { name: M.publishDialog.confirm }).click()
   await expect(page.getByText(M.toast.published)).toBeVisible()
   await expect(page).toHaveURL(/\/admin\/bai-viet\/[0-9a-f-]{36}$/)
-  await expect(status(page)).toHaveText(M.status.synced)
+  await expect(status(page)).toHaveText(M.status.published)
 
   // 5. Site: /blog, trang bài, sitemap, Ô tìm kiếm.
   const site = await context.newPage()

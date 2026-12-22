@@ -4,6 +4,7 @@ import { contentStatus, type ContentStatus } from "@/lib/admin-kit/publishing/st
 import type { EntityData, EntityDefinition, RevisionSummary, VersionToken } from "@/lib/admin-kit/publishing/types"
 import { drafts, revisions, users } from "@/lib/db/schema"
 
+import { isNewItemUrl, type NewItemSearch } from "./paths"
 import type { DbOrTx } from "./publishing-store"
 
 // Đọc trạng thái Nháp / Xuất bản cho trang sửa và màn danh sách. Không "server-only": pnpm test:db dùng.
@@ -127,7 +128,10 @@ export async function listRows<T extends EntityData, Extra>(
   )
 }
 
-/** Trạng thái của mục mới (`<khu>/moi`): chưa có bản trên site, nháp hay lịch sử. */
-export function newEditState(id: string): EditState<never> {
-  return { id, published: null, draft: null, token: { draftVersion: null, revisionId: null }, lastPublished: null, history: [] }
+/**
+ * Trang sửa đang mở cho mục mới chưa lưu lần nào (`newItemPath`). Đã có nháp, bản trên site hay Lịch sử (mục từng xuất
+ * bản rồi bị xoá) thì không còn là mục mới, dù URL còn `?moi=1`.
+ */
+export function isNewItem(state: Pick<EditState<EntityData>, "published" | "draft" | "token">, search: NewItemSearch): boolean {
+  return isNewItemUrl(search) && !state.published && !state.draft && state.token.revisionId === null
 }

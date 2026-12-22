@@ -1,20 +1,12 @@
 import { randomUUID } from "node:crypto"
 
-import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import { UniversityForm } from "@/components/admin/university-form"
 import { requireAdminUser } from "@/lib/admin/auth"
-import { newEditState } from "@/lib/admin/edit-state"
+import { ADMIN_SECTIONS, newItemPath } from "@/lib/admin/paths"
 
-export const metadata: Metadata = { title: "Thêm trường" }
-
-/** Mục mới: cấp id ngay, lần Lưu nháp / Xuất bản đầu dùng id này rồi chuyển sang /admin/truong/<id>. */
+/** Thêm trường: cấp id rồi mở form trống ngay ở trang sửa của id đó (vì sao: `newItemPath`). */
 export default async function NewUniversityPage() {
   await requireAdminUser()
-  return (
-    <UniversityForm
-      isNew
-      state={newEditState(randomUUID())}
-    />
-  )
+  redirect(newItemPath(ADMIN_SECTIONS.universities, randomUUID()))
 }

@@ -17,7 +17,7 @@ import { readRedirects } from "@/lib/db/redirects"
 import * as s from "@/lib/db/schema"
 import { seedContent } from "@/lib/db/seed"
 
-import { loadEditState, newEditState } from "./edit-state"
+import { loadEditState } from "./edit-state"
 import { courseCohortOptions, journalEntity, listPublishedJournal } from "./entities/journal"
 import { EMPTY_JOURNAL, type JournalData, journalPublishSchema } from "./entities/journal-schema"
 import { listPublishedReviews, reviewEntity } from "./entities/review"
@@ -271,7 +271,7 @@ describe("Xem trước: nháp Nhật ký / Cảm nhận chồng lên bản đang
     const { id, data } = await newJournal()
     const extra = await addMedia("xem-truoc.jpg")
     const photos = [{ mediaId: extra, alt: "Ảnh xem trước" }, ...data.photos]
-    await saveDraft(store, journalEntity, { id, data: { ...data, photos }, expected: newEditState(id).token, actor })
+    await saveDraft(store, journalEntity, { id, data: { ...data, photos }, expected: { draftVersion: null, revisionId: null }, actor })
 
     const { a, cohortA } = await twoCourses()
     const unconsented: ReviewData = { name: "Chị Nháp", job: "GV", courseId: a.id, cohortId: cohortA.id, date: "2026-12-03", text: "Nháp.", consent: false }

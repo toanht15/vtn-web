@@ -131,6 +131,10 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
   bằng một lượt đọc, ~10–30 ms) có thể ghi bản cũ vào cache *sau* khi tag đã hết hạn — Next đóng dấu thời gian
   lúc ghi, không phải lúc bắt đầu đọc. Bản cũ đó tự hết sau `CONTENT_REVALIDATE_SECONDS` (300 giây) hoặc lần
   Xuất bản kế tiếp của cùng loại mục. Chưa quan sát được trong E2E (kể cả khi có request song song liên tục).
+- **Mục mới** (#246): `<khu>/moi` chỉ cấp id rồi chuyển ngay sang `<khu>/<id>?moi=1` (`newItemPath`), form trống nằm
+  sẵn ở trang sửa. Lần Lưu nháp / Xuất bản đầu bỏ `?moi=1`: vẫn cùng một trang nên Next giữ nguyên form, người dùng gõ
+  tiếp ngay không mất chữ. Đừng dựng form ở `moi/page.tsx`: đổi route thì form dựng lại từ DB và mất phần đang gõ. Id
+  không có trong DB mà thiếu `?moi=1` → 404 (`isNewItem`, `lib/admin/edit-state.ts`).
 - **Xoá** (Vùng nguy hiểm) → `usages()` khác rỗng thì từ chối và liệt kê nơi đang dùng (kèm link); không thì
   xoá bản đang chạy + nháp, ghi nhật ký. Mục chưa từng xuất bản: chỉ xoá nháp.
 - **Hai người cùng sửa:** client giữ mốc `{ draftVersion, revisionId }`. Lưu / Xuất bản / Xoá với mốc cũ →
@@ -171,9 +175,10 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
    site để Xem trước, hoặc lý do không có — xem [Xem trước](#xem-trước)); tab Lịch sử có sẵn.
 5. **Route** `app/(admin)/admin/(khung)/<khu>/{page.tsx,[id]/page.tsx,moi/page.tsx}` theo mẫu
    `danh-muc/`: danh sách dùng `listRows` + `filterList` + `ListHeader` / `StatusTabs` / `ListTable`; trang sửa
-   dùng `loadEditState`; `moi` cấp `randomUUID()`. Thêm đường dẫn vào `ADMIN_SECTIONS` và mục sidebar vào
+   dùng `loadEditState` + `isNewItem`; `moi` chỉ `redirect(newItemPath(…, randomUUID()))`. Thêm đường dẫn vào `ADMIN_SECTIONS` và mục sidebar vào
    `ADMIN_NAV` đúng thứ tự plan §7.1 (`roles` nếu khu bị giới hạn vai trò).
-6. E2E theo mẫu `e2e/admin-publishing.spec.ts` (trả dữ liệu về như cũ ở cuối test). Helper `openAdmin`,
+6. E2E theo mẫu `e2e/admin-publishing.spec.ts` (trả dữ liệu về như cũ ở cuối test). Thêm một dòng vào
+   `ENTITIES` của `e2e/admin-new-item.spec.ts` và `e2e/admin-delete.spec.ts`. Helper `openAdmin`,
    `publishConfirmed` ở `e2e/helpers.ts`.
 7. Xem trước trên site: [Thêm Xem trước cho một loại mục mới](#thêm-xem-trước-cho-một-loại-mục-mới-vd-khoá-học-164-bài-viết-166).
 

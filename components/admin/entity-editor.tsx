@@ -37,7 +37,7 @@ import { StatusBadge } from "./status-badge"
 export type EntityEditorProps<T extends EntityData> = {
   type: EntityType
   state: EditState<T>
-  /** true khi đang ở `<khu>/moi`: lần lưu / xuất bản đầu chuyển sang `<khu>/<id>`. */
+  /** true khi mục chưa lưu lần nào (`<khu>/<id>?moi=1`): lần lưu / xuất bản đầu bỏ `?moi=1`, form giữ nguyên (#246). */
   isNew: boolean
   empty: T
   publishSchema: z.ZodType<T>

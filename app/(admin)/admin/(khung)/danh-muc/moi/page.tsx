@@ -1,20 +1,12 @@
 import { randomUUID } from "node:crypto"
 
-import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import { CategoryForm } from "@/components/admin/category-form"
 import { requireAdminUser } from "@/lib/admin/auth"
-import { newEditState } from "@/lib/admin/edit-state"
+import { ADMIN_SECTIONS, newItemPath } from "@/lib/admin/paths"
 
-export const metadata: Metadata = { title: "Thêm danh mục" }
-
-/** Mục mới: cấp id ngay, lần Lưu nháp / Xuất bản đầu dùng id này rồi chuyển sang /admin/danh-muc/<id>. */
+/** Thêm danh mục: cấp id rồi mở form trống ngay ở trang sửa của id đó (vì sao: `newItemPath`). */
 export default async function NewCategoryPage() {
   await requireAdminUser()
-  return (
-    <CategoryForm
-      isNew
-      state={newEditState(randomUUID())}
-    />
-  )
+  redirect(newItemPath(ADMIN_SECTIONS.categories, randomUUID()))
 }
