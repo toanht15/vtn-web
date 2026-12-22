@@ -55,7 +55,7 @@ function syncDescription(sync: LeadSheetSync, sheetConfigured: boolean): string 
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  await requirePermission("leads.manage", editPath(ADMIN_SECTIONS.leads, id))
+  await requirePermission("leads.manage")
   const lead = await getLead(getContentDb(), id)
   if (!lead) notFound()
   const sheetConfigured = Boolean(leadSheetConfigFromEnv())

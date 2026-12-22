@@ -2,7 +2,6 @@ import { requirePermission } from "@/lib/admin/auth"
 import { leadCsvFilename, leadsToCsv } from "@/lib/admin/lead-csv"
 import { parseLeadFilters } from "@/lib/admin/lead-filters"
 import { exportLeads } from "@/lib/admin/leads"
-import { LEAD_EXPORT_PATH } from "@/lib/admin/paths"
 import { getContentDb } from "@/lib/db/server"
 
 // Xuất CSV Lead theo bộ lọc đang chọn trên màn Lead (#171) — cùng query string với danh sách
@@ -14,7 +13,7 @@ export const runtime = "nodejs"
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url)
-  const user = await requirePermission("leads.manage", `${LEAD_EXPORT_PATH}${url.search}`)
+  const user = await requirePermission("leads.manage")
   const rows = await exportLeads(getContentDb(), { id: user.id, name: user.name }, parseLeadFilters(url.searchParams))
   return new Response(leadsToCsv(rows), {
     headers: {

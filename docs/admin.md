@@ -14,7 +14,7 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 |---|---|
 | `app/(site)/` | Site công khai, layout riêng (context, popup) — `app/layout.tsx` chỉ còn `<html>`, font, CSS |
 | `app/(admin)/admin/` | Trang quản trị: `dang-nhap/` (mở tự do), `(khung)/` (bắt buộc đăng nhập, `requireAdminUser()`) |
-| `proxy.ts` | `/admin*` luôn có `X-Robots-Tag: noindex`; không có cookie phiên → về `/admin/dang-nhap?next=…` |
+| `proxy.ts` | `/admin*` luôn có `X-Robots-Tag: noindex`; không có cookie phiên → về `/admin/dang-nhap?next=…`; có cookie → ghi đường dẫn đang mở vào header nội bộ `x-vtn-admin-path` |
 | `lib/admin-kit/auth/` | Phần chung, không biết gì về VTN: `createAdminAuth`, `createFirstAdmin`, `signInWithPassword`, `safeNextPath` |
 | `lib/admin/` | Cấu hình VTN: `auth-config.ts` (bảng, vai trò), `auth.ts` (server-only: `getAuth`, `getAdminUser`, `requireAdminUser`), `roles.ts`, `nav.ts`, `session-actions.ts` (Server Action đăng nhập/đăng xuất) |
 | `components/admin/` | UI của admin (shadcn/ui): khung, badge, màn danh sách, `EntityEditor`, form từng loại mục |
@@ -28,6 +28,8 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 
 Kiểm tra phiên có hai lớp: proxy chỉ xem có cookie (lọc sớm, không đọc DB); layout `(khung)` đọc phiên thật
 trong DB. **Server Action của từng màn phải tự gọi `requireAdminUser()`** — layout không chặn được action.
+Phiên hết hạn (còn cookie): `requireAdminUser()` / `requirePermission()` tự lấy `?next=` từ header proxy ghi (#231),
+nơi gọi không phải truyền đường dẫn. `safeNextPath` vẫn chặn `next` trỏ ra ngoài `/admin`.
 
 App không mở route `/api/auth/*`: mọi thao tác gọi `getAuth().api.*` từ server. Đăng nhập bị rate-limit
 theo IP bằng bảng `rate_limits` (scope `sign-in`, mặc định 10 lần / 15 phút, `SIGN_IN_RATE_LIMIT_*`).

@@ -26,7 +26,7 @@ const SELECT =
 // Nhật ký hoạt động (#172, plan §7.1): ai sửa / xuất bản gì, lúc nào — đọc `audit_log`. Chỉ Quản trị viên
 // (`audit.view`). Chỉ đọc: không sửa, không xoá dòng nào. Lọc theo người và loại nội dung trên query string.
 export default async function ActivityPage({ searchParams }: { searchParams: SearchParams }) {
-  await requirePermission("audit.view", ADMIN_SECTIONS.activity)
+  await requirePermission("audit.view")
   const { filters, page } = parseActivityParams(await searchParams)
   const db = getContentDb()
   const [result, options] = await Promise.all([listActivity(db, filters, page), activityFilterOptions(db)])
