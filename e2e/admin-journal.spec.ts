@@ -127,14 +127,14 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
   await altBox(2).fill(alts[1])
 
   // Xuất bản → trang nhật ký trên site hiện ảnh đúng thứ tự.
-  // Mục mới: Xuất bản lần đầu chuyển sang /admin/lop-hoc-thuc-te/<id>, trang mở lại khớp bản trên site.
+  // Mục mới: Xuất bản lần đầu chuyển sang /admin/lop-hoc-thuc-te/<id>, form giữ nguyên (#246).
   await page.getByRole("button", { name: M.buttons.publish, exact: true }).click()
   const publishDialog = page.getByRole("dialog", { name: M.publishDialog.title })
   await expect(publishDialog.getByRole("list", { name: "Các trường đã đổi" })).toContainText(JOURNAL_FIELDS.photos)
   await publishDialog.getByRole("button", { name: M.publishDialog.confirm }).click()
   await expect(page.getByText(M.toast.published)).toBeVisible()
   await expect(page).toHaveURL(/\/admin\/lop-hoc-thuc-te\/[0-9a-f-]{36}$/)
-  await expect(status(page)).toHaveText(M.status.synced)
+  await expect(status(page)).toHaveText(M.status.published)
   const site = await context.newPage()
   await site.goto(`/lop-hoc-thuc-te/${slug}`)
   const galleryImgs = () => site.getByRole("img", { name: new RegExp(`^Ảnh lớp E2E ${stamp} `) })
