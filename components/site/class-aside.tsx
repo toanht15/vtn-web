@@ -43,7 +43,7 @@ export function ClassSidebar({
 }: AsideData & { onFilterCourse: (slug: string) => void; onOpenLibrary: () => void }) {
   const consult = useClassConsult()
   const feed = journalFeed(entries)
-  const recentPhotos = feed.flatMap((entry) => entry.photos.map((src) => ({ src, slug: entry.slug }))).slice(0, 6)
+  const recentPhotos = feed.flatMap((entry) => entry.photos.map((src) => ({ src, slug: entry.slug, title: entry.title }))).slice(0, 6)
   const recentCourses = [...new Set(feed.map((entry) => entry.courseSlug))].slice(0, 4)
 
   return (
@@ -64,7 +64,7 @@ export function ClassSidebar({
         <ul className="class-photos">
           {recentPhotos.map((photo, index) => (
             <li key={photo.src + index}>
-              <Link href={`/lop-hoc-thuc-te/${photo.slug}`}>
+              <Link href={`/lop-hoc-thuc-te/${photo.slug}`} aria-label={`Ảnh mới ${index + 1}: ${photo.title}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.src} alt="" loading="lazy" />
               </Link>

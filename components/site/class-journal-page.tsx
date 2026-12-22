@@ -66,6 +66,7 @@ export function ClassJournalPage({ headbannerSlides, headbannerTitle, entries, c
   const contextSlug = tab === "photos" ? albumCourse : courseSlug
   const contextCourse = contextSlug ? courseTitle(contextSlug, courseTitles) : undefined
 
+  const activeTab = TABS.find((item) => item.id === tab) ?? TABS[0]
   const feed = journalFeed(entries, courseSlug)
   const filters = journalCourseFilters(entries)
 
@@ -99,6 +100,9 @@ export function ClassJournalPage({ headbannerSlides, headbannerTitle, entries, c
                 ))}
               </div>
 
+              {/* Thẻ nhật ký, album dùng <h3>: cần <h2> cho tab đang mở để thứ bậc không nhảy h1 → h3 (#225). */}
+              <h2 className="sr-only">{activeTab.label + (activeTab.extra ?? "")}</h2>
+
               {tab === "feed" ? (
                 <div className="class-feed">
                   <div className="class-filters no-scrollbar" role="group" aria-label="Lọc theo khoá">
@@ -125,7 +129,7 @@ export function ClassJournalPage({ headbannerSlides, headbannerTitle, entries, c
                   <div className="class-feed-list">
                     {feed.map((entry, index) => (
                       <Fragment key={entry.slug}>
-                        <JournalCard entry={entry} courseTitles={courseTitles} />
+                        <JournalCard entry={entry} courseTitles={courseTitles} first={index === 0} />
                         {index === 2 ? <ConsultSuggestionCard /> : null}
                       </Fragment>
                     ))}

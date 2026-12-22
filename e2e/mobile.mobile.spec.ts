@@ -2,7 +2,15 @@ import { courseBySlug, coursePath } from "@/lib/course-catalog"
 import { courses } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
-import { callbackForm, consultDialog, fixNameThenPressOnce, siteFooter, siteSearch } from "./helpers"
+import {
+  callbackForm,
+  consultDialog,
+  expectNoHorizontalScroll,
+  fixNameThenPressOnce,
+  RELATED_SLIDER_PAGES,
+  siteFooter,
+  siteSearch,
+} from "./helpers"
 
 // Chạy ở project "mobile-375" (playwright.config.ts): khung 375px, có cảm ứng.
 
@@ -66,4 +74,34 @@ test("khung 375px: form Gọi lại — sửa ô lỗi rồi chạm nút gửi m
 
   await fixNameThenPressOnce(page, callbackForm(page), "GỌI LẠI CHO TÔI", "touch", 0.85)
   await expect(page.getByRole("status")).toContainText("Đã nhận!")
+})
+
+// #221: nút mũi tên của dãy "liên quan" từng lòi ra ngoài mép phải 10px.
+for (const path of RELATED_SLIDER_PAGES) {
+  test(`khung 375px: ${path} không trượt ngang`, async ({ page }) => {
+    await page.goto(path)
+    await expectNoHorizontalScroll(page, 375)
+  })
+}
+
+// #222: tên dài nhất trong danh mục, có ngày khai giảng ở cuối.
+test("khung 375px: trang khoá hiện đủ tên khoá, không cắt", async ({ page }) => {
+  const longest = courses.reduce((a, b) => (b.title.length > a.title.length ? b : a))
+  await page.goto(coursePath(longest.slug))
+  const title = page.getByRole("heading", { level: 1 })
+  await expect(title).toContainText(longest.title)
+  const { shown, needed } = await title.evaluate((element) => ({ shown: element.clientHeight, needed: element.scrollHeight }))
+  expect(needed, "chiều cao chữ so với khung tiêu đề").toBeLessThanOrEqual(shown + 1)
+})
+
+// #230: trước khi font về, nhãn Ô tìm kiếm phải cao bằng lúc đã có Roboto, nếu không cả trang nhích.
+test("khung 375px: nhãn Ô tìm kiếm cao như nhau khi chưa có font và khi đã có", async ({ page }) => {
+  const height = async () => {
+    await page.goto("/")
+    await page.evaluate(() => document.fonts.ready)
+    return (await page.getByRole("search").boundingBox())!.height
+  }
+  const withFont = await height()
+  await page.route("**/*.woff2", (route) => route.abort())
+  expect(await height()).toBe(withFont)
 })

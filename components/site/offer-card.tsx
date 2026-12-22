@@ -56,6 +56,7 @@ export function OfferCard({ title, imageUrl, tooltipTitle, iconSrc = "/home/arro
           src={iconSrc}
           alt=""
           aria-hidden="true"
+          loading="lazy"
           className="mt-auto h-[30px] w-[30px] self-end transition group-hover:translate-x-1"
         />
       </div>
