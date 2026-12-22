@@ -77,6 +77,18 @@ describe("searchSite — nhóm Khoá học", () => {
     expect(search("tlhd", data).courses.map((item) => item.slug)).toEqual(["tam-ly"])
   })
 
+  // #217: dạng đầy đủ của chữ viết tắt cộng thêm từ đệm từng đẩy ngưỡng 60% vượt số từ có trong tên khoá.
+  it("viết tắt trong câu dài vẫn ra khoá", () => {
+    expect(search("NVSP học online được không", data).courses.map((item) => item.slug)).toEqual(["nvsp"])
+    expect(search("lớp KTT buổi tối học online giá rẻ", data).courses.map((item) => item.slug)).toEqual(["ke-toan"])
+    expect(search("TLHD học online buổi tối được không", data).courses.map((item) => item.slug)).toEqual(["tam-ly"])
+  })
+
+  it("viết tắt kèm từ có trong tên khoá: khoá khớp nhiều từ hơn xếp trước", () => {
+    const nvsp = [course("chung", "Nghiệp vụ Sư phạm"), course("mam-non", "Nghiệp vụ Sư phạm Mầm non")]
+    expect(search("nvsp mầm non", { ...data, courses: nvsp }).courses.map((item) => item.slug)).toEqual(["mam-non", "chung"])
+  })
+
   it("tối đa 5 khoá, khoá chứa nguyên cụm đã gõ xếp trước", () => {
     const many = Array.from({ length: 7 }, (_, i) => course(`k${i}`, `Bồi dưỡng nghiệp vụ ${i}`))
     const ranked = [course("a", "Nghiệp vụ khác bồi dưỡng"), course("b", "Bồi dưỡng nghiệp vụ chuyên sâu")]

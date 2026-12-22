@@ -90,24 +90,35 @@ function containsPhrase(haystack: string[], phrase: string): boolean {
 /** Truy vấn ≤ 2 từ phải khớp đủ; dài hơn chỉ cần ≥ 60% số từ. */
 const required = (count: number) => (count <= 2 ? count : Math.ceil(count * 0.6))
 
-type Query = { phrase: string; words: string[] }
-
-function parseQuery(query: string): Query | null {
-  const phrase = expand(normalizeVietnamese(query))
-  if (normalizeVietnamese(query).length < 2) return null
-  const words = tokens(phrase).filter((word) => word.length > 1 && !QUESTION_WORDS.has(word))
-  return words.length ? { phrase: normalizeVietnamese(query), words } : null
+type Query = {
+  phrase: string
+  words: string[]
+  /** Dạng đầy đủ của các chữ viết tắt đã gõ. */
+  abbreviations: string[]
 }
 
-function rank<T>(items: T[], score: (item: T) => { score: number; hits: number }, query: Query, limit: number): T[] {
+function parseQuery(query: string): Query | null {
+  const phrase = normalizeVietnamese(query)
+  if (phrase.length < 2) return null
+  const words = tokens(expand(phrase)).filter((word) => word.length > 1 && !QUESTION_WORDS.has(word))
+  const abbreviations = tokens(phrase).flatMap((word) => ABBREVIATIONS[word] ?? [])
+  return words.length ? { phrase, words, abbreviations } : null
+}
+
+function rank<T>(items: T[], score: (item: T) => { score: number; hits: number; matched?: boolean }, query: Query, limit: number): T[] {
   return items
     .map((item, order) => ({ item, order, ...score(item) }))
-    .filter((entry) => entry.score >= 10 || entry.hits >= required(query.words.length))
+    .filter((entry) => entry.matched || entry.score >= 10 || entry.hits >= required(query.words.length))
     .sort((a, b) => b.score - a.score || a.order - b.order)
     .slice(0, limit)
     .map((entry) => entry.item)
 }
 
+/**
+ * Tên khoá chứa trọn dạng đầy đủ của một chữ viết tắt đã gõ thì luôn được nhận (`matched`), dù câu có thêm nhiều
+ * từ khác: "NVSP học online được không" vẫn ra khoá Nghiệp vụ Sư phạm (#217). Điểm không đổi, nên khoá khớp nhiều
+ * từ hơn vẫn đứng trên.
+ */
 function scoreCourse(course: SearchCourse, query: Query) {
   const titleTokens = tokens(expand(normalizeVietnamese(course.title)))
   let score = containsPhrase(titleTokens, query.phrase) ? 10 : 0
@@ -118,7 +129,8 @@ function scoreCourse(course: SearchCourse, query: Query) {
       hits += 1
     }
   }
-  return { score, hits }
+  const matched = query.abbreviations.some((full) => containsPhrase(titleTokens, full))
+  return { score, hits, matched }
 }
 
 /** Bài viết / nhật ký: cả cụm trong tiêu đề +10 · mỗi từ khớp tiêu đề +2 · khớp nhãn +1. */

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 
@@ -9,6 +10,8 @@ type MarkdownProps = {
   /** Class cho container — dùng để set màu/cỡ chữ/giãn dòng theo ngữ cảnh. */
   className?: string
 }
+
+const Heading2 = ({ children }: { children?: ReactNode }) => <h2 className="text-lg font-bold text-vtn-ink">{children}</h2>
 
 /**
  * Render nội dung Markdown (course.instructors/info/syllabus, blog body).
@@ -31,7 +34,9 @@ export function Markdown({ source, className }: MarkdownProps) {
               {children}
             </a>
           ),
-          h2: ({ children }) => <h2 className="text-lg font-bold text-vtn-ink">{children}</h2>,
+          // Trang đã có <h1> riêng: dòng `# …` trong nội dung hạ xuống h2 (#226).
+          h1: Heading2,
+          h2: Heading2,
           h3: ({ children }) => <h3 className="text-base font-bold text-vtn-ink">{children}</h3>,
         }}
       >

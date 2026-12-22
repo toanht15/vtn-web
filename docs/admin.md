@@ -232,7 +232,8 @@ Xem trước / Lịch sử ở trên.
   khoá kia không có revision riêng). Gợi ý dưới checkbox nêu tên khoá sẽ bị gỡ.
 - **Ngừng tuyển thay cho xoá** (D18): Vùng nguy hiểm có "Ngừng tuyển" / "Tuyển lại" — chỉ đổi `status` trên form
   (và bỏ khoá đại diện); bấm Xuất bản thì khoá rời danh mục, Ô tìm kiếm, sitemap, Trợ lý (đều đọc
-  `getCatalog().courses`, tag `courses`). Badge "Ngừng tuyển" khi bản trên site đang ngừng. "Xoá khoá học" chỉ
+  `getCatalog().courses`, tag `courses`). Xuất bản khoá còn làm mới tag `journal`: Nhật ký lớp học cache kèm slug
+  khoá và mã đợt (#219). Badge "Ngừng tuyển" khi bản trên site đang ngừng. "Xoá khoá học" chỉ
   qua được khi không có Nhật ký lớp học / Cảm nhận học viên nào trỏ tới (`usages`, FK RESTRICT).
 - **Đợt** (`components/admin/cohort-table.tsx`): bảng sửa tại chỗ; dòng Đợt đang tuyển có nhãn tím "Đang tuyển ·
   còn N ngày" (`currentCohortOf` = đúng `currentCohort` của site), đợt đã khai giảng chữ xám. Đợt đang được Nhật
