@@ -30,7 +30,7 @@ Một case có thể có nhiều lý do. Case ngoài danh sách giữ kết qu�
 | Vùng chạm tối thiểu (D-R1-012) | NF-RESP-005 | 24px; đã sửa case, không mở issue |
 | Sentry tải ngay lúc mở trang (D-R1-021) | NF-PERF-007 | Giữ nguyên; đã sửa case, không mở issue |
 | Lighthouse | NF-A11Y-013, NF-SEO-009, NF-PERF-001, NF-PERF-002 | Dùng `lighthouse@13.9.1`, cài ngoài repo |
-| Hotline viết cứng trong hai văn bản Pháp lý (#209) | F4-SETTING-001 | Chờ VTN; case vẫn Fail ở hai trang Pháp lý, miễn cho R2 hay không thì chốt khi có kết quả |
+| Hotline viết cứng trong hai văn bản Pháp lý (#209) | F4-SETTING-001 | Miễn cho R2; case vẫn ghi Fail ở hai trang Pháp lý, #209 vẫn mở chờ VTN |
 
 ## Đã biết trước khi chạy
 
@@ -282,7 +282,7 @@ Một case có thể có nhiều lý do. Case ngoài danh sách giữ kết qu�
 | F4-SLUG-005 | P2 | Claude | có | Khu sửa #232 | Pass (CI) | 22/12 | — | — | CI 50977739488 |
 | F4-SLUG-006 | P2 | Claude | — | Khu sửa #232 | Pass | 22/12 | — | — | — |
 | F4-SLUG-007 | P2 | Claude | — | Retest #219; Khu sửa #232 | Pass | 22/12 | — | — | Bảng tin và trang nhật ký trỏ thẳng slug mới, không qua 308 |
-| F4-SETTING-001 | P1 | Claude | có | Retest #209; P1 | Fail | 22/12 | `qa-evidence/r2/F4-SETTING-001-1.png` | #209 | Trang khoá, bài viết, chân trang… đổi đủ. Còn số cũ viết cứng ở `/chinh-sach-bao-mat` và `/dieu-khoan-su-dung`, chờ VTN |
+| F4-SETTING-001 | P1 | Claude | có | Retest #209; P1 | Fail | 22/12 | `qa-evidence/r2/F4-SETTING-001-1.png` | #209 | Trang khoá, bài viết, chân trang… đổi đủ. Còn số cũ viết cứng ở `/chinh-sach-bao-mat` và `/dieu-khoan-su-dung`, chờ VTN. Được miễn cho R2 |
 | F4-SETTING-003 | P1 | Claude | — | P1 | Pass | 22/12 | — | — | — |
 | F4-LEGAL-002 | P1 | Claude | — | P1 | Pass | 22/12 | — | — | 2026-12-17 → 2026-12-22 |
 | F4-LEGAL-003 | P1 | Claude | — | P1 | Pass | 22/12 | — | — | — |
@@ -299,7 +299,7 @@ Một case có thể có nhiều lý do. Case ngoài danh sách giữ kết qu�
 | NF-RESP-005 | P3 | Claude | — | Retest D-R1-012; Khu sửa #237 | Pass | 22/12 | `qa-evidence/r2/NF-RESP-005-1.png` | — | Nhỏ nhất: nút Tìm kiếm 23px, vùng bấm nới tới 24; còn lại 32–52 |
 | NF-RESP-006 | P2 | Claude | — | Retest #222; Khu sửa #237 | Pass | 22/12 | — | — | `<h1>` trang khoá không còn bị cắt; chỉ thẻ khoá cắt 2 dòng |
 | NF-RESP-007 | P2 | [Người] | — | Chưa chạy ở R1; Khu sửa #237 |  |  |  |  | Chờ người chạy |
-| NF-RESP-008 | P2 | Claude | — | Khu sửa #237 | Fail | 22/12 | `qa-evidence/r2/NF-RESP-008-1.png`, `qa-evidence/r2/NF-RESP-008-2.png` | D-R2-001 | Màn sửa khoá, tab Đợt, rộng 768 và 900: cả trang cuộn ngang 254 / 122px. Các màn khác đạt |
+| NF-RESP-008 | P2 | Claude | — | Khu sửa #237 | Fail | 22/12 | `qa-evidence/r2/NF-RESP-008-1.png`, `qa-evidence/r2/NF-RESP-008-2.png` | D-R2-001 (#242) | Màn sửa khoá, tab Đợt, rộng 768 và 900: cả trang cuộn ngang 254 / 122px. Các màn khác đạt |
 | NF-RESP-009 | P3 | Claude | — | Khu sửa #237 | Pass | 22/12 | — | — | — |
 | NF-UI-005 | P3 | [Người] | — | Chưa chạy ở R1 |  |  |  |  | Chờ người chạy |
 | NF-BROWSER-001 | P2 | Claude | — | Retest #221 | Pass | 22/12 | — | — | 3 luồng, console sạch, Lead có trong DB. Chạy trên Chromium của Playwright |
@@ -313,7 +313,7 @@ Một case có thể có nhiều lý do. Case ngoài danh sách giữ kết qu�
 | NF-A11Y-006 | P2 | Claude | có | Khu sửa #232–#234, #237 | Pass (CI) | 22/12 | — | — | CI 50977739488 |
 | NF-A11Y-007 | P2 | Claude | — | Khu sửa #232–#234, #237 | Pass | 22/12 | — | — | — |
 | NF-A11Y-008 | P2 | [Người] | — | Chưa chạy ở R1; Khu sửa #232–#234, #237 |  |  |  |  | Chờ người chạy |
-| NF-A11Y-009 | P2 | Claude | có | Retest #225; Khu sửa #232–#234, #237 | Fail | 22/12 | `qa-evidence/r2/NF-A11Y-009-1.png` | D-R2-002 | `/lop-hoc-thuc-te` đã đúng (h1 → h2 → h3). Trang 404 nhảy h1 → h3 |
+| NF-A11Y-009 | P2 | Claude | có | Retest #225; Khu sửa #232–#234, #237 | Fail | 22/12 | `qa-evidence/r2/NF-A11Y-009-1.png` | D-R2-002 (#243) | `/lop-hoc-thuc-te` đã đúng (h1 → h2 → h3). Trang 404 nhảy h1 → h3 |
 | NF-A11Y-010 | P3 | Claude | — | Retest #226; Khu sửa #232–#234, #237 | Pass | 22/12 | — | — | Bài có `#` trong nội dung: trang và popup vẫn 1 `<h1>`, mục đó thành `<h2>` |
 | NF-A11Y-011 | P2 | Claude | có | Khu sửa #232–#234, #237 | Pass (CI) | 22/12 | — | — | CI 50977739488 |
 | NF-A11Y-012 | P2 | [Người] | — | Chưa chạy ở R1; Khu sửa #232–#234, #237 |  |  |  |  | Chờ người chạy |
