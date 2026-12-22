@@ -41,6 +41,12 @@ export const LEAD_MESSAGES = {
   confirmHuman: "Bấm ô bên dưới để gửi nốt yêu cầu tư vấn của bạn.",
 } as const
 
+/**
+ * /api/lead không trả lời trong chừng này thì form báo `sendFailed` và cho gửi lại (#247). Phải dài hơn thời gian
+ * server có thể cần (kiểm Turnstile tối đa 5 giây + ghi DB), vì lúc hết giờ server có thể đã ghi Lead rồi.
+ */
+export const LEAD_SEND_TIMEOUT_MS = 20_000
+
 const GENDERS = ["Nam", "Nữ"]
 
 export function validateLead(input: Partial<Record<keyof Lead, unknown>>): LeadValidation {
