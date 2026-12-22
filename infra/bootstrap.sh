@@ -476,6 +476,10 @@ setup_app_dir() {
 		chmod 0600 "$env"
 		info "giữ nguyên $env đã có"
 	fi
+	# Tunnel: Caddy chỉ thấy IP nội bộ của cloudflared, phải bật biến này mới đếm rate-limit theo từng khách (#216).
+	if [ "$FIREWALL_MODE" = tunnel ] && ! grep -q '^CADDY_EXTRA_TRUSTED_PROXIES=private_ranges' "$env"; then
+		warn "Máy dùng Tunnel: thêm CADDY_EXTRA_TRUSTED_PROXIES=private_ranges vào $env, nếu không cả site chung một giới hạn 5 Lead/giờ"
+	fi
 }
 
 # ---------- 7. backup ----------
