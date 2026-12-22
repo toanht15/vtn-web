@@ -43,7 +43,7 @@ export function CohortTable({
         đăng ký nếu còn hạn.
       </p>
       {cohorts.length ? (
-        <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+        <div className="relative overflow-x-auto rounded-xl border border-neutral-200 bg-white">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-500">
               <tr>

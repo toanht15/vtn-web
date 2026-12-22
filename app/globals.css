@@ -1325,8 +1325,8 @@
   gap: 40px;
 }
 
-.footer-col h3,
-.footer-col h3 button {
+.footer-col h2,
+.footer-col h2 button {
   margin-bottom: 18px;
   font-size: 18px;
   font-weight: 700;
@@ -1334,7 +1334,7 @@
   color: #fff;
 }
 
-.footer-col h3 button { display: flex; width: 100%; align-items: center; justify-content: space-between; margin: 0; cursor: default; }
+.footer-col h2 button { display: flex; width: 100%; align-items: center; justify-content: space-between; margin: 0; cursor: default; }
 .footer-col-chevron { display: none; transition: transform 200ms ease; }
 
 .footer-links,
@@ -1396,12 +1396,12 @@
 @media (max-width: 860px) {
   .footer-top { padding: 40px 0 32px; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
-  .footer-col h3 { font-size: 16px; }
+  .footer-col h2 { font-size: 16px; }
   .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
   .footer-col a, .footer-col p { font-size: 15px; }
   .footer-col-contact { border-top: 1px solid rgb(255 255 255 / 0.25); padding-top: 14px; }
-  .footer-col-contact h3 { margin: 0; }
-  .footer-col-contact h3 button { cursor: pointer; }
+  .footer-col-contact h2 { margin: 0; }
+  .footer-col-contact h2 button { cursor: pointer; }
   .footer-col-chevron { display: block; }
   .footer-col-contact[data-open="true"] .footer-col-chevron { transform: rotate(180deg); }
   .footer-col-contact .footer-col-body { display: none; margin-top: 12px; }
@@ -2013,7 +2013,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* FOOTER: 4 cột 224 / 252 / 384 / còn lại; dải đen 2 cột 600 / còn lại */
 .footer-grid { grid-template-columns: 224px 252px 384px minmax(0, 1fr); gap: 0; }
-.footer-col h3, .footer-col h3 button { margin-bottom: 24px; }
+.footer-col h2, .footer-col h2 button { margin-bottom: 24px; }
 .footer-links, .footer-col-body { gap: 0; }
 .footer-col a, .footer-col p, .footer-help { line-height: 1.2; }
 .footer-col a, .footer-col p { margin-bottom: 21px; }
@@ -2402,7 +2402,7 @@ h1, h2, h3 { text-wrap: balance; }
   .footer-grid > .footer-col:first-child .footer-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
   .footer-grid > .footer-col + .footer-col, .footer-partner { border-top: 1px solid rgb(255 255 255 / 0.25); padding-top: 22px; }
   .footer-partner .footer-col-contact { border-top: 0; padding-top: 0; }
-  .footer-col-contact h3, .footer-col-contact h3 button { margin-bottom: 0; }
+  .footer-col-contact h2, .footer-col-contact h2 button { margin-bottom: 0; }
   .footer-cta-box { display: block; margin-top: 22px; padding: 20px 14px 16px; border-radius: 18px; background: rgb(255 255 255 / 0.12); text-align: center; }
   .footer-cta-box .footer-help { margin: 0 0 14px; font-size: 13px; line-height: 1.35; }
   .footer-legal-x:not([data-open="true"]) { display: none; }
@@ -2523,11 +2523,11 @@ h1, h2, h3 { text-wrap: balance; }
    Riêng chấm phân trang (.steps-dots, .card-rail-dots, .stats-dots, .headbanner-dots) cần gap ≥ 12px để hai vùng chạm không đè lên nhau. */
 @layer components {
   :is(.tap-target, .site-search-submit, .steps-dots button, .card-rail-dots button, .stats-dots button, .headbanner-dots button, .about-story-progress button,
-    .footer-col a, .footer-col h3 button, .footer-legal-toggle, .footer-legal a) {
+    .footer-col a, .footer-col h2 button, .footer-legal-toggle, .footer-legal a) {
     position: relative;
   }
   :is(.tap-target, .site-search-submit, .steps-dots button, .card-rail-dots button, .stats-dots button, .headbanner-dots button, .about-story-progress button,
-    .footer-col a, .footer-col h3 button, .footer-legal-toggle, .footer-legal a)::after {
+    .footer-col a, .footer-col h2 button, .footer-legal-toggle, .footer-legal a)::after {
     content: "";
     position: absolute;
     top: 50%;

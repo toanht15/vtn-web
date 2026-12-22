@@ -185,6 +185,12 @@ export async function renderedContrast(target: Locator): Promise<number> {
 
 // ---- Bố cục ----
 
+/** Tiêu đề của trang không nhảy cấp (h1 → h2 → h3), kể cả chân trang. `where`: nơi kiểm, hiện khi lỗi. */
+export async function expectHeadingsInOrder(page: Page, where: string) {
+  const levels = await page.getByRole("heading").evaluateAll((all) => all.map((element) => Number(element.tagName[1])))
+  levels.forEach((level, index) => expect(level, `${where}: ${levels.join(" ")}`).toBeLessThanOrEqual((levels[index - 1] ?? 0) + 1))
+}
+
 /** Các trang có dãy "liên quan" trượt theo trang (`PagedSlider`, #221). */
 export const RELATED_SLIDER_PAGES = ["/khoa-hoc", "/khoa-hoc/nghiep-vu-su-pham-hcm", `/blog/${blogPosts[0].slug}`, coursePath(STOPPED_COURSE_SLUG)]
 

@@ -1,7 +1,7 @@
 import { BRAND_PALETTE, contrastRatio } from "@/lib/palette"
 
 import { expect, test } from "./fixtures"
-import { expectNoHorizontalScroll, RELATED_SLIDER_PAGES, siteSearch } from "./helpers"
+import { expectHeadingsInOrder, expectNoHorizontalScroll, RELATED_SLIDER_PAGES, siteFooter, siteSearch } from "./helpers"
 
 // Chống tái phát các lỗi giao diện của lượt kiểm thử R1 (#211). Phần ở khung 375px: mobile.mobile.spec.ts.
 
@@ -40,8 +40,17 @@ test("/lop-hoc-thuc-te: mọi link có tên, tiêu đề không nhảy cấp ở
   for (const tab of ["Bảng tin", "Thư viện ảnh", "Cảm nhận học viên"]) {
     await page.getByRole("tab", { name: tab }).click()
     await expect(page.getByRole("heading", { level: 2, name: tab })).toHaveCount(1)
-    const levels = await page.getByRole("heading").evaluateAll((all) => all.map((element) => Number(element.tagName[1])))
-    levels.forEach((level, index) => expect(level, `${tab}: ${levels.join(" ")}`).toBeLessThanOrEqual((levels[index - 1] ?? 0) + 1))
+    await expectHeadingsInOrder(page, tab)
+  }
+})
+
+// #243
+test("trang 404: tiêu đề không nhảy cấp", async ({ page }) => {
+  for (const path of ["/khong-co-trang-nay", "/blog/khong-co-bai-nay", "/khoa-hoc/khong-co-khoa-nay"]) {
+    await page.goto(path)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("404")
+    await expect(siteFooter(page).getByRole("heading", { name: "Về chúng tôi" })).toBeVisible()
+    await expectHeadingsInOrder(page, path)
   }
 })
 
