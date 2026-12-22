@@ -5,7 +5,9 @@ import { changedFields, sameData, validate } from "./data"
 import type {
   Actor,
   Conflict,
+  Deleted,
   DeleteResult,
+  EditBase,
   EntityData,
   EntityDefinition,
   FieldErrors,
@@ -16,28 +18,68 @@ import type {
   SaveDraftResult,
   StoredDraft,
   StoredRevision,
-  VersionToken,
 } from "./types"
 
-export type EditInput = { id: string; data: unknown; expected: VersionToken; actor: Actor }
+export type EditInput = EditBase & { id: string; data: unknown; actor: Actor }
 
-/** Đọc nháp + revision mới nhất và so với mốc client gửi lên. Lệch → Conflict (ai, lúc nào). */
-async function checkToken(
+type Current<T> = { draft: StoredDraft | null; revision: StoredRevision | null; published: T | null }
+
+/**
+ * Đọc mục (khoá tới hết transaction) và so với bản form đang sửa. Từ chối khi mục đã bị xoá, hoặc mốc lệch (người khác vừa
+ * lưu → Conflict, nói ai, lúc nào) — trừ khi bản mới hơn chính là lần lưu trước của form này bị mất phản hồi.
+ */
+async function openItem<T extends EntityData, Db>(
   tx: PublishingTx,
-  type: string,
-  id: string,
-  expected: VersionToken,
-): Promise<{ draft: StoredDraft | null; revision: StoredRevision | null; conflict: Conflict | null }> {
-  const [draft, revision] = [await tx.getDraft(type, id), await tx.latestRevision(type, id)]
+  db: Db,
+  entity: EntityDefinition<T, Db>,
+  input: Omit<EditInput, "data">,
+): Promise<Current<T> & { refused: Conflict | Deleted | null; revisionMoved: boolean }> {
+  const { id, expected } = input
+  // getDraft khoá mục: phải chạy trước hai lần đọc còn lại.
+  const draft = await tx.getDraft(entity.type, id)
+  const revision = await tx.latestRevision(entity.type, id)
+  const published = await entity.readPublished(db, id)
+  const current = { draft, revision, published }
   const draftOk = (draft?.version ?? null) === expected.draftVersion
   const revisionOk = (revision?.id ?? null) === expected.revisionId
-  if (draftOk && revisionOk) return { draft, revision, conflict: null }
+  const accepted = { ...current, refused: null, revisionMoved: !revisionOk }
+
+  // Xoá giữ lại revision, nên mốc có thể vẫn khớp: phải nhìn thẳng vào nháp và bản trên site.
+  const existed = input.exists ?? (expected.draftVersion !== null || expected.revisionId !== null)
+  if (existed && !draft && !published) return { ...accepted, refused: { reason: "deleted" } }
+
+  if ((draftOk && revisionOk) || isOwnLostWrite(entity, current, input)) return accepted
   // Ai làm mốc đổi: bản mới hơn trong hai cái.
   const byDraft = draft && (!revision || draft.updatedAt >= revision.publishedAt)
-  const conflict: Conflict = byDraft
+  const refused: Conflict = byDraft
     ? { reason: "conflict", by: draft.updatedByName, at: draft.updatedAt }
     : { reason: "conflict", by: revision?.publishedByName ?? null, at: revision?.publishedAt ?? new Date() }
-  return { draft, revision, conflict }
+  return { ...accepted, refused }
+}
+
+/**
+ * Mốc lệch chỉ vì những lần ghi trước của chính form này (server đã ghi, phản hồi bị mất — #250)? Mọi thứ khác với mốc
+ * phải do đúng người này ghi VÀ có đúng nội dung form đã gửi; nội dung khác (người khác, hay chính họ ở tab khác) vẫn là
+ * xung đột. Nhờ vậy ghi tiếp không bao giờ mất thứ gì mà form này chưa từng có.
+ */
+function isOwnLostWrite<T extends EntityData, Db>(
+  entity: EntityDefinition<T, Db>,
+  { draft, revision, published }: Current<T>,
+  { expected, unconfirmed = [], actor }: Omit<EditInput, "data">,
+): boolean {
+  if (!unconfirmed.length) return false
+  // So sau khi chuẩn hoá bằng đúng schema đã dùng lúc ghi.
+  const sentTo = (schema: Parameters<typeof validate>[0], stored: unknown) =>
+    unconfirmed.some((data) => {
+      const parsed = validate(schema, data)
+      return parsed.ok && sameData(parsed.data, stored)
+    })
+
+  const revisionChanged = (revision?.id ?? null) !== expected.revisionId
+  if (revisionChanged && !(revision?.publishedById === actor.id && sentTo(entity.publishSchema, revision.data))) return false
+  if (draft) return draft.updatedById === actor.id && sentTo(entity.draftSchema, draft.data)
+  // Nháp không còn: Xuất bản đã xoá nó, hoặc lưu một bản trùng khớp bản trên site.
+  return expected.draftVersion === null || revisionChanged || sentTo(entity.publishSchema, published)
 }
 
 /** Unique (entity_type, entity_id) của drafts bị vi phạm = hai người cùng tạo nháp đầu tiên. */
@@ -56,17 +98,20 @@ async function storeDraft<T extends EntityData, Db>(
   entity: EntityDefinition<T, Db>,
   input: { id: string; actor: Actor },
   data: EntityData,
-  current: { draft: StoredDraft | null; published: T | null; revisionId: string | null },
-): Promise<{ ok: true; draft: { version: number; savedAt: Date } | null; token: VersionToken }> {
-  const { draft, published, revisionId } = current
+  current: Current<T> & { revisionMoved: boolean },
+): Promise<Extract<SaveDraftResult, { ok: true }>> {
+  const { draft, published } = current
+  const revisionId = current.revision?.id ?? null
+  // Lần Xuất bản mất phản hồi đã lên site: cho form biết bản trên site bây giờ.
+  const live = current.revisionMoved && published ? { published } : {}
   const full = entity.publishSchema.safeParse(data)
   if (published && full.success && sameData(full.data, published)) {
     if (draft) await tx.deleteDraft(entity.type, input.id)
-    return { ok: true, draft: null, token: { draftVersion: null, revisionId } }
+    return { ok: true, draft: null, token: { draftVersion: null, revisionId }, ...live }
   }
   const version = (draft?.version ?? 0) + 1
   const { updatedAt } = await tx.putDraft(entity.type, input.id, data, version, input.actor)
-  return { ok: true, draft: { version, savedAt: updatedAt }, token: { draftVersion: version, revisionId } }
+  return { ok: true, draft: { version, savedAt: updatedAt }, token: { draftVersion: version, revisionId }, ...live }
 }
 
 /**
@@ -83,10 +128,9 @@ export async function saveDraft<T extends EntityData, Db>(
   const data = light.data
   try {
     return await store.transaction(async (tx, db): Promise<SaveDraftResult> => {
-      const { draft, revision, conflict } = await checkToken(tx, entity.type, input.id, input.expected)
-      if (conflict) return { ok: false, ...conflict }
-      const published = await entity.readPublished(db, input.id)
-      return storeDraft(tx, entity, input, data, { draft, published, revisionId: revision?.id ?? null })
+      const current = await openItem(tx, db, entity, input)
+      if (current.refused) return { ok: false, ...current.refused }
+      return storeDraft(tx, entity, input, data, current)
     })
   } catch (error) {
     if (isUniqueViolation(error)) return { ok: false, reason: "conflict", by: null, at: new Date() }
@@ -109,10 +153,9 @@ export async function publish<T extends EntityData, Db>(
   const data = full.data
   try {
     return await store.transaction(async (tx, db): Promise<PublishResult<T>> => {
-      const { draft, revision, conflict } = await checkToken(tx, entity.type, input.id, input.expected)
-      if (conflict) return { ok: false, ...conflict }
+      const { draft, revision, published: before, refused } = await openItem(tx, db, entity, input)
+      if (refused) return { ok: false, ...refused }
 
-      const before = await entity.readPublished(db, input.id)
       const checked = entity.checkPublish?.(data, before)
       if (checked) return { ok: false, reason: "invalid", errors: checked }
 
@@ -155,16 +198,15 @@ export async function restore<T extends EntityData, Db>(
 ): Promise<RestoreResult> {
   try {
     return await store.transaction(async (tx, db): Promise<RestoreResult> => {
-      const { draft, revision, conflict } = await checkToken(tx, entity.type, input.id, input.expected)
-      if (conflict) return { ok: false, ...conflict }
+      const current = await openItem(tx, db, entity, input)
+      if (current.refused) return { ok: false, ...current.refused }
       const snapshot = await tx.getRevision(entity.type, input.id, input.revisionId)
       if (!snapshot) return { ok: false, reason: "not-found" }
 
-      const published = await entity.readPublished(db, input.id)
-      const light = validate(entity.draftSchema, { ...(published ?? {}), ...(snapshot.data as EntityData) })
+      const light = validate(entity.draftSchema, { ...(current.published ?? {}), ...(snapshot.data as EntityData) })
       if (!light.ok) return { ok: false, reason: "invalid", errors: light.errors }
 
-      const saved = await storeDraft(tx, entity, input, light.data, { draft, published, revisionId: revision?.id ?? null })
+      const saved = await storeDraft(tx, entity, input, light.data, current)
       await tx.audit({
         actor: input.actor,
         action: "restore",
@@ -191,10 +233,9 @@ export async function remove<T extends EntityData, Db>(
   input: Omit<EditInput, "data">,
 ): Promise<DeleteResult> {
   return store.transaction(async (tx, db): Promise<DeleteResult> => {
-    const { draft, conflict } = await checkToken(tx, entity.type, input.id, input.expected)
-    if (conflict) return { ok: false, ...conflict }
+    const { draft, published, refused } = await openItem(tx, db, entity, input)
+    if (refused) return { ok: false, ...refused }
 
-    const published = await entity.readPublished(db, input.id)
     if (published) {
       const usages = (await entity.usages?.(db, input.id)) ?? []
       if (usages.length) return { ok: false, reason: "in-use", usages }

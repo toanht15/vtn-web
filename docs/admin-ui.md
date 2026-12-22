@@ -118,6 +118,9 @@ Mẫu: `Khoá học`. Các khu khác (Bài viết, Nhật ký, Banner, Lead…) 
   thì dùng hộp mặc định của trình duyệt (`beforeunload`).
 - **Hai người cùng sửa:** lưu đè bản cũ hơn bị từ chối (plan §7.2). Khi đó hiện hộp: "Minh vừa lưu bản mới
   hơn lúc HH:MM. Tải lại để xem; thay đổi của bạn sẽ mất nếu không chép ra." Không tự gộp.
+  Bấm lại sau khi mất mạng mà bản mới hơn là của chính lần lưu trước thì lưu tiếp, không hiện hộp này (#250).
+- **Mục bị xoá khi đang sửa** (#251): hiện hộp "Mục này đã bị xoá" với hai nút `Ở lại để chép` · `Về danh sách`. Lưu
+  hay Xuất bản không tạo lại mục đã xoá.
 
 - **Hết phiên khi đang sửa** (#248): không rời trang, không mất gì trên form. Hiện hộp "Phiên đăng nhập đã hết" với nút
   `Đăng nhập ở tab mới`; đăng nhập xong quay lại tab cũ bấm lại. Lỗi mạng vẫn là khung đỏ "Không lưu được. Kiểm tra

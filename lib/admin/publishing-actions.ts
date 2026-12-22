@@ -4,7 +4,8 @@ import { updateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import type { DeleteResult, EntityData, PublishResult, RestoreResult, SaveDraftResult, SignedOut } from "@/lib/admin-kit/publishing/types"
+import type { DeleteResult, EditBase, EntityData, PublishResult, RestoreResult, SaveDraftResult, SignedOut } from "@/lib/admin-kit/publishing/types"
+import { MAX_UNCONFIRMED } from "@/lib/admin-kit/publishing/types"
 import { publish, remove, restore, saveDraft } from "@/lib/admin-kit/publishing/workflow"
 import { getContentDb } from "@/lib/db/server"
 
@@ -27,22 +28,29 @@ const tokenSchema = z.object({
   draftVersion: z.number().int().positive().nullable(),
   revisionId: z.uuid().nullable(),
 })
-const targetSchema = z.object({ type: z.string().refine(isEntityType), id: z.uuid(), expected: tokenSchema })
+const targetSchema = z.object({
+  type: z.string().refine(isEntityType),
+  id: z.uuid(),
+  expected: tokenSchema,
+  exists: z.boolean().optional(),
+  unconfirmed: z.array(z.record(z.string(), z.unknown())).max(MAX_UNCONFIRMED).optional(),
+})
 
-type Target = { type: EntityType; id: string; expected: z.infer<typeof tokenSchema> }
+type Target = EditBase & { type: EntityType; id: string }
 
 /** Kiểm phiên + quyền rồi trả thứ mọi action cần; null = phiên đã hết. */
 async function prepare(target: Target) {
   const parsed = targetSchema.parse(target)
   if (!(await hasAdminSession())) return null
-  const { definition, tags, permission } = ENTITIES[parsed.type as EntityType]
+  const { type, id, ...base } = parsed
+  const { definition, tags, permission } = ENTITIES[type as EntityType]
   // Quyền theo loại mục (vd trang Pháp lý: chỉ Quản trị viên — #169).
   const user = await requirePermission(permission)
   return {
     store: createPublishingStore(getContentDb()),
     definition,
     tags,
-    input: { id: parsed.id, expected: parsed.expected, actor: { id: user.id, name: user.name } },
+    input: { id, ...base, actor: { id: user.id, name: user.name } },
   }
 }
 

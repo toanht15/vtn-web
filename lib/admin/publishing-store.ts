@@ -22,7 +22,7 @@ function publishingTx(tx: DbTx): PublishingTx {
       // chưa có dòng nháp nào để FOR UPDATE.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`${type}:${id}`}, 0))`)
       const [row] = await tx
-        .select({ data: drafts.data, version: drafts.version, updatedAt: drafts.updatedAt, updatedByName: users.name })
+        .select({ data: drafts.data, version: drafts.version, updatedAt: drafts.updatedAt, updatedById: drafts.updatedBy, updatedByName: users.name })
         .from(drafts)
         .leftJoin(users, eq(users.id, drafts.updatedBy))
         .where(entity(drafts, type, id))
@@ -42,7 +42,13 @@ function publishingTx(tx: DbTx): PublishingTx {
     },
     async latestRevision(type, id) {
       const [row] = await tx
-        .select({ id: revisions.id, publishedAt: revisions.publishedAt, publishedByName: users.name })
+        .select({
+          id: revisions.id,
+          data: revisions.data,
+          publishedAt: revisions.publishedAt,
+          publishedById: revisions.publishedBy,
+          publishedByName: users.name,
+        })
         .from(revisions)
         .leftJoin(users, eq(users.id, revisions.publishedBy))
         .where(entity(revisions, type, id))
