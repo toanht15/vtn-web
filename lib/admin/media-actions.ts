@@ -1,5 +1,6 @@
 "use server"
 
+import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { DEFAULT_LIMITS, processErrorMessage } from "@/lib/admin-kit/media/limits"
@@ -8,6 +9,7 @@ import { getContentDb } from "@/lib/db/server"
 import { requirePermission } from "./auth"
 import { type DeleteMediaResult, deleteMedia, getMedia, listMedia, type MediaItem, updateMediaAlt, type UploadResult, uploadMedia } from "./media"
 import { getMediaStorage } from "./media-storage"
+import { ADMIN_SECTIONS } from "./paths"
 
 // Server Action của Thư viện ảnh (#162). Mỗi action tự kiểm tra phiên + quyền `content.edit` (layout không chặn được action —
 // docs/admin.md). Giới hạn dung lượng còn có `serverActions.bodySizeLimit` trong next.config.ts.
@@ -34,9 +36,15 @@ export async function updateMediaAltAction(id: string, alt: string): Promise<{ o
   return found ? { ok: true } : { ok: false, message: "Ảnh này đã bị xoá." }
 }
 
-export async function deleteMediaAction(id: string): Promise<DeleteMediaResult> {
+/**
+ * Xoá xong (hoặc ảnh đã bị xoá từ trước) → chuyển về Thư viện ảnh ngay trong phản hồi, cùng lý do với `deleteAction`
+ * (publishing-actions.ts). Ở đây trang bị vẽ lại khi action tình cờ gia hạn phiên (ghi cookie).
+ */
+export async function deleteMediaAction(id: string): Promise<Extract<DeleteMediaResult, { reason: "in-use" }>> {
   const user = await requirePermission("content.edit")
-  return deleteMedia({ db: getContentDb(), storage: getMediaStorage(), id: z.uuid().parse(id), actor: actorOf(user) })
+  const result = await deleteMedia({ db: getContentDb(), storage: getMediaStorage(), id: z.uuid().parse(id), actor: actorOf(user) })
+  if (!result.ok && result.reason === "in-use") return result
+  redirect(ADMIN_SECTIONS.media)
 }
 
 /** Cho hộp "Chọn từ Thư viện ảnh": tìm theo tên/alt, phân trang. */

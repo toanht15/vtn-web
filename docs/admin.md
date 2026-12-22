@@ -149,7 +149,7 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
 | Hook form `useDraftForm` | `lib/admin-kit/publishing/use-draft-form.ts` | Giá trị đang sửa, 4 câu trạng thái, lỗi theo trường, gọi action |
 | `ActionBar`, `PublishDialog`, `PreviewDialog`, `ConflictDialog`, `HistoryList`, `LeaveGuard`, `FormTabs` | `lib/admin-kit/ui/` | Câu chữ ở `lib/admin-kit/publishing/messages.ts` |
 | Store Drizzle (drafts / revisions / audit_log) | `lib/admin/publishing-store.ts` | |
-| Server Action `saveDraftAction` / `publishAction` / `restoreAction` / `deleteAction` | `lib/admin/publishing-actions.ts` | Tự `requireAdminUser()`, `updateTag` sau khi commit |
+| Server Action `saveDraftAction` / `publishAction` / `restoreAction` / `deleteAction` | `lib/admin/publishing-actions.ts` | Tự `requireAdminUser()`, `updateTag` sau khi commit. Xoá xong thì `redirect()` về danh sách ngay trong action: để client tự chuyển thì Next vẽ lại trang của mục vừa mất, nháy 404. Client nhận biết bằng `actionRedirectPath` (`lib/admin-kit/action-redirect.ts`) |
 | Đăng ký loại mục + cache tag | `lib/admin/entities/index.ts` | |
 | Trạng thái trang sửa / dòng danh sách | `lib/admin/edit-state.ts` (`loadEditState`, `listRows`) | |
 | Badge, tab trạng thái + ô tìm, bảng | `components/admin/status-badge.tsx`, `list-page.tsx` | `lib/admin/status.ts` (nhãn, `filterList`) |

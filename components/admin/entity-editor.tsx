@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useState } from "react"
 import { toast } from "sonner"
 import type { z } from "zod"
 
+import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
 import type { EntityData } from "@/lib/admin-kit/publishing/types"
 import { type DraftForm, useDraftForm } from "@/lib/admin-kit/publishing/use-draft-form"
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
@@ -107,7 +108,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
     },
   ]
   const [dialog, setDialog] = useState<{ changed: string[]; created: boolean } | null>(null)
-  const [leaving, setLeaving] = useState<"reload" | string | null>(null)
+  const [leaving, setLeaving] = useState(false)
   const [focusError, setFocusError] = useState(0)
   const [askPreview, setAskPreview] = useState(false)
 
@@ -120,11 +121,10 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
     return () => cancelAnimationFrame(frame)
   }, [focusError])
 
-  // Rời trang có chủ đích (tải lại sau xung đột, về danh sách sau khi Xoá): tắt chặn rời trang trước.
+  // Tải lại sau xung đột: tắt chặn rời trang trước.
   useEffect(() => {
-    if (leaving === "reload") window.location.reload()
-    else if (leaving) router.push(leaving)
-  }, [leaving, router])
+    if (leaving) window.location.reload()
+  }, [leaving])
 
   function showErrors(errors: Record<string, string>) {
     const tab = firstTabWithError(tabs, errors)
@@ -178,14 +178,15 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
             consequence: danger.consequence(form.published !== null),
             inUse: danger.inUse,
             run: async () => {
-              const result = await deleteAction(target(form.token)).catch(() => null)
-              if (!result) return null
-              if (!result.ok && result.reason === "conflict") form.showConflict(result)
-              if (result.ok) {
-                toast.success(danger.deleted)
-                setLeaving(section.href)
+              try {
+                const result = await deleteAction(target(form.token))
+                if (result.reason === "conflict") form.showConflict(result)
+                return result
+              } catch (error) {
+                // Xoá xong: server đã chuyển về danh sách (chuyển trong app, không qua chặn rời trang).
+                if (actionRedirectPath(error) === section.href) toast.success(danger.deleted)
+                return null
               }
-              return result
             },
           },
         ]
@@ -244,8 +245,8 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
         onConfirm={() => void confirmPublish()}
       />
       <PreviewDialog open={askPreview} pending={form.pending === "save"} onCancel={() => setAskPreview(false)} onConfirm={() => void saveThenPreview()} />
-      <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving("reload")} />
-      <LeaveGuard when={form.dirty && leaving === null} onSave={save} />
+      <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving(true)} />
+      <LeaveGuard when={form.dirty && !leaving} onSave={save} />
     </div>
   )
 }
