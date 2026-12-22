@@ -10,6 +10,7 @@ import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
 import type { EntityData } from "@/lib/admin-kit/publishing/types"
 import { type DraftForm, useDraftForm } from "@/lib/admin-kit/publishing/use-draft-form"
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
+import { isSignedOut } from "@/lib/admin-kit/signed-out"
 import { ActionBar } from "@/lib/admin-kit/ui/action-bar"
 import { ConflictDialog } from "@/lib/admin-kit/ui/conflict-dialog"
 import { type FormTab, FormTabs, firstTabWithError } from "@/lib/admin-kit/ui/form-tabs"
@@ -17,10 +18,11 @@ import { HistoryList } from "@/lib/admin-kit/ui/history-list"
 import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
 import { PreviewDialog } from "@/lib/admin-kit/ui/preview-dialog"
 import { PublishDialog } from "@/lib/admin-kit/ui/publish-dialog"
+import { SignedOutDialog } from "@/lib/admin-kit/ui/signed-out-dialog"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { EntityType } from "@/lib/admin/entities"
 import { formatAdminDateTime, formatAdminTime } from "@/lib/admin/format"
-import { adminPreviewHref, editPath } from "@/lib/admin/paths"
+import { ADMIN_SIGN_IN_PATH, adminPreviewHref, editPath } from "@/lib/admin/paths"
 import { deleteAction, publishAction, restoreAction, saveDraftAction } from "@/lib/admin/publishing-actions"
 
 import type { AdminStatus } from "@/lib/admin/status"
@@ -80,6 +82,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
       save: (data, expected) => saveDraftAction(target(expected), data),
       publish: (data, expected) => publishAction(target(expected), data),
       restore: (revisionId, expected) => restoreAction(target(expected), revisionId),
+      isSignedOut: () => isSignedOut(window.location.href),
     },
   })
   const fieldTabs = props.tabs(form)
@@ -180,11 +183,16 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
             run: async () => {
               try {
                 const result = await deleteAction(target(form.token))
+                if (result.reason === "signed-out") {
+                  form.showSignedOut()
+                  return null
+                }
                 if (result.reason === "conflict") form.showConflict(result)
                 return result
               } catch (error) {
                 // Xoá xong: server đã chuyển về danh sách (chuyển trong app, không qua chặn rời trang).
                 if (actionRedirectPath(error) === section.href) toast.success(danger.deleted)
+                else if (await isSignedOut(window.location.href)) form.showSignedOut()
                 return null
               }
             },
@@ -246,6 +254,7 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
       />
       <PreviewDialog open={askPreview} pending={form.pending === "save"} onCancel={() => setAskPreview(false)} onConfirm={() => void saveThenPreview()} />
       <ConflictDialog conflict={form.conflict} formatTime={formatAdminTime} onStay={form.dismissConflict} onReload={() => setLeaving(true)} />
+      <SignedOutDialog open={form.signedOut} signInHref={ADMIN_SIGN_IN_PATH} onClose={form.dismissSignedOut} />
       <LeaveGuard when={form.dirty && !leaving} onSave={save} />
     </div>
   )

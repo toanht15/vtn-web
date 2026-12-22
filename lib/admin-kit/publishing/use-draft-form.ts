@@ -7,7 +7,7 @@ import type { z } from "zod"
 import { changedFields, sameData, validate } from "./data"
 import { PUBLISHING_MESSAGES as M } from "./messages"
 import { contentStatus, type ContentStatus } from "./status"
-import type { Conflict, EntityData, FieldErrors, PublishResult, RestoreResult, SaveDraftResult, VersionToken } from "./types"
+import type { Conflict, EntityData, FieldErrors, PublishResult, RestoreResult, SaveDraftResult, SignedOut, VersionToken } from "./types"
 
 // Trạng thái form Nháp / Xuất bản ở trình duyệt (docs/admin-ui.md §5): giá trị đang sửa, bản đã lưu, bản
 // trên site, mốc phiên bản, lỗi theo trường. Lưu tay, không tự lưu. Gọi Server Action qua `actions`.
@@ -27,10 +27,14 @@ export type DraftFormInit<T extends EntityData> = {
 }
 
 export type DraftFormActions<T extends EntityData> = {
-  save(data: T, expected: VersionToken): Promise<SaveDraftResult>
-  publish(data: T, expected: VersionToken): Promise<PublishResult<EntityData>>
-  restore(revisionId: string, expected: VersionToken): Promise<RestoreResult>
+  save(data: T, expected: VersionToken): Promise<SaveDraftResult | SignedOut>
+  publish(data: T, expected: VersionToken): Promise<PublishResult<EntityData> | SignedOut>
+  restore(revisionId: string, expected: VersionToken): Promise<RestoreResult | SignedOut>
+  /** Action không có phản hồi dùng được: do phiên đăng nhập đã mất (true) hay do mạng / server (false)? */
+  isSignedOut(): Promise<boolean>
 }
+
+const isSignedOutResult = (result: { ok: boolean }): result is SignedOut => (result as SignedOut).reason === "signed-out"
 
 export function useDraftForm<T extends EntityData>({
   init,
@@ -59,6 +63,7 @@ export function useDraftForm<T extends EntityData>({
   const [errors, setErrors] = useState<FieldErrors>({})
   const [pending, setPending] = useState<"save" | "publish" | "restore" | null>(null)
   const [conflict, setConflict] = useState<Conflict | null>(null)
+  const [signedOut, setSignedOut] = useState(false)
 
   const hasDraft = token.draftVersion !== null
   const dirty = !sameData(values, saved)
@@ -85,13 +90,20 @@ export function useDraftForm<T extends EntityData>({
     })
   }, [])
 
-  /** Gọi action, bắt lỗi mạng / server thành lỗi chung đầu form. */
-  async function call<R>(kind: "save" | "publish" | "restore", fn: () => Promise<R>): Promise<R | null> {
+  /** Gọi action. Hết phiên → hộp mời đăng nhập lại; lỗi mạng / server → lỗi chung đầu form. Cả hai trả null. */
+  async function call<R extends { ok: boolean }>(
+    kind: "save" | "publish" | "restore",
+    fn: () => Promise<R | SignedOut>,
+  ): Promise<Exclude<R, SignedOut> | null> {
     setPending(kind)
     try {
-      return await fn()
+      const result = await fn()
+      if (!isSignedOutResult(result)) return result as Exclude<R, SignedOut>
+      setSignedOut(true)
+      return null
     } catch {
-      setErrors({ "": M.errors.network })
+      if (await actions.isSignedOut()) setSignedOut(true)
+      else setErrors({ "": M.errors.network })
       return null
     } finally {
       setPending(null)
@@ -196,6 +208,9 @@ export function useDraftForm<T extends EntityData>({
     conflict,
     dismissConflict: () => setConflict(null),
     showConflict: setConflict,
+    signedOut,
+    dismissSignedOut: () => setSignedOut(false),
+    showSignedOut: () => setSignedOut(true),
     token,
     published,
     canSave: dirty && pending === null,

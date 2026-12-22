@@ -119,6 +119,10 @@ Mẫu: `Khoá học`. Các khu khác (Bài viết, Nhật ký, Banner, Lead…) 
 - **Hai người cùng sửa:** lưu đè bản cũ hơn bị từ chối (plan §7.2). Khi đó hiện hộp: "Minh vừa lưu bản mới
   hơn lúc HH:MM. Tải lại để xem; thay đổi của bạn sẽ mất nếu không chép ra." Không tự gộp.
 
+- **Hết phiên khi đang sửa** (#248): không rời trang, không mất gì trên form. Hiện hộp "Phiên đăng nhập đã hết" với nút
+  `Đăng nhập ở tab mới`; đăng nhập xong quay lại tab cũ bấm lại. Lỗi mạng vẫn là khung đỏ "Không lưu được. Kiểm tra
+  kết nối mạng rồi thử lại."
+
 ## 6. Hành động nguy hiểm
 
 Gồm Xoá, Ngừng tuyển, Gỡ xuống, Khoá tài khoản.
