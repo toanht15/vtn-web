@@ -17,10 +17,15 @@ const FAKE_TURNSTILE_SCRIPT = `(() => {
   let issued = 0
   let nextId = 0
   const widgets = new Map()
-  const issue = (id) => setTimeout(() => {
-    const options = widgets.get(id)
-    if (options) options.callback("e2e-turnstile-token-" + ++issued)
-  }, 50)
+  const issue = (id) => {
+    const stalled = !navigator.onLine || window.e2eTurnstileStalled
+    setTimeout(() => {
+      // Mất mạng, hoặc test bật cờ treo: im lặng, KHÔNG gọi error-callback — đúng như widget thật (#214).
+      if (stalled) return
+      const options = widgets.get(id)
+      if (options) options.callback("e2e-turnstile-token-" + ++issued)
+    }, 50)
+  }
   window.turnstile = {
     render(container, options) {
       const id = "e2e-widget-" + ++nextId

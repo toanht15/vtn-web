@@ -257,7 +257,7 @@ export function AboutPage() {
             <img src="/about/world-wide-web.svg" alt="" aria-hidden="true" />
           </Link>
         </div>
-        <ConsultButton consult={{ position: "Giới thiệu · Kết trang" }} className={cn("footer-cta")}>
+        <ConsultButton consult={{ position: "Kết trang" }} className={cn("footer-cta")}>
           NHẬN TƯ VẤN NGAY
         </ConsultButton>
       </footer>

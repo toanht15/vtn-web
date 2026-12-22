@@ -1,6 +1,8 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
+import { LEAD_MESSAGES } from "@/lib/lead"
+import { contrastRatio } from "@/lib/palette"
 
 import { expect } from "./fixtures"
 
@@ -98,4 +100,82 @@ export async function publishConfirmed(page: Page, changedLabel: string) {
 export async function expectRedirect(page: Page, from: string, to: string) {
   const response = await page.request.get(from, { maxRedirects: 0 })
   expect(`${response.status()} ${response.headers().location ?? ""}`, `${from} → ${to}`).toBe(`308 ${to}`)
+}
+
+// ---- Form thu Lead ----
+
+/** Form "Gọi lại cho tôi" (/khoa-hoc, trang khoá, Lớp học thực tế). */
+export function callbackForm(page: Page) {
+  return page.locator("form").filter({ has: page.getByRole("button", { name: "GỌI LẠI CHO TÔI" }) })
+}
+
+/** Vị trí của phần tử sau khi trang đã cuộn mượt xong (đứng yên 300ms). */
+async function settledBox(target: Locator) {
+  let box = await target.boundingBox()
+  await expect
+    .poll(
+      async () => {
+        const previous = box
+        box = await target.boundingBox()
+        return box !== null && box.y === previous?.y
+      },
+      { intervals: [300] },
+    )
+    .toBe(true)
+  return box!
+}
+
+/**
+ * Ô Họ tên đang báo lỗi → gõ cho đúng rồi bấm gửi MỘT lần, bằng chuột hoặc chạm thật vào đúng chỗ khách đang
+ * thấy nút (#213). Không dùng `locator.click()`: Playwright tự cuộn và chờ nút đứng yên trước khi bấm.
+ * `at`: bấm ở đâu trên chiều cao nút (0 = mép trên, 1 = mép dưới).
+ */
+export async function fixNameThenPressOnce(page: Page, form: Locator, buttonName: string, press: "mouse" | "touch", at: number) {
+  const name = form.getByLabel("Họ và tên", { exact: true })
+  const button = form.getByRole("button", { name: buttonName })
+  await name.fill("A")
+  await form.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await button.click()
+  await expect(form.getByText(LEAD_MESSAGES.name)).toBeVisible()
+  await expect(name).toBeFocused()
+
+  // Con trỏ đang ở cuối ô sau fill(). Đừng nhấn End: trên macOS phím này cuộn cả trang xuống đáy.
+  await name.pressSequentially("n E2E")
+  // Popup: cuộn vừa đủ thấy nút, như khách đi từ ô Họ tên xuống. Form trong trang: nút ở giữa màn hình, còn thấy ô
+  // Họ tên. Cuộn kịch đáy thì trình duyệt tự bù phần bố cục co lại, lỗi #213 không lộ ra.
+  await button.evaluate((element) =>
+    element.scrollIntoView({ block: element.closest("[role=dialog]") ? "end" : "center", behavior: "instant" }),
+  )
+  const box = await settledBox(button)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height * at
+  if (press === "touch") {
+    await page.touchscreen.tap(x, y)
+  } else {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    // Khách nhấn giữ một nhịp rồi mới nhả: đủ lâu để trang vẽ lại nếu ô mất focus làm bố cục đổi.
+    await page.waitForTimeout(100)
+    await page.mouse.up()
+  }
+}
+
+/** Tỉ lệ tương phản thật của chữ trong `target`: màu chữ trên các lớp nền (kể cả nền mờ) chồng nhau. */
+export async function renderedContrast(target: Locator): Promise<number> {
+  const [text, background] = await target.evaluate((element) => {
+    const canvas = document.createElement("canvas")
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext("2d", { willReadFrequently: true })!
+    const paint = (color: string) => {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+      return `#${[...context.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, "0")).join("")}`
+    }
+    const layers: string[] = []
+    for (let node: Element | null = element; node; node = node.parentElement) layers.unshift(getComputedStyle(node).backgroundColor)
+    let behind = paint("#fff")
+    for (const layer of layers) behind = paint(layer)
+    return [paint(getComputedStyle(element).color), behind]
+  })
+  return contrastRatio(text, background)
 }

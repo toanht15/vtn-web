@@ -2,7 +2,7 @@ import { courseBySlug, coursePath } from "@/lib/course-catalog"
 import { courses } from "@/lib/site-data"
 
 import { expect, test } from "./fixtures"
-import { consultDialog, siteFooter, siteSearch } from "./helpers"
+import { callbackForm, consultDialog, fixNameThenPressOnce, siteFooter, siteSearch } from "./helpers"
 
 // Chạy ở project "mobile-375" (playwright.config.ts): khung 375px, có cảm ứng.
 
@@ -48,4 +48,22 @@ test("khung 375px: gửi Popup Nhận tư vấn ngay → thấy màn đã gửi"
 
   await expect(dialog.getByRole("status")).toContainText("Đã nhận!")
   expect(sent).toBe(1)
+})
+
+// #213: như e2e/lead.spec.ts, nhưng chạm ở khung điện thoại.
+test("khung 375px: Popup — sửa ô lỗi rồi chạm nút gửi một lần → đã gửi", async ({ page }) => {
+  await page.route("**/api/lead", (route) => route.fulfill({ json: { ok: true } }))
+  await page.goto("/lien-he")
+  await siteFooter(page).getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).click()
+
+  await fixNameThenPressOnce(page, consultDialog(page), "NHẬN TƯ VẤN NGAY", "touch", 0.85)
+  await expect(consultDialog(page).getByRole("status")).toContainText("Đã nhận!")
+})
+
+test("khung 375px: form Gọi lại — sửa ô lỗi rồi chạm nút gửi một lần → đã gửi", async ({ page }) => {
+  await page.route("**/api/lead", (route) => route.fulfill({ json: { ok: true } }))
+  await page.goto("/khoa-hoc")
+
+  await fixNameThenPressOnce(page, callbackForm(page), "GỌI LẠI CHO TÔI", "touch", 0.85)
+  await expect(page.getByRole("status")).toContainText("Đã nhận!")
 })

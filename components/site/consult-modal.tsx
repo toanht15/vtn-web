@@ -85,7 +85,7 @@ export async function sendLead(
 export function LeadSendError({ status }: { status: string }) {
   if (status !== "failed" && status !== "rate-limited") return null
   return (
-    <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">
+    <p className="text-center text-[14px] text-white" role="alert">
       {status === "rate-limited" ? LEAD_MESSAGES.rateLimited : LEAD_MESSAGES.sendFailed}
     </p>
   )
@@ -135,7 +135,8 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
     setStatus(result)
   }
 
-  // Sửa đúng rồi rời ô → dòng nhắc tự mất.
+  // Gõ đúng → dòng nhắc tự mất NGAY LÚC GÕ, không đợi rời ô: gỡ lúc rời ô thì nút gửi nhích lên đúng lúc khách
+  // đang nhấn nó, trình duyệt không phát click và cú bấm bị mất (#213).
   function revalidate(name: LeadField, value: string) {
     if (!errors[name]) return
     const probe = validateLead({ name: "Hợp lệ", phone: "0900000000", source: "-", [name]: value })
@@ -144,7 +145,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
 
   const errorText = (name: LeadField) =>
     errors[name] ? (
-      <p id={`cm-${name}-error`} className="mt-1.5 text-[14px] text-[#ffd2cc]">
+      <p id={`cm-${name}-error`} className="mt-1.5 text-[14px] text-white">
         {errors[name]}
       </p>
     ) : null
@@ -181,7 +182,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
             <span className="grid h-14 w-14 place-items-center rounded-full bg-vtn-secondary">
               <Check className="h-7 w-7 text-vtn-primary" strokeWidth={4} aria-hidden="true" />
             </span>
-            <p className="text-[20px] font-bold text-vtn-secondary">Đã nhận!</p>
+            <p className="text-[20px] font-bold">Đã nhận!</p>
             <p className="text-[17px]">Việt Tinh Nguyên sẽ gọi bạn sớm.</p>
             <button
               type="button"
@@ -204,7 +205,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 maxLength={LEAD_MAX_LENGTH.name}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "cm-name-error" : undefined}
-                onBlur={(event) => revalidate("name", event.currentTarget.value)}
+                onInput={(event) => revalidate("name", event.currentTarget.value)}
                 className={inputClass}
               />
               {errorText("name")}
@@ -226,7 +227,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                       aria-checked={gender === item}
                       className={cn(
                         "rounded-[11px] text-[16px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-secondary",
-                        gender === item ? "bg-vtn-secondary text-vtn-ink" : "text-white/80 hover:text-white",
+                        gender === item ? "bg-vtn-secondary text-vtn-ink" : "text-white hover:bg-white/10",
                       )}
                       onClick={() => setGender((current) => (current === item ? "" : item))}
                     >
@@ -250,8 +251,8 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 // Ô SĐT chỉ nhận chữ số.
                 onInput={(event) => {
                   event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "")
+                  revalidate("phone", event.currentTarget.value)
                 }}
-                onBlur={(event) => revalidate("phone", event.currentTarget.value)}
                 className={inputClass}
               />
               {errorText("phone")}
@@ -266,7 +267,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 maxLength={LEAD_MAX_LENGTH.course}
                 aria-invalid={Boolean(errors.course)}
                 aria-describedby={errors.course ? "cm-course-error" : undefined}
-                onBlur={(event) => revalidate("course", event.currentTarget.value)}
+                onInput={(event) => revalidate("course", event.currentTarget.value)}
                 className={inputClass}
               />
               {errorText("course")}
@@ -283,7 +284,7 @@ function ConsultModalUI({ options, onClose }: { options: ConsultOptions; onClose
                 maxLength={LEAD_MAX_LENGTH.email}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "cm-email-error" : undefined}
-                onBlur={(event) => revalidate("email", event.currentTarget.value)}
+                onInput={(event) => revalidate("email", event.currentTarget.value)}
                 className={inputClass}
               />
               {errorText("email")}

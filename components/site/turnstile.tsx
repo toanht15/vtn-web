@@ -40,6 +40,13 @@ declare global {
 /** Chờ token tối đa chừng này (Cloudflare có thể bắt khách bấm ô kiểm) rồi gửi không token — server từ chối. */
 const TOKEN_WAIT_MS = 30_000
 
+/**
+ * Widget im lặng quá chừng này (không token, không đòi khách bấm ô kiểm) thì coi là treo và xin lại. Reset lúc mất
+ * mạng thì iframe của widget không tải được mà Cloudflare KHÔNG gọi error-callback, phải ~40 giây sau mới tự phát
+ * hiện (#214) — nên không chờ callback báo lỗi được.
+ */
+const WIDGET_STALLED_MS = 10_000
+
 const SiteKeyContext = createContext<string | null>(null)
 
 export function TurnstileProvider({ siteKey, children }: { siteKey: string | null; children: ReactNode }) {
@@ -90,6 +97,9 @@ export function useTurnstile(action: TurnstileAction, enabled = true): Turnstile
   const [interactive, setInteractive] = useState(false)
   const widgetRef = useRef<string | undefined>(undefined)
   const tokenRef = useRef<string | undefined>(undefined)
+  const interactiveRef = useRef(false)
+  /** Lúc xin token gần nhất (render/reset); 0 = lần xin đó đã báo lỗi. */
+  const requestedAtRef = useRef(0)
   const waitersRef = useRef<((token: string | undefined) => void)[]>([])
 
   const settle = useCallback((token: string | undefined) => {
@@ -98,12 +108,35 @@ export function useTurnstile(action: TurnstileAction, enabled = true): Turnstile
     for (const resolve of waitersRef.current.splice(0)) resolve(token)
   }, [])
 
+  const showInteractive = useCallback((value: boolean) => {
+    interactiveRef.current = value
+    setInteractive(value)
+  }, [])
+
+  const reset = useCallback(() => {
+    tokenRef.current = undefined
+    if (!widgetRef.current) return
+    requestedAtRef.current = Date.now()
+    window.turnstile?.reset(widgetRef.current)
+  }, [])
+
+  // Có mạng lại mà chưa có token: lần xin lúc mất mạng coi như hỏng, xin lại ngay để lần gửi sau không phải chờ.
+  useEffect(() => {
+    if (!active) return
+    const onOnline = () => {
+      if (!tokenRef.current && !interactiveRef.current) reset()
+    }
+    window.addEventListener("online", onOnline)
+    return () => window.removeEventListener("online", onOnline)
+  }, [active, reset])
+
   useEffect(() => {
     if (!active || !siteKey || !container) return
     let cancelled = false
     loadTurnstile()
       .then((api) => {
         if (cancelled) return
+        requestedAtRef.current = Date.now()
         widgetRef.current = api.render(container, {
           sitekey: siteKey,
           action,
@@ -112,10 +145,17 @@ export function useTurnstile(action: TurnstileAction, enabled = true): Turnstile
           language: "vi",
           "refresh-expired": "auto",
           callback: settle,
-          "expired-callback": () => settle(undefined),
-          "error-callback": () => settle(undefined),
-          "before-interactive-callback": () => setInteractive(true),
-          "after-interactive-callback": () => setInteractive(false),
+          "expired-callback": () => {
+            // "refresh-expired": "auto" — Cloudflare tự xin token mới từ lúc này.
+            requestedAtRef.current = Date.now()
+            settle(undefined)
+          },
+          "error-callback": () => {
+            requestedAtRef.current = 0
+            settle(undefined)
+          },
+          "before-interactive-callback": () => showInteractive(true),
+          "after-interactive-callback": () => showInteractive(false),
         })
       })
       // Script bị chặn/mạng lỗi: form vẫn gửi (không token) — server đã cấu hình sẽ từ chối và form báo lỗi.
@@ -125,10 +165,10 @@ export function useTurnstile(action: TurnstileAction, enabled = true): Turnstile
       const widgetId = widgetRef.current
       widgetRef.current = undefined
       tokenRef.current = undefined
-      setInteractive(false)
+      showInteractive(false)
       if (widgetId) window.turnstile?.remove(widgetId)
     }
-  }, [active, siteKey, action, settle, container])
+  }, [active, siteKey, action, settle, showInteractive, container])
 
   const getToken = useCallback(async () => {
     if (!active) return undefined
@@ -136,18 +176,23 @@ export function useTurnstile(action: TurnstileAction, enabled = true): Turnstile
     return new Promise<string | undefined>((resolve) => {
       const done = (token: string | undefined) => {
         window.clearTimeout(timer)
+        window.clearTimeout(stalledTimer)
         waitersRef.current = waitersRef.current.filter((waiter) => waiter !== done)
         resolve(token)
       }
       const timer = window.setTimeout(() => done(undefined), TOKEN_WAIT_MS)
+      // Widget treo → xin lại, thay vì chờ hết TOKEN_WAIT_MS rồi gửi không token.
+      let stalledTimer: number | undefined
+      const retryWhenStalled = () => {
+        const silentFor = Date.now() - requestedAtRef.current
+        if (silentFor >= WIDGET_STALLED_MS && !interactiveRef.current) reset()
+        const next = Math.max(WIDGET_STALLED_MS - (Date.now() - requestedAtRef.current), 1_000)
+        stalledTimer = window.setTimeout(retryWhenStalled, next)
+      }
       waitersRef.current.push(done)
+      retryWhenStalled()
     })
-  }, [active])
-
-  const reset = useCallback(() => {
-    tokenRef.current = undefined
-    if (widgetRef.current) window.turnstile?.reset(widgetRef.current)
-  }, [])
+  }, [active, reset])
 
   const slot = active ? (
     <div ref={setContainer} className={interactive ? undefined : "contents"} data-turnstile-slot="" />
