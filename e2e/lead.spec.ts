@@ -1,10 +1,11 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { LEAD_MESSAGES } from "@/lib/lead"
+import { AA_NORMAL_TEXT } from "@/lib/palette"
 import { TURNSTILE_FIELD } from "@/lib/turnstile-shared"
 
 import { expect, test } from "./fixtures"
-import { consultDialog, siteFooter } from "./helpers"
+import { callbackForm, consultDialog, fixNameThenPressOnce, renderedContrast, siteFooter } from "./helpers"
 import { e2eTurnstileToken } from "./turnstile"
 
 // Popup "Nhận tư vấn ngay" (CONTEXT.md → Lead). /api/lead bị chặn ở tầng mạng — không ghi DB.
@@ -119,4 +120,119 @@ test("Form Gọi lại cho tôi (/khoa-hoc): máy chủ báo gửi quá nhiều 
 
   await expect(form.getByRole("alert")).toHaveText(LEAD_MESSAGES.rateLimited)
   await expect(form.getByLabel("Họ và tên", { exact: true })).toHaveValue("Nguyễn Văn E2E")
+})
+
+// #214: mất mạng lúc gửi → widget Turnstile reset hụt; có mạng lại thì bấm gửi phải được, không treo 30 giây.
+for (const { name, stall, recover, within } of [
+  {
+    name: "trình duyệt báo có mạng lại → token mới xin ngay",
+    stall: (page: Page) => page.context().setOffline(true),
+    recover: (page: Page) => page.context().setOffline(false),
+    within: 5_000,
+  },
+  {
+    // Wi-Fi vẫn nối nhưng không ra Internet: không có sự kiện online/offline nào.
+    name: "trình duyệt không biết mất mạng → tự xin lại khi widget treo",
+    stall: (page: Page) => page.evaluate(() => void Object.assign(window, { e2eTurnstileStalled: true })),
+    recover: (page: Page) => page.evaluate(() => void Object.assign(window, { e2eTurnstileStalled: false })),
+    within: 15_000,
+  },
+]) {
+  test(`Form Gọi lại: mất mạng lúc gửi, ${name}`, async ({ page }) => {
+    let down = false
+    const tokens: unknown[] = []
+    await page.route("**/api/lead", async (route) => {
+      if (down) return route.abort("internetdisconnected")
+      tokens.push(route.request().postDataJSON()[TURNSTILE_FIELD])
+      await route.fulfill({ json: { ok: true } })
+    })
+    await page.goto("/khoa-hoc")
+    await page.waitForFunction(() => "turnstile" in window)
+
+    const form = callbackForm(page)
+    const submit = form.getByRole("button", { name: "GỌI LẠI CHO TÔI" })
+    await form.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+    await form.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+    down = true
+    await page.waitForTimeout(200) // Widget giả cấp token đầu sau 50ms.
+    await stall(page)
+    await submit.click()
+    await expect(form.getByRole("alert")).toHaveText(LEAD_MESSAGES.sendFailed)
+
+    down = false
+    await recover(page)
+    await submit.click()
+    await expect(page.getByRole("status")).toContainText("Đã nhận!", { timeout: within })
+    expect(tokens).toEqual([e2eTurnstileToken(2)])
+  })
+}
+
+// #213: sửa ô đang báo lỗi rồi bấm gửi — dòng lỗi biến mất không được đẩy nút ra khỏi con trỏ.
+for (const at of [0.5, 0.85]) {
+  test(`Popup: sửa ô lỗi rồi bấm gửi một lần (chuột, ${at * 100}% chiều cao nút) → đã gửi`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 })
+    await page.route("**/api/lead", (route) => route.fulfill({ json: { ok: true } }))
+    await page.goto("/")
+    await openFromFooter(page)
+
+    await fixNameThenPressOnce(page, consultDialog(page), "NHẬN TƯ VẤN NGAY", "mouse", at)
+    await expect(consultDialog(page).getByRole("status")).toContainText("Đã nhận!")
+  })
+
+  test(`Form Gọi lại: sửa ô lỗi rồi bấm gửi một lần (chuột, ${at * 100}% chiều cao nút) → đã gửi`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 })
+    await page.route("**/api/lead", (route) => route.fulfill({ json: { ok: true } }))
+    await page.goto("/khoa-hoc")
+
+    await fixNameThenPressOnce(page, callbackForm(page), "GỌI LẠI CHO TÔI", "mouse", at)
+    await expect(page.getByRole("status")).toContainText("Đã nhận!")
+  })
+}
+
+test("Popup ở /gioi-thieu: Nguồn không lặp tên trang (#215)", async ({ page }) => {
+  let source: unknown
+  await page.route("**/api/lead", async (route) => {
+    source = route.request().postDataJSON().source
+    await route.fulfill({ json: { ok: true } })
+  })
+  await page.goto("/gioi-thieu")
+  await page.getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).last().click()
+
+  const dialog = consultDialog(page)
+  await dialog.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+  await dialog.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await dialog.getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).click()
+  await expect(dialog.getByRole("status")).toContainText("Đã nhận!")
+  expect(source).toBe("Giới thiệu · Kết trang")
+})
+
+test("Chữ trên nền tím của hai form Lead và thanh danh mục đạt AA (#223)", async ({ page }) => {
+  await page.route("**/api/lead", (route) => route.fulfill({ json: { ok: true } }))
+  await page.goto("/khoa-hoc")
+  const expectReadable = async (target: Locator) => {
+    await expect(target).toBeVisible()
+    // poll: màu có transition 150ms.
+    await expect.poll(() => renderedContrast(target)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT)
+  }
+
+  await expectReadable(page.getByRole("button", { pressed: true }).locator("span").first())
+  const form = callbackForm(page)
+  await expectReadable(form.getByText("Khoá:").getByRole("strong"))
+  await form.getByRole("button", { name: "GỌI LẠI CHO TÔI" }).click()
+  await expectReadable(form.getByText(LEAD_MESSAGES.name))
+
+  await openFromFooter(page)
+  const dialog = consultDialog(page)
+  await expectReadable(dialog.getByRole("radio", { name: "Nam", exact: true }))
+  await dialog.getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).click()
+  await expectReadable(dialog.getByText(LEAD_MESSAGES.name))
+  await dialog.getByLabel("Họ và tên", { exact: true }).fill("Nguyễn Văn E2E")
+  await dialog.getByLabel("Số điện thoại", { exact: true }).fill("0901234567")
+  await dialog.getByRole("button", { name: "NHẬN TƯ VẤN NGAY" }).click()
+  await expectReadable(dialog.getByText("Đã nhận!"))
+})
+
+test("Ngày · loại trên thẻ nhật ký đạt AA (#223)", async ({ page }) => {
+  await page.goto("/lop-hoc-thuc-te")
+  expect(await renderedContrast(page.getByRole("article").locator("small").first())).toBeGreaterThanOrEqual(AA_NORMAL_TEXT)
 })

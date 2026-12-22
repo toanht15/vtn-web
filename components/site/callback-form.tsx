@@ -82,11 +82,19 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
     setStatus(result)
   }
 
-  // Rời một ô đã gõ → kiểm tra lại ô đó (dòng nhắc tự mất khi đã đúng).
+  // Rời một ô đã gõ → kiểm tra ô đó, sai thì hiện dòng nhắc.
   function revalidate(field: LeadField, value: string) {
     const probe = field === "name" ? check(value, "0900000000") : check("Hợp lệ", value)
     const message = probe.ok ? undefined : probe.errors[field]
     if (value || errors[field]) setErrors((current) => ({ ...current, [field]: message }))
+  }
+
+  // Gõ đúng → dòng nhắc tự mất NGAY LÚC GÕ, không đợi rời ô: gỡ lúc rời ô thì nút gửi nhích lên đúng lúc khách
+  // đang nhấn nó, trình duyệt không phát click và cú bấm bị mất (#213).
+  function clearWhenFixed(field: "name" | "phone", value: string) {
+    if (!errors[field]) return
+    const probe = field === "name" ? check(value, "0900000000") : check("Hợp lệ", value)
+    if (probe.ok || !probe.errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
   }
 
   function again() {
@@ -103,7 +111,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
           <span className="grid h-14 w-14 place-items-center rounded-full bg-vtn-secondary">
             <Check className="h-7 w-7 text-vtn-primary" strokeWidth={4} aria-hidden="true" />
           </span>
-          <p className="text-[20px] font-bold text-vtn-secondary">Đã nhận!</p>
+          <p className="text-[20px] font-bold">Đã nhận!</p>
           <p className="text-[17px]">Việt Tinh Nguyên sẽ gọi bạn sớm.</p>
           {handheld ? <p className="text-[14px] text-white/85">Đang mở Zalo để bạn kết nối với tư vấn viên…</p> : null}
           <a
@@ -127,12 +135,12 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
           </p>
           {courseLabel && !editableCourse ? (
             <p className="mx-auto w-fit max-w-full rounded-2xl bg-white/[0.14] px-3.5 py-1.5 text-center text-[14px]">
-              Khoá: <strong className="text-vtn-secondary">{courseLabel}</strong>
+              Khoá: <strong>{courseLabel}</strong>
             </p>
           ) : null}
           {/* Khoá gắn sẵn không có ô để focus → báo lỗi ngay dưới nhãn "Khoá: …" (role alert để screen reader đọc). */}
           {errors.course && !editableCourse ? (
-            <p className="text-center text-[14px] text-[#ffd2cc]" role="alert">{errors.course}</p>
+            <p className="text-center text-[14px] text-white" role="alert">{errors.course}</p>
           ) : null}
           <div>
             <label htmlFor="cb-name" className="text-[18px] font-bold">Họ và tên</label>
@@ -144,10 +152,11 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               maxLength={LEAD_MAX_LENGTH.name}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "cb-name-error" : undefined}
+              onInput={(event) => clearWhenFixed("name", event.currentTarget.value)}
               onBlur={(event) => revalidate("name", event.currentTarget.value)}
               className={inputClass}
             />
-            {errors.name ? <p id="cb-name-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.name}</p> : null}
+            {errors.name ? <p id="cb-name-error" className="mt-1.5 text-[14px] text-white">{errors.name}</p> : null}
           </div>
           <div>
             <label htmlFor="cb-phone" className="text-[18px] font-bold">Số điện thoại</label>
@@ -161,11 +170,12 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
               aria-describedby={errors.phone ? "cb-phone-error" : undefined}
               onInput={(event) => {
                 event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "")
+                clearWhenFixed("phone", event.currentTarget.value)
               }}
               onBlur={(event) => revalidate("phone", event.currentTarget.value)}
               className={inputClass}
             />
-            {errors.phone ? <p id="cb-phone-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.phone}</p> : null}
+            {errors.phone ? <p id="cb-phone-error" className="mt-1.5 text-[14px] text-white">{errors.phone}</p> : null}
           </div>
           {editableCourse ? (
             <div>
@@ -179,7 +189,7 @@ export function CallbackForm({ courseLabel, source, title = "Đăng ký khoá h�
                 aria-describedby={errors.course ? "cb-course-error" : undefined}
                 className={inputClass}
               />
-              {errors.course ? <p id="cb-course-error" className="mt-1.5 text-[14px] text-[#ffd2cc]">{errors.course}</p> : null}
+              {errors.course ? <p id="cb-course-error" className="mt-1.5 text-[14px] text-white">{errors.course}</p> : null}
             </div>
           ) : null}
           <button

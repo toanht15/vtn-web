@@ -15,6 +15,8 @@ export const BRAND_PALETTE = {
   bg: "#f0efff",
   surface: "#ECECF5",
   white: "#ffffff",
+  /** Chữ phụ (ngày · loại trên thẻ nhật ký) — chỉ trên card trắng. */
+  muted: "#6b6b80",
 } as const
 
 /** Ngưỡng WCAG AA cho chữ thường (< 24px, hoặc < 18.66px bold). */
@@ -31,6 +33,13 @@ function relativeLuminance(hex: string): number {
     c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
   )
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Màu nhìn thấy khi phủ `top` với độ đục `alpha` (0–1) lên `bottom` — cho lớp trắng mờ trên nền tím. */
+export function blend(top: string, alpha: number, bottom: string): string {
+  const channel = (hex: string, i: number) => parseInt(hex.replace("#", "").slice(i, i + 2), 16)
+  const mixed = [0, 2, 4].map((i) => Math.round(channel(top, i) * alpha + channel(bottom, i) * (1 - alpha)))
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`
 }
 
 /** Tỉ lệ tương phản WCAG giữa hai màu, từ 1:1 đến 21:1. Không phụ thuộc thứ tự. */

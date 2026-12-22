@@ -138,6 +138,7 @@ Maintain ≥ 4.5:1 contrast for normal text and ≥ 3:1 for large text (large = 
 | `#ffffff` | `#F24535` | 3.70:1 | ❌ normal text — use `vtn-accent-ink` |
 | `#F24535` | `#f0efff` | 3.26:1 | ❌ normal text — use `vtn-accent-ink` |
 | `#C6E217` | `#5246F2` | 4.06:1 | ❌ normal text — lime must not be text on purple |
+| `#6b6b80` | `#ffffff` | 5.20:1 | ✅ muted caption, on white cards only |
 
 Two standing rules follow: **lime is only ever text on `#333333`-class darks** (never on purple, never on light), and **`vtn-accent` is a fill; `vtn-accent-ink` is the text version.**
 
