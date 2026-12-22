@@ -60,6 +60,12 @@ export const PUBLISHING_MESSAGES = {
     reload: "Tải lại",
     stay: "Ở lại để chép",
   },
+  signedOut: {
+    title: "Phiên đăng nhập đã hết",
+    body: "Chưa lưu được, nhưng những gì bạn đang sửa vẫn còn trên trang này. Đăng nhập lại ở tab mới rồi quay về đây bấm lại.",
+    signIn: "Đăng nhập ở tab mới",
+    stay: "Đóng",
+  },
   errors: {
     formHasErrors: "Còn trường chưa đúng — xem chữ đỏ dưới từng ô.",
     network: "Không lưu được. Kiểm tra kết nối mạng rồi thử lại.",

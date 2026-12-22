@@ -94,6 +94,9 @@ export type EntityDefinition<T extends EntityData, Db> = {
 
 export type Conflict = { reason: "conflict"; by: string | null; at: Date }
 
+/** Phiên đăng nhập đã hết: chưa ghi gì, form giữ nội dung và mời đăng nhập lại (#248). */
+export type SignedOut = { ok: false; reason: "signed-out" }
+
 export type SaveDraftResult =
   | { ok: true; draft: { version: number; savedAt: Date } | null; token: VersionToken }
   | { ok: false; reason: "invalid"; errors: FieldErrors }
