@@ -11,6 +11,8 @@ import { PUBLISHING_MESSAGES as M } from "../publishing/messages"
 // Chặn rời trang khi còn thay đổi chưa lưu (docs/admin-ui.md §5):
 // - bấm link trong app (sidebar, breadcrumb…) hoặc gửi form có `data-leave-guard` (Đăng xuất) → hộp
 //   "Bạn có thay đổi chưa lưu" với Bỏ thay đổi · Ở lại · Lưu nháp rồi rời;
+// - đang chạy dở một việc không có gì để lưu (tải ảnh lên, #252): truyền `text` thay cho `onSave`, hộp chỉ còn
+//   Rời trang · Ở lại;
 // - đóng tab / reload → hộp mặc định của trình duyệt (beforeunload).
 // App Router chưa có API chặn chuyển trang, nên bắt sự kiện click/submit ở pha capture trên document, trước
 // khi <Link> của Next xử lý. Nút Back của trình duyệt chưa chặn được.
@@ -27,14 +29,27 @@ function internalHref(anchor: HTMLAnchorElement): string | null {
   return url.pathname + url.search + url.hash
 }
 
-export function LeaveGuard({ when, onSave }: { when: boolean; onSave: () => Promise<boolean> }) {
+type LeaveGuardProps = { when: boolean } & (
+  | { onSave: () => Promise<boolean>; text?: undefined }
+  | {
+      onSave?: undefined
+      text: { title: string; body: string; leave: string; stay: string }
+    }
+)
+
+export function LeaveGuard({ when, onSave, text }: LeaveGuardProps) {
   const router = useRouter()
   const [pending, setPending] = useState<Pending | null>(null)
   const [saving, setSaving] = useState(false)
   const bypass = useRef(false)
+  // Việc dở chạy xong khi hộp đang mở: không còn gì để hỏi, đóng hộp và ở lại để thấy kết quả.
+  if (text && !when && pending) setPending(null)
+  // Việc dở nằm trong component: link chỉ đổi query của trang đang mở không gỡ component nên không làm mất việc đó.
+  const allowSamePage = text !== undefined
 
   useEffect(() => {
     if (!when) return
+    bypass.current = false
     function onClick(event: MouseEvent) {
       if (bypass.current || event.defaultPrevented || event.button !== 0) return
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -42,6 +57,7 @@ export function LeaveGuard({ when, onSave }: { when: boolean; onSave: () => Prom
       if (!(anchor instanceof HTMLAnchorElement)) return
       const href = internalHref(anchor)
       if (!href) return
+      if (allowSamePage && new URL(href, window.location.href).pathname === window.location.pathname) return
       event.preventDefault()
       event.stopPropagation()
       setPending({ kind: "link", href })
@@ -66,7 +82,7 @@ export function LeaveGuard({ when, onSave }: { when: boolean; onSave: () => Prom
       document.removeEventListener("submit", onSubmit, true)
       window.removeEventListener("beforeunload", onBeforeUnload)
     }
-  }, [when])
+  }, [when, allowSamePage])
 
   function leave(target: Pending) {
     bypass.current = true
@@ -76,7 +92,7 @@ export function LeaveGuard({ when, onSave }: { when: boolean; onSave: () => Prom
   }
 
   async function saveAndLeave() {
-    if (!pending) return
+    if (!pending || !onSave) return
     setSaving(true)
     const ok = await onSave()
     setSaving(false)
@@ -88,8 +104,8 @@ export function LeaveGuard({ when, onSave }: { when: boolean; onSave: () => Prom
     <Dialog open={pending !== null} onOpenChange={(open) => (!open && !saving ? setPending(null) : undefined)}>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>{M.leaveDialog.title}</DialogTitle>
-          <DialogDescription>{M.leaveDialog.body}</DialogDescription>
+          <DialogTitle>{text?.title ?? M.leaveDialog.title}</DialogTitle>
+          <DialogDescription>{text?.body ?? M.leaveDialog.body}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="sm:justify-between">
           <Button
@@ -99,15 +115,17 @@ export function LeaveGuard({ when, onSave }: { when: boolean; onSave: () => Prom
             disabled={saving}
             onClick={() => pending && leave(pending)}
           >
-            {M.leaveDialog.discard}
+            {text?.leave ?? M.leaveDialog.discard}
           </Button>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <Button type="button" variant="outline" disabled={saving} onClick={() => setPending(null)}>
-              {M.leaveDialog.stay}
+            <Button type="button" variant={onSave ? "outline" : "default"} disabled={saving} onClick={() => setPending(null)}>
+              {text?.stay ?? M.leaveDialog.stay}
             </Button>
-            <Button type="button" disabled={saving} onClick={saveAndLeave}>
-              {saving ? M.buttons.saving : M.leaveDialog.saveAndLeave}
-            </Button>
+            {onSave ? (
+              <Button type="button" disabled={saving} onClick={saveAndLeave}>
+                {saving ? M.buttons.saving : M.leaveDialog.saveAndLeave}
+              </Button>
+            ) : null}
           </div>
         </DialogFooter>
       </DialogContent>

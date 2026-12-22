@@ -1,40 +1,18 @@
 import { existsSync } from "node:fs"
 
-import type { BrowserContext, Page } from "@playwright/test"
-import { eq } from "drizzle-orm"
+import type { Page } from "@playwright/test"
 
 import { PUBLISHING_MESSAGES as M } from "@/lib/admin-kit/publishing/messages"
 import { UNIVERSITY_FIELDS } from "@/lib/admin/entities/university-schema"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
-import { createDb, databaseUrlFromEnv } from "@/lib/db/client"
-import * as s from "@/lib/db/schema"
 
 import { expect, test } from "./fixtures"
 import { adminStatus as status, signInAdmin } from "./helpers"
+import { LOSE_SESSION } from "./lose-session"
 
 // Hết phiên khi đang sửa (#248): form giữ nguyên nội dung, báo phiên đã hết, đăng nhập lại ở tab mới rồi lưu tiếp được.
 
 if (existsSync(".env")) process.loadEnvFile(".env")
-
-const SESSION_COOKIE = "better-auth.session_token"
-
-/** Phiên của ĐÚNG cửa sổ này hết hạn trong DB (test khác dùng chung người dùng, không đụng phiên của họ). */
-async function expireSession(context: BrowserContext) {
-  const cookie = (await context.cookies()).find((c) => c.name === SESSION_COOKIE)!
-  const token = decodeURIComponent(cookie.value).split(".")[0]
-  const { db, close } = createDb(databaseUrlFromEnv())
-  try {
-    const rows = await db.update(s.sessions).set({ expiresAt: new Date(Date.now() - 60_000) }).where(eq(s.sessions.token, token)).returning({ id: s.sessions.id })
-    expect(rows).toHaveLength(1)
-  } finally {
-    await close()
-  }
-}
-
-const LOSE_SESSION = [
-  { name: "còn cookie, phiên hết hạn", lose: expireSession },
-  { name: "không còn cookie", lose: (context: BrowserContext) => context.clearCookies({ name: SESSION_COOKIE }) },
-]
 
 const fullName = (page: Page) => page.getByLabel(UNIVERSITY_FIELDS.fullName)
 const signedOutDialog = (page: Page) => page.getByRole("dialog", { name: M.signedOut.title })

@@ -145,7 +145,8 @@ Cơ chế plan §7.2, giao diện `docs/admin-ui.md` §2–§7. Áp dụng đầ
   không phải xung đột (`isOwnLostWrite`). Nội dung khác, kể cả của chính họ ở tab khác, vẫn là `conflict`.
 - **Mục bị xoá khi đang sửa** (#251): form gửi kèm `exists` (đã thấy mục trong DB); giờ không còn cả nháp lẫn bản trên
   site → `deleted`. Không dựa vào mốc được: Xoá giữ lại revision, và mục của seed chưa có mốc nào.
-- **Hết phiên khi đang sửa** (#248) — chỉ form Nháp / Xuất bản, các màn khác vẫn về trang đăng nhập như cũ:
+- **Hết phiên khi đang sửa** (#248) — form Nháp / Xuất bản và Lưu alt của Thư viện ảnh (#249), các màn khác vẫn về trang
+  đăng nhập như cũ:
   - Còn cookie, phiên đã hết trong DB: action trả `signed-out` thay vì `redirect()`. Kiểm bằng `hasAdminSession()` (chỉ
     đọc) trước `requirePermission()`: `getAdminUser()` làm Better Auth xoá cookie, mà action ghi cookie thì Next vẽ lại
     trang và layout đẩy về trang đăng nhập.
@@ -466,7 +467,8 @@ Bài viết #166, trang Pháp lý #169):
 ## Chưa làm
 
 - `LeaveGuard` bắt click link và form `data-leave-guard` (Đăng xuất) + `beforeunload`; nút Back của trình
-  duyệt chưa chặn được (App Router chưa có API).
+  duyệt chưa chặn được (App Router chưa có API). Việc dở không có gì để lưu (tải ảnh lên, #252) thì truyền `text` thay
+  cho `onSave`: hộp chỉ còn Rời trang · Ở lại, và link chỉ đổi query của trang đang mở thì không hỏi.
 - Đổi thứ tự Danh mục / Trường (kéo thả `position`): mục mới đứng cuối.
 - Trường (University) hiện chưa hiện trên trang nào của site — chỉ vào tri thức của Trợ lý tư vấn AI — nên
   E2E kiểm "site đổi ngay" bằng thanh danh mục `/khoa-hoc` (Danh mục); Trường được kiểm ở DB (`pnpm test:db`).
@@ -484,6 +486,9 @@ không xoá được; hộp báo lỗi liệt kê nơi dùng kèm link.
 **10 MB** và **40 triệu điểm ảnh**, xoay theo EXIF, bỏ metadata (GPS…) → sinh **AVIF + WebP** ở 480 / 960 /
 1440 / 1920 px (không phóng to quá ảnh gốc) → ghi lên lớp lưu trữ dưới khoá `<id>/<rộng>w.<định dạng>` →
 dòng `media` + `audit_log` (`upload`). Ghi DB lỗi thì xoá file vừa ghi. File gốc không được giữ.
+
+Nhiều ảnh thì client gọi action lần lượt từng ảnh. Còn ảnh đang tải mà rời trang thì hỏi trước (#252). Chọn Rời trang bằng
+link trong admin: các ảnh còn lại vẫn tải tiếp ở nền, nhưng lỗi của từng ảnh không hiện nữa. Tải lại hay đóng tab thì dừng.
 
 Ảnh phục vụ ở **`/media/<khoá>`** (`app/(admin)/media/[...key]/route.ts`, không cần đăng nhập, cache
 `immutable` vì id không dùng lại). URL này không đổi khi đổi nơi lưu.

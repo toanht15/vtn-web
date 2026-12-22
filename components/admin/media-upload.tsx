@@ -7,11 +7,13 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { ACCEPT_ATTRIBUTE } from "@/lib/admin-kit/media/limits"
+import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
 import { uploadMediaAction } from "@/lib/admin/media-actions"
+import { UPLOAD_LEAVE_TEXT } from "@/lib/admin/media-messages"
 
 // Nút "Tải ảnh lên" của Thư viện ảnh (#162): chọn một hay nhiều file, upload lần lượt từng file (mỗi file một
 // Server Action — không vượt giới hạn body). Lỗi hiện tại chỗ, theo từng file (docs/admin-ui.md §7); xong
-// hết thì toast và tải lại lưới.
+// hết thì toast và tải lại lưới. Còn ảnh đang tải mà rời trang thì hỏi trước (#252).
 
 export function MediaUploadButton() {
   const router = useRouter()
@@ -77,6 +79,7 @@ export function MediaUploadButton() {
           </ul>
         </div>
       ) : null}
+      <LeaveGuard when={progress !== null} text={UPLOAD_LEAVE_TEXT} />
     </div>
   )
 }
