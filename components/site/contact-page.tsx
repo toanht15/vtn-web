@@ -111,7 +111,7 @@ export function ContactPage({ headbannerSlides, headbannerTitle, faqs }: Contact
                 className="contact-social"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={social.icon} alt="" aria-hidden="true" />
+                <img src={social.icon} alt="" aria-hidden="true" loading="lazy" />
               </a>
             ))}
           </div>

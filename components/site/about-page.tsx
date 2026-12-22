@@ -7,6 +7,7 @@ import { ChevronLeft } from "lucide-react"
 
 import { ConsultButton } from "@/components/site/consult-button"
 import { useSiteSettings } from "@/components/site/site-settings"
+import { canGoBackOnSite } from "@/lib/site-history"
 import { cn } from "@/lib/utils"
 
 // /gioi-thieu — ABOUT-00 → ABOUT-06 theo bản dựng v0.3. Không dùng SitePageShell
@@ -150,7 +151,7 @@ export function AboutPage() {
         <button
           type="button"
           className="about-back"
-          onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
+          onClick={() => (canGoBackOnSite() ? router.back() : router.push("/"))}
         >
           <span aria-hidden="true">
             <ChevronLeft className="h-5 w-5" />
@@ -217,7 +218,7 @@ export function AboutPage() {
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/home/doitac-home08-icon.svg" alt="" aria-hidden="true" />
+        <img src="/home/doitac-home08-icon.svg" alt="" aria-hidden="true" loading="lazy" />
       </section>
 
       {/* ABOUT-05 · Thông điệp */}
@@ -249,12 +250,12 @@ export function AboutPage() {
               aria-label={social.label}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={social.icon} alt="" aria-hidden="true" />
+              <img src={social.icon} alt="" aria-hidden="true" loading="lazy" />
             </a>
           ))}
           <Link href="/" aria-label="Website Việt Tinh Nguyên">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/about/world-wide-web.svg" alt="" aria-hidden="true" />
+            <img src="/about/world-wide-web.svg" alt="" aria-hidden="true" loading="lazy" />
           </Link>
         </div>
         <ConsultButton consult={{ position: "Kết trang" }} className={cn("footer-cta")}>

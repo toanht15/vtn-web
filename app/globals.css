@@ -1116,10 +1116,6 @@
   transition: box-shadow 150ms ease;
 }
 
-.site-search-bar:focus-within {
-  box-shadow: 0 0 0 3px var(--color-vtn-primary), 0 18px 40px rgb(47 37 158 / 0.22);
-}
-
 .site-search-label { flex: 0 0 auto; font-size: 17px; font-weight: 700; line-height: 1.2; }
 
 .site-search-input {
@@ -2058,7 +2054,8 @@ h1, h2, h3 { text-wrap: balance; }
 .site-search-field { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; height: 42px; border-bottom: 2px solid var(--color-vtn-ink); }
 .site-search-input { font-size: 17px; }
 .site-search-input::placeholder { opacity: 0.5; font-style: italic; }
-.site-search-bar:focus-within { box-shadow: 0 0 0 4px rgb(82 70 242 / 0.25); }
+/* Vòng focus: tím sát thanh lime (4,06:1) và nền trang (5,26:1), viền trắng ngoài để còn thấy trên Headbanner tím (#227). */
+.site-search-bar:focus-within { outline: 3px solid var(--color-vtn-primary); box-shadow: 0 0 0 5px #fff, 0 18px 40px rgb(47 37 158 / 0.22); }
 @media (max-width: 860px) { .site-search-field { flex-basis: 100%; height: 36px; } }
 
 /* HOME-08: con số (span trong strong) không bị quy tắc của nhãn đè; nhãn viết HOA */
@@ -2162,6 +2159,8 @@ h1, h2, h3 { text-wrap: balance; }
 .paged-nav:disabled { opacity: 0 !important; pointer-events: none; }
 .paged-nav[data-dir="prev"] { left: -14px; }
 .paged-nav[data-dir="next"] { right: -14px; }
+/* Lề trang không đủ chỗ cho phần nhô ra → trang trượt ngang (#221): để nút nằm trong khung. */
+@media (max-width: 1279px) { .paged-nav[data-dir="prev"] { left: 0; } .paged-nav[data-dir="next"] { right: 0; } }
 .paged-foot { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 44px; }
 .paged-pager { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #6b6b80; }
 .paged-bar { width: 90px; height: 4px; overflow: hidden; border-radius: 2px; background: rgb(82 70 242 / 0.18); }
@@ -2379,6 +2378,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Ô tìm kiếm điện thoại: nhãn canh giữa, được xuống dòng */
 @media (max-width: 860px) {
   .site-search-label { text-align: center; white-space: normal; }
+  /* Nhãn rộng 306px bằng Roboto, vừa một dòng từ khung 375px; font dự phòng rộng hơn nên xuống 2 dòng rồi co lại
+     khi Roboto về, cả trang nhích 19px (#230). Giữ một dòng ngay từ đầu; khung hẹp hơn thì font nào cũng 2 dòng. */
+  @media (min-width: 375px) { .site-search-label { white-space: nowrap; } }
   .site-search-bar { padding: 14px 18px 16px; }
 }
 

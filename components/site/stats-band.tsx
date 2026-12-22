@@ -59,7 +59,7 @@ export function StatsBand({ stats }: { stats: Stat[] }) {
         {stats.map((stat, index) => (
           <li key={stat.label} className="stats-item" data-active={index === active ? "true" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={stat.icon} alt="" aria-hidden="true" />
+            <img src={stat.icon} alt="" aria-hidden="true" loading="lazy" />
             <strong className="tabular">
               <CountUp value={stat.value} />
             </strong>

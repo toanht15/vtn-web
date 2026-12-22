@@ -71,7 +71,7 @@ export function CourseDetail({ course, stopped = false, headingLevel, pagePath }
       </div>
       <div className="course-detail-grid">
         <article className="min-w-0 text-[18px] leading-[1.6] text-vtn-ink">
-          <Heading className="line-clamp-3 break-words text-[25px] font-bold leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere]">
+          <Heading className="break-words text-[25px] font-bold leading-[1.2] tracking-[-0.01em] [overflow-wrap:anywhere]">
             {vnNoBreak(displayTitle + (cohort ? ` – Dự kiến khai giảng ${formatDate(cohort.startDate)}` : ""))}
           </Heading>
 
@@ -140,6 +140,7 @@ export function CourseDetail({ course, stopped = false, headingLevel, pagePath }
                 src="/course/showmore-course04-button-01.svg"
                 alt=""
                 aria-hidden="true"
+                loading="lazy"
                 className={cn("h-7 w-7 transition-transform duration-300", showMore && "rotate-180")}
               />
             </button>

@@ -31,8 +31,11 @@ function PhotoGrid({ photos, title, href }: { photos: string[]; title: string; h
   )
 }
 
-/** `courseTitles`: tên các khoá trang cha có (server truyền) — khoá không còn trong danh mục thì không có link khoá. */
-export function JournalCard({ entry, courseTitles }: { entry: ClassJournalEntry; courseTitles: CourseTitles }) {
+/**
+ * `courseTitles`: tên các khoá trang cha có (server truyền) — khoá không còn trong danh mục thì không có link khoá.
+ * `first`: thẻ đầu Bảng tin, nằm ở màn hình đầu nên không lazy.
+ */
+export function JournalCard({ entry, courseTitles, first = false }: { entry: ClassJournalEntry; courseTitles: CourseTitles; first?: boolean }) {
   const consult = useClassConsult()
   const title = courseTitle(entry.courseSlug, courseTitles)
   const excerpt = entry.body.split("\n\n")[0]
@@ -42,7 +45,7 @@ export function JournalCard({ entry, courseTitles }: { entry: ClassJournalEntry;
       <header className="journal-card-head">
         <span className="journal-ava">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
+          <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" loading={first ? "eager" : "lazy"} />
         </span>
         <div>
           <b>Việt Tinh Nguyên</b>
@@ -89,7 +92,7 @@ export function ConsultSuggestionCard() {
       <div className="journal-suggest-head">
         <span className="journal-ava">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" />
+          <img src="/class/icologo-class02-avatar.svg" alt="" aria-hidden="true" loading="lazy" />
         </span>
         <div>
           <b>Bạn đang tìm khoá học phù hợp?</b>

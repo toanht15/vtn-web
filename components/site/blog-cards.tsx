@@ -46,7 +46,7 @@ export function HotOffersColumn({ offers }: { offers: BlogPostSummary[] }) {
             <div className="hot-offer-body">
               <h3>{offer.title}</h3>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/home/arrow-home06-button.svg" alt="" aria-hidden="true" />
+              <img src="/home/arrow-home06-button.svg" alt="" aria-hidden="true" loading="lazy" />
             </div>
           </Link>
         ))}

@@ -62,7 +62,7 @@ export function BlogPostPage({ headbannerSlides, blogCategories, post, related, 
                 <span>{formatDate(post.publishedAt)}</span>
                 <button type="button" className="post-share ml-auto" onClick={share} aria-label="Chia sẻ: sao chép đường dẫn bài viết">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/blog/share.svg" alt="" aria-hidden="true" />
+                  <img src="/blog/share.svg" alt="" aria-hidden="true" loading="lazy" />
                 </button>
                 <span role="status" aria-live="polite" className="w-full text-right text-[14px] text-vtn-primary">
                   {copied ? "Đã sao chép đường dẫn bài viết" : ""}

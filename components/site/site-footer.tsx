@@ -78,7 +78,7 @@ export function SiteFooter() {
                       aria-label={social.label}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={social.icon} alt="" aria-hidden="true" />
+                      <img src={social.icon} alt="" aria-hidden="true" loading="lazy" />
                     </a>
                   ))}
               </div>
@@ -133,7 +133,7 @@ export function SiteFooter() {
           <div className="footer-bottom-inner">
             <div className="footer-company">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/footer/logo-home10-footer.svg" alt={info.brandName} className="footer-logo" />
+              <img src="/footer/logo-home10-footer.svg" alt={info.brandName} className="footer-logo" loading="lazy" />
               <div>
                 <p>
                   {info.legalName}

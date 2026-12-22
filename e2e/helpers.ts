@@ -1,10 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
+import { coursePath } from "@/lib/course-catalog"
 import { LEAD_MESSAGES } from "@/lib/lead"
 import { contrastRatio } from "@/lib/palette"
+import { blogPosts } from "@/lib/site-data"
 
 import { expect } from "./fixtures"
+import { STOPPED_COURSE_SLUG } from "./stopped-course"
 
 // Locator dùng chung — bám theo role/tên hiển thị, không bám cấu trúc DOM, để các thay đổi giao diện
 // nhỏ (thêm dòng nhắc, thêm ô honeypot ẩn…) không làm vỡ test.
@@ -178,4 +181,14 @@ export async function renderedContrast(target: Locator): Promise<number> {
     return [paint(getComputedStyle(element).color), behind]
   })
   return contrastRatio(text, background)
+}
+
+// ---- Bố cục ----
+
+/** Các trang có dãy "liên quan" trượt theo trang (`PagedSlider`, #221). */
+export const RELATED_SLIDER_PAGES = ["/khoa-hoc", "/khoa-hoc/nghiep-vu-su-pham-hcm", `/blog/${blogPosts[0].slug}`, coursePath(STOPPED_COURSE_SLUG)]
+
+/** Trang không rộng hơn khung nhìn `width` (không trượt ngang được). */
+export async function expectNoHorizontalScroll(page: Page, width: number) {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: `scrollWidth ở khung ${width}px` }).toBe(width)
 }
