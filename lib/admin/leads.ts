@@ -279,6 +279,17 @@ export async function getLead(db: Db, id: string): Promise<LeadDetail | null> {
   }
 }
 
+/** Lead nên gọi tiếp sau Lead `currentId`: đang ở trạng thái Mới, chờ lâu nhất. Hết Lead chờ → `null`. */
+export async function nextWaitingLead(db: Db, currentId: string): Promise<{ id: string; name: string } | null> {
+  const [row] = await db
+    .select({ id: leads.id, name: leads.name })
+    .from(leads)
+    .where(and(eq(leads.status, DEFAULT_LEAD_STATUS), ne(leads.id, currentId)))
+    .orderBy(asc(leads.receivedAt), asc(leads.id))
+    .limit(1)
+  return row ?? null
+}
+
 /** Tối đa chừng này dòng một file CSV (bảo vệ bộ nhớ); lọc hẹp hơn nếu chạm ngưỡng. */
 export const LEAD_EXPORT_MAX = 20_000
 

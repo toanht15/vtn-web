@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { DEFAULT_LEAD_STATUS, LEAD_STATUSES, leadStatusBySlug, leadStatusLabel } from "@/lib/lead-status"
 
-import { EMPTY_LEAD_FILTERS, hasExtraFilters, leadFiltersToParams, leadListHref, parseLeadFilters, parseLeadPage, phoneQuery } from "./lead-filters"
+import { EMPTY_LEAD_FILTERS, hasExtraFilters, hasFoldedFilters, leadFiltersToParams, leadListHref, parseLeadFilters, parseLeadPage, phoneQuery } from "./lead-filters"
 
 describe("trạng thái Lead (O6)", () => {
   it("mặc định theo O6: Mới → Đã liên hệ → Đã đăng ký / Không liên lạc được / Không quan tâm", () => {
@@ -46,6 +46,13 @@ describe("bộ lọc màn Lead trên query string", () => {
     expect(leadListHref("/admin/lead", { ...EMPTY_LEAD_FILTERS, status: "moi" }, 1)).toBe("/admin/lead?trang-thai=moi")
     expect(hasExtraFilters({ ...EMPTY_LEAD_FILTERS, status: "moi" })).toBe(false)
     expect(hasExtraFilters({ ...EMPTY_LEAD_FILTERS, q: "An" })).toBe(true)
+  })
+
+  it("phần \"Thêm bộ lọc\" chỉ mở sẵn khi đang lọc theo nguồn hoặc ngày", () => {
+    expect(hasFoldedFilters({ ...EMPTY_LEAD_FILTERS, status: "moi", course: "NVSP", q: "An" })).toBe(false)
+    expect(hasFoldedFilters({ ...EMPTY_LEAD_FILTERS, source: "Liên hệ" })).toBe(true)
+    expect(hasFoldedFilters({ ...EMPTY_LEAD_FILTERS, from: "2026-12-01" })).toBe(true)
+    expect(hasFoldedFilters({ ...EMPTY_LEAD_FILTERS, to: "2026-12-01" })).toBe(true)
   })
 
   it.each([

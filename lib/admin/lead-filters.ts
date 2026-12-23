@@ -93,6 +93,11 @@ export function hasExtraFilters(filters: LeadFilters): boolean {
   return Boolean(filters.course || filters.source || filters.from || filters.to || filters.q)
 }
 
+/** Đang dùng bộ lọc nằm trong "Thêm bộ lọc" (nguồn, khoảng ngày) → phần đó phải mở sẵn, không lọc ngầm. */
+export function hasFoldedFilters(filters: LeadFilters): boolean {
+  return Boolean(filters.source || filters.from || filters.to)
+}
+
 /** Ô tìm là SĐT khi chỉ có chữ số (cho phép khoảng trắng, chấm, gạch, +84 đầu): trả dãy số để so một phần. */
 export function phoneQuery(q: string): string | null {
   const compact = q.replace(/[\s.\-()]/g, "")
