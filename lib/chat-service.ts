@@ -8,6 +8,7 @@ import {
   type ChatMessage,
   type ChatRequest,
 } from "@/lib/chat-prompt"
+import { todayInVietnam } from "@/lib/vietnam-date"
 
 // Orchestration cho Trợ lý tư vấn AI (PRD #75, #79, #122).
 // Tách khỏi Route Handler để test được mà không gọi mạng: provider được tiêm qua deps.
@@ -38,6 +39,8 @@ export type ChatDeps = {
    * Production: `chatTurnstile(request, token).verifyHuman` (lib/turnstile-server.ts).
    */
   verifyHuman?: () => Promise<boolean>
+  /** Đồng hồ, để biết hôm nay là ngày nào ở Việt Nam. Mặc định giờ thật; test truyền giờ cố định. */
+  now?: () => Date
 }
 
 function isChatMessage(value: unknown): value is ChatMessage {
@@ -144,7 +147,7 @@ export async function handleChatMessages(rawMessages: unknown, deps: ChatDeps): 
   if (deps.rateLimit && !(await deps.rateLimit())) return { reply: FALLBACK_TEXT, error: true }
 
   try {
-    const request = buildChatRequestFromData(messages, deps.data)
+    const request = buildChatRequestFromData(messages, deps.data, todayInVietnam(deps.now?.()))
     const reply = await withTimeout((signal) => deps.generateReply(request, signal), deps.timeoutMs ?? CHAT_TIMEOUT_MS)
     return { reply }
   } catch (error) {

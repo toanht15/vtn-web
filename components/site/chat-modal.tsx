@@ -105,7 +105,8 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const pendingRef = useRef(false)
-  const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef })
+  const restoreFocusRef = useRef(true)
+  const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, { initialFocusRef: inputRef, restoreFocusRef })
   // Bàn phím ảo bật → khung chat co lại vừa phần màn hình còn thấy, ô nhập luôn ở trên bàn phím (feedback Hiệp #3).
   const viewport = useVisibleViewport()
   // Khung chat chỉ mount khi mở → widget chạy ngay lúc mở Trợ lý, token sẵn sàng trước khi khách gõ xong.
@@ -181,6 +182,12 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
     }
   }
 
+  /** Khách sang trang khoá: đóng khung chat để thấy trang. Không trả focus về Ô tìm kiếm, nếu không gợi ý của nó bật ra. */
+  function closeForNavigation() {
+    restoreFocusRef.current = false
+    onClose()
+  }
+
   /** Câu hỏi người dùng ngay trước câu trả lời thứ `index` — để gợi ý khoá liên quan. */
   const questionBefore = (index: number) => [...messages.slice(0, index)].reverse().find((msg) => msg.role === "user")?.text ?? ""
 
@@ -245,7 +252,11 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
                     <BotAvatar size={28} />
                     <div className="min-w-0 flex-1 text-[16px] leading-7 text-vtn-ink">
                       <Markdown source={msg.text} className="space-y-2 [&_ol]:space-y-1 [&_ul]:space-y-1" />
-                      <BotActions question={questionBefore(index)} onConsult={(course) => openConsultForm({ course, position: "Trợ lý AI" })} />
+                      <BotActions
+                        question={questionBefore(index)}
+                        onNavigate={closeForNavigation}
+                        onConsult={(course) => openConsultForm({ course, position: "Trợ lý AI" })}
+                      />
                     </div>
                   </div>
                 ),
@@ -309,7 +320,7 @@ function ChatModalUI({ initialMessage, onClose }: { initialMessage?: string; onC
 }
 
 /** Dưới mỗi câu trả lời: khoá liên quan tới câu hỏi + nút NHẬN TƯ VẤN NGAY. */
-function BotActions({ question, onConsult }: { question: string; onConsult: (course?: string) => void }) {
+function BotActions({ question, onNavigate, onConsult }: { question: string; onNavigate: () => void; onConsult: (course?: string) => void }) {
   const { courses } = useSearchIndex()
   // Chỉ gợi ý khoá học dưới câu trả lời, nên bỏ phần bài viết của chỉ mục.
   const suggestions = question ? searchSite(question, { courses, articles: [] }).courses.slice(0, 3) : []
@@ -319,6 +330,8 @@ function BotActions({ question, onConsult }: { question: string; onConsult: (cou
         <Link
           key={course.slug}
           href={coursePath(course.slug)}
+          // onNavigate, không phải onClick: Ctrl/Cmd + bấm mở tab mới thì khung chat vẫn mở.
+          onNavigate={onNavigate}
           className="rounded-full border border-vtn-primary/30 px-3 py-1.5 text-[14px] font-bold text-vtn-primary transition hover:bg-vtn-primary hover:text-white"
         >
           {course.title}

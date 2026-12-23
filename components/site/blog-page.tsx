@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 import { BlogCard, HotOffersColumn, formatDate } from "@/components/site/blog-cards"
 import { BlogHeader } from "@/components/site/blog-header"
@@ -11,7 +12,8 @@ import { SitePageShell } from "@/components/site/site-page-shell"
 import { postsWithHashtag } from "@/lib/blog"
 import type { BlogCategory, BlogPostSummary, HeadbannerSlide } from "@/lib/types"
 
-// BLOG-01 → BLOG-04. Lọc theo ?cat=<chuyên mục> hoặc ?tag=<hashtag> (đọc lúc mount để trang vẫn tĩnh).
+// BLOG-01 → BLOG-04. Lọc theo ?cat=<chuyên mục> hoặc ?tag=<hashtag> — URL là nguồn duy nhất của bộ lọc,
+// nên menu, Quay lại / Tiến tới và link trong trang luôn khớp danh sách (trang render theo request: máy chủ đã lọc sẵn).
 
 const PAGE_SIZE = 6
 const MAX_POSTS = 18
@@ -25,19 +27,19 @@ type BlogPageProps = {
 }
 
 export function BlogPage({ headbannerSlides, blogCategories, posts, hotOffers }: BlogPageProps) {
-  const [categoryId, setCategoryId] = useState("all")
-  const [tag, setTag] = useState<string | null>(null)
+  const params = useSearchParams()
+  const cat = params.get("cat")
+  const categoryId = blogCategories.some((item) => item.id === cat) ? cat! : "all"
+  const tag = params.get("tag") || null
   const [limit, setLimit] = useState(PAGE_SIZE)
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const cat = params.get("cat")
-    const hashtag = params.get("tag")
-    requestAnimationFrame(() => {
-      if (cat && blogCategories.some((item) => item.id === cat)) setCategoryId(cat)
-      if (hashtag) setTag(hashtag)
-    })
-  }, [blogCategories])
+  // Đổi bộ lọc → "Xem thêm" đếm lại từ đầu.
+  const filter = tag ? `tag:${tag}` : `cat:${categoryId}`
+  const [limitFilter, setLimitFilter] = useState(filter)
+  if (limitFilter !== filter) {
+    setLimitFilter(filter)
+    setLimit(PAGE_SIZE)
+  }
 
   const sorted = useMemo(() => [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)), [posts])
   const filtered = tag
@@ -54,11 +56,7 @@ export function BlogPage({ headbannerSlides, blogCategories, posts, hotOffers }:
         headbannerSlides={headbannerSlides}
         blogCategories={blogCategories}
         activeCategoryId={categoryId}
-        onSelectCategory={(id) => {
-          setCategoryId(id)
-          setTag(null)
-          setLimit(PAGE_SIZE)
-        }}
+        filterInPlace
       />
 
       <section className="vtn-section">
@@ -69,7 +67,7 @@ export function BlogPage({ headbannerSlides, blogCategories, posts, hotOffers }:
               {tag ? (
                 <p className="mt-3 text-[18px] text-vtn-ink">
                   Chủ đề <strong className="text-vtn-primary">#{tag}</strong> ·{" "}
-                  <Link href="/blog" className="tap-inline underline underline-offset-4" onClick={() => setTag(null)}>
+                  <Link href="/blog" className="tap-inline underline underline-offset-4">
                     xem tất cả
                   </Link>
                 </p>

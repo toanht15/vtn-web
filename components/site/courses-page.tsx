@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useSearchParams } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/site/container"
 import { CourseDetail } from "@/components/site/course-detail"
 import { OfferCard } from "@/components/site/offer-card"
+import { FOOTER_CATEGORY_EVENT } from "@/components/site/site-footer"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
@@ -28,28 +30,50 @@ export function CoursesPage({ headbannerSlides, headbannerTitle, categories, cou
   const barCategories = listedCategories(categories)
   const defaultCategoryId = barCategories[0]?.id ?? ""
   const { openModal } = useConsultModal()
+  // ?cat=<categoryId> (link "Khoá học nổi bật" ở chân trang) → chọn sẵn danh mục đó; không có hoặc lạ → mặc định.
+  // Link cũ ?course=<slug> không tới đây: app/(site)/khoa-hoc/page.tsx chuyển hướng 308 sang /khoa-hoc/<slug> (ADR-0011).
+  const urlCat = useSearchParams().get("cat")
+  const urlCategory = barCategories.find((item) => item.id === urlCat)
+  const urlCategoryId = urlCategory?.id ?? defaultCategoryId
   // Khoá đang xem — định danh bằng slug (ADR-0006). Danh mục đang chọn suy từ khoá,
   // hoặc là danh mục vừa bấm khi danh mục đó chưa có khoá (selectedSlug = null).
-  const [categoryId, setCategoryId] = useState(defaultCategoryId)
+  const [categoryId, setCategoryId] = useState(urlCategoryId)
   const [selectedSlug, setSelectedSlug] = useState<string | null>(
-    () => featuredCourse(defaultCategoryId, courses)?.slug ?? null,
+    () => featuredCourse(urlCategoryId, courses)?.slug ?? null,
   )
   const detailRef = useRef<HTMLElement>(null)
   const categoryBarRef = useRef<HTMLDivElement>(null)
 
-  // ?cat=<categoryId> (link "Khoá học nổi bật" ở chân trang) → chọn sẵn danh mục đó, đọc lúc mount.
-  // Áp lựa chọn sau frame đầu (rAF) để tránh setState đồng bộ trong effect.
-  // Link cũ ?course=<slug> không tới đây: app/(site)/khoa-hoc/page.tsx chuyển hướng 308 sang /khoa-hoc/<slug> (ADR-0011).
+  // Chỉ đổi ?cat (link chân trang, menu, Quay lại) thì trang không mount lại → chọn lại theo URL mới.
+  // Khách tự chọn trên trang thì không đổi URL; lựa chọn đó giữ tới lần URL đổi kế tiếp.
+  const [appliedCat, setAppliedCat] = useState(urlCat)
+  if (appliedCat !== urlCat) {
+    setAppliedCat(urlCat)
+    selectCategory(urlCategoryId)
+  }
+
+  // Vào trang bằng link có ?cat → cuộn tới dãy danh mục, một lần lúc mount.
   useEffect(() => {
-    const cat = barCategories.find((item) => item.id === new URLSearchParams(window.location.search).get("cat"))
-    if (!cat) return
-    requestAnimationFrame(() => {
-      selectCategory(cat.id)
-      categoryBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
-    })
-    // Chỉ đọc URL một lần lúc mount; danh mục/khoá là props tĩnh của trang (server truyền).
+    if (urlCategory) requestAnimationFrame(scrollToCategoryBar)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Bấm link chân trang khi đang ở trang này, kể cả khi ?cat không đổi (bấm lại sau khi tự chọn danh mục khác).
+  useEffect(() => {
+    function handleFooterCategory(event: Event) {
+      const id = (event as CustomEvent<string>).detail
+      if (!listedCategories(categories).some((item) => item.id === id)) return
+      setCategoryId(id)
+      setSelectedSlug(featuredCourse(id, courses)?.slug ?? null)
+      scrollToCategoryBar()
+    }
+    window.addEventListener(FOOTER_CATEGORY_EVENT, handleFooterCategory)
+    return () => window.removeEventListener(FOOTER_CATEGORY_EVENT, handleFooterCategory)
+  }, [categories, courses])
+
+  function scrollToCategoryBar() {
+    categoryBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+  }
 
   function selectCourse(course: Course) {
     setCategoryId(course.categoryId)
@@ -141,7 +165,7 @@ export function CoursesPage({ headbannerSlides, headbannerTitle, categories, cou
               itemKey={(item) => item.slug}
               unit="khoá"
               lastLabel="Chọn khoá học khác"
-              onLast={() => categoryBarRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+              onLast={scrollToCategoryBar}
               renderItem={(item) => (
                 <OfferCard
                   title={item.title}

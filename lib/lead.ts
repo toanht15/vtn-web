@@ -30,7 +30,6 @@ export const LEAD_MESSAGES = {
   nameTooLong: `Họ và tên tối đa ${LEAD_MAX_LENGTH.name} ký tự`,
   phone: "Số điện thoại gồm 9–11 chữ số",
   email: "Email chưa đúng định dạng",
-  courseTooLong: `Khoá học tối đa ${LEAD_MAX_LENGTH.course} ký tự`,
   /** /api/lead trả 429: IP đã gửi quá ngưỡng (#130). */
   rateLimited: "Bạn gửi quá nhiều lần, vui lòng thử lại sau.",
   /** Mọi lỗi gửi khác (mạng, 5xx). */
@@ -47,6 +46,12 @@ export const LEAD_MESSAGES = {
  */
 export const LEAD_SEND_TIMEOUT_MS = 20_000
 
+/**
+ * Cắt chuỗi do site tự điền cho vừa `max`, để dài quá không làm mất Lead. Cắt trúng giữa một emoji thì bỏ nửa
+ * surrogate còn sót; bỏ khoảng trắng cuối vì bộ lọc Lead so đúng nguyên văn sau khi trim (lib/admin/lead-filters.ts).
+ */
+const clip = (value: string, max: number) => value.slice(0, max).replace(/[\uD800-\uDBFF]$/, "").trimEnd()
+
 const GENDERS = ["Nam", "Nữ"]
 
 export function validateLead(input: Partial<Record<keyof Lead, unknown>>): LeadValidation {
@@ -54,12 +59,13 @@ export function validateLead(input: Partial<Record<keyof Lead, unknown>>): LeadV
   const lead: Lead = {
     name: text(input.name),
     phone: text(input.phone),
-    // Nguồn do site tự ghi, khách không thấy và không sửa được: dài quá thì cắt, không làm mất Lead.
-    // Cắt trúng giữa một emoji thì bỏ nửa surrogate còn sót ở cuối.
-    source: text(input.source).slice(0, LEAD_MAX_LENGTH.source).replace(/[\uD800-\uDBFF]$/, ""),
+    // Nguồn do site tự ghi, khách không thấy và không sửa được.
+    source: clip(text(input.source), LEAD_MAX_LENGTH.source),
   }
   const email = text(input.email)
-  const course = text(input.course)
+  // Khoá quan tâm do form điền sẵn: tên khoá (tới 200 ký tự) + " (Khóa …)" có thể vượt giới hạn, và form "Gọi lại
+  // cho tôi" không cho khách sửa. Khách tự gõ thì `maxLength` của ô đã chặn trước.
+  const course = clip(text(input.course), LEAD_MAX_LENGTH.course)
   // Ngày sinh và giới tính không phải ô gõ tự do (ô date, nút Nam/Nữ): sai dạng thì bỏ trống.
   const birthday = text(input.birthday)
   const gender = text(input.gender)
@@ -75,7 +81,6 @@ export function validateLead(input: Partial<Record<keyof Lead, unknown>>): LeadV
   if (email && (email.length > LEAD_MAX_LENGTH.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
     errors.email = LEAD_MESSAGES.email
   }
-  if (course.length > LEAD_MAX_LENGTH.course) errors.course = LEAD_MESSAGES.courseTooLong
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, lead }
 }

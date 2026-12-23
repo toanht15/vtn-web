@@ -24,14 +24,17 @@ function formatDate(iso: string) {
   return `${day}/${month}/${year}`
 }
 
-export function BlogPostModal({ post, categoryLabel, onClose }: BlogPostModalProps) {
+/** `key`: mỗi lần mở một bài là một popup mới, thanh tiến độ đọc bắt đầu từ 0. */
+export function BlogPostModal({ post, ...props }: BlogPostModalProps) {
+  return post ? <BlogPostModalUI key={post.slug} post={post} {...props} /> : null
+}
+
+function BlogPostModalUI({ post, categoryLabel, onClose }: BlogPostModalProps & { post: BlogPost }) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const [progress, setProgress] = useState(0)
-  const dialogRef = useDialogFocus<HTMLDivElement>(Boolean(post), onClose, {
+  const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, {
     initialFocusRef: closeButtonRef,
   })
-
-  if (!post) return null
 
   return (
     <div className="post-modal fixed inset-0 z-50 flex items-center justify-center p-4 max-[860px]:items-end max-[860px]:p-0">

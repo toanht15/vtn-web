@@ -27,10 +27,11 @@ type BlogHeaderProps = {
   activeCategoryId?: string
   /** <h1> ẩn cho trang không có tiêu đề hiển thị trong banner. */
   title?: string
-  onSelectCategory?: (id: string) => void
+  /** Trang /blog: chọn chuyên mục chỉ đổi ?cat tại chỗ (trang lọc theo URL), không tải lại từ máy chủ. */
+  filterInPlace?: boolean
 }
 
-export function BlogHeader({ headbannerSlides, blogCategories, activeCategoryId, title, onSelectCategory }: BlogHeaderProps) {
+export function BlogHeader({ headbannerSlides, blogCategories, activeCategoryId, title, filterInPlace }: BlogHeaderProps) {
   const ordered = ORDER.map((id) => blogCategories.find((item) => item.id === id)).filter((item) => item !== undefined)
   return (
     <>
@@ -46,7 +47,7 @@ export function BlogHeader({ headbannerSlides, blogCategories, activeCategoryId,
             </span>
           </Link>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          <Link href="/blog" className={cn("blog-crumbs-cat", !activeCategoryId || activeCategoryId === "all" ? "is-active" : undefined)} onClick={() => onSelectCategory?.("all")}>
+          <Link href="/blog" className={cn("blog-crumbs-cat", !activeCategoryId || activeCategoryId === "all" ? "is-active" : undefined)}>
             <span className="blog-crumbs-ic">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/blog/paper.svg" alt="" aria-hidden="true" />
@@ -64,9 +65,8 @@ export function BlogHeader({ headbannerSlides, blogCategories, activeCategoryId,
                 aria-current={activeCategoryId === category.id ? "page" : undefined}
                 className={cn("blog-crumbs-cat", activeCategoryId === category.id && "is-active")}
                 onClick={(event) => {
-                  if (!onSelectCategory) return
+                  if (!filterInPlace) return
                   event.preventDefault()
-                  onSelectCategory(category.id)
                   window.history.replaceState(null, "", `/blog?cat=${category.id}`)
                 }}
               >

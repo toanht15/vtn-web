@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
@@ -30,17 +30,8 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   // Trang con (vd /blog/<bài>) vẫn tô sáng mục cha trên menu.
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`))
+  // useDialogFocus khoá luôn cuộn trang khi drawer mở (spec Navigation → Menu mobile).
   const menuDialogRef = useDialogFocus<HTMLDivElement>(menuOpen, () => setMenuOpen(false))
-
-  // Khoá scroll body khi drawer mở (spec Navigation → Menu mobile).
-  useEffect(() => {
-    if (!menuOpen) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [menuOpen])
 
   return (
     <>

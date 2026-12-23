@@ -12,6 +12,8 @@ import { NOINDEX_HEADER, isNoIndexEnv } from "@/lib/site-env"
 //    sớm: cookie có thể hết hạn hay giả, nên layout app/(admin)/admin/(khung) vẫn kiểm tra phiên thật trong DB.
 //    Request được đi tiếp mang theo đường dẫn đang mở (ADMIN_REQUEST_PATH_HEADER) để lớp kiểm tra đó cũng
 //    giữ được ?next= khi phiên đã hết hạn (#231).
+// 3. Đường dẫn có mã % hỏng (vd /khoa-hoc/%E0%A4%A) → trang 404 của site. Để đi tiếp thì Next ném DecodeError lúc
+//    khớp route [slug], và response thành 500 thiếu cả header bảo mật.
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const admin = isAdminPath(pathname)
@@ -19,6 +21,8 @@ export function proxy(request: NextRequest) {
   let response: NextResponse
   if (admin && !isAdminPublicPath(pathname) && !hasSessionCookie(request)) {
     response = NextResponse.redirect(new URL(signInUrl(`${pathname}${search}`), request.url))
+  } else if (!isDecodable(pathname)) {
+    response = NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url))
   } else if (admin) {
     const headers = new Headers(request.headers)
     headers.set(ADMIN_REQUEST_PATH_HEADER, `${pathname}${search}`)
@@ -29,6 +33,18 @@ export function proxy(request: NextRequest) {
 
   if (admin || isNoIndexEnv()) response.headers.set(NOINDEX_HEADER.name, NOINDEX_HEADER.value)
   return response
+}
+
+/** Không có route nào ở đây, nên Next vẽ trang 404 như mọi đường dẫn lạ. */
+const NOT_FOUND_PATH = "/khong-tim-thay"
+
+function isDecodable(pathname: string): boolean {
+  try {
+    decodeURIComponent(pathname)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export const config = {
