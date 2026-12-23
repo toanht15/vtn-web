@@ -682,14 +682,16 @@ khi đăng nhập. Code: `lib/lead-email.ts` (topic, luật 24 giờ), `lib/db/l
 
 ### Tổng quan (`/admin`)
 
-Ba khối (plan §7.1), mỗi khối một hàm đọc ở `lib/admin/overview.ts` (`pnpm test:db`: `overview.db.test.ts`). Trang chỉ
+Năm ô: Lead chờ gọi đứng đầu (cả trên điện thoại), Lead 30 ngày, ba lối tắt (Thêm khoá học, Viết bài, Tải ảnh — cần
+`content.edit`), Đợt sắp hết hạn, Nháp đang dở. Mỗi khối dữ liệu một hàm đọc ở `lib/admin/overview.ts` (`pnpm test:db`: `overview.db.test.ts`). Trang chỉ
 **gọi** khối người dùng có quyền — không chỉ ẩn: khối không có quyền thì không đọc DB.
 
 | Khối | Quyền | Dữ liệu | Link |
 |---|---|---|---|
-| Lead mới | `leads.manage` | `newLeadsSummary`: số Lead trạng thái Mới + 5 Lead Mới gần nhất | từng Lead; "Xem mọi Lead mới" → `/admin/lead?trang-thai=moi` |
+| Lead chờ gọi | `leads.manage` | `waitingLeads`: số Lead trạng thái Mới + 5 Lead **chờ lâu nhất**, gọi và ghi kết quả tại chỗ (`LeadCall`) | từng Lead; `/admin/lead?trang-thai=moi` |
+| Lead 30 ngày | `leads.manage` | `leadCountsByDay` (gộp theo ngày giờ Việt Nam, mọi trạng thái) → `leadTrend` (`lib/admin/lead-trend.ts`): đủ 30 ngày kể cả ngày bằng 0, 7 ngày gần nhất (tính cả hôm nay) so với 7 ngày trước đó | — |
 | Nháp đang dở | `content.edit` | `pendingDrafts`: mọi dòng `drafts` (của mọi người), lưu gần nhất trước; badge Nháp (chưa từng xuất bản) / Có thay đổi | trang sửa của mục |
-| Đợt sắp hết hạn đăng ký | `content.edit` | `closingCohorts`: Đợt đang tuyển (bản trên site, bỏ khoá Ngừng tuyển) có hạn đăng ký trong `DEADLINE_WINDOW_DAYS` (14) ngày tới — tính bằng đúng `currentCohort` / `registrationDeadline` của site, "hôm nay" giờ Việt Nam | trang sửa khoá; "Xem mọi khoá học" |
+| Đợt sắp hết hạn đăng ký | `content.edit` | `closingCohorts`: Đợt đang tuyển (bản trên site, bỏ khoá Ngừng tuyển) có hạn đăng ký trong `DEADLINE_WINDOW_DAYS` (14) ngày tới — tính bằng đúng `currentCohort` / `registrationDeadline` của site, "hôm nay" giờ Việt Nam | trang sửa khoá; "Xem mọi khoá học"; đỏ khi còn `URGENT_DAYS` (7) ngày trở xuống |
 
 ### Nhật ký hoạt động (`/admin/nhat-ky-hoat-dong`)
 
