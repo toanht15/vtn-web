@@ -44,6 +44,7 @@ export function SiteSearch({ className }: SiteSearchProps) {
   const [query, setQuery] = useState("")
   const [debounced, setDebounced] = useState("")
   const [open, setOpen] = useState(false)
+  // Dòng chọn bằng phím ↑↓ — Enter mở đúng dòng này. Rê chuột chỉ tô nền (CSS :hover), không phải là chọn.
   const [active, setActive] = useState(-1)
   const [stuck, setStuck] = useState(false)
   const [hidden, setHidden] = useState(false)
@@ -242,7 +243,6 @@ export function SiteSearch({ className }: SiteSearchProps) {
                         tabIndex={-1}
                         className={cn("site-search-option", option.group === "ask" && "site-search-ask")}
                         data-active={active === index ? "true" : undefined}
-                        onMouseEnter={() => setActive(index)}
                         onClick={option.run}
                       >
                         {option.group === "ask" ? (

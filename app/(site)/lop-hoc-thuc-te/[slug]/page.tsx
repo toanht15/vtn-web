@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation"
 
 import { JournalDetail } from "@/components/site/journal-detail"
 import { courseTitle, journalEventSchema, journalPath } from "@/lib/class-journal"
+import { firstParagraphText } from "@/lib/markdown-text"
 import { pageMetadata } from "@/lib/seo"
 import { getJournalDetailContent, getJournalEntry, getRedirect } from "@/lib/content"
 import { siteUrl } from "@/lib/site-config"
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!entry) return {}
   return pageMetadata({
     title: entry.title,
-    description: entry.body.split("\n\n")[0],
+    description: firstParagraphText(entry.body) || entry.title,
     path: journalPath(entry.slug),
     image: entry.photos[0],
     type: "article",

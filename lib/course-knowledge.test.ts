@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 
 import type { Category, Course, University } from "@/lib/types"
-import { getCourseKnowledge } from "@/lib/course-knowledge"
+import { getCourseKnowledge as build, type CourseKnowledgeOptions } from "@/lib/course-knowledge"
+
+// Trước mọi đợt trong các test chung; quy tắc theo ngày có nhóm test riêng ở cuối.
+const TODAY = "2026-06-01"
+const getCourseKnowledge = (options: CourseKnowledgeOptions, today = TODAY) => build(options, today)
 
 function course(slug: string, overrides: Partial<Course> = {}): Course {
   return {
@@ -152,5 +156,40 @@ describe("getCourseKnowledge", () => {
     })
 
     expect(digest).toContain("Khoá chưa mở đợt")
+  })
+})
+
+describe("getCourseKnowledge — chỉ đợt sắp khai giảng, theo ngày hôm nay", () => {
+  const cohort = (code: string, startDate: string, registrationDeadline?: string) => ({
+    code, startDate, registrationDeadline, sessionCount: 14, schedule: `lịch ${code}`,
+  })
+  const digest = (cohorts: Course["cohorts"], today: string) =>
+    getCourseKnowledge({ courses: [course("van-thu", { cohorts })], categories, universities }, today)
+  // Cố ý không theo thứ tự ngày.
+  const cohorts = [cohort("K41", "2027-03-01", "2027-02-20"), cohort("K38", "2026-10-05", "2026-09-30"), cohort("K40", "2027-01-10", "2027-01-05")]
+
+  it("bỏ đợt đã khai giảng, đánh dấu Đợt đang tuyển là đợt gần nhất, giữ đợt sau theo thứ tự ngày", () => {
+    const text = digest(cohorts, "2026-12-23")
+    expect(text).not.toContain("K38")
+    expect(text).toContain("Đợt đang tuyển (đợt khai giảng gần nhất sắp tới): K40: khai giảng 2027-01-10, hạn đăng ký 2027-01-05, lịch K40")
+    expect(text).toContain("Các đợt sau đó:\n- K41: khai giảng 2027-03-01, hạn đăng ký 2027-02-20, lịch K41")
+  })
+
+  it("đợt khai giảng đúng hôm nay không còn là đợt sắp tới (cùng quy tắc currentCohort)", () => {
+    expect(digest(cohorts, "2027-01-10")).not.toContain("K40")
+    expect(digest(cohorts, "2027-01-09")).toContain("K40")
+  })
+
+  it("không còn đợt nào sắp tới → nói rõ chưa có lịch khai giảng, không nhắc đợt cũ", () => {
+    for (const text of [digest(cohorts, "2027-06-01"), digest([], "2026-12-23")]) {
+      expect(text).toContain("Chưa có lịch khai giảng đợt mới")
+      expect(text).not.toMatch(/K\d\d/)
+    }
+  })
+
+  it("hạn đăng ký đã qua thì ghi là đã hết hạn; đúng ngày hạn vẫn còn hạn", () => {
+    expect(digest(cohorts, "2027-01-05")).toContain("hạn đăng ký 2027-01-05")
+    expect(digest(cohorts, "2027-01-05")).not.toContain("đã hết hạn")
+    expect(digest(cohorts, "2027-01-06")).toContain("K40: khai giảng 2027-01-10, đã hết hạn đăng ký (hạn cũ 2027-01-05)")
   })
 })

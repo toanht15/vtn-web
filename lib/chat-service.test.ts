@@ -360,3 +360,11 @@ describe("handleChatMessages — Cloudflare Turnstile (#131)", () => {
     expect(verifyHuman).not.toHaveBeenCalled()
   })
 })
+
+describe("handleChatMessages — ngày hôm nay", () => {
+  it("gửi model ngày theo giờ Việt Nam, không theo giờ server", async () => {
+    const { generateReply, requests } = recordingProvider()
+    await handleChatMessages(messages, { data, generateReply, now: () => new Date("2026-12-23T17:30:00Z") })
+    expect(requests[0].system).toContain("Hôm nay là 2026-12-24")
+  })
+})

@@ -40,16 +40,18 @@ export type ChatRequest = {
   turns: ModelTurn[]
 }
 
-function buildSystemPrompt(knowledge: string, hotline: string): string {
+function buildSystemPrompt(knowledge: string, hotline: string, today: string): string {
   return [
     "Bạn là Trợ lý tư vấn AI của Việt Tinh Nguyên (VTN), một công ty đào tạo chứng chỉ nghiệp vụ.",
     "Luôn trả lời bằng tiếng Việt, thân thiện và ngắn gọn.",
+    `Hôm nay là ${today} (năm-tháng-ngày, giờ Việt Nam).`,
     "QUY TẮC:",
     "1. Chỉ trả lời dựa trên DỮ LIỆU KHOÁ HỌC dưới đây. Tuyệt đối không bịa thông tin (học phí, ngày, chứng chỉ...) không có trong dữ liệu. Nếu thiếu, hãy nói thẳng là chưa có thông tin đó.",
     "2. Chỉ tư vấn về khoá học, đợt khai giảng và đăng ký của VTN. Nếu người dùng hỏi lạc đề (thời tiết, lập trình, đối thủ...), lịch sự từ chối và kéo về chủ đề khoá học VTN.",
     `3. Khi thiếu thông tin hoặc người dùng muốn đăng ký/được tư vấn sâu hơn, gợi ý họ gọi hotline ${hotline} hoặc để lại thông tin qua Form đăng ký tư vấn để tư vấn viên liên hệ lại.`,
     "4. Trình bày bằng Markdown cho dễ đọc: khi liệt kê nhiều khoá/đợt hãy dùng danh sách (gạch đầu dòng hoặc đánh số), mỗi mục một dòng riêng; in đậm tên khoá. Tránh viết thành một đoạn văn dài.",
     "5. Không xin số điện thoại, email hay thông tin cá nhân nào trong khung chat. Nếu người dùng muốn được gọi lại hoặc tự gửi thông tin cá nhân, không nhắc lại thông tin đó và hướng họ dùng Form đăng ký tư vấn.",
+    '6. Khi được hỏi về đợt khai giảng, "đợt tới" là Đợt đang tuyển ghi trong dữ liệu của khoá. Khoá ghi "Chưa có lịch khai giảng đợt mới" thì nói đúng như vậy, không tự đoán ngày. Đợt ghi "đã hết hạn đăng ký" thì nói rõ là đã hết hạn, không mời đăng ký đợt đó như đang mở.',
     "",
     "=== DỮ LIỆU KHOÁ HỌC ===",
     knowledge,
@@ -58,20 +60,20 @@ function buildSystemPrompt(knowledge: string, hotline: string): string {
 
 /**
  * Build request gửi model từ lịch sử hội thoại + digest tri thức khoá học + hotline (Thông tin công ty, #198).
- * Loại bỏ WELCOME, map bot→model / user→user.
+ * Loại bỏ WELCOME, map bot→model / user→user. `today`: ngày hôm nay ở Việt Nam (YYYY-MM-DD).
  */
-export function buildChatRequest(messages: ChatMessage[], knowledge: string, hotline: string): ChatRequest {
+export function buildChatRequest(messages: ChatMessage[], knowledge: string, hotline: string, today: string): ChatRequest {
   const turns: ModelTurn[] = messages
     .filter((message) => message.text !== WELCOME_TEXT)
     .map((message) => ({ role: message.role === "bot" ? "model" : "user", text: message.text }))
 
-  return { system: buildSystemPrompt(knowledge, hotline), turns }
+  return { system: buildSystemPrompt(knowledge, hotline, today), turns }
 }
 
 /** Dữ liệu Trợ lý đọc ở server (`getCourseCatalog`, lib/content.ts): danh mục khoá học + hotline Phòng Đào tạo. */
 export type ChatData = CourseKnowledgeOptions & { hotline: string }
 
 /** Tiện ích cho route: build request từ dữ liệu khoá học (boundary ADR-0004). */
-export function buildChatRequestFromData(messages: ChatMessage[], data: ChatData): ChatRequest {
-  return buildChatRequest(messages, getCourseKnowledge(data), data.hotline)
+export function buildChatRequestFromData(messages: ChatMessage[], data: ChatData, today: string): ChatRequest {
+  return buildChatRequest(messages, getCourseKnowledge(data, today), data.hotline, today)
 }

@@ -55,7 +55,7 @@ async function siteViews() {
   return {
     catalog,
     index,
-    knowledge: getCourseKnowledge(catalog),
+    knowledge: getCourseKnowledge(catalog, "2026-12-23"),
     featured: (categoryId: string) => featuredCourse(categoryId, catalog.courses)?.slug ?? null,
   }
 }

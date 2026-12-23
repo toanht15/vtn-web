@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type ReactNode } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { ChevronDown } from "lucide-react"
 
 import { Container } from "@/components/site/container"
@@ -29,6 +30,12 @@ const FEATURED_CATEGORIES = [
   { label: "Kế toán", id: "ke-toan" },
 ]
 
+/**
+ * Bấm link "Khoá học nổi bật" (detail = id danh mục). Trang Khoá học nghe sự kiện này vì URL không đủ để biết:
+ * khách tự chọn danh mục khác rồi bấm lại đúng link cũ thì ?cat không đổi.
+ */
+export const FOOTER_CATEGORY_EVENT = "vtn:footer-category"
+
 /** Cột liên hệ: website luôn mở; điện thoại thành mục bấm để mở/thu (mặc định thu). */
 function ContactColumn({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -46,6 +53,8 @@ function ContactColumn({ title, children }: { title: string; children: ReactNode
 }
 
 export function SiteFooter() {
+  // Đang ở /khoa-hoc: trang tự cuộn tới dãy danh mục, Next không cuộn về đầu trang nữa.
+  const onCoursesPage = usePathname() === "/khoa-hoc"
   const [legalOpen, setLegalOpen] = useState(false)
   // Điện thoại, email, địa chỉ, pháp nhân: Trang quản trị → Cài đặt site → Thông tin công ty (#169, #198).
   const { socialLinks, companyInfo: info } = useSiteSettings()
@@ -88,7 +97,12 @@ export function SiteFooter() {
               <h2>Khoá học nổi bật</h2>
               <nav className="footer-links" aria-label="Khoá học nổi bật">
                 {FEATURED_CATEGORIES.map((item) => (
-                  <Link key={item.id} href={`/khoa-hoc?cat=${item.id}`}>
+                  <Link
+                    key={item.id}
+                    href={`/khoa-hoc?cat=${item.id}`}
+                    scroll={!onCoursesPage}
+                    onNavigate={() => window.dispatchEvent(new CustomEvent(FOOTER_CATEGORY_EVENT, { detail: item.id }))}
+                  >
                     {item.label}
                   </Link>
                 ))}
