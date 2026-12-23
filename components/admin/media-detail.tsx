@@ -5,11 +5,11 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/lib/admin-kit/ui/button"
-import { Input } from "@/lib/admin-kit/ui/input"
 import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
 import { isSignedOut } from "@/lib/admin-kit/signed-out"
 import { SignedOutDialog } from "@/lib/admin-kit/ui/signed-out-dialog"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { deleteMediaAction, updateMediaAltAction } from "@/lib/admin/media-actions"
 import { ADMIN_SECTIONS, ADMIN_SIGN_IN_PATH } from "@/lib/admin/paths"
 
@@ -50,7 +50,7 @@ export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
 
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault()
         void save()
@@ -62,9 +62,10 @@ export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
         error={error}
         hint="Điền sẵn khi chọn ảnh này ở các màn khác; mỗi nơi dùng vẫn sửa được alt riêng. Ảnh có chữ thì alt ghi đúng chữ trong ảnh."
       >
-        {(props) => <Input {...props} value={value} maxLength={300} onChange={(event) => setValue(event.target.value)} className="bg-ad-s" />}
+        {/* Ô nhiều dòng để đọc được cả câu, nhưng alt là một dòng: xuống dòng thành dấu cách. */}
+        {(props) => <Textarea {...props} value={value} maxLength={300} onChange={(event) => setValue(event.target.value.replace(/\n/g, " "))} />}
       </Field>
-      <Button type="submit" variant="outline" disabled={pending || value.trim() === saved}>
+      <Button type="submit" disabled={pending || value.trim() === saved}>
         {pending ? "Đang lưu…" : "Lưu alt"}
       </Button>
       <SignedOutDialog open={signedOut} signInHref={ADMIN_SIGN_IN_PATH} onClose={() => setSignedOut(false)} />

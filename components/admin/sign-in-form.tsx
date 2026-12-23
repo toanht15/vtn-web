@@ -14,7 +14,7 @@ export function SignInForm({ next }: { next?: string }) {
     <form action={action} className="space-y-5" noValidate>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email" className="block">Email</Label>
         <Input
           id="email"
           name="email"
@@ -27,7 +27,7 @@ export function SignInForm({ next }: { next?: string }) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">Mật khẩu</Label>
+        <Label htmlFor="password" className="block">Mật khẩu</Label>
         <Input
           id="password"
           name="password"

@@ -20,6 +20,7 @@ import { seedContent } from "@/lib/db/seed"
 
 import {
   clearMediaUsages,
+  countMedia,
   deleteMedia,
   getMedia,
   listMedia,
@@ -106,6 +107,27 @@ describe("tìm và alt mặc định", () => {
     expect((await listMedia(db, { query: "nvsp" })).items.map((i) => i.id)).toEqual([item.id])
     expect((await listMedia(db, { query: "ANH-VUONG" })).items.map((i) => i.id)).toEqual([item.id])
     expect((await listMedia(db, { query: "%" })).items).toEqual([])
+  })
+})
+
+describe("lọc theo tab", () => {
+  it("Thiếu mô tả và Chưa dùng: lọc và đếm khớp nhau, cộng dồn với ô tìm", async () => {
+    const [plain, described, used] = [await upload("loc-a.png", 90, 90), await upload("loc-b.png", 90, 90), await upload("loc-c.png", 90, 90)]
+    await updateMediaAlt(db, described.id, "Có mô tả", actor)
+    const entityId = crypto.randomUUID()
+    await db.transaction((tx) => setMediaUsages(tx, "headbanner", entityId, { image: used.id, mobileImage: used.id }))
+
+    const ids = async (filter: "tat-ca" | "thieu-mo-ta" | "chua-dung") => {
+      const { items, total } = await listMedia(db, { query: "loc-", filter })
+      expect(total).toBe(items.length)
+      return items.map((item) => item.id).sort()
+    }
+    expect(await ids("tat-ca")).toEqual([plain.id, described.id, used.id].sort())
+    expect(await ids("thieu-mo-ta")).toEqual([plain.id, used.id].sort())
+    expect(await ids("chua-dung")).toEqual([plain.id, described.id].sort())
+    expect(await countMedia(db, "loc-")).toEqual({ "tat-ca": 3, "thieu-mo-ta": 2, "chua-dung": 2 })
+    expect((await countMedia(db))["tat-ca"]).toBe((await listMedia(db)).total)
+    await db.transaction((tx) => clearMediaUsages(tx, "headbanner", entityId))
   })
 })
 

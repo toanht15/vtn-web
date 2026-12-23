@@ -49,6 +49,15 @@ test("Thư viện ảnh: upload, tìm, cảnh báo tỉ lệ, chặn xoá ảnh 
   await expect(card).toContainText("Sai tỉ lệ")
   await expect(card).toContainText("Chưa dùng ở đâu")
 
+  // Tab lọc cộng dồn với ô tìm và cỡ kiểm tra.
+  const tabs = page.getByRole("navigation", { name: "Lọc ảnh" })
+  for (const tab of ["Thiếu mô tả", "Chưa dùng"]) {
+    await tabs.getByRole("link", { name: tab }).click()
+    await expect(tabs.getByRole("link", { name: tab })).toHaveAttribute("aria-current", "page")
+    await expect(tabs.getByRole("link", { name: tab })).toContainText("1")
+    await expect(card).toContainText("Thiếu mô tả · Sai tỉ lệ")
+  }
+
   // Trang chi tiết: các biến thể phục vụ qua đường dẫn ổn định.
   await card.click()
   await expect(page.getByRole("heading", { level: 1, name: filename })).toBeVisible()

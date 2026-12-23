@@ -6,7 +6,6 @@ import { useActionState, useEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/lib/admin-kit/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/lib/admin-kit/ui/dialog"
 import { Input } from "@/lib/admin-kit/ui/input"
 import { formatAdminDateTime } from "@/lib/admin/format"
 import { ADMIN_SECTIONS, editPath } from "@/lib/admin/paths"
@@ -21,7 +20,9 @@ import {
 } from "@/lib/admin/user-actions"
 import type { UserStatus } from "@/lib/admin/user-status"
 
+import { DangerZone } from "./danger-zone"
 import { Field, FormCard, FormError } from "./form-field"
+import { RadioCards } from "./radio-cards"
 
 // Form của màn Người dùng (#160): mời người dùng; trang một người dùng (vai trò, gửi lại lời mời, Vùng nguy
 // hiểm: khoá / mở khoá). Không có Nháp / Xuất bản — mỗi thay đổi có hiệu lực ngay, kèm toast.
@@ -33,29 +34,7 @@ const ROLE_HINTS: Record<Role, string> = {
 
 const EMAIL_FAILED = "Đã tạo tài khoản nhưng chưa gửi được email mời. Mở trang người dùng và bấm Gửi lại lời mời."
 
-function RoleRadios({ name, value, onChange, disabled }: { name: string; value: Role; onChange: (role: Role) => void; disabled?: boolean }) {
-  return (
-    <fieldset className="space-y-3" disabled={disabled}>
-      <legend className="mb-1.5 text-sm font-medium text-ad-t">Vai trò</legend>
-      {ROLES.map((role) => (
-        <label key={role} className="flex cursor-pointer items-start gap-3">
-          <input
-            type="radio"
-            name={name}
-            value={role}
-            checked={value === role}
-            onChange={() => onChange(role)}
-            className="mt-0.5 size-4 shrink-0 accent-ad-p"
-          />
-          <span>
-            <span className="block text-sm font-medium text-ad-t">{ROLE_LABELS[role]}</span>
-            <span className="block text-xs text-ad-m">{ROLE_HINTS[role]}</span>
-          </span>
-        </label>
-      ))}
-    </fieldset>
-  )
-}
+const ROLE_OPTIONS = ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role], hint: ROLE_HINTS[role] }))
 
 export function InviteUserForm() {
   const router = useRouter()
@@ -80,11 +59,10 @@ export function InviteUserForm() {
         <Field name="email" label="Email" error={errors.email} hint="Link đặt mật khẩu gửi tới email này; người đó đăng nhập bằng email này.">
           {(props) => <Input {...props} type="email" defaultValue={values?.email} autoComplete="off" />}
         </Field>
-        <RoleRadios name="role" value={role} onChange={setRole} />
-        {errors.role ? <p className="text-xs font-medium text-ad-red">{errors.role}</p> : null}
+        <RadioCards name="role" label="Vai trò" options={ROLE_OPTIONS} value={role} onChange={setRole} error={errors.role} />
       </FormCard>
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-        <p className="mr-auto text-xs text-ad-m">Link mời dùng được một lần, trong 7 ngày.</p>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5 px-1.5">
+        <p className="mr-auto text-sm text-ad-m">Link mời dùng được một lần, trong 7 ngày.</p>
         <Button asChild variant="outline">
           <Link href={ADMIN_SECTIONS.users}>Huỷ</Link>
         </Button>
@@ -103,39 +81,35 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
   const [role, setRole] = useState<Role>(user.role)
   const [error, setError] = useState<string>()
   const [pending, startTransition] = useTransition()
-  const [confirmLock, setConfirmLock] = useState(false)
-  const locked = user.status === "locked"
 
-  function run(task: () => Promise<UserActionResult>, done: (result: Extract<UserActionResult, { ok: true }>) => string) {
+  async function apply(task: () => Promise<UserActionResult>, done: (result: Extract<UserActionResult, { ok: true }>) => string) {
     setError(undefined)
-    startTransition(async () => {
-      const result = await task()
-      setConfirmLock(false)
-      if (!result.ok) {
-        setError(result.error)
-        return
-      }
-      toast.success(done(result))
-      router.refresh()
-    })
+    const result = await task()
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    toast.success(done(result))
+    router.refresh()
   }
+  const run = (...args: Parameters<typeof apply>) => startTransition(() => apply(...args))
 
   return (
     <div>
       <FormError message={error} />
       <FormCard>
-        <dl className="grid gap-4 text-sm sm:grid-cols-2">
+        <dl className="grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="font-medium text-ad-t">Email</dt>
-            <dd className="text-ad-t">{user.email}</dd>
+            <dt className="text-sm text-ad-m">Email</dt>
+            <dd className="wrap-anywhere">{user.email}</dd>
           </div>
           <div>
-            <dt className="font-medium text-ad-t">Ngày tạo</dt>
-            <dd className="text-ad-t">{formatAdminDateTime(new Date(user.createdAt))}</dd>
+            <dt className="text-sm text-ad-m">Ngày tạo</dt>
+            <dd>{formatAdminDateTime(new Date(user.createdAt))}</dd>
           </div>
         </dl>
         {isSelf ? (
-          <p className="rounded-lg bg-ad-s2 px-4 py-3 text-sm text-ad-t">
+          <p className="rounded-[18px] bg-ad-s2 px-4.5 py-4">
             Đây là tài khoản của bạn ({ROLE_LABELS[user.role]}). Bạn không tự đổi vai trò hay tự khoá được — nhờ một Quản trị
             viên khác.
           </p>
@@ -147,9 +121,9 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
             }}
             className="space-y-4"
           >
-            <RoleRadios name="role" value={role} onChange={setRole} disabled={pending} />
-            <p className="text-xs text-ad-m">Đổi vai trò có hiệu lực ngay ở lần tải trang kế tiếp của người đó.</p>
-            <Button type="submit" variant="outline" disabled={pending || role === user.role}>
+            <RadioCards name="role" label="Vai trò" options={ROLE_OPTIONS} value={role} onChange={setRole} disabled={pending} />
+            <p className="text-sm text-ad-m">Đổi vai trò có hiệu lực ngay ở lần tải trang kế tiếp của người đó.</p>
+            <Button type="submit" disabled={pending || role === user.role}>
               Lưu vai trò
             </Button>
           </form>
@@ -157,84 +131,61 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
       </FormCard>
 
       {user.status === "invited" ? (
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ad-s p-6">
-          <div className="max-w-xl text-sm">
-            <h2 className="font-black text-ad-t">Chưa đặt mật khẩu</h2>
-            <p className="text-ad-m">Gửi lại lời mời thì link cũ hết dùng được; link mới dùng được trong 7 ngày.</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={() =>
-              run(
-                () => resendInviteAction(user.id),
-                (result) => (result.emailSent === false ? "Chưa gửi được email — thử lại sau." : `Đã gửi lại lời mời tới ${user.email}.`),
-              )
-            }
-          >
-            Gửi lại lời mời
-          </Button>
-        </section>
+        <ActionTile
+          title="Chưa đặt mật khẩu"
+          text="Gửi lại lời mời thì link cũ hết dùng được; link mới dùng được trong 7 ngày."
+          action="Gửi lại lời mời"
+          disabled={pending}
+          onClick={() =>
+            run(
+              () => resendInviteAction(user.id),
+              (result) => (result.emailSent === false ? "Chưa gửi được email — thử lại sau." : `Đã gửi lại lời mời tới ${user.email}.`),
+            )
+          }
+        />
       ) : null}
 
-      {isSelf ? null : (
-        <section aria-labelledby="danger-zone-title" className="mt-8 rounded-xl border border-ad-red/40 bg-ad-s p-6">
-          <h2 id="danger-zone-title" className="text-base font-black text-ad-red">
-            Vùng nguy hiểm
-          </h2>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <p className="max-w-xl text-sm text-ad-m">
-              {locked
-                ? "Mở khoá thì người này đăng nhập lại được bằng mật khẩu cũ (hoặc dùng Quên mật khẩu)."
-                : "Khoá thì người này bị đăng xuất ngay và không đăng nhập được nữa, tới khi được mở khoá."}
-            </p>
-            {locked ? (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => run(() => setLockedAction(user.id, false), () => "Đã mở khoá tài khoản.")}
-              >
-                Mở khoá tài khoản
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="outline"
-                className="border-ad-red text-ad-red hover:bg-ad-red/5 hover:text-ad-red"
-                onClick={() => setConfirmLock(true)}
-              >
-                Khoá tài khoản
-              </Button>
-            )}
-          </div>
-          <Dialog open={confirmLock} onOpenChange={(open) => (!open && !pending ? setConfirmLock(false) : undefined)}>
-            <DialogContent showCloseButton={false}>
-              <DialogHeader>
-                <DialogTitle>Khoá tài khoản “{user.name}”?</DialogTitle>
-                <DialogDescription>
-                  {user.name} bị đăng xuất ngay và không đăng nhập được nữa, tới khi được mở khoá. Link mời / đặt lại mật khẩu còn
-                  hạn cũng hết dùng được.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirmLock(false)}>
-                  Huỷ
-                </Button>
-                <Button
-                  type="button"
-                  disabled={pending}
-                  variant="danger"
-                  onClick={() => run(() => setLockedAction(user.id, true), () => "Đã khoá tài khoản.")}
-                >
-                  {pending ? "Đang khoá…" : "Khoá tài khoản"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </section>
-      )}
+      {/* Mở khoá không phá gì nên không nằm trong Vùng nguy hiểm và không hỏi lại. */}
+      {!isSelf && user.status === "locked" ? (
+        <ActionTile
+          title="Tài khoản đang bị khoá"
+          text="Mở khoá thì người này đăng nhập lại được bằng mật khẩu cũ (hoặc dùng Quên mật khẩu)."
+          action="Mở khoá tài khoản"
+          disabled={pending}
+          onClick={() => run(() => setLockedAction(user.id, false), () => "Đã mở khoá tài khoản.")}
+        />
+      ) : null}
+
+      {!isSelf && user.status !== "locked" ? (
+        <DangerZone
+          itemName={user.name}
+          action={{
+            label: "Khoá tài khoản",
+            consequence:
+              "Người này bị đăng xuất ngay và không đăng nhập được nữa, tới khi được mở khoá. Link mời / đặt lại mật khẩu còn hạn cũng hết dùng được.",
+            pendingLabel: "Đang khoá…",
+            run: async () => {
+              await apply(() => setLockedAction(user.id, true), () => "Đã khoá tài khoản.")
+              return null
+            },
+          }}
+        />
+      ) : null}
     </div>
+  )
+}
+
+/** Ô một việc làm được với tài khoản: tiêu đề, hậu quả, nút. */
+function ActionTile({ title, text, action, disabled, onClick }: { title: string; text: string; action: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ad-s p-5 sm:p-7.5">
+      <div className="max-w-xl flex-1 basis-72">
+        <h2 className="text-[17px] font-black">{title}</h2>
+        <p className="text-sm text-ad-m">{text}</p>
+      </div>
+      <Button type="button" variant="outline" disabled={disabled} onClick={onClick}>
+        {action}
+      </Button>
+    </section>
   )
 }

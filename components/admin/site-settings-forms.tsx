@@ -1,7 +1,6 @@
 "use client"
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
-import type { ReactNode } from "react"
+import { Plus } from "lucide-react"
 
 import { Button } from "@/lib/admin-kit/ui/button"
 import { Input } from "@/lib/admin-kit/ui/input"
@@ -27,90 +26,13 @@ import { SOCIAL_NETWORKS, socialNetworkInfo } from "@/lib/db/settings-entities"
 
 import { EntityEditor } from "./entity-editor"
 import { CheckboxField, Field, FormCard } from "./form-field"
+import { LiveTile } from "./live-tile"
+import { moved, SubListAdd, SubListEmpty, SubListItem } from "./sub-list"
 
 // Ba mục của Cài đặt site (#169; Huy hiệu đối tác ẩn từ #198, form cũ còn trong lịch sử git). Mỗi mục một trang sửa với Nháp / Xuất bản / Xem trước / Lịch sử của
 // `EntityEditor`; danh sách cố định nên không có Thêm / Xoá mục, không có Vùng nguy hiểm.
 
 const SECTION = { label: "Cài đặt site", href: ADMIN_SECTIONS.settings }
-
-/** Đổi chỗ phần tử `index` với phần tử kề (`delta` = -1 lên, 1 xuống). */
-function moved<T>(list: T[], index: number, delta: number): T[] {
-  const next = list.slice()
-  const [item] = next.splice(index, 1)
-  next.splice(index + delta, 0, item)
-  return next
-}
-
-/** Một phần tử của danh sách sửa tại chỗ: tiêu đề + Lên / Xuống / Bỏ. */
-function ListItem({
-  name,
-  index,
-  count,
-  onMove,
-  onRemove,
-  children,
-}: {
-  /** Tên phần tử, vd "Câu hỏi" → vùng "Câu hỏi 2", nút "Bỏ câu hỏi 2". */
-  name: string
-  index: number
-  count: number
-  onMove: (delta: number) => void
-  onRemove: () => void
-  children: ReactNode
-}) {
-  const label = `${name} ${index + 1}`
-  const lower = label.toLowerCase()
-  return (
-    <section aria-label={label} className="space-y-4 rounded-lg border border-ad-ln bg-ad-s p-5">
-      <header className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-bold text-ad-t">{label}</h2>
-        <Button type="button" variant="outline" size="sm" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`Đưa ${lower} lên trước`}>
-          <ArrowUp aria-hidden />
-          Lên
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={index === count - 1}
-          onClick={() => onMove(1)}
-          aria-label={`Đưa ${lower} xuống sau`}
-        >
-          <ArrowDown aria-hidden />
-          Xuống
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-ad-red hover:text-ad-red"
-          onClick={onRemove}
-          aria-label={`Bỏ ${lower}`}
-        >
-          <Trash2 aria-hidden />
-          Bỏ
-        </Button>
-      </header>
-      {children}
-    </section>
-  )
-}
-
-function AddButton({ label, disabled, hint, onClick }: { label: string; disabled: boolean; hint: string; onClick: () => void }) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="outline" disabled={disabled} onClick={onClick}>
-        <Plus aria-hidden />
-        {label}
-      </Button>
-      <p className="text-xs text-ad-m">{hint}</p>
-    </div>
-  )
-}
-
-function EmptyList({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-ad-in bg-ad-s p-6 text-center text-sm text-ad-m">{children}</p>
-}
 
 // ── Thông tin công ty ────────────────────────────────────────────────────
 
@@ -229,28 +151,31 @@ export function SocialLinksForm({ state }: { state: EditState<SocialLinksData> }
         return [
           {
             id: "mang-xa-hoi",
-            label: `Mạng xã hội (${links.length})`,
+            label: "Mạng xã hội",
+            count: links.length,
             fields: ["links"],
             content: (
               <div className="space-y-4">
-                {links.length === 0 ? <EmptyList>Chưa có mạng xã hội nào. Footer sẽ không có icon mạng xã hội.</EmptyList> : null}
+                {links.length === 0 ? <SubListEmpty>Chưa có mạng xã hội nào. Footer sẽ không có icon mạng xã hội.</SubListEmpty> : null}
                 {links.map((link, index) => {
                   const err = (field: string) => errors[`links.${index}.${field}`]
                   const info = socialNetworkInfo(link.network)
                   return (
-                    <ListItem
+                    <SubListItem
                       key={link.network}
                       name="Mạng"
+                      heading={
+                        <span className="flex items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={info?.icon} alt="" aria-hidden="true" className="size-9 rounded-xl bg-ad-icon p-1.5" />
+                          {info?.name}
+                        </span>
+                      }
                       index={index}
                       count={links.length}
                       onMove={(delta) => setLinks(moved(links, index, delta))}
                       onRemove={() => setLinks(links.filter((_, i) => i !== index))}
                     >
-                      <div className="flex items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={info?.icon} alt="" aria-hidden="true" className="size-8 rounded-lg bg-ad-icon p-1" />
-                        <p className="text-sm font-bold text-ad-t">{info?.name}</p>
-                      </div>
                       <Field name={`links.${index}.href`} label="Link" error={err("href")} hint="Bỏ trống thì icon không hiện. Ghi đủ https://…">
                         {(control) => (
                           <Input {...control} value={link.href} placeholder="https://www.facebook.com/…" onChange={(e) => update(index, { href: e.target.value })} />
@@ -272,16 +197,16 @@ export function SocialLinksForm({ state }: { state: EditState<SocialLinksData> }
                         error={err("isPlaceholder")}
                         onChange={(isPlaceholder) => update(index, { isPlaceholder })}
                       />
-                    </ListItem>
+                    </SubListItem>
                   )
                 })}
                 {unused.length ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {unused.map((item) => (
                       <Button
                         key={item.network}
                         type="button"
-                        variant="outline"
+                        variant="soft"
                         onClick={() => setLinks([...links, { network: item.network, label: `${item.name} Việt Tinh Nguyên`, href: "", isPlaceholder: false }])}
                       >
                         <Plus aria-hidden />
@@ -290,7 +215,7 @@ export function SocialLinksForm({ state }: { state: EditState<SocialLinksData> }
                     ))}
                   </div>
                 ) : null}
-                <p className="text-xs text-ad-m">Mỗi mạng một link. Mạng khác cần thêm icon vào site trước.</p>
+                <p className="px-1.5 text-sm text-ad-m">Mỗi mạng một link. Mạng khác cần thêm icon vào site trước.</p>
               </div>
             ),
           },
@@ -316,6 +241,16 @@ export function FaqsForm({ state }: { state: EditState<FaqsData> }) {
       title={() => SETTINGS_SECTIONS.faq.label}
       untitled={SETTINGS_SECTIONS.faq.label}
       preview={{ path: () => "/lien-he" }}
+      live={({ published, dirty, badge }) =>
+        published ? (
+          <LiveTile
+            title="Câu hỏi thường gặp"
+            meta={`${published.items.length} câu ở trang Liên hệ`}
+            differs={dirty || badge === "changed"}
+            href="/lien-he"
+          />
+        ) : null
+      }
       tabs={({ values, setValue, errors }) => {
         const items = values.items
         const setItems = (next: FaqData[]) => setValue("items", next)
@@ -323,15 +258,16 @@ export function FaqsForm({ state }: { state: EditState<FaqsData> }) {
         return [
           {
             id: "cau-hoi",
-            label: `Câu hỏi (${items.length})`,
+            label: "Câu hỏi",
+            count: items.length,
             fields: ["items"],
             content: (
               <div className="space-y-4">
-                {items.length === 0 ? <EmptyList>Chưa có câu hỏi nào. Trang Liên hệ sẽ có khung Câu hỏi thường gặp trống.</EmptyList> : null}
+                {items.length === 0 ? <SubListEmpty>Chưa có câu hỏi nào. Trang Liên hệ sẽ có khung Câu hỏi thường gặp trống.</SubListEmpty> : null}
                 {items.map((item, index) => {
                   const err = (field: string) => errors[`items.${index}.${field}`]
                   return (
-                    <ListItem
+                    <SubListItem
                       key={item.key}
                       name="Câu hỏi"
                       index={index}
@@ -352,10 +288,10 @@ export function FaqsForm({ state }: { state: EditState<FaqsData> }) {
                           <Textarea {...control} rows={3} value={item.answer} onChange={(e) => update(index, { answer: e.target.value })} />
                         )}
                       </Field>
-                    </ListItem>
+                    </SubListItem>
                   )
                 })}
-                <AddButton
+                <SubListAdd
                   label="Thêm câu hỏi"
                   disabled={items.length >= MAX_FAQS}
                   onClick={() => setItems([...items, newFaq()])}

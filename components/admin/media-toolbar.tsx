@@ -1,64 +1,59 @@
 "use client"
 
-import { Search } from "lucide-react"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
+import { useRef, useTransition } from "react"
 
 import { Select } from "@/lib/admin-kit/ui/select"
-import { Input } from "@/lib/admin-kit/ui/input"
-import { MEDIA_PRESETS } from "@/lib/admin/media-presets"
+import { type MediaFilters, mediaListHref } from "@/lib/admin/media-filters"
+import { MEDIA_PRESETS, mediaPreset } from "@/lib/admin/media-presets"
+import { cn } from "@/lib/utils"
 
-// Ô tìm + chọn cỡ cần kiểm tra của Thư viện ảnh. Lọc bằng query string (`?q=&co=`), như màn danh sách.
+import { SearchInput } from "./list-page"
 
-export function MediaToolbar({ query, preset }: { query: string; preset: string }) {
+// Ô chọn cỡ cần kiểm tra + ô tìm của Thư viện ảnh. Đổi query string bằng router chứ không gửi form GET như các màn
+// khác: form GET tải lại cả trang, làm đứt các ảnh đang tải lên (#252).
+
+export function MediaToolbar({ filters }: { filters: MediaFilters }) {
   const router = useRouter()
-  const pathname = usePathname()
-  const go = (next: { q?: string; co?: string }) => {
-    const params = new URLSearchParams()
-    const q = next.q ?? query
-    const co = next.co ?? preset
-    if (q) params.set("q", q)
-    if (co) params.set("co", co)
-    const qs = params.toString()
-    router.push(qs ? `${pathname}?${qs}` : pathname)
+  const form = useRef<HTMLFormElement>(null)
+  const [pending, startTransition] = useTransition()
+  const preset = filters.preset?.slug ?? ""
+
+  // Luôn đọc cả hai ô: đổi cỡ khi chưa Enter ở ô tìm thì chữ vừa gõ vẫn được dùng.
+  function apply() {
+    if (!form.current) return
+    const data = new FormData(form.current)
+    const next = { filter: filters.filter, query: String(data.get("q") ?? "").trim(), preset: mediaPreset(String(data.get("co") ?? "")) }
+    startTransition(() => router.push(mediaListHref(next)))
   }
+
   return (
-    <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-ad-ln pb-4">
-      <div className="space-y-1">
-        <label htmlFor="media-preset" className="text-sm font-medium text-ad-t">
-          Kiểm tra cỡ ảnh cho
-        </label>
-        <Select
-          id="media-preset"
-          value={preset}
-          onChange={(event) => go({ co: event.target.value })}
-          className="sm:w-80"
-        >
-          <option value="">Không kiểm tra</option>
-          {MEDIA_PRESETS.map((p) => (
-            <option key={p.slug} value={p.slug}>
-              {p.label} · {p.width} × {p.height}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <form
-        role="search"
-        className="relative w-full sm:w-72"
-        onSubmit={(event) => {
-          event.preventDefault()
-          go({ q: String(new FormData(event.currentTarget).get("q") ?? "").trim() })
-        }}
+    <form
+      ref={form}
+      role="search"
+      className={cn("flex w-full flex-wrap gap-2.5 transition-opacity duration-150 sm:w-auto", pending && "opacity-60")}
+      onSubmit={(event) => {
+        event.preventDefault()
+        apply()
+      }}
+    >
+      <Select
+        key={`co-${preset}`}
+        name="co"
+        aria-label="Kiểm tra cỡ ảnh cho"
+        defaultValue={preset}
+        onChange={() => apply()}
+        className="sm:w-64"
+        selectClassName="h-11 rounded-full pl-4.5"
       >
-        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ad-m" />
-        <Input
-          name="q"
-          type="search"
-          defaultValue={query}
-          placeholder="Tìm theo tên file hoặc alt"
-          aria-label="Tìm theo tên file hoặc alt"
-          className="h-10 bg-ad-s pl-9"
-        />
-      </form>
-    </div>
+        <option value="">Cỡ ảnh: không kiểm tra</option>
+        {MEDIA_PRESETS.map((p) => (
+          <option key={p.slug} value={p.slug}>
+            {p.label} · {p.width} × {p.height}
+          </option>
+        ))}
+      </Select>
+      <SearchInput key={`q-${filters.query}`} label="Tìm theo tên file hoặc alt" defaultValue={filters.query} />
+    </form>
   )
 }
