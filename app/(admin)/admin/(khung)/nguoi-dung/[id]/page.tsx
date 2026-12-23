@@ -19,10 +19,12 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="mx-auto max-w-4xl">
-      <BackLink href={ADMIN_SECTIONS.users}>Người dùng</BackLink>
-      <header className="mt-2 mb-6 flex flex-wrap items-center gap-3">
-        <PageTitle>{user.name}</PageTitle>
-        <UserStatusBadge status={user.status} />
+      <header className="mb-4 px-1.5">
+        <BackLink href={ADMIN_SECTIONS.users}>Người dùng</BackLink>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <PageTitle className="wrap-anywhere">{user.name}</PageTitle>
+          <UserStatusBadge status={user.status} />
+        </div>
       </header>
       <UserEditor
         user={{ id: user.id, name: user.name, email: user.email, role: user.role, status: user.status, createdAt: user.createdAt.toISOString() }}

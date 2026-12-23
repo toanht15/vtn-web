@@ -23,7 +23,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
   if (!(await isPasswordTokenValid(getAuth(), token))) {
     return (
       <AuthCard title="Link đã hết hạn">
-        <p className="text-sm text-ad-t">
+        <p className="text-ad-m">
           Link này đã hết hạn hoặc đã được dùng.{" "}
           {invite
             ? "Nhờ Quản trị viên gửi lại lời mời, hoặc xin link mới ở trang Quên mật khẩu."

@@ -68,11 +68,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         href={(item) => editPath(ADMIN_SECTIONS.settings, item.id)}
         empty={query ? `Không có mục nào khớp “${query}”.` : `Chưa có mục nào ở trạng thái ${filter.label}.`}
         columns={[
-          { header: "Mục", cell: (item) => item.extra?.name },
-          { header: "Hiện ở", cell: (item) => item.extra?.where },
-          { header: "Nội dung", cell: (item) => item.extra?.detail },
+          { header: "Mục", cell: (item) => item.extra?.name, sub: (item) => item.extra?.where },
+          { header: "Nội dung", wideOnly: true, cell: (item) => item.extra?.detail },
           { header: "Trạng thái", cell: (item) => <StatusBadge status={item.status} /> },
-          { header: "Sửa lần cuối", cell: (item) => <LastEditCell edit={item.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (item) => <LastEditCell edit={item.lastEdit} /> },
         ]}
       />
     </div>

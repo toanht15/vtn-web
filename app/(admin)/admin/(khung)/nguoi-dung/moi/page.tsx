@@ -11,8 +11,10 @@ export default async function InviteUserPage() {
   await requirePermission("users.manage")
   return (
     <div className="mx-auto max-w-4xl">
-      <BackLink href={ADMIN_SECTIONS.users}>Người dùng</BackLink>
-      <PageTitle className="mt-2 mb-6">Mời người dùng</PageTitle>
+      <header className="mb-4 px-1.5">
+        <BackLink href={ADMIN_SECTIONS.users}>Người dùng</BackLink>
+        <PageTitle>Mời người dùng</PageTitle>
+      </header>
       <InviteUserForm />
     </div>
   )
