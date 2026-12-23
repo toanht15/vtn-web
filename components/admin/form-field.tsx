@@ -101,6 +101,15 @@ export function FormCard({ children, className }: { children: ReactNode; classNa
   return <div className={cn("space-y-6 rounded-3xl bg-ad-s p-5 sm:p-7.5", className)}>{children}</div>
 }
 
+/** Khung báo mục đang (hoặc sắp) không hiện cho khách: Ngừng tuyển, Gỡ xuống. */
+export function OffSiteNotice({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
+      {children}
+    </p>
+  )
+}
+
 /** Lỗi chung: khung đỏ đầu form. */
 export function FormError({ message }: { message?: string }) {
   if (!message) return null

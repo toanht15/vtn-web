@@ -122,6 +122,11 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     await expect(page.getByRole("region", { name: "Lịch sử" })).toContainText("Đổi trạng thái: Mới → Đã liên hệ")
 
     await page.getByLabel("Ghi chú của Tư vấn viên").fill("Đã gọi, hẹn chiều mai gọi lại")
+    // Ghi chú gõ dở: rời trang thì hỏi trước, chọn ở lại thì chữ còn nguyên.
+    await page.getByRole("link", { name: /^Lead tiếp: / }).click()
+    const leave = page.getByRole("dialog", { name: "Ghi chú chưa lưu" })
+    await leave.getByRole("button", { name: "Ở lại" }).click()
+    await expect(page.getByLabel("Ghi chú của Tư vấn viên")).toHaveValue("Đã gọi, hẹn chiều mai gọi lại")
     await page.getByRole("button", { name: "Lưu ghi chú" }).click()
     await expect(page.getByText("Đã lưu ghi chú.")).toBeVisible()
     const history = page.getByRole("region", { name: "Lịch sử" })

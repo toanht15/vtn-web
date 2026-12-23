@@ -14,7 +14,7 @@ import { courseDisplayTitle, coursePath } from "@/lib/course-catalog"
 
 import { CohortTable } from "./cohort-table"
 import { EntityEditor } from "./entity-editor"
-import { CheckboxField, Field, FormCard } from "./form-field"
+import { CheckboxField, Field, FormCard, OffSiteNotice } from "./form-field"
 import { LiveTile } from "./live-tile"
 import { MediaField } from "./media-field"
 import { SlugField } from "./slug-field"
@@ -119,11 +119,11 @@ export function CourseForm({
             content: (
               <div className="space-y-4">
                 {stopped ? (
-                  <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
+                  <OffSiteNotice>
                     {published?.status === "ngung_tuyen"
                       ? "Khoá đang Ngừng tuyển: không hiện ở danh mục, tìm kiếm, sitemap và Trợ lý. Bấm “Tuyển lại” ở Vùng nguy hiểm rồi Xuất bản để mở lại."
                       : "Khoá sẽ Ngừng tuyển khi bạn bấm Xuất bản. Khách vẫn thấy khoá cho tới lúc đó."}
-                  </p>
+                  </OffSiteNotice>
                 ) : null}
                 <FormCard>
                   <Field name="title" label={COURSE_FIELDS.title} error={errors.title} hint="Tên khoá trên site. Site tự thêm số đợt đang tuyển, vd “(Khóa 39)”.">

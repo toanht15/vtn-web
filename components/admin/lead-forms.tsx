@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
 import { isSignedOut } from "@/lib/admin-kit/signed-out"
 import { Button } from "@/lib/admin-kit/ui/button"
+import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
 import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { type LeadActionResult, retryLeadSheetAction, saveLeadNoteAction } from "@/lib/admin/lead-actions"
 import { cn } from "@/lib/utils"
@@ -19,6 +20,13 @@ import { FormError } from "./form-field"
 // (audit_log).
 
 const NOTE_MAX = 2000
+
+const NOTE_LEAVE_TEXT = {
+  title: "Ghi chú chưa lưu",
+  body: "Rời trang bây giờ thì mất ghi chú bạn vừa gõ.",
+  leave: "Rời trang",
+  stay: "Ở lại",
+}
 
 /** Không lưu được (mất mạng, hết phiên) thì báo lỗi tại chỗ: chữ đang gõ còn nguyên, bấm lại được. */
 function useLeadAction() {
@@ -78,6 +86,7 @@ export function LeadNoteForm({ leadId, note }: { leadId: string; note: string })
       <Button type="submit" variant="outline" disabled={pending || !dirty}>
         {pending ? "Đang lưu…" : "Lưu ghi chú"}
       </Button>
+      <LeaveGuard when={dirty} text={NOTE_LEAVE_TEXT} />
     </form>
   )
 }

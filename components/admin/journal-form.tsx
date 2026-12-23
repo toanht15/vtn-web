@@ -13,7 +13,7 @@ import { JOURNAL_TYPES } from "@/lib/db/journal-entities"
 
 import { CourseCohortFields } from "./course-cohort-fields"
 import { EntityEditor } from "./entity-editor"
-import { Field, FormCard } from "./form-field"
+import { Field, FormCard, OffSiteNotice } from "./form-field"
 import { LiveTile } from "./live-tile"
 import { PhotoAlbumField } from "./photo-album-field"
 import { SlugField } from "./slug-field"
@@ -105,11 +105,11 @@ export function JournalForm({
           content: (
             <div className="space-y-4">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
+                <OffSiteNotice>
                   {published?.status === "go_xuong"
                     ? "Nhật ký đang Gỡ xuống: khách không thấy nhật ký ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa nhật ký trở lại."
                     : "Nhật ký sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy nhật ký cho tới lúc đó."}
-                </p>
+                </OffSiteNotice>
               ) : null}
               <FormCard>
                 <Field name="title" label={JOURNAL_FIELDS.title} error={errors.title} hint="Tiêu đề bài trên site, ví dụ “Bế giảng lớp Văn thư – Lưu trữ khoá 37 tại TP.HCM”.">

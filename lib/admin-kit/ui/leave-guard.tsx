@@ -42,6 +42,8 @@ export function LeaveGuard({ when, onSave, text }: LeaveGuardProps) {
   const [pending, setPending] = useState<Pending | null>(null)
   const [saving, setSaving] = useState(false)
   const bypass = useRef(false)
+  /** Lúc bấm link mở ứng dụng khác (`tel:`, `mailto:`): Chrome vẫn bắn beforeunload dù trang không đi đâu. */
+  const appLinkAt = useRef(-Infinity)
   // Việc dở chạy xong khi hộp đang mở: không còn gì để hỏi, đóng hộp và ở lại để thấy kết quả.
   if (text && !when && pending) setPending(null)
   // Việc dở nằm trong component: link chỉ đổi query của trang đang mở không gỡ component nên không làm mất việc đó.
@@ -55,6 +57,7 @@ export function LeaveGuard({ when, onSave, text }: LeaveGuardProps) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       const anchor = (event.target as Element | null)?.closest?.("a[href]")
       if (!(anchor instanceof HTMLAnchorElement)) return
+      if (!anchor.protocol.startsWith("http")) appLinkAt.current = event.timeStamp
       const href = internalHref(anchor)
       if (!href) return
       if (allowSamePage && new URL(href, window.location.href).pathname === window.location.pathname) return
@@ -70,7 +73,7 @@ export function LeaveGuard({ when, onSave, text }: LeaveGuardProps) {
       setPending({ kind: "form", form })
     }
     function onBeforeUnload(event: BeforeUnloadEvent) {
-      if (bypass.current) return
+      if (bypass.current || event.timeStamp - appLinkAt.current < 1000) return
       event.preventDefault()
       event.returnValue = ""
     }

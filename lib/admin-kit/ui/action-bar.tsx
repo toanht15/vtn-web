@@ -60,7 +60,7 @@ export function ActionBar({
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
         <p
-          className="flex min-h-6 items-start gap-2.5 leading-snug font-bold max-xl:flex-1 max-xl:basis-64 max-xl:px-2 max-xl:text-sm xl:w-full xl:pb-2"
+          className="flex min-h-6 items-start gap-2.5 leading-snug font-bold max-xl:flex-1 max-xl:basis-64 max-xl:px-2 max-xl:text-sm empty:-mb-2.5 empty:min-h-0 xl:w-full xl:not-empty:pb-2"
           aria-live="polite"
           data-testid="publishing-status"
         >

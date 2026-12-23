@@ -217,7 +217,7 @@ function Toolbar({ editor, label }: { editor: Editor | null; label: string }) {
 
   return (
     <div className="border-b border-ad-ln">
-      <div role="toolbar" aria-label={`Định dạng ${label}`} className="flex flex-wrap gap-1 p-1.5">
+      <div role="toolbar" aria-label={`Định dạng ${label}`} className="flex flex-wrap gap-px p-1.5 sm:gap-1">
         {buttons.map(({ key, icon: Icon, title, active, onClick }) => (
           <button
             key={key}

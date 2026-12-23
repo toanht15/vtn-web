@@ -20,7 +20,7 @@ import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { HOT_OFFER_CATEGORY } from "@/lib/db/blog-entity"
 
 import { EntityEditor } from "./entity-editor"
-import { CheckboxField, Field, FormCard } from "./form-field"
+import { CheckboxField, Field, FormCard, OffSiteNotice } from "./form-field"
 import { HashtagField } from "./hashtag-field"
 import { LiveTile } from "./live-tile"
 import { MediaField } from "./media-field"
@@ -115,11 +115,11 @@ export function BlogPostForm({
           content: (
             <div className="space-y-4">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
+                <OffSiteNotice>
                   {published?.status === "go_xuong"
                     ? "Bài đang Gỡ xuống: khách không thấy bài ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa bài trở lại."
                     : "Bài sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy bài cho tới lúc đó."}
-                </p>
+                </OffSiteNotice>
               ) : null}
               <FormCard>
                 <Field name="title" label={BLOG_POST_FIELDS.title} error={errors.title}>
