@@ -31,11 +31,14 @@ describe("ngày giờ Trang quản trị (giờ Việt Nam)", () => {
 
   it("Lead đã chờ bao lâu; quá 24 giờ là quá hạn", () => {
     const ago = (minutes: number) => formatWait(new Date(now.getTime() - minutes * 60_000), now)
-    expect(ago(0)).toEqual({ text: "vừa xong", overdue: false })
-    expect(ago(-5)).toEqual({ text: "vừa xong", overdue: false }) // đồng hồ máy chủ lệch
+    expect(ago(0)).toEqual({ text: "dưới 1 phút", overdue: false })
+    expect(ago(-5)).toEqual({ text: "dưới 1 phút", overdue: false }) // đồng hồ máy chủ lệch
     expect(ago(59)).toEqual({ text: "59 phút", overdue: false })
-    expect(ago(24 * 60)).toEqual({ text: "24 giờ", overdue: false })
-    expect(ago(27 * 60)).toEqual({ text: "27 giờ", overdue: true })
-    expect(ago(50 * 60)).toEqual({ text: "2 ngày", overdue: true })
+    expect(ago(24 * 60 - 1)).toEqual({ text: "23 giờ", overdue: false })
+    expect(ago(24 * 60)).toEqual({ text: "1 ngày", overdue: false })
+    expect(ago(24 * 60 + 1)).toEqual({ text: "1 ngày", overdue: true })
+    expect(ago(27 * 60)).toEqual({ text: "1 ngày 3 giờ", overdue: true })
+    expect(ago(48 * 60)).toEqual({ text: "2 ngày", overdue: true })
+    expect(ago(50 * 60)).toEqual({ text: "2 ngày 2 giờ", overdue: true })
   })
 })

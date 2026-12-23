@@ -1,19 +1,32 @@
-import { Download, Search } from "lucide-react"
 import Link from "next/link"
 
 import { Button } from "@/lib/admin-kit/ui/button"
 import { Input } from "@/lib/admin-kit/ui/input"
 import { Select } from "@/lib/admin-kit/ui/select"
-import { hasExtraFilters, LEAD_PARAMS, type LeadFilters, leadFiltersToParams, leadListHref } from "@/lib/admin/lead-filters"
-import type { LeadListResult } from "@/lib/admin/leads"
+import { formatAdminDateTime } from "@/lib/admin/format"
+import {
+  EMPTY_LEAD_FILTERS,
+  hasExtraFilters,
+  hasFoldedFilters,
+  LEAD_PARAMS,
+  type LeadFilters,
+  leadFiltersToParams,
+  leadListHref,
+} from "@/lib/admin/lead-filters"
+import type { LeadListResult, LeadListRow } from "@/lib/admin/leads"
+import { editPath } from "@/lib/admin/paths"
 import { LEAD_STATUSES, leadStatusSlug } from "@/lib/lead-status"
-import { cn } from "@/lib/utils"
 
-import { FilterPill, FilterPills } from "./list-page"
+import { DuplicateBadge, LeadStatusBadge, LeadWait, SheetSyncBadge } from "./lead-badges"
+import { LeadCall } from "./lead-call"
+import { MoreFilters } from "./lead-forms"
+import { LinkPending } from "./link-pending"
+import { FilterPill, FilterPills, ListTable, SearchInput } from "./list-page"
 
-// Màn danh sách Lead (#171), server component, theo mẫu docs/admin-ui.md §3: hàng tab trạng thái kèm số lượng,
-// bộ lọc riêng của khu (khoá học, nguồn, khoảng ngày) cạnh ô tìm, phân trang ở server. Mọi bộ lọc nằm trên
-// query string (lib/admin/lead-filters.ts) nên link Xuất CSV luôn mang đúng bộ lọc đang xem.
+// Màn danh sách Lead (#171), server component, theo mẫu docs/admin-ui.md §3: hàng tab trạng thái kèm số lượng, một hàng
+// lọc, phân trang ở server. Từ 1024px là bảng, hẹp hơn là danh sách để gọi bằng một tay; phần không dùng ở bề rộng đang
+// xem là `display: none`, nên trình đọc màn hình chỉ gặp mỗi Lead một lần. Mọi bộ lọc nằm trên query string
+// (lib/admin/lead-filters.ts) nên link Xuất CSV luôn mang đúng bộ lọc đang xem.
 
 export function LeadStatusTabs({ basePath, filters, counts }: { basePath: string; filters: LeadFilters; counts: LeadListResult["counts"] }) {
   const tabs = [{ value: null, label: "Tất cả", count: counts.all }, ...LEAD_STATUSES.map((s) => ({ value: s.value, label: s.label, count: counts[s.value] }))]
@@ -36,95 +49,183 @@ export function LeadStatusTabs({ basePath, filters, counts }: { basePath: string
 
 export function LeadFilterForm({
   basePath,
-  exportPath,
   filters,
   options,
 }: {
   basePath: string
-  exportPath: string
   filters: LeadFilters
   options: { courses: string[]; sources: string[] }
 }) {
-  const exportQs = leadFiltersToParams(filters).toString()
+  const cleared: LeadFilters = { ...EMPTY_LEAD_FILTERS, status: filters.status }
   return (
-    <form role="search" action={basePath} className="mt-4 grid gap-3 rounded-3xl bg-ad-s p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.5fr_1fr_1fr]">
+    <form
+      // Ô nhập giữ giá trị riêng: đổi bộ lọc bằng link (Xoá bộ lọc, "2 lần gửi") thì dựng lại form cho khớp.
+      key={leadFiltersToParams({ ...filters, status: null }).toString()}
+      role="search"
+      action={basePath}
+      className="mt-3 flex flex-wrap items-center gap-2.5"
+    >
       {filters.status ? <input type="hidden" name={LEAD_PARAMS.status} value={leadStatusSlug(filters.status)} /> : null}
-      <label className="space-y-1 text-sm font-medium text-ad-m">
-        <span>Tìm theo tên hoặc SĐT</span>
-        <span className="relative block">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ad-m" />
-          <Input name={LEAD_PARAMS.q} type="search" defaultValue={filters.q} placeholder="vd Nguyễn An, 0901…" className="h-10 bg-ad-s pl-9" />
-        </span>
-      </label>
-      <label className="space-y-1 text-sm font-medium text-ad-m">
-        <span>Khoá quan tâm</span>
-        <Select name={LEAD_PARAMS.course} defaultValue={filters.course ?? ""}>
-          <option value="">Mọi khoá</option>
-          {options.courses.map((course) => (
-            <option key={course} value={course}>
-              {course}
-            </option>
-          ))}
-        </Select>
-      </label>
-      <label className="space-y-1 text-sm font-medium text-ad-m">
-        <span>Nguồn</span>
-        <Select name={LEAD_PARAMS.source} defaultValue={filters.source ?? ""}>
-          <option value="">Mọi nguồn</option>
-          {options.sources.map((source) => (
-            <option key={source} value={source}>
-              {source}
-            </option>
-          ))}
-        </Select>
-      </label>
-      <label className="space-y-1 text-sm font-medium text-ad-m">
-        <span>Nhận từ ngày</span>
-        <Input name={LEAD_PARAMS.from} type="date" defaultValue={filters.from ?? ""} className="h-10 bg-ad-s" />
-      </label>
-      <label className="space-y-1 text-sm font-medium text-ad-m">
-        <span>Đến ngày</span>
-        <Input name={LEAD_PARAMS.to} type="date" defaultValue={filters.to ?? ""} className="h-10 bg-ad-s" />
-      </label>
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
-        <Button type="submit">Lọc</Button>
-        {hasExtraFilters(filters) ? (
-          <Link href={leadListHref(basePath, { ...filters, course: null, source: null, from: null, to: null, q: "" })} className="text-sm font-medium text-ad-a hover:underline">
-            Xoá bộ lọc
-          </Link>
-        ) : null}
-        <Button asChild variant="outline" className="ml-auto">
-          <a href={exportQs ? `${exportPath}?${exportQs}` : exportPath} download>
-            <Download aria-hidden className="size-4" />
-            Xuất CSV
-          </a>
-        </Button>
-      </div>
+      <SearchInput name={LEAD_PARAMS.q} label="Tìm theo tên hoặc SĐT" defaultValue={filters.q} />
+      <FilterSelect name={LEAD_PARAMS.course} label="Khoá quan tâm" all="Mọi khoá" value={filters.course} options={options.courses} />
+      <MoreFilters inUse={hasFoldedFilters(filters)}>
+        <FilterSelect name={LEAD_PARAMS.source} label="Nguồn" all="Mọi nguồn" value={filters.source} options={options.sources} />
+        <FilterDate name={LEAD_PARAMS.from} label="Nhận từ ngày" value={filters.from} />
+        <FilterDate name={LEAD_PARAMS.to} label="Đến ngày" value={filters.to} />
+      </MoreFilters>
+      <Button type="submit" variant="outline">
+        Lọc
+      </Button>
+      {hasExtraFilters(filters) ? (
+        <Link href={leadListHref(basePath, cleared)} className="relative inline-flex min-h-11 items-center rounded-full px-3 font-medium text-ad-a hover:underline">
+          Xoá bộ lọc
+          <LinkPending />
+        </Link>
+      ) : null}
     </form>
+  )
+}
+
+function FilterSelect({ name, label, all, value, options }: { name: string; label: string; all: string; value: string | null; options: string[] }) {
+  return (
+    <Select name={name} aria-label={label} defaultValue={value ?? ""} className="sm:w-64" selectClassName="h-11 rounded-full pl-4.5">
+      <option value="">{all}</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </Select>
+  )
+}
+
+function FilterDate({ name, label, value }: { name: string; label: string; value: string | null }) {
+  return (
+    <label className="flex items-center gap-2.5 text-sm font-medium text-ad-m max-sm:w-full">
+      <span className="max-sm:w-24 max-sm:shrink-0">{label}</span>
+      <Input name={name} type="date" defaultValue={value ?? ""} className="h-11 rounded-full px-4.5 sm:w-42" />
+    </label>
+  )
+}
+
+type ListProps = { rows: readonly LeadListRow[]; basePath: string }
+
+/** Bảng, từ 1024px. */
+export function LeadTable({ rows, basePath }: ListProps) {
+  return (
+    <div className="max-lg:hidden">
+      <ListTable
+        rows={rows}
+        href={(row) => editPath(basePath, row.id)}
+        empty={null}
+        columns={[
+          {
+            header: "Khách",
+            cell: (row) => row.name,
+            sub: (row) => (
+              <span className="flex flex-wrap items-center gap-x-3">
+                <span className="tabular-nums">{row.phone}</span>
+                <RepeatNotes row={row} basePath={basePath} />
+              </span>
+            ),
+          },
+          { header: "Khoá quan tâm", className: "min-w-36", cell: (row) => row.course ?? <span className="text-ad-m">—</span> },
+          // 1024–1279px không đủ chỗ: Nguồn xem ở trang Lead.
+          { header: "Nguồn", className: "max-xl:hidden", cell: (row) => row.source },
+          { header: "Nhận lúc", cell: (row) => <span className="whitespace-nowrap tabular-nums">{formatAdminDateTime(row.receivedAt)}</span> },
+          {
+            header: "Trạng thái",
+            cell: (row) => (
+              <>
+                <LeadStatusBadge status={row.status} />
+                {/* Thụt vào bằng bề rộng chấm trạng thái, để thẳng với chữ ở dòng trên. */}
+                <LeadWait status={row.status} receivedAt={row.receivedAt} className="block pl-4.5" />
+              </>
+            ),
+          },
+          { header: "Sheet", cell: (row) => <SheetSyncBadge sync={row.sync} /> },
+        ]}
+      />
+    </div>
+  )
+}
+
+/** Danh sách dưới 1024px: bấm vào mục để mở, Lead Mới có nút Gọi ngay tại chỗ. */
+export function LeadPhoneList({ rows, basePath }: ListProps) {
+  return (
+    <ul aria-label="Danh sách Lead" className="mt-4 rounded-3xl bg-ad-s px-1 lg:hidden">
+      {rows.map((row) => (
+        <li key={row.id} className="relative flex items-center gap-3 border-b border-ad-ln px-4 py-4 last:border-0">
+          <div className="min-w-0 flex-1 space-y-1">
+            <Link
+              href={editPath(basePath, row.id)}
+              className="block text-[17px] leading-snug font-bold break-words after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ad-p"
+            >
+              {row.name}
+              <LinkPending />
+            </Link>
+            <p className="line-clamp-2 text-[15px] leading-snug break-words text-ad-m">{row.course ?? "Chưa chọn khoá"}</p>
+            <p className="flex flex-wrap items-center gap-x-2.5">
+              <LeadStatusBadge status={row.status} />
+              <LeadWait status={row.status} receivedAt={row.receivedAt} />
+              <RepeatNotes row={row} basePath={basePath} />
+              {row.sync.state === "failed" ? (
+                <span className="flex items-center gap-1 text-sm text-ad-m">
+                  Sheet: <SheetSyncBadge sync={row.sync} />
+                </span>
+              ) : null}
+            </p>
+          </div>
+          {row.status === "moi" ? (
+            <LeadCall lead={{ id: row.id, name: row.name, phone: row.phone, status: row.status }} className="relative z-10" />
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Nhóm theo SĐT (D19): số lần số này đã gửi (bấm để lọc mọi Lead của số đó, nằm trên lớp link phủ cả dòng) và cảnh báo gửi lại. */
+function RepeatNotes({ row, basePath }: { row: LeadListRow; basePath: string }) {
+  return (
+    <>
+      {row.phoneCount > 1 ? (
+        <Link
+          href={leadListHref(basePath, { ...EMPTY_LEAD_FILTERS, q: row.phone })}
+          className="relative z-10 inline-flex min-h-6 items-center rounded-sm text-sm font-medium whitespace-nowrap text-ad-a hover:underline max-lg:-my-2.5 max-lg:min-h-11"
+        >
+          {row.phoneCount} lần gửi
+          <LinkPending />
+        </Link>
+      ) : null}
+      {row.recentDuplicate ? <DuplicateBadge /> : null}
+    </>
   )
 }
 
 export function LeadPagination({ basePath, filters, result }: { basePath: string; filters: LeadFilters; result: LeadListResult }) {
   if (result.pageCount <= 1) return null
   const { page, pageCount } = result
-  const link = "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium"
   return (
-    <nav aria-label="Phân trang" className="mt-4 flex items-center justify-between gap-4 text-sm text-ad-m">
+    <nav aria-label="Phân trang" className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-1.5 text-ad-m">
       <span>
         Trang {page}/{pageCount} · {result.total} Lead
       </span>
-      <span className="flex gap-2">
-        {page > 1 ? (
-          <Link href={leadListHref(basePath, filters, page - 1)} className={cn(link, "border border-ad-in bg-ad-s text-ad-t hover:bg-ad-s2")}>
-            ← Trang trước
-          </Link>
-        ) : null}
-        {page < pageCount ? (
-          <Link href={leadListHref(basePath, filters, page + 1)} className={cn(link, "border border-ad-in bg-ad-s text-ad-t hover:bg-ad-s2")}>
-            Trang sau →
-          </Link>
-        ) : null}
+      <span className="flex gap-2.5">
+        {page > 1 ? <PageLink href={leadListHref(basePath, filters, page - 1)}>← Trang trước</PageLink> : null}
+        {page < pageCount ? <PageLink href={leadListHref(basePath, filters, page + 1)}>Trang sau →</PageLink> : null}
       </span>
     </nav>
+  )
+}
+
+function PageLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Button asChild variant="outline" className="relative">
+      <Link href={href}>
+        {children}
+        <LinkPending />
+      </Link>
+    </Button>
   )
 }

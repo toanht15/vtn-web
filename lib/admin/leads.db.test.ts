@@ -21,6 +21,7 @@ import {
   getLead,
   leadFilterOptions,
   listLeads,
+  nextWaitingLead,
   retryLeadSheet,
   saveLeadNote,
 } from "./leads"
@@ -139,6 +140,21 @@ describe("danh sách Lead", () => {
     expect(rows.get(pending)).toEqual({ state: "pending", attempts: 0, lastError: null })
     expect(rows.get(done)).toEqual({ state: "done", at: at("2026-12-10T02:00:05Z") })
     expect(rows.get(dead)).toEqual({ state: "failed", attempts: 12, lastError: "Apps Script trả HTTP 500" })
+  })
+})
+
+describe("Lead tiếp", () => {
+  it("Lead Mới chờ lâu nhất, khác Lead đang xem; hết thì null", async () => {
+    const newest = await add({ name: "Mới nhất", phone: "0900000003", receivedAt: "2026-12-12T01:00:00Z" })
+    const oldest = await add({ name: "Lâu nhất", phone: "0900000001", receivedAt: "2026-12-10T01:00:00Z" })
+    const middle = await add({ name: "Ở giữa", phone: "0900000002", receivedAt: "2026-12-11T01:00:00Z" })
+    expect(await nextWaitingLead(db, newest)).toEqual({ id: oldest, name: "Lâu nhất" })
+    expect(await nextWaitingLead(db, oldest)).toEqual({ id: middle, name: "Ở giữa" })
+    // Lead đã gọi thì không còn chờ.
+    await changeLeadStatus(db, actor, oldest, "khong_lien_lac_duoc")
+    expect(await nextWaitingLead(db, newest)).toEqual({ id: middle, name: "Ở giữa" })
+    await changeLeadStatus(db, actor, middle, "da_lien_he")
+    expect(await nextWaitingLead(db, newest)).toBeNull()
   })
 })
 

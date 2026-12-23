@@ -1,15 +1,14 @@
+import { Download } from "lucide-react"
 import type { Metadata } from "next"
-import Link from "next/link"
 
-import { DuplicateBadge, LeadStatusBadge, SheetSyncBadge } from "@/components/admin/lead-badges"
-import { LeadFilterForm, LeadPagination, LeadStatusTabs } from "@/components/admin/lead-list"
-import { ListTable } from "@/components/admin/list-page"
-import { PageTitle } from "@/components/admin/page-header"
+import { LeadFilterForm, LeadPagination, LeadPhoneList, LeadStatusTabs, LeadTable } from "@/components/admin/lead-list"
+import { EmptyState } from "@/components/admin/list-page"
+import { PageHeader } from "@/components/admin/page-header"
+import { Button } from "@/lib/admin-kit/ui/button"
 import { requirePermission } from "@/lib/admin/auth"
-import { formatAdminDateTime } from "@/lib/admin/format"
-import { EMPTY_LEAD_FILTERS, hasExtraFilters, leadListHref, parseLeadFilters, parseLeadPage } from "@/lib/admin/lead-filters"
+import { hasExtraFilters, leadListHref, parseLeadFilters, parseLeadPage } from "@/lib/admin/lead-filters"
 import { leadFilterOptions, listLeads } from "@/lib/admin/leads"
-import { ADMIN_SECTIONS, editPath, LEAD_EXPORT_PATH } from "@/lib/admin/paths"
+import { ADMIN_SECTIONS, LEAD_EXPORT_PATH } from "@/lib/admin/paths"
 import { getContentDb } from "@/lib/db/server"
 import { leadSheetConfigFromEnv } from "@/lib/lead-sheet"
 import { leadStatusLabel } from "@/lib/lead-status"
@@ -34,59 +33,32 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
 
   return (
     <div className="mx-auto max-w-310">
-      <header className="space-y-1">
-        <PageTitle>Lead</PageTitle>
-        <p className="text-sm text-ad-m">
-          Mỗi lần khách gửi form là một Lead, mới nhất ở trên. Mở một Lead để đổi trạng thái và ghi chú sau khi gọi.
+      <PageHeader title="Lead" hint="Mới nhất ở trên.">
+        <Button asChild variant="outline">
+          <a href={leadListHref(LEAD_EXPORT_PATH, filters)} download>
+            <Download aria-hidden />
+            Xuất CSV
+          </a>
+        </Button>
+      </PageHeader>
+      {/* Chỉ bảng mới có cột Sheet. */}
+      {leadSheetConfigFromEnv() ? null : (
+        <p className="mt-1.5 px-1.5 text-sm text-ad-m max-lg:hidden">
+          Chưa bật chép sang Google Sheet trên máy chủ này: Lead vẫn được lưu đầy đủ ở đây, cột Sheet sẽ ở “Đang chờ”.
         </p>
-        {leadSheetConfigFromEnv() ? null : (
-          <p className="text-xs text-ad-m">
-            Chưa bật chép sang Google Sheet trên máy chủ này: Lead vẫn được lưu đầy đủ ở đây, cột Sheet sẽ ở “Đang chờ”.
-          </p>
-        )}
-      </header>
+      )}
 
       <LeadStatusTabs basePath={basePath} filters={filters} counts={result.counts} />
-      <LeadFilterForm basePath={basePath} exportPath={LEAD_EXPORT_PATH} filters={filters} options={options} />
+      <LeadFilterForm basePath={basePath} filters={filters} options={options} />
 
-      <ListTable
-        rows={result.rows}
-        href={(row) => editPath(basePath, row.id)}
-        empty={empty}
-        columns={[
-          {
-            header: "Họ tên",
-            cell: (row) => (
-              <span className="flex flex-col items-start gap-1">
-                {row.name}
-                {row.recentDuplicate ? <DuplicateBadge /> : null}
-              </span>
-            ),
-          },
-          {
-            header: "Số điện thoại",
-            cell: (row) => (
-              <span className="flex flex-col items-start gap-0.5 whitespace-nowrap">
-                {row.phone}
-                {row.phoneCount > 1 ? (
-                  // Nhóm theo SĐT (D19): bấm để lọc mọi Lead của số này. Nằm trên lớp link phủ cả dòng.
-                  <Link
-                    href={leadListHref(basePath, { ...EMPTY_LEAD_FILTERS, q: row.phone })}
-                    className="relative z-10 text-xs font-medium text-ad-a hover:underline"
-                  >
-                    {row.phoneCount} lần gửi
-                  </Link>
-                ) : null}
-              </span>
-            ),
-          },
-          { header: "Khoá quan tâm", cell: (row) => row.course ?? <span className="text-ad-m">—</span> },
-          { header: "Nguồn", cell: (row) => row.source },
-          { header: "Nhận lúc", cell: (row) => <span className="whitespace-nowrap">{formatAdminDateTime(row.receivedAt)}</span> },
-          { header: "Trạng thái", cell: (row) => <LeadStatusBadge status={row.status} /> },
-          { header: "Sheet", cell: (row) => <SheetSyncBadge sync={row.sync} /> },
-        ]}
-      />
+      {result.rows.length ? (
+        <>
+          <LeadTable rows={result.rows} basePath={basePath} />
+          <LeadPhoneList rows={result.rows} basePath={basePath} />
+        </>
+      ) : (
+        <EmptyState>{empty}</EmptyState>
+      )}
       <LeadPagination basePath={basePath} filters={filters} result={result} />
     </div>
   )
