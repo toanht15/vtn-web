@@ -74,7 +74,7 @@ test("mở link trong email → đặt mật khẩu → đăng nhập; Biên t�
 
   await signInAs(page, invitee.email, invitee.password)
   await expect(page.getByRole("heading", { name: "Tổng quan" })).toBeVisible()
-  await expect(page.getByText(`Xin chào, ${invitee.name}`)).toBeVisible()
+  await expect(page.getByText(`Chào ${invitee.name}.`)).toBeVisible()
   const nav = page.getByRole("navigation", { name: "Trang quản trị" })
   await expect(nav.getByRole("link", { name: "Danh mục" })).toBeVisible()
   await expect(nav.getByRole("link", { name: "Người dùng" })).toHaveCount(0)
@@ -89,7 +89,7 @@ test("mở link trong email → đặt mật khẩu → đăng nhập; Biên t�
   await expect(page).toHaveURL(/\/admin\?khong-du-quyen=1$/)
   await expect(page.getByRole("heading", { level: 1, name: "Nhật ký hoạt động" })).toHaveCount(0)
   // Tổng quan của Biên tập viên vẫn có cả ba khối (quyền content.edit + leads.manage).
-  for (const title of ["Lead mới", "Nháp đang dở", "Đợt sắp hết hạn đăng ký"]) await expect(page.getByRole("region", { name: title })).toBeVisible()
+  for (const title of ["Lead mới chờ gọi", "Nháp đang dở", "Đợt sắp hết hạn đăng ký"]) await expect(page.getByRole("region", { name: title })).toBeVisible()
 })
 
 test("link mời đã dùng → báo hết hạn", async ({ page }) => {
