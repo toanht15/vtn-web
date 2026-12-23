@@ -6,8 +6,8 @@ import { CourseForm } from "@/components/admin/course-form"
 import { requirePermission } from "@/lib/admin/auth"
 import { isNewItem, loadEditState } from "@/lib/admin/edit-state"
 import { courseEntity, courseFormOptions, referencedCohorts } from "@/lib/admin/entities/course"
+import { imageCover, liveCoverUrl } from "@/lib/admin/entities/cover"
 import { adminToday } from "@/lib/admin/format"
-import { mediaThumbs } from "@/lib/admin/media"
 import { isNewItemUrl, type NewItemSearch } from "@/lib/admin/paths"
 import { getContentDb } from "@/lib/db/server"
 
@@ -25,7 +25,6 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
   const [state, options, refs] = await Promise.all([loadEditState(db, courseEntity, id), courseFormOptions(db), referencedCohorts(db, id)])
   const isNew = isNewItem(state, await searchParams)
   if (!state.published && !state.draft && !isNew) notFound()
-  const live = state.published
-  const liveImage = live?.image ? ((await mediaThumbs(db, [live.image.mediaId], 640)).get(live.image.mediaId) ?? "") : (live?.imagePath ?? "")
+  const liveImage = await liveCoverUrl(db, state.published && imageCover(state.published))
   return <CourseForm liveImage={liveImage} state={state} isNew={isNew} options={options} referencedCohorts={Object.fromEntries(refs)} today={adminToday()} />
 }

@@ -79,6 +79,11 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
   await expect(page).toHaveURL(/\/admin\/bai-viet\/[0-9a-f-]{36}$/)
   await expect(status(page)).toHaveText(M.status.published)
 
+  // Ô "Khách đang thấy trên site": bản vừa lên, có link mở trang bài.
+  const live = page.getByRole("region", { name: "Khách đang thấy trên site" })
+  await expect(live).toContainText(title)
+  await expect(live.getByRole("link", { name: "Mở trang trên site" })).toHaveAttribute("href", blogPostPath(slug))
+
   // 5. Site: /blog, trang bài, sitemap, Ô tìm kiếm.
   const site = await context.newPage()
   await site.goto("/blog")
@@ -117,6 +122,8 @@ test("tạo bài → Xuất bản → /blog, sitemap, Ô tìm kiếm → Gỡ xu
   await publishConfirmed(page, BLOG_POST_FIELDS.status)
   await expect(page.getByRole("main").getByText("Gỡ xuống", { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Hiện lại trên site" })).toBeVisible()
+  // Khách không còn thấy bài: không còn ô "Khách đang thấy".
+  await expect(live).toHaveCount(0)
 
   expect((await request.get(blogPostPath(finalSlug))).status()).toBe(404)
   await site.goto("/blog")

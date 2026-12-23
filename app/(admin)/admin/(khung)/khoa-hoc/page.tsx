@@ -7,8 +7,8 @@ import { currentCohortLabel } from "@/lib/admin/course-cohort-label"
 import { listRows } from "@/lib/admin/edit-state"
 import { listPublishedCourses } from "@/lib/admin/entities/course"
 import { COURSE_TYPE, type CourseData } from "@/lib/admin/entities/course-schema"
+import { coverUrls, imageCover } from "@/lib/admin/entities/cover"
 import { adminToday } from "@/lib/admin/format"
-import { mediaThumbs } from "@/lib/admin/media"
 import { ADMIN_SECTIONS, editPath, newPath } from "@/lib/admin/paths"
 import { type AdminStatus, COURSE_STATUS_FILTERS, filterList, statusFilter } from "@/lib/admin/status"
 import { getContentDb } from "@/lib/db/server"
@@ -41,8 +41,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   ).map((row) => ({ ...row, status: (row.extra?.stopped && row.status === "published" ? "stopped" : row.status) as AdminStatus }))
   const name = (row: (typeof all)[number]) => row.data.title || "Khoá học chưa đặt tên"
   const { rows, counts } = filterList(all, { filter, query, name, filters: COURSE_STATUS_FILTERS })
-
-  const thumbs = await mediaThumbs(db, rows.flatMap((row) => row.data.image?.mediaId ?? []))
+  const coverUrl = await coverUrls(db, rows.map((row) => imageCover(row.data)))
 
   return (
     <div className="mx-auto max-w-310">
@@ -66,7 +65,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         columns={[
           {
             header: "Tên khoá học",
-            media: (row) => <RowThumb src={row.data.image ? (thumbs.get(row.data.image.mediaId) ?? "") : (row.data.imagePath ?? "")} />,
+            media: (row) => <RowThumb src={coverUrl(imageCover(row.data))} />,
             cell: (row) => (
               <>
                 {name(row)}
@@ -86,7 +85,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             cell: (row) => {
               const current = row.extra?.current
               if (!current) return <span className="text-ad-m">{row.extra ? "Chưa có đợt mới" : "—"}</span>
-              return <TwoLines main={`${current.code} · ${current.detail}`} sub={current.short} urgent={current.urgent} />
+              // Hết hạn đăng ký thì hai nhãn trùng nhau: chỉ ghi một lần.
+              const main = current.detail === current.short ? current.code : `${current.code} · ${current.detail}`
+              return <TwoLines main={main} sub={current.short} urgent={current.urgent} />
             },
           },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },

@@ -49,14 +49,14 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
               : "Chưa có danh mục nào."
         }
         columns={[
-          { header: "Tên danh mục", cell: name },
+          { header: "Tên danh mục", cell: name, sub: (row) => `${row.extra?.courseCount ?? 0} khoá` },
           {
             header: "Thanh danh mục",
+            wideOnly: true,
             cell: (row) => (row.data.listed === false ? <span className="text-ad-m">Ẩn</span> : "Hiện"),
           },
-          { header: "Số khoá", cell: (row) => row.extra?.courseCount ?? 0, className: "text-right" },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
-          { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (row) => <LastEditCell edit={row.lastEdit} /> },
         ]}
       />
     </div>

@@ -61,7 +61,8 @@ export function CourseForm({
           <LiveTile
             image={liveImage}
             title={courseDisplayTitle(published, today)}
-            meta={stopped ? "Ngừng tuyển" : current ? `${current.code} · ${current.detail} · ${current.short}` : "Chưa có đợt đang tuyển"}
+            // Hết hạn đăng ký thì `detail` và `short` trùng nhau: chỉ ghi một lần.
+            meta={stopped ? "Ngừng tuyển" : current ? [...new Set([current.code, current.detail, current.short])].join(" · ") : "Chưa có đợt đang tuyển"}
             urgent={!stopped && current?.urgent}
             differs={dirty || badge === "changed"}
             href={coursePath(published.slug)}
@@ -247,7 +248,7 @@ export function CourseForm({
                   <div className="space-y-2">
                     <p className="font-bold">Ảnh đang dùng (có sẵn từ bản dựng site)</p>
                     {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh trong public/, chỉ để xem */}
-                    <img src={values.imagePath} alt="" width={320} height={200} className="h-auto w-80 rounded-2xl object-cover" />
+                    <img src={values.imagePath} alt="" width={320} height={200} className="aspect-8/5 w-80 rounded-2xl object-cover object-[50%_24%]" />
                     <p className="text-sm text-ad-m">
                       Site dùng ảnh này, alt là tên khoá. Chọn ảnh từ Thư viện ảnh để thay; khi đó ảnh này không dùng nữa.
                     </p>

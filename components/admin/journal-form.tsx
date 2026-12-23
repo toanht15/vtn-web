@@ -6,6 +6,7 @@ import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { CourseCohortOptions } from "@/lib/admin/entities/journal"
 import { EMPTY_JOURNAL, JOURNAL_FIELDS, type JournalData, journalPublishSchema, MAX_JOURNAL_PHOTOS } from "@/lib/admin/entities/journal-schema"
+import { formatAdminDate } from "@/lib/admin/format"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { journalPath } from "@/lib/class-journal"
 import { JOURNAL_TYPES } from "@/lib/db/journal-entities"
@@ -13,6 +14,7 @@ import { JOURNAL_TYPES } from "@/lib/db/journal-entities"
 import { CourseCohortFields } from "./course-cohort-fields"
 import { EntityEditor } from "./entity-editor"
 import { Field, FormCard } from "./form-field"
+import { LiveTile } from "./live-tile"
 import { PhotoAlbumField } from "./photo-album-field"
 import { SlugField } from "./slug-field"
 
@@ -22,7 +24,18 @@ import { SlugField } from "./slug-field"
  * đổi trạng thái trên form, Xuất bản mới rời site; nhật ký chưa từng lên site thì xoá được nháp. Đổi đường dẫn
  * sau khi đã lên site → link cũ tự chuyển sang link mới (#165).
  */
-export function JournalForm({ state, isNew, options }: { state: EditState<JournalData>; isNew: boolean; options: CourseCohortOptions }) {
+export function JournalForm({
+  state,
+  isNew,
+  options,
+  liveImage,
+}: {
+  state: EditState<JournalData>
+  isNew: boolean
+  options: CourseCohortOptions
+  /** Ảnh đầu bộ ảnh của bản đang trên site (URL), rỗng khi chưa có. */
+  liveImage: string
+}) {
   return (
     <EntityEditor<JournalData>
       type="journal"
@@ -34,6 +47,18 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
       section={{ label: "Nhật ký lớp học", href: ADMIN_SECTIONS.journal }}
       title={(values) => values.title}
       untitled="Nhật ký mới"
+      live={({ published, dirty, badge }) =>
+        // Nhật ký Gỡ xuống không còn trang nào: khách không thấy gì để hiện ở đây.
+        published?.status === "dang_hien" ? (
+          <LiveTile
+            image={liveImage}
+            title={published.title}
+            meta={`${published.type} · ${formatAdminDate(published.date)} · ${published.photos.length} ảnh`}
+            differs={dirty || badge === "changed"}
+            href={journalPath(published.slug)}
+          />
+        ) : null
+      }
       preview={{ path: (values) => (values.status === "go_xuong" ? "/lop-hoc-thuc-te" : journalPath(values.slug || state.published?.slug || "")) }}
       badge={(form) => (form.badge === "published" && form.values.status === "go_xuong" ? "unpublished" : null)}
       danger={
@@ -78,9 +103,9 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
           label: "Thông tin chung",
           fields: ["title", "slug", "type", "courseId", "cohortId", "date", "place", "mode", "students", "certificate", "status"],
           content: (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-lg border border-ad-red/40 bg-ad-s px-4 py-3 text-sm text-ad-red">
+                <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
                   {published?.status === "go_xuong"
                     ? "Nhật ký đang Gỡ xuống: khách không thấy nhật ký ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa nhật ký trở lại."
                     : "Nhật ký sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy nhật ký cho tới lúc đó."}
