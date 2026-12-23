@@ -1,4 +1,4 @@
-import { count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm"
+import { and, count, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm"
 
 import { type MediaLimits, processErrorMessage, processImage } from "@/lib/admin-kit/media/process"
 import type { MediaStorage } from "@/lib/admin-kit/media/storage"
@@ -9,6 +9,7 @@ import { type MediaImage, mediaUrl, mediaVariant } from "@/lib/media"
 import { ENTITIES, isEntityType } from "./entities"
 import { headbannerImageFieldLabel } from "./entities/headbanner"
 import { journalPhotoFieldLabel } from "./entities/journal"
+import type { MediaFilterSlug } from "./media-filters"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import type { DbOrTx } from "./publishing-store"
 
@@ -71,10 +72,35 @@ const toItem = ({ row, uploadedByName, usageCount }: ItemRow): MediaItem => ({
 /** `%`, `_`, `\` trong ô tìm là chữ thường, không phải ký tự đại diện của LIKE. */
 const likePattern = (query: string) => `%${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
 
-/** Tìm theo tên file hoặc alt mặc định; mới upload lên trước; phân trang ở server. */
-export async function listMedia(db: DbOrTx, { query = "", page = 1 }: { query?: string; page?: number } = {}) {
+const matchesQuery = (query: string): SQL | undefined => {
   const q = query.trim()
-  const where = q ? or(ilike(media.filename, likePattern(q)), ilike(media.alt, likePattern(q))) : undefined
+  return q ? or(ilike(media.filename, likePattern(q)), ilike(media.alt, likePattern(q))) : undefined
+}
+
+// Viết tên bảng đầy đủ: trong select một bảng, Drizzle bỏ tiền tố bảng khỏi cột nên `${media.id}` trong subquery sẽ bị
+// hiểu nhầm sang bảng bên trong (như `hasPassword` ở users.ts).
+const FILTER_SQL: Record<MediaFilterSlug, SQL> = {
+  "tat-ca": sql`true`,
+  "thieu-mo-ta": sql`"media"."alt" = ''`,
+  "chua-dung": sql`not exists (select 1 from "media_usages" where "media_usages"."media_id" = "media"."id")`,
+}
+
+/** Số ảnh của từng tab lọc, đã áp ô tìm. */
+export async function countMedia(db: DbOrTx, query = ""): Promise<Record<MediaFilterSlug, number>> {
+  const inFilter = (slug: MediaFilterSlug) => sql<number>`(count(*) filter (where ${FILTER_SQL[slug]}))::int`
+  const [counts] = await db
+    .select({ "tat-ca": inFilter("tat-ca"), "thieu-mo-ta": inFilter("thieu-mo-ta"), "chua-dung": inFilter("chua-dung") })
+    .from(media)
+    .where(matchesQuery(query))
+  return counts
+}
+
+/** Tìm theo tên file hoặc alt mặc định, lọc theo tab; mới upload lên trước; phân trang ở server. */
+export async function listMedia(
+  db: DbOrTx,
+  { query = "", page = 1, filter = "tat-ca" }: { query?: string; page?: number; filter?: MediaFilterSlug } = {},
+) {
+  const where = and(matchesQuery(query), FILTER_SQL[filter])
   const [{ total }] = await db.select({ total: count() }).from(media).where(where)
   const rows = await db
     .select(itemColumns)
