@@ -81,7 +81,7 @@ export function MediaPicker(props: MediaPickerProps) {
   const altId = `${id}-alt`
 
   return (
-    <fieldset className="space-y-2.5" data-field={name}>
+    <fieldset className="min-w-0 space-y-2.5" data-field={name}>
       <legend className="font-bold">{label}</legend>
       {expected ? <p className="text-sm text-ad-m">Cỡ cần: {formatSize(expected)}</p> : null}
 

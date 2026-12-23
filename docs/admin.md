@@ -74,7 +74,8 @@ trò, khoá / mở khoá; mọi thay đổi ghi `audit_log` (`entity_type = "use
 `role-change`, `lock`, `unlock`). Khoá = `users.locked_at` (migration `0006_users_locked`) + xoá mọi phiên và
 link còn hạn; Better Auth từ chối tạo phiên cho người bị khoá (`databaseHooks.session.create.before`), đúng mật
 khẩu thì báo "Tài khoản đã bị khoá". Không tự khoá / tự đổi vai trò; không khoá hay hạ vai trò Quản trị viên
-**cuối cùng còn dùng được** (chưa khoá, đã đặt mật khẩu) — kiểm trong transaction có advisory lock.
+**cuối cùng còn dùng được** (chưa khoá, đã đặt mật khẩu) — kiểm trong transaction có advisory lock. Khoá nằm ở Vùng nguy
+hiểm và hỏi lại; Mở khoá nằm ở ô riêng, không hỏi lại.
 
 **Phân quyền**: thêm quyền vào `PERMISSIONS` (`lib/admin/permissions.ts`), rồi `permission` trong `ADMIN_NAV`
 (ẩn khu) và `await requirePermission("…")` ở layout/trang **và** đầu mỗi Server Action. Thiếu quyền → về Tổng
@@ -288,11 +289,13 @@ Xuất bản làm mới tag `blog` — /blog, trang bài, trang chủ (HOME-05/0
 
 - **Danh sách:** tab Tất cả · Có thay đổi · Nháp · Đã xuất bản · **Gỡ xuống** (`BLOG_POST_STATUS_FILTERS`); ô chọn
   **chuyên mục** cạnh ô tìm (`?chuyen-muc=<slug>`, giữ khi đổi tab — prop `params` / `controls` của `StatusTabs`);
-  ngày đăng mới nhất lên trước; nhãn "Ưu đãi hot" cạnh tiêu đề.
+  ngày đăng mới nhất lên trước. Mỗi dòng có ảnh nhỏ (`coverUrls`, `lib/admin/entities/cover.ts` — đọc một lần cho cả
+  danh sách, không truy vấn theo từng dòng), chuyên mục dưới tiêu đề, "Ưu đãi hot" dưới ngày đăng.
 - **Trang sửa** (`components/admin/blog-post-form.tsx`): Thông tin chung (tiêu đề, đường dẫn, chuyên mục, ngày đăng —
   mặc định hôm nay —, tóm tắt, Ưu đãi hot, hashtag) · Nội dung (`MarkdownEditor`) · Ảnh (`MediaField`, cỡ
   `anh-bai-viet`, alt bắt buộc; bài seed giữ ảnh `public/` qua prop `legacy` tới khi chọn ảnh Thư viện) · Lịch sử.
-  Xem trước mở `/blog/<slug>`.
+  Xem trước mở `/blog/<slug>`. Ô "Khách đang thấy trên site"
+  (`LiveTile`) chỉ có khi bản trên site đang hiện; đã Gỡ xuống thì không có.
 - **Dữ liệu** (`BlogPostData`, `lib/admin/entities/blog-post-schema.ts`): chuyên mục lưu bằng **slug** (5 chuyên mục cố
   định) để schema Xuất bản kiểm được quy tắc Ưu đãi ở client. Cột ↔ form và chồng nháp Xem trước dùng chung:
   `lib/db/blog-entity.ts` (`blogPostColumns`, `blogPostOverlay`, `draftHashtags`, `normalizeHashtag`).
@@ -353,6 +356,7 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
 - **Nhật ký** (`components/admin/journal-form.tsx`): Thông tin chung (tiêu đề, đường dẫn — đổi được sau khi đã lên site,
   link cũ tự chuyển 308, xem Đổi đường dẫn —, loại, ngày, khoá + đợt, địa điểm, hình thức, số học viên, chứng chỉ) · Nội
   dung (`MarkdownEditor`) · Bộ ảnh (N) · Lịch sử. Xem trước mở `/lop-hoc-thuc-te/<slug>`.
+  Ô "Khách đang thấy trên site" theo cùng luật với Bài viết: đã Gỡ xuống thì không có.
 - **Gỡ xuống thay cho xoá** (D18, #197): migration **`0015_journal_status_photo_alt`** thêm `class_journal_entries.status`
   (enum `class_journal_status`: `dang_hien` / `go_xuong`). Vùng nguy hiểm có "Gỡ xuống" / "Hiện lại trên site" — chỉ đổi
   trạng thái trên form, Xuất bản mới có hiệu lực (ghi `audit_log` như mọi lần Xuất bản). `readClassJournal` bỏ nhật ký Gỡ
@@ -362,7 +366,8 @@ bản làm mới tag `journal` (trang Lớp học thực tế, trang từng nh�
   (`journalEntity` không có `deletePublished`); nhật ký chỉ có nháp thì "Xoá nhật ký".
 - **Bộ ảnh** (`components/admin/photo-album-field.tsx`): `+ Thêm ảnh từ Thư viện` mở `MediaPickerDialog`
   (`lib/admin-kit/ui/media-picker.tsx`, giờ được export) — mỗi lần một ảnh, một ảnh không thêm hai lần. Đổi thứ tự bằng
-  **kéo thả** (HTML5 drag & drop) hoặc nút Lên / Xuống (bàn phím); ảnh đầu tiên là ảnh đại diện. Xuất bản bắt buộc ≥ 1
+  **kéo thả**: chuột kéo cả dòng (HTML5 drag & drop), ngón tay kéo tay nắm (pointer event); bàn phím dùng nút Lên /
+  Xuống hoặc phím mũi tên ở tay nắm. Ảnh đầu tiên là ảnh đại diện. Xuất bản bắt buộc ≥ 1
   ảnh, tối đa `MAX_JOURNAL_PHOTOS`.
 - **Alt từng ảnh** (#197): mỗi ảnh trong bộ ảnh có ô "Mô tả ảnh N (alt)". Ảnh Thư viện bắt buộc có alt khi Xuất bản —
   lỗi `PHOTO_ALT_MISSING` hiện ngay dưới ô của đúng ảnh (khoá lỗi `photos.<i>.alt`); ảnh tĩnh của seed để trống được.
@@ -478,6 +483,10 @@ Bài viết #166, trang Pháp lý #169):
 Màn `/admin/thu-vien-anh`: lưới ảnh, tìm theo tên file / alt, chọn một cỡ để đánh dấu ảnh sai tỉ lệ, trang
 chi tiết (các cỡ đã nén, alt mặc định, "Hợp với chỗ nào", "Đang dùng ở", Vùng nguy hiểm). Ảnh đang được dùng
 không xoá được; hộp báo lỗi liệt kê nơi dùng kèm link.
+
+Tab lọc `?loc=thieu-mo-ta|chua-dung` cộng dồn với `q`, `co`, `trang` (`lib/admin/media-filters.ts`; số đếm:
+`countMedia`). Thiếu mô tả = chưa có alt mặc định; Chưa dùng = không có dòng nào trong `media_usages`, nháp không tính.
+Tải lên bằng nút hoặc thả file vào bất kỳ đâu trên màn (`MediaUploader`).
 
 ### Luồng upload
 
@@ -617,22 +626,28 @@ trạng thái bị bỏ → thêm kiểu badge (`components/admin/lead-badges.ts
 
 ### Màn danh sách
 
+- Dưới 1024px là danh sách để chạm (`LeadPhoneList`), Lead Mới có nút **Gọi**; từ 1024px là bảng (`LeadTable`). Lead Mới
+  ghi "Chờ …", đỏ khi quá 24 giờ. Nguồn và khoảng ngày nằm trong "Thêm bộ lọc", tự mở khi đang dùng
+  (`hasFoldedFilters`).
 - Tab trạng thái kèm số đếm (số tính theo bộ lọc đang chọn); lọc Khoá quan tâm / Nguồn (giá trị lấy từ chính bảng
   `leads`), khoảng ngày nhận (giờ Việt Nam, tính cả hai đầu), ô tìm họ tên (không phân biệt dấu — `translate()`, không
   cần extension) hoặc một phần SĐT. Phân trang ở server, 50 dòng (`LEAD_PAGE_SIZE`).
 - Mọi bộ lọc nằm trên query string (`lib/admin/lead-filters.ts`: `?trang-thai=&khoa=&nguon=&tu=&den=&q=&trang=`), nên
   link phân trang, tab và **Xuất CSV** luôn mang đúng bộ lọc đang xem.
-- **Nhóm theo SĐT (D19):** mỗi lần gửi vẫn là một Lead riêng; cột SĐT ghi "N lần gửi" (đếm trên toàn bảng) và bấm vào
+- **Nhóm theo SĐT (D19):** mỗi lần gửi vẫn là một Lead riêng; dòng SĐT dưới tên ghi "N lần gửi" (đếm trên toàn bảng), bấm vào
   thì lọc mọi Lead của số đó. Lead có Lead khác **cùng SĐT gửi trước đó chưa tới 24 giờ** mang nhãn "Gửi lại trong 24
   giờ" (`LEAD_DUPLICATE_WINDOW_HOURS`); lần gửi đầu không mang nhãn.
 - **Cột Sheet** đọc việc `lead.sheet` trong `outbox` (`dedupe_key = 'lead.sheet:<id>'`): Đã chép (`done`) / Đang chờ
-  (`pending`, kể cả đang thử lại) / Lỗi (`dead`). Máy chủ chưa cấu hình Sheet thì đầu trang có một dòng giải thích.
+  (`pending`, kể cả đang thử lại) / Lỗi (`dead`). Máy chủ chưa cấu hình Sheet thì đầu trang có một dòng
+  giải thích. Cột và dòng này chỉ có từ 1024px.
 
 ### Trang một Lead
 
-Thông tin khách gửi + Nguồn + `policy_version` + `consent_shown_at` (bằng chứng đồng ý, D22); cảnh báo gửi lại; **Xử
-lý**: đổi trạng thái (`status-change` {from, to}), ghi chú của Tư vấn viên (`note` {note}; lưu đè bản người khác vừa
-sửa bị từ chối); **Chép sang Google Sheet**: trạng thái, số lần thử, lỗi gần nhất (không chứa dữ liệu khách), nút **Gửi
+Thông tin khách gửi + Nguồn + `policy_version` + `consent_shown_at` (bằng chứng đồng ý, D22); cảnh báo gửi lại; đổi
+trạng thái (`status-change` {from, to}): **lưu ngay khi chọn**, có Hoàn tác, gửi kèm trạng thái đang thấy nên người khác
+vừa đổi thì bị từ chối; ghi chú của Tư vấn viên (`note` {note}; lưu đè bản người khác vừa sửa bị từ chối; rời trang khi
+chưa lưu thì hỏi trước, hết phiên thì báo tại chỗ và giữ chữ); **Lead tiếp** dẫn sang Lead Mới chờ lâu nhất
+(`nextWaitingLead`); **Chép sang Google Sheet**: trạng thái, số lần thử, lỗi gần nhất (không chứa dữ liệu khách), nút **Gửi
 lại sang Sheet** khi Lỗi (`sheet-retry`: việc về `pending`, `attempts = 0`, chạy ngay — worker nhận ở lượt kế); các
 Lead khác cùng SĐT; **Lịch sử** (audit_log `entity_type = 'lead'`).
 
@@ -698,11 +713,12 @@ Năm ô: Lead chờ gọi đứng đầu (cả trên điện thoại), Lead 30 n
 Chỉ Quản trị viên: quyền `audit.view` (sidebar ẩn với Biên tập viên; trang gọi `requirePermission("audit.view")`, gõ URL
 thì về Tổng quan kèm "không đủ quyền"). Chỉ đọc `audit_log`, mới nhất trước, 50 dòng một trang; lọc theo **người làm**
 (`?nguoi=<id người dùng>`) và **loại nội dung** (`?loai=<entity_type>`), giữ khi phân trang (`lib/admin/activity.ts`).
-Cột: Lúc · Người (tên lúc làm — đọc được cả khi tài khoản đã xoá) · Hành động · Nội dung (loại + tên, link tới trang của
-mục trừ khi đã xoá) · Chi tiết (các trường đổi theo nhãn của form, vai trò cũ → mới, trạng thái Lead…).
+Đổi ô lọc là áp dụng ngay. Dòng nhóm theo ngày giờ Việt Nam, cột: Lúc · Hoạt động (hành động + tên mục, bấm cả dòng để mở
+trang của mục trừ khi đã xoá; dòng phụ: loại, chi tiết — các trường đổi theo nhãn của form, vai trò cũ → mới, trạng thái
+Lead…) · Người làm (tên lúc làm — đọc được cả khi tài khoản đã xoá; điện thoại xuống dưới hoạt động).
 
 `audit_log.entity_id` được phép NULL (migration `0017`, #199) cho thao tác hàng loạt không thuộc mục nào — hiện chỉ có
-**Xuất CSV Lead**: Hành động "Xuất CSV", Nội dung "Lead · Xuất CSV Lead (N dòng)" không link, Chi tiết là bộ lọc
+**Xuất CSV Lead**: "Xuất CSV Lead (N dòng)" không link, dòng phụ là bộ lọc
 ("Trạng thái: Đã liên hệ; Nguồn: …; Từ 01/12/2026 đến 31/12/2026; Có tìm theo từ khoá", hoặc "Toàn bộ Lead (không
 lọc)"). Mọi chỗ đọc `entity_id` phải chịu được NULL: `activityHref` trả `null`; Lịch sử của một mục lọc
 `entity_id = <id>` nên không bao giờ gặp dòng NULL.

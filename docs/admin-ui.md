@@ -90,7 +90,7 @@ Mẫu: `Khoá học`. Các khu khác (Bài viết, Nhật ký, Banner, Lead…) 
 - **Trường Markdown** (giới thiệu, chương trình, giảng viên, thân bài viết, trang pháp lý): dùng trình soạn
   Tiptap (D5). Thanh công cụ giới hạn ở Đậm, Nghiêng, Tiêu đề, Danh sách, Danh sách số, Liên kết.
 - **Danh sách con** (Đợt, ảnh của nhật ký): bảng nhỏ sửa tại chỗ, có `+ Thêm …` ở dưới và nút xoá từng
-  dòng.
+  dòng. Phần tử có nhiều ô (slide, FAQ, mạng xã hội) thì mỗi phần tử một thẻ: `components/admin/sub-list.tsx`.
   - Dòng **đang tuyển** nền khác, ghi "Đang tuyển · còn N ngày".
   - Dòng đã hết hạn để chữ xám.
   - Danh sách rỗng thì ghi hậu quả ("Khoá không có đợt đang tuyển sẽ không hiện đếm ngược trên site.").

@@ -13,7 +13,7 @@ export function PageTitle({ children, className }: { children: ReactNode; classN
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <nav aria-label="Breadcrumb">
-      <Link href={href} className="-ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-full px-1 font-medium text-ad-a hover:underline">
+      <Link href={href} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 font-medium text-ad-a hover:underline">
         <ArrowLeft aria-hidden className="size-4.5" />
         {children}
       </Link>

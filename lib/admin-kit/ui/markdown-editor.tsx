@@ -229,7 +229,7 @@ function Toolbar({ editor, label }: { editor: Editor | null; label: string }) {
             onMouseDown={(event) => event.preventDefault()}
             onClick={onClick}
             className={cn(
-              "flex size-10 items-center justify-center rounded-xl text-ad-t transition-colors duration-150 hover:bg-ad-s2 disabled:opacity-50",
+              "flex h-11 w-10 items-center justify-center rounded-xl text-ad-t transition-colors duration-150 hover:bg-ad-s2 disabled:opacity-50",
               active && "bg-ad-soft text-ad-a",
             )}
           >

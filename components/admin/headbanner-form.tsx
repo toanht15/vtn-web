@@ -113,7 +113,7 @@ export function HeadbannerForm({
                       onRemove={() => setSlides(slides.filter((_, i) => i !== index))}
                     >
                       {/* Hai ảnh cạnh nhau, dưới là alt và link dùng chung cho cả hai. */}
-                      <div className="grid gap-6 *:min-w-0 md:grid-cols-2 md:gap-5">
+                      <div className="grid gap-6 md:grid-cols-2 md:gap-5">
                         <BannerImageField
                           name={`slides.${index}.image`}
                           label="Ảnh máy tính"

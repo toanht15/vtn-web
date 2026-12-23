@@ -35,7 +35,7 @@ export function AdminToaster() {
             "flex w-(--width) items-center gap-3 rounded-2xl bg-ad-toast px-4.5 py-3.5 font-sans text-[15px] leading-snug text-ad-toastt shadow-ad-pop max-lg:w-full",
           content: "min-w-0 flex-1",
           icon: "shrink-0",
-          actionButton: "min-h-9 shrink-0 cursor-pointer rounded-full px-3 font-bold underline underline-offset-4",
+          actionButton: "min-h-11 shrink-0 cursor-pointer rounded-full px-3 font-bold underline underline-offset-4",
         },
       }}
     />
