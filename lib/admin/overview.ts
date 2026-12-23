@@ -1,18 +1,19 @@
-import { desc, eq, sql } from "drizzle-orm"
+import { asc, desc, eq, sql } from "drizzle-orm"
 
 import { registrationDeadline } from "@/lib/course-catalog"
 import { drafts, leads, users } from "@/lib/db/schema"
+import { DEFAULT_LEAD_STATUS, type LeadStatus } from "@/lib/lead-status"
 
 import { activityHref, activityType } from "./activity-types"
 import { ENTITIES, isEntityType } from "./entities"
 import { listPublishedCourses } from "./entities/course"
 import { currentCohortOf } from "./entities/course-schema"
-import { daysBetween } from "./format"
+import { ADMIN_TIME_ZONE, daysBetween } from "./format"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import type { DbOrTx } from "./publishing-store"
 
-// Ba khối của Tổng quan (#172, plan §7.1): Lead mới, nháp đang dở, đợt sắp hết hạn đăng ký. Mỗi khối một hàm
-// đọc; trang /admin chỉ gọi khối người dùng có quyền xem. Không "server-only": pnpm test:db.
+// Các khối của Tổng quan (#172, plan §7.1): Lead chờ gọi, Lead 30 ngày, nháp đang dở, đợt sắp hết hạn đăng ký. Mỗi khối
+// một hàm đọc; trang /admin chỉ gọi khối người dùng có quyền xem. Không "server-only": pnpm test:db.
 
 /** Số dòng mỗi khối hiện; phần còn lại xem ở màn của khu. */
 export const OVERVIEW_LIMIT = 5
@@ -20,27 +21,42 @@ export const OVERVIEW_LIMIT = 5
 /** "Sắp hết hạn": hạn đăng ký của Đợt đang tuyển rơi vào hôm nay … hôm nay + chừng này ngày. */
 export const DEADLINE_WINDOW_DAYS = 14
 
-// ── Lead mới ─────────────────────────────────────────────────────────────
+// ── Lead chờ gọi ─────────────────────────────────────────────────────────
 
-export type NewLeadsSummary = {
+export type WaitingLeads = {
   /** Số Lead đang ở trạng thái Mới (chưa ai liên hệ). */
   count: number
-  /** Lead Mới gần nhất, mới nhất trước. */
-  latest: { id: string; name: string; course: string | null; source: string; receivedAt: Date }[]
+  /** Lead chờ lâu nhất trước: khách gửi trước được gọi trước. */
+  oldest: { id: string; name: string; phone: string; status: LeadStatus; course: string | null; receivedAt: Date }[]
 }
 
-export async function newLeadsSummary(db: DbOrTx, limit = OVERVIEW_LIMIT): Promise<NewLeadsSummary> {
-  const isNew = eq(leads.status, "moi")
-  const [[{ count }], latest] = await Promise.all([
+export async function waitingLeads(db: DbOrTx, limit = OVERVIEW_LIMIT): Promise<WaitingLeads> {
+  const isNew = eq(leads.status, DEFAULT_LEAD_STATUS)
+  const [[{ count }], rows] = await Promise.all([
     db.select({ count: sql<number>`count(*)::int` }).from(leads).where(isNew),
     db
-      .select({ id: leads.id, name: leads.name, course: leads.course, source: leads.source, receivedAt: leads.receivedAt })
+      .select({ id: leads.id, name: leads.name, phone: leads.phone, course: leads.course, receivedAt: leads.receivedAt })
       .from(leads)
       .where(isNew)
-      .orderBy(desc(leads.receivedAt), desc(leads.id))
+      .orderBy(asc(leads.receivedAt), asc(leads.id))
       .limit(limit),
   ])
-  return { count, latest }
+  return { count, oldest: rows.map((row) => ({ ...row, status: DEFAULT_LEAD_STATUS })) }
+}
+
+// ── Lead 30 ngày ─────────────────────────────────────────────────────────
+
+/** Số Lead nhận mỗi ngày (mọi trạng thái), ngày tính theo giờ Việt Nam, từ ngày `from`. Ngày không có Lead thì không có mặt. */
+export async function leadCountsByDay(db: DbOrTx, from: string): Promise<Map<string, number>> {
+  const rows = await db
+    .select({
+      day: sql<string>`to_char(${leads.receivedAt} at time zone ${ADMIN_TIME_ZONE}, 'YYYY-MM-DD')`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(leads)
+    .where(sql`${leads.receivedAt} >= (${from}::date)::timestamp at time zone ${ADMIN_TIME_ZONE}`)
+    .groupBy(sql`1`)
+  return new Map(rows.map((row) => [row.day, row.count]))
 }
 
 // ── Nháp đang dở ─────────────────────────────────────────────────────────
