@@ -1,22 +1,26 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import type { ReactNode } from "react"
 
+import { OverviewLeads } from "@/components/admin/overview-leads"
+import { OverviewShortcuts } from "@/components/admin/overview-shortcuts"
+import { OverviewLink, OverviewList, OverviewRow } from "@/components/admin/overview-tile"
+import { OverviewTrend } from "@/components/admin/overview-trend"
+import { PageHeader } from "@/components/admin/page-header"
 import { StatusBadge } from "@/components/admin/status-badge"
-import { PageTitle } from "@/components/admin/page-header"
 import { requireAdminUser } from "@/lib/admin/auth"
+import { URGENT_DAYS } from "@/lib/admin/course-cohort-label"
 import { adminToday, formatAdminDate, formatAdminDateTime } from "@/lib/admin/format"
-import { EMPTY_LEAD_FILTERS, leadListHref } from "@/lib/admin/lead-filters"
-import { closingCohorts, DEADLINE_WINDOW_DAYS, newLeadsSummary, pendingDrafts } from "@/lib/admin/overview"
-import { ADMIN_SECTIONS, editPath } from "@/lib/admin/paths"
+import { dayLabel, leadTrend, trendStart } from "@/lib/admin/lead-trend"
+import { closingCohorts, DEADLINE_WINDOW_DAYS, leadCountsByDay, pendingDrafts, waitingLeads } from "@/lib/admin/overview"
+import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { can } from "@/lib/admin/permissions"
-import { roleLabel } from "@/lib/admin/roles"
 import { getContentDb } from "@/lib/db/server"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Tổng quan" }
 
-// Tổng quan (#172, plan §7.1): ba khối — Lead mới, nháp đang dở, đợt sắp hết hạn đăng ký — mỗi khối chỉ hiện
-// (và chỉ được đọc) khi người dùng có quyền vào khu tương ứng.
+// Tổng quan (#172, plan §7.1): mở ra biết ngay việc cần làm. Lead chờ gọi đứng đầu (cả trên điện thoại), rồi Lead 30
+// ngày, lối tắt, đợt sắp hết hạn đăng ký, nháp đang dở. Mỗi khối chỉ hiện (và chỉ được đọc) khi người dùng có quyền vào
+// khu tương ứng.
 export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ "khong-du-quyen"?: string }> }) {
   const user = await requireAdminUser()
   // requirePermission() đưa người thiếu quyền về đây (lib/admin/auth.ts).
@@ -25,151 +29,78 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   const today = adminToday()
   const showLeads = can(user.role, "leads.manage")
   const showContent = can(user.role, "content.edit")
-  const [leads, drafts, cohorts] = await Promise.all([
-    showLeads ? newLeadsSummary(db) : null,
+  const [leads, countsByDay, drafts, cohorts] = await Promise.all([
+    showLeads ? waitingLeads(db) : null,
+    showLeads ? leadCountsByDay(db, trendStart(today)) : null,
     showContent ? pendingDrafts(db) : null,
     showContent ? closingCohorts(db, today) : null,
   ])
 
   return (
-    <div className="mx-auto max-w-310 space-y-6 pb-12">
-      <header className="space-y-1">
-        <PageTitle>Tổng quan</PageTitle>
-        <p className="text-sm text-ad-m">
-          Xin chào, {user.name} · {roleLabel(user.role)}. Sửa xong bấm Xuất bản thì khách mới thấy.
-        </p>
-      </header>
+    <div className="mx-auto max-w-310 space-y-5">
+      <PageHeader title="Tổng quan" hint={`Chào ${user.name}. ${dayLabel(today, today)}`} />
       {forbidden ? (
-        <p role="alert" className="rounded-lg border border-ad-red/40 bg-ad-red/5 px-4 py-3 text-sm font-medium text-ad-red">
+        <p role="alert" className="rounded-2xl border border-ad-red/40 bg-ad-red/5 px-5 py-3.5 font-medium text-ad-red">
           Bạn không có quyền vào khu đó. Liên hệ Quản trị viên nếu bạn cần.
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {leads ? (
-          <OverviewBlock
-            title="Lead mới"
-            count={leads.count}
-            hint="Lead ở trạng thái Mới — chưa ai liên hệ."
-            more={{ href: leadListHref(ADMIN_SECTIONS.leads, { ...EMPTY_LEAD_FILTERS, status: "moi" }), label: "Xem mọi Lead mới" }}
-            empty="Không còn Lead mới nào chờ liên hệ."
-          >
-            {leads.latest.map((lead) => (
-              <OverviewItem
-                key={lead.id}
-                href={editPath(ADMIN_SECTIONS.leads, lead.id)}
-                title={lead.name}
-                meta={[lead.course, lead.source, formatAdminDateTime(lead.receivedAt)].filter(Boolean).join(" · ")}
-              />
-            ))}
-          </OverviewBlock>
-        ) : null}
+      {/* Không có quyền Lead thì hàng này chỉ còn ba lối tắt, trải hết bề ngang. */}
+      <div className={cn("grid gap-5", leads && "xl:grid-cols-[1.58fr_1fr]")}>
+        {leads ? <OverviewLeads leads={leads} /> : null}
+        <div className="flex min-w-0 flex-col gap-5">
+          {countsByDay ? <OverviewTrend trend={leadTrend(countsByDay, today)} /> : null}
+          {showContent ? <OverviewShortcuts /> : null}
+        </div>
+      </div>
 
-        {drafts ? (
-          <OverviewBlock title="Nháp đang dở" count={drafts.count} hint="Đã lưu nháp nhưng chưa Xuất bản — khách chưa thấy." empty="Không có nháp nào đang dở.">
-            {drafts.latest.map((draft) => (
-              <OverviewItem
-                key={draft.id}
-                href={draft.href}
-                title={draft.label}
-                badge={<StatusBadge status={draft.status} />}
-                meta={[draft.typeLabel, `${draft.savedBy ?? "Người dùng đã xoá"} · ${formatAdminDateTime(draft.savedAt)}`].join(" · ")}
-              />
-            ))}
-          </OverviewBlock>
-        ) : null}
-
-        {cohorts ? (
-          <OverviewBlock
+      {drafts && cohorts ? (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <OverviewList
             title="Đợt sắp hết hạn đăng ký"
             count={cohorts.length}
-            hint={`Đợt đang tuyển hết hạn đăng ký trong ${DEADLINE_WINDOW_DAYS} ngày tới, như đếm ngược trên site.`}
-            more={{ href: ADMIN_SECTIONS.courses, label: "Xem mọi khoá học" }}
+            hint={`Trong ${DEADLINE_WINDOW_DAYS} ngày tới, như đếm ngược trên site.`}
             empty={`Không có đợt nào hết hạn đăng ký trong ${DEADLINE_WINDOW_DAYS} ngày tới.`}
+            more={<OverviewLink href={ADMIN_SECTIONS.courses}>Xem mọi khoá học</OverviewLink>}
           >
             {cohorts.map((cohort) => (
-              <OverviewItem
+              <OverviewRow
                 key={cohort.courseId}
                 href={cohort.href}
                 title={cohort.courseTitle}
-                meta={
-                  <>
-                    {cohort.code} · hạn {formatAdminDate(cohort.deadline, today)} ·{" "}
-                    <span className="font-medium text-ad-red">{cohort.daysLeft === 0 ? "hết hạn hôm nay" : `còn ${cohort.daysLeft} ngày`}</span>
-                  </>
+                sub={`${cohort.code}, hạn ${formatAdminDate(cohort.deadline, today)}`}
+                side={
+                  <span className={cn("font-bold", cohort.daysLeft <= URGENT_DAYS && "text-ad-red")}>
+                    {cohort.daysLeft === 0 ? "Hết hạn hôm nay" : `Còn ${cohort.daysLeft} ngày`}
+                  </span>
                 }
               />
             ))}
-          </OverviewBlock>
-        ) : null}
-      </div>
-    </div>
-  )
-}
+          </OverviewList>
 
-function OverviewBlock({
-  title,
-  count,
-  hint,
-  more,
-  empty,
-  children,
-}: {
-  title: string
-  count: number
-  hint: string
-  more?: { href: string; label: string }
-  empty: string
-  children: ReactNode[]
-}) {
-  const headingId = `khoi-${title.replace(/\s+/g, "-").toLowerCase()}`
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col rounded-3xl bg-ad-s">
-      <header className="flex items-start justify-between gap-4 border-b border-ad-ln px-5 py-4">
-        <div className="space-y-0.5">
-          <h2 id={headingId} className="text-base font-bold text-ad-t">
-            {title}
-          </h2>
-          <p className="text-xs text-ad-m">{hint}</p>
+          <OverviewList
+            title="Nháp đang dở"
+            count={drafts.count}
+            hint="Đã lưu nhưng chưa Xuất bản, khách chưa thấy."
+            empty="Không có nháp nào đang dở."
+            more={
+              drafts.count > drafts.latest.length ? (
+                <p className="py-2 text-sm text-ad-m">Còn {drafts.count - drafts.latest.length} nháp lưu trước đó, xem ở màn của từng khu.</p>
+              ) : null
+            }
+          >
+            {drafts.latest.map((draft) => (
+              <OverviewRow
+                key={draft.id}
+                href={draft.href}
+                title={draft.label}
+                sub={`${draft.typeLabel} · ${draft.savedBy ?? "Người dùng đã xoá"} lưu ${formatAdminDateTime(draft.savedAt)}`}
+                side={<StatusBadge status={draft.status} />}
+              />
+            ))}
+          </OverviewList>
         </div>
-        <p className="text-3xl font-black leading-none text-ad-a" data-testid="overview-count">
-          {count}
-          <span className="sr-only"> mục</span>
-        </p>
-      </header>
-      {children.length ? (
-        <ul className="divide-y divide-ad-ln">{children}</ul>
-      ) : (
-        <p className="px-5 py-6 text-sm text-ad-m">{empty}</p>
-      )}
-      {more ? (
-        <Link href={more.href} className="mt-auto border-t border-ad-ln px-5 py-3 text-sm font-medium text-ad-a hover:underline">
-          {more.label} →
-        </Link>
       ) : null}
-    </section>
-  )
-}
-
-function OverviewItem({ href, title, meta, badge }: { href: string | null; title: string; meta: ReactNode; badge?: ReactNode }) {
-  const body = (
-    <>
-      <span className="flex flex-wrap items-center gap-2 font-medium text-ad-t">
-        {title}
-        {badge}
-      </span>
-      <span className="block text-xs text-ad-m">{meta}</span>
-    </>
-  )
-  return (
-    <li>
-      {href ? (
-        <Link href={href} className="block px-5 py-3 text-sm hover:bg-ad-soft focus-visible:ring-inset">
-          {body}
-        </Link>
-      ) : (
-        <div className="px-5 py-3 text-sm">{body}</div>
-      )}
-    </li>
+    </div>
   )
 }
