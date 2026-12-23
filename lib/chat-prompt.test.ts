@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { WELCOME_TEXT, buildChatRequest as buildWithHotline, fallbackText } from "@/lib/chat-prompt"
+import { WELCOME_TEXT, buildChatRequest as build, buildChatRequestFromData, fallbackText } from "@/lib/chat-prompt"
 
 const KNOWLEDGE = "Khoá học: Nghiệp vụ Văn thư Lưu trữ"
 const HOTLINE = "038.260.2840"
+const TODAY = "2026-12-23"
+
+const buildWithHotline = (messages: Parameters<typeof build>[0], knowledge: string, hotline: string) =>
+  build(messages, knowledge, hotline, TODAY)
 
 const buildChatRequest = (messages: Parameters<typeof buildWithHotline>[0], knowledge: string) =>
   buildWithHotline(messages, knowledge, HOTLINE)
@@ -81,6 +85,26 @@ describe("buildChatRequest", () => {
     const { system } = buildChatRequest([{ role: "user", text: "hi" }], KNOWLEDGE)
     expect(system).toContain("Markdown")
     expect(system).toContain("danh sách")
+  })
+})
+
+describe("ngày hôm nay trong system prompt", () => {
+  it("nói rõ hôm nay là ngày nào (giờ Việt Nam) và không giới thiệu đợt đã qua", () => {
+    const { system } = buildChatRequest([{ role: "user", text: "Khi nào khai giảng đợt tới?" }], KNOWLEDGE)
+    expect(system).toContain("Hôm nay là 2026-12-23")
+    expect(system).toContain("giờ Việt Nam")
+    expect(system).toContain("Đợt đang tuyển")
+  })
+
+  it("buildChatRequestFromData lọc đợt theo đúng ngày đó", () => {
+    const cohort = (code: string, startDate: string) => ({ code, startDate, sessionCount: 1, schedule: "T7" })
+    const course = {
+      slug: "a", title: "A", categoryId: "", universityId: "", summary: "", image: "", audience: "", certificate: "",
+      instructors: "", info: "", syllabus: "", cohorts: [cohort("K38", "2026-12-23"), cohort("K39", "2026-12-24")],
+    }
+    const { system } = buildChatRequestFromData([], { courses: [course], categories: [], universities: [], hotline: HOTLINE }, TODAY)
+    expect(system).toContain("K39")
+    expect(system).not.toContain("K38")
   })
 })
 

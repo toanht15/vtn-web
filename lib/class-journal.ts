@@ -1,4 +1,5 @@
 import { cohortLabel } from "@/lib/course-catalog"
+import { firstParagraphText } from "@/lib/markdown-text"
 import type { ClassJournalEntry, CourseTitles, RecentClass, StudentReview } from "@/lib/types"
 
 // Quy tắc Lớp học thực tế (CONTEXT.md → Nhật ký lớp học). Hàm thuần.
@@ -41,7 +42,7 @@ export function journalEventSchema(entry: ClassJournalEntry, context: { courseTi
     "@context": "https://schema.org",
     "@type": "Event",
     name: entry.title,
-    description: entry.body.split("\n\n")[0],
+    description: firstParagraphText(entry.body) || entry.title,
     startDate: entry.date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: online

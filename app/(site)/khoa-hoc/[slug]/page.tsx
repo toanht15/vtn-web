@@ -6,6 +6,7 @@ import { getCourse, getCoursePageContent, getRedirect, getSiteSettings } from "@
 import { coursePath, courseSchema } from "@/lib/course-catalog"
 import { pageMetadata } from "@/lib/seo"
 import { siteUrl } from "@/lib/site-config"
+import { todayInVietnam } from "@/lib/vietnam-date"
 
 // Trang riêng của một Course (ADR-0011): metadata riêng, JSON-LD `Course`, có trong sitemap (khoá đang tuyển).
 // Khoá Ngừng tuyển vẫn mở được (ghi rõ đã ngừng tuyển + nút tư vấn), nhưng không vào sitemap.
@@ -13,11 +14,6 @@ import { siteUrl } from "@/lib/site-config"
 // 308 sang đường dẫn hiện tại (#165, bảng `redirects`), không thì notFound() → HTTP 404.
 // Không dùng generateStaticParams / dynamicParams = false: build không có DB, và danh sách slug chốt lúc
 // build sẽ làm khoá mới Xuất bản sau đó bị 404 tới lần deploy kế tiếp.
-
-/** Ngày hôm nay theo giờ Việt Nam (YYYY-MM-DD) — để JSON-LD chọn đúng Đợt đang tuyển. */
-function todayInVietnam(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date())
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useClassConsult } from "@/components/site/class-consult"
 import { courseTitle, journalCourseLabel } from "@/lib/class-journal"
 import { coursePath } from "@/lib/course-catalog"
+import { firstParagraphText } from "@/lib/markdown-text"
 import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -38,7 +39,7 @@ function PhotoGrid({ photos, title, href }: { photos: string[]; title: string; h
 export function JournalCard({ entry, courseTitles, first = false }: { entry: ClassJournalEntry; courseTitles: CourseTitles; first?: boolean }) {
   const consult = useClassConsult()
   const title = courseTitle(entry.courseSlug, courseTitles)
-  const excerpt = entry.body.split("\n\n")[0]
+  const excerpt = firstParagraphText(entry.body)
   const href = `/lop-hoc-thuc-te/${entry.slug}`
   return (
     <article className="journal-card">

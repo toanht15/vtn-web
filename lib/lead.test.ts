@@ -55,9 +55,23 @@ describe("validateLead — giới hạn độ dài (báo cáo review P0-2)", () 
     expect(validateLead({ ...valid, email: email(255) })).toEqual({ ok: false, errors: { email: "Email chưa đúng định dạng" } })
   })
 
-  it("khoá quan tâm tối đa 200 ký tự", () => {
-    expect(validateLead({ ...valid, course: long(200) }).ok).toBe(true)
-    expect(validateLead({ ...valid, course: long(201) })).toEqual({ ok: false, errors: { course: "Khoá học tối đa 200 ký tự" } })
+  // Khoá quan tâm thường do site điền sẵn: tên khoá (tới 200 ký tự) + " (Khóa …)". Form "Gọi lại cho tôi" không
+  // cho khách sửa ô này, nên quá dài thì cắt chứ không chặn, nếu không khách không bao giờ gửi được.
+  it("khoá quan tâm quá 200 ký tự thì cắt bớt chứ không làm mất Lead", () => {
+    const course = (value: string) => {
+      const result = validateLead({ ...valid, course: value })
+      return result.ok ? result.lead.course : result.errors
+    }
+    expect(course(long(200))).toBe(long(200))
+    expect(course(`${long(200)} (Khóa 39)`)).toBe(long(200))
+    expect(course(`${long(190)} (Khóa ${long(20, "K")})`)).toHaveLength(200)
+  })
+
+  it("cắt khoá không để sót nửa emoji hay khoảng trắng cuối (bộ lọc Lead so đúng nguyên văn, đã bỏ khoảng trắng)", () => {
+    const emoji = validateLead({ ...valid, course: `${long(199)}🎓 (Khóa 39)` })
+    expect(emoji.ok && emoji.lead.course).toBe(long(199))
+    const space = validateLead({ ...valid, course: `${long(199)} (Khóa 39)` })
+    expect(space.ok && space.lead.course).toBe(long(199))
   })
 
   it("Nguồn do site tự ghi, khách không thấy: quá 200 ký tự thì cắt bớt chứ không làm mất Lead", () => {
