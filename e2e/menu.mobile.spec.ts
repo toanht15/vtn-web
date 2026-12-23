@@ -6,10 +6,17 @@ import { expect, test } from "./fixtures"
 
 const menuDialog = (page: Page) => page.getByRole("dialog", { name: "Menu điều hướng" })
 
-/** Vuốt lên bằng cử chỉ chạm thật (CDP): `mouse.wheel` không đáng tin ở khung giả lập điện thoại. */
+/**
+ * Vuốt lên bằng chuỗi sự kiện chạm thật (CDP). Không dùng `mouse.wheel` (không đáng tin ở khung giả lập điện thoại)
+ * hay `Input.synthesizeScrollGesture` (Chromium trên Linux, tức CI, không cuộn cả trang bình thường).
+ */
 async function swipeUp(page: Page) {
   const client = await page.context().newCDPSession(page)
-  await client.send("Input.synthesizeScrollGesture", { x: 180, y: 500, yDistance: -350, gestureSourceType: "touch" })
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 180, y: 500 }] })
+  for (let y = 480; y >= 150; y -= 20) {
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 180, y }] })
+  }
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
   await client.detach()
 }
 
@@ -32,6 +39,7 @@ test("khung 375px: menu đang mở thì trang phía sau không cuộn; đóng b�
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
     await openMenu(page)
     await swipeUp(page)
+    await page.waitForTimeout(400)
     expect(await scrollY(page), `lần ${round}: trang phía sau menu`).toBe(0)
 
     await menuDialog(page).getByRole("button", { name: "Đóng menu" }).click()
