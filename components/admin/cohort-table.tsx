@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react"
 
 import { Button } from "@/lib/admin-kit/ui/button"
 import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { currentCohortLabel } from "@/lib/admin/course-cohort-label"
 import { type CohortData, type CohortField, cohortIssues, currentCohortOf, emptyCohort, isIsoDate } from "@/lib/admin/entities/course-schema"
 import { cn } from "@/lib/utils"
@@ -45,7 +46,7 @@ export function CohortTable({
       </p>
       {cohorts.length ? (
         <div className="relative overflow-x-auto rounded-[18px] border border-ad-ln">
-          <table className="w-full min-w-[660px] table-fixed text-left text-[15px]">
+          <table className="w-full min-w-[660px] table-fixed max-md:min-w-[760px] text-left text-[15px]">
             <thead className="border-b border-ad-ln text-sm text-ad-m">
               <tr>
                 <th scope="col" className="w-27 py-2.5 pr-1.5 pl-3 font-medium">Mã đợt</th>
@@ -65,18 +66,20 @@ export function CohortTable({
                 const past = isIsoDate(cohort.startDate) && cohort.startDate <= today
                 const refs = referenced[cohort.id] ?? []
                 const rowName = cohort.code.trim() || `dòng ${index + 1}`
+                const control = (field: CohortField, label: string) => ({
+                  "aria-label": `${label}, đợt ${rowName}`,
+                  "aria-invalid": row[field] ? (true as const) : undefined,
+                  title: row[field],
+                  className: cn("h-11 px-2.5", past && !isCurrent && "text-ad-m"),
+                })
+                const issue = (field: CohortField) => (row[field] ? <p className="mt-1 text-sm font-medium text-ad-red">{row[field]}</p> : null)
                 const cell = (field: CohortField, label: string, input: Parameters<typeof Input>[0]) => (
                   <>
-                    <Input
-                      {...input}
-                      aria-label={`${label}, đợt ${rowName}`}
-                      aria-invalid={row[field] ? true : undefined}
-                      title={row[field]}
-                      className={cn("h-11 px-2.5", past && !isCurrent && "text-ad-m", input.className)}
-                    />
-                    {row[field] ? <p className="mt-1 text-sm font-medium text-ad-red">{row[field]}</p> : null}
+                    <Input {...input} {...control(field, label)} />
+                    {issue(field)}
                   </>
                 )
+                const schedule = control("schedule", "Lịch học")
                 return (
                   <tr
                     key={cohort.id}
@@ -113,7 +116,16 @@ export function CohortTable({
                       })}
                     </td>
                     <td className="px-1.5 py-2">
-                      {cell("schedule", "Lịch học", { value: cohort.schedule, maxLength: 300, onChange: (e) => update(cohort.id, { schedule: e.target.value }) })}
+                      {/* Lịch học dài hơn cột: ô tự cao thêm để đọc được cả câu. Vẫn là một dòng chữ, không nhận xuống dòng. */}
+                      <Textarea
+                        {...schedule}
+                        rows={1}
+                        value={cohort.schedule}
+                        maxLength={300}
+                        onChange={(e) => update(cohort.id, { schedule: e.target.value.replace(/\n/g, " ") })}
+                        className={cn(schedule.className, "h-auto min-h-11 resize-none py-2")}
+                      />
+                      {issue("schedule")}
                     </td>
                     <td className="px-1 py-2">
                       <button
