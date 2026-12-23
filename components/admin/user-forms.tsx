@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation"
 import { useActionState, useEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/lib/admin-kit/ui/dialog"
+import { Input } from "@/lib/admin-kit/ui/input"
 import { formatAdminDateTime } from "@/lib/admin/format"
 import { ADMIN_SECTIONS, editPath } from "@/lib/admin/paths"
 import { ROLE_LABELS, ROLES, type Role } from "@/lib/admin/roles"
@@ -36,7 +36,7 @@ const EMAIL_FAILED = "Đã tạo tài khoản nhưng chưa gửi được email 
 function RoleRadios({ name, value, onChange, disabled }: { name: string; value: Role; onChange: (role: Role) => void; disabled?: boolean }) {
   return (
     <fieldset className="space-y-3" disabled={disabled}>
-      <legend className="mb-1.5 text-sm font-medium text-vtn-ink">Vai trò</legend>
+      <legend className="mb-1.5 text-sm font-medium text-ad-t">Vai trò</legend>
       {ROLES.map((role) => (
         <label key={role} className="flex cursor-pointer items-start gap-3">
           <input
@@ -45,11 +45,11 @@ function RoleRadios({ name, value, onChange, disabled }: { name: string; value: 
             value={role}
             checked={value === role}
             onChange={() => onChange(role)}
-            className="mt-0.5 size-4 shrink-0 accent-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary focus-visible:ring-offset-2"
+            className="mt-0.5 size-4 shrink-0 accent-ad-p"
           />
           <span>
-            <span className="block text-sm font-medium text-vtn-ink">{ROLE_LABELS[role]}</span>
-            <span className="block text-xs text-neutral-500">{ROLE_HINTS[role]}</span>
+            <span className="block text-sm font-medium text-ad-t">{ROLE_LABELS[role]}</span>
+            <span className="block text-xs text-ad-m">{ROLE_HINTS[role]}</span>
           </span>
         </label>
       ))}
@@ -81,10 +81,10 @@ export function InviteUserForm() {
           {(props) => <Input {...props} type="email" defaultValue={values?.email} autoComplete="off" />}
         </Field>
         <RoleRadios name="role" value={role} onChange={setRole} />
-        {errors.role ? <p className="text-xs font-medium text-vtn-accent-ink">{errors.role}</p> : null}
+        {errors.role ? <p className="text-xs font-medium text-ad-red">{errors.role}</p> : null}
       </FormCard>
       <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-        <p className="mr-auto text-xs text-neutral-500">Link mời dùng được một lần, trong 7 ngày.</p>
+        <p className="mr-auto text-xs text-ad-m">Link mời dùng được một lần, trong 7 ngày.</p>
         <Button asChild variant="outline">
           <Link href={ADMIN_SECTIONS.users}>Huỷ</Link>
         </Button>
@@ -126,16 +126,16 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
       <FormCard>
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="font-medium text-vtn-ink">Email</dt>
-            <dd className="text-neutral-700">{user.email}</dd>
+            <dt className="font-medium text-ad-t">Email</dt>
+            <dd className="text-ad-t">{user.email}</dd>
           </div>
           <div>
-            <dt className="font-medium text-vtn-ink">Ngày tạo</dt>
-            <dd className="text-neutral-700">{formatAdminDateTime(new Date(user.createdAt))}</dd>
+            <dt className="font-medium text-ad-t">Ngày tạo</dt>
+            <dd className="text-ad-t">{formatAdminDateTime(new Date(user.createdAt))}</dd>
           </div>
         </dl>
         {isSelf ? (
-          <p className="rounded-lg bg-neutral-100 px-4 py-3 text-sm text-neutral-700">
+          <p className="rounded-lg bg-ad-s2 px-4 py-3 text-sm text-ad-t">
             Đây là tài khoản của bạn ({ROLE_LABELS[user.role]}). Bạn không tự đổi vai trò hay tự khoá được — nhờ một Quản trị
             viên khác.
           </p>
@@ -148,7 +148,7 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
             className="space-y-4"
           >
             <RoleRadios name="role" value={role} onChange={setRole} disabled={pending} />
-            <p className="text-xs text-neutral-500">Đổi vai trò có hiệu lực ngay ở lần tải trang kế tiếp của người đó.</p>
+            <p className="text-xs text-ad-m">Đổi vai trò có hiệu lực ngay ở lần tải trang kế tiếp của người đó.</p>
             <Button type="submit" variant="outline" disabled={pending || role === user.role}>
               Lưu vai trò
             </Button>
@@ -157,10 +157,10 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
       </FormCard>
 
       {user.status === "invited" ? (
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-6">
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ad-s p-6">
           <div className="max-w-xl text-sm">
-            <h2 className="font-black text-vtn-ink">Chưa đặt mật khẩu</h2>
-            <p className="text-neutral-600">Gửi lại lời mời thì link cũ hết dùng được; link mới dùng được trong 7 ngày.</p>
+            <h2 className="font-black text-ad-t">Chưa đặt mật khẩu</h2>
+            <p className="text-ad-m">Gửi lại lời mời thì link cũ hết dùng được; link mới dùng được trong 7 ngày.</p>
           </div>
           <Button
             type="button"
@@ -179,12 +179,12 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
       ) : null}
 
       {isSelf ? null : (
-        <section aria-labelledby="danger-zone-title" className="mt-8 rounded-xl border border-vtn-accent/40 bg-white p-6">
-          <h2 id="danger-zone-title" className="text-base font-black text-vtn-accent-ink">
+        <section aria-labelledby="danger-zone-title" className="mt-8 rounded-xl border border-ad-red/40 bg-ad-s p-6">
+          <h2 id="danger-zone-title" className="text-base font-black text-ad-red">
             Vùng nguy hiểm
           </h2>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <p className="max-w-xl text-sm text-neutral-600">
+            <p className="max-w-xl text-sm text-ad-m">
               {locked
                 ? "Mở khoá thì người này đăng nhập lại được bằng mật khẩu cũ (hoặc dùng Quên mật khẩu)."
                 : "Khoá thì người này bị đăng xuất ngay và không đăng nhập được nữa, tới khi được mở khoá."}
@@ -202,7 +202,7 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
               <Button
                 type="button"
                 variant="outline"
-                className="border-vtn-accent-ink text-vtn-accent-ink hover:bg-vtn-accent/5 hover:text-vtn-accent-ink"
+                className="border-ad-red text-ad-red hover:bg-ad-red/5 hover:text-ad-red"
                 onClick={() => setConfirmLock(true)}
               >
                 Khoá tài khoản
@@ -225,7 +225,7 @@ export function UserEditor({ user, isSelf }: { user: EditorUser; isSelf: boolean
                 <Button
                   type="button"
                   disabled={pending}
-                  className="bg-vtn-accent-ink text-white hover:bg-vtn-accent-ink/90"
+                  variant="danger"
                   onClick={() => run(() => setLockedAction(user.id, true), () => "Đã khoá tài khoản.")}
                 >
                   {pending ? "Đang khoá…" : "Khoá tài khoản"}

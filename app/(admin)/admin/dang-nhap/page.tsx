@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
       {params["da-dat-mat-khau"] ? <AuthNotice>{PASSWORD_SET_NOTICE}</AuthNotice> : null}
       <SignInForm next={target === ADMIN_HOME ? undefined : target} />
       <p className="text-center text-sm">
-        <Link href={ADMIN_FORGOT_PASSWORD_PATH} className="font-medium text-vtn-primary underline-offset-4 hover:underline">
+        <Link href={ADMIN_FORGOT_PASSWORD_PATH} className="font-medium text-ad-a underline-offset-4 hover:underline">
           Quên mật khẩu?
         </Link>
       </p>

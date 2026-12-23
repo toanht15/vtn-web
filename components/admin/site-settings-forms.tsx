@@ -3,9 +3,9 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
 import type { ReactNode } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import type { EditState } from "@/lib/admin/edit-state"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import {
@@ -61,9 +61,9 @@ function ListItem({
   const label = `${name} ${index + 1}`
   const lower = label.toLowerCase()
   return (
-    <section aria-label={label} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
+    <section aria-label={label} className="space-y-4 rounded-lg border border-ad-ln bg-ad-s p-5">
       <header className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-base font-bold text-vtn-ink">{label}</h2>
+        <h2 className="mr-auto text-base font-bold text-ad-t">{label}</h2>
         <Button type="button" variant="outline" size="sm" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`Đưa ${lower} lên trước`}>
           <ArrowUp aria-hidden />
           Lên
@@ -83,7 +83,7 @@ function ListItem({
           type="button"
           variant="ghost"
           size="sm"
-          className="text-vtn-accent-ink hover:text-vtn-accent-ink"
+          className="text-ad-red hover:text-ad-red"
           onClick={onRemove}
           aria-label={`Bỏ ${lower}`}
         >
@@ -103,13 +103,13 @@ function AddButton({ label, disabled, hint, onClick }: { label: string; disabled
         <Plus aria-hidden />
         {label}
       </Button>
-      <p className="text-xs text-neutral-500">{hint}</p>
+      <p className="text-xs text-ad-m">{hint}</p>
     </div>
   )
 }
 
 function EmptyList({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-600">{children}</p>
+  return <p className="rounded-lg border border-dashed border-ad-in bg-ad-s p-6 text-center text-sm text-ad-m">{children}</p>
 }
 
 // ── Thông tin công ty ────────────────────────────────────────────────────
@@ -248,8 +248,8 @@ export function SocialLinksForm({ state }: { state: EditState<SocialLinksData> }
                     >
                       <div className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={info?.icon} alt="" aria-hidden="true" className="size-8 rounded bg-vtn-ink p-1" />
-                        <p className="text-sm font-bold text-vtn-ink">{info?.name}</p>
+                        <img src={info?.icon} alt="" aria-hidden="true" className="size-8 rounded-lg bg-ad-icon p-1" />
+                        <p className="text-sm font-bold text-ad-t">{info?.name}</p>
                       </div>
                       <Field name={`links.${index}.href`} label="Link" error={err("href")} hint="Bỏ trống thì icon không hiện. Ghi đủ https://…">
                         {(control) => (
@@ -290,7 +290,7 @@ export function SocialLinksForm({ state }: { state: EditState<SocialLinksData> }
                     ))}
                   </div>
                 ) : null}
-                <p className="text-xs text-neutral-500">Mỗi mạng một link. Mạng khác cần thêm icon vào site trước.</p>
+                <p className="text-xs text-ad-m">Mỗi mạng một link. Mạng khác cần thêm icon vào site trước.</p>
               </div>
             ),
           },

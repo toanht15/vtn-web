@@ -1,7 +1,7 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { CareerBanner } from "@/components/site/career-banner"
 import type { EditState } from "@/lib/admin/edit-state"
 import {
@@ -54,14 +54,14 @@ export function CareerBannerForm({ state }: { state: EditState<CareerBannerData>
               <LivePreview values={values} />
               <FormCard>
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium text-vtn-ink">{CAREER_BANNER_FIELDS.mode}</legend>
+                  <legend className="text-sm font-medium text-ad-t">{CAREER_BANNER_FIELDS.mode}</legend>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {MODES.map((mode) => (
                       <label
                         key={mode.value}
                         className={cn(
                           "flex cursor-pointer gap-3 rounded-lg border p-3 text-sm",
-                          values.mode === mode.value ? "border-vtn-primary bg-vtn-primary/5" : "border-neutral-200",
+                          values.mode === mode.value ? "border-ad-p bg-ad-soft" : "border-ad-ln",
                         )}
                       >
                         <input
@@ -70,11 +70,11 @@ export function CareerBannerForm({ state }: { state: EditState<CareerBannerData>
                           value={mode.value}
                           checked={values.mode === mode.value}
                           onChange={() => setValue("mode", mode.value)}
-                          className="mt-1 accent-vtn-primary"
+                          className="mt-1 accent-ad-p"
                         />
                         <span>
-                          <span className="block font-bold text-vtn-ink">{mode.label}</span>
-                          <span className="block text-xs text-neutral-500">{mode.hint}</span>
+                          <span className="block font-bold text-ad-t">{mode.label}</span>
+                          <span className="block text-xs text-ad-m">{mode.hint}</span>
                         </span>
                       </label>
                     ))}
@@ -189,7 +189,7 @@ function ScaleField({
           step={5}
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="block w-full accent-vtn-primary"
+          className="block w-full accent-ad-p"
         />
       )}
     </Field>
@@ -215,15 +215,15 @@ function LivePreview({ values }: { values: CareerBannerData }) {
       : { mode: "image", href: values.href || "/", image, mobileImage: mobileImage ?? image, alt: values.alt }
     : null
   return (
-    <section aria-label="Xem trước trực tiếp" className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4">
-      <h2 className="text-sm font-medium text-vtn-ink">Xem trước trực tiếp (máy tính)</h2>
+    <section aria-label="Xem trước trực tiếp" className="space-y-2 rounded-lg border border-ad-ln bg-ad-s p-4">
+      <h2 className="text-sm font-medium text-ad-t">Xem trước trực tiếp (máy tính)</h2>
       {banner ? (
         // inert: chỉ để xem — bấm vào không mở link.
         <div inert data-testid="career-live-preview" data-mode={banner.mode} className="overflow-hidden rounded-md">
           <CareerBanner banner={banner} />
         </div>
       ) : (
-        <p className="text-sm text-neutral-500">Chọn ảnh máy tính ở tab Ảnh để xem trước.</p>
+        <p className="text-sm text-ad-m">Chọn ảnh máy tính ở tab Ảnh để xem trước.</p>
       )}
     </section>
   )

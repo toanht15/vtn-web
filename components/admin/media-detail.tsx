@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
 import { actionRedirectPath } from "@/lib/admin-kit/action-redirect"
 import { PUBLISHING_MESSAGES } from "@/lib/admin-kit/publishing/messages"
 import { isSignedOut } from "@/lib/admin-kit/signed-out"
@@ -62,7 +62,7 @@ export function MediaAltForm({ id, alt }: { id: string; alt: string }) {
         error={error}
         hint="Điền sẵn khi chọn ảnh này ở các màn khác; mỗi nơi dùng vẫn sửa được alt riêng. Ảnh có chữ thì alt ghi đúng chữ trong ảnh."
       >
-        {(props) => <Input {...props} value={value} maxLength={300} onChange={(event) => setValue(event.target.value)} className="bg-white" />}
+        {(props) => <Input {...props} value={value} maxLength={300} onChange={(event) => setValue(event.target.value)} className="bg-ad-s" />}
       </Field>
       <Button type="submit" variant="outline" disabled={pending || value.trim() === saved}>
         {pending ? "Đang lưu…" : "Lưu alt"}

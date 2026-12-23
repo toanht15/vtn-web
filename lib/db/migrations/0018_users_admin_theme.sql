@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "admin_theme" text DEFAULT 'tim' NOT NULL;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_admin_theme_known" CHECK ("users"."admin_theme" IN ('tim', 'bien', 'la', 'dem'));

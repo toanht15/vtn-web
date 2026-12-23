@@ -1,7 +1,7 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
 import type { EditState } from "@/lib/admin/edit-state"
 import {
@@ -46,7 +46,7 @@ export function LegalDocumentForm({ state, updatedAt }: { state: EditState<Legal
           fields: ["title", "summary", "body", "slug"],
           content: (
             <div className="space-y-4">
-              <div role="note" className="rounded-lg border border-vtn-primary/30 bg-vtn-primary/5 p-4 text-sm text-vtn-ink">
+              <div role="note" className="rounded-lg border border-ad-p/30 bg-ad-soft p-4 text-sm text-ad-t">
                 <p>
                   <strong>Ngày cập nhật trên site: {viDate(updatedAt)}.</strong> Xuất bản thay đổi tiêu đề, tóm tắt hoặc nội dung thì
                   ngày này tự thành hôm nay.
@@ -70,7 +70,7 @@ export function LegalDocumentForm({ state, updatedAt }: { state: EditState<Legal
                     <MarkdownEditor {...control} label={F.body} value={values.body} onChange={(markdown) => setValue("body", markdown)} minHeight={480} />
                   )}
                 </Field>
-                {errors.slug ? <p className="text-xs font-medium text-vtn-accent-ink">{errors.slug}</p> : null}
+                {errors.slug ? <p className="text-xs font-medium text-ad-red">{errors.slug}</p> : null}
               </FormCard>
             </div>
           ),

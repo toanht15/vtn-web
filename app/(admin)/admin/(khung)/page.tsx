@@ -3,6 +3,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { StatusBadge } from "@/components/admin/status-badge"
+import { PageTitle } from "@/components/admin/page-header"
 import { requireAdminUser } from "@/lib/admin/auth"
 import { adminToday, formatAdminDate, formatAdminDateTime } from "@/lib/admin/format"
 import { EMPTY_LEAD_FILTERS, leadListHref } from "@/lib/admin/lead-filters"
@@ -31,15 +32,15 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   ])
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-12">
+    <div className="mx-auto max-w-310 space-y-6 pb-12">
       <header className="space-y-1">
-        <h1 className="text-2xl font-black text-vtn-ink">Tổng quan</h1>
-        <p className="text-sm text-neutral-600">
+        <PageTitle>Tổng quan</PageTitle>
+        <p className="text-sm text-ad-m">
           Xin chào, {user.name} · {roleLabel(user.role)}. Sửa xong bấm Xuất bản thì khách mới thấy.
         </p>
       </header>
       {forbidden ? (
-        <p role="alert" className="rounded-lg border border-vtn-accent/40 bg-vtn-accent/5 px-4 py-3 text-sm font-medium text-vtn-accent-ink">
+        <p role="alert" className="rounded-lg border border-ad-red/40 bg-ad-red/5 px-4 py-3 text-sm font-medium text-ad-red">
           Bạn không có quyền vào khu đó. Liên hệ Quản trị viên nếu bạn cần.
         </p>
       ) : null}
@@ -94,7 +95,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
                 meta={
                   <>
                     {cohort.code} · hạn {formatAdminDate(cohort.deadline, today)} ·{" "}
-                    <span className="font-medium text-vtn-accent-ink">{cohort.daysLeft === 0 ? "hết hạn hôm nay" : `còn ${cohort.daysLeft} ngày`}</span>
+                    <span className="font-medium text-ad-red">{cohort.daysLeft === 0 ? "hết hạn hôm nay" : `còn ${cohort.daysLeft} ngày`}</span>
                   </>
                 }
               />
@@ -123,26 +124,26 @@ function OverviewBlock({
 }) {
   const headingId = `khoi-${title.replace(/\s+/g, "-").toLowerCase()}`
   return (
-    <section aria-labelledby={headingId} className="flex flex-col rounded-xl border border-neutral-200 bg-white">
-      <header className="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-4">
+    <section aria-labelledby={headingId} className="flex flex-col rounded-3xl bg-ad-s">
+      <header className="flex items-start justify-between gap-4 border-b border-ad-ln px-5 py-4">
         <div className="space-y-0.5">
-          <h2 id={headingId} className="text-base font-bold text-vtn-ink">
+          <h2 id={headingId} className="text-base font-bold text-ad-t">
             {title}
           </h2>
-          <p className="text-xs text-neutral-500">{hint}</p>
+          <p className="text-xs text-ad-m">{hint}</p>
         </div>
-        <p className="text-3xl font-black leading-none text-vtn-primary" data-testid="overview-count">
+        <p className="text-3xl font-black leading-none text-ad-a" data-testid="overview-count">
           {count}
           <span className="sr-only"> mục</span>
         </p>
       </header>
       {children.length ? (
-        <ul className="divide-y divide-neutral-100">{children}</ul>
+        <ul className="divide-y divide-ad-ln">{children}</ul>
       ) : (
-        <p className="px-5 py-6 text-sm text-neutral-600">{empty}</p>
+        <p className="px-5 py-6 text-sm text-ad-m">{empty}</p>
       )}
       {more ? (
-        <Link href={more.href} className="mt-auto border-t border-neutral-100 px-5 py-3 text-sm font-medium text-vtn-primary hover:underline">
+        <Link href={more.href} className="mt-auto border-t border-ad-ln px-5 py-3 text-sm font-medium text-ad-a hover:underline">
           {more.label} →
         </Link>
       ) : null}
@@ -153,17 +154,17 @@ function OverviewBlock({
 function OverviewItem({ href, title, meta, badge }: { href: string | null; title: string; meta: ReactNode; badge?: ReactNode }) {
   const body = (
     <>
-      <span className="flex flex-wrap items-center gap-2 font-medium text-vtn-ink">
+      <span className="flex flex-wrap items-center gap-2 font-medium text-ad-t">
         {title}
         {badge}
       </span>
-      <span className="block text-xs text-neutral-500">{meta}</span>
+      <span className="block text-xs text-ad-m">{meta}</span>
     </>
   )
   return (
     <li>
       {href ? (
-        <Link href={href} className="block px-5 py-3 text-sm hover:bg-vtn-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vtn-primary">
+        <Link href={href} className="block px-5 py-3 text-sm hover:bg-ad-soft focus-visible:ring-inset">
           {body}
         </Link>
       ) : (

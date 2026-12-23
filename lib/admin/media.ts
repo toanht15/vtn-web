@@ -1,10 +1,10 @@
-import { count, desc, eq, ilike, or, sql } from "drizzle-orm"
+import { count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm"
 
 import { type MediaLimits, processErrorMessage, processImage } from "@/lib/admin-kit/media/process"
 import type { MediaStorage } from "@/lib/admin-kit/media/storage"
 import type { Actor, Usage } from "@/lib/admin-kit/publishing/types"
 import { auditLog, media, mediaUsages, type MediaVariantRow, users } from "@/lib/db/schema"
-import type { MediaImage } from "@/lib/media"
+import { type MediaImage, mediaUrl, mediaVariant } from "@/lib/media"
 
 import { ENTITIES, isEntityType } from "./entities"
 import { headbannerImageFieldLabel } from "./entities/headbanner"
@@ -90,6 +90,21 @@ export async function listMedia(db: DbOrTx, { query = "", page = 1 }: { query?: 
 export async function getMedia(db: DbOrTx, id: string): Promise<MediaItem | null> {
   const [row] = await db.select(itemColumns).from(media).leftJoin(users, eq(users.id, media.uploadedBy)).where(eq(media.id, id))
   return row ? toItem(row) : null
+}
+
+/** URL ảnh nhỏ theo id, cho cột ảnh của màn danh sách và ô "Khách đang thấy". Id không còn → không có trong Map. */
+export async function mediaThumbs(db: DbOrTx, ids: readonly string[], minWidth = 320): Promise<Map<string, string>> {
+  if (!ids.length) return new Map()
+  const rows = await db
+    .select({ id: media.id, width: media.width, height: media.height, variants: media.variants })
+    .from(media)
+    .where(inArray(media.id, [...new Set(ids)]))
+  return new Map(
+    rows.flatMap((row) => {
+      const variant = mediaVariant(row, minWidth)
+      return variant ? [[row.id, mediaUrl(variant.key)] as const] : []
+    }),
+  )
 }
 
 export type UploadResult = { ok: true; item: MediaItem } | { ok: false; message: string }

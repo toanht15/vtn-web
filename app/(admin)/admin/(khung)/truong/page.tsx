@@ -30,7 +30,7 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
   const { rows, counts } = filterList(all, { filter, query, name: (row) => `${name(row)} ${row.data.shortName ?? ""}` })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Trường"
         hint="Trường cấp chứng chỉ của khoá học. Sửa xong bấm Xuất bản thì khách mới thấy."

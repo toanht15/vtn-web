@@ -36,7 +36,7 @@ export default async function JournalListPage({ searchParams }: { searchParams: 
   const { rows, counts } = filterList(all, { filter, query, name, filters: JOURNAL_STATUS_FILTERS })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <JournalSectionNav active="journal" />
       <ListHeader
         title="Nhật ký lớp học"
@@ -62,13 +62,13 @@ export default async function JournalListPage({ searchParams }: { searchParams: 
                   {row.data.cohortId && cohortCode.has(row.data.cohortId) ? ` · ${cohortCode.get(row.data.cohortId)}` : ""}
                 </>
               ) : (
-                <span className="text-neutral-500">—</span>
+                <span className="text-ad-m">—</span>
               ),
           },
-          { header: "Loại", cell: (row) => row.data.type || <span className="text-neutral-500">—</span> },
+          { header: "Loại", cell: (row) => row.data.type || <span className="text-ad-m">—</span> },
           {
             header: "Ngày",
-            cell: (row) => (row.data.date ? <span className="whitespace-nowrap">{formatAdminDate(row.data.date)}</span> : <span className="text-neutral-500">—</span>),
+            cell: (row) => (row.data.date ? <span className="whitespace-nowrap">{formatAdminDate(row.data.date)}</span> : <span className="text-ad-m">—</span>),
           },
           { header: "Ảnh", cell: (row) => row.data.photos?.length ?? 0 },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },

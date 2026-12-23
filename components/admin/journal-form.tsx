@@ -1,6 +1,7 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
+import { Select } from "@/lib/admin-kit/ui/select"
+import { Input } from "@/lib/admin-kit/ui/input"
 import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { CourseCohortOptions } from "@/lib/admin/entities/journal"
@@ -9,7 +10,7 @@ import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { journalPath } from "@/lib/class-journal"
 import { JOURNAL_TYPES } from "@/lib/db/journal-entities"
 
-import { CourseCohortFields, SELECT_CLASS } from "./course-cohort-fields"
+import { CourseCohortFields } from "./course-cohort-fields"
 import { EntityEditor } from "./entity-editor"
 import { Field, FormCard } from "./form-field"
 import { PhotoAlbumField } from "./photo-album-field"
@@ -79,7 +80,7 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
           content: (
             <div className="space-y-6">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-lg border border-vtn-accent-ink/40 bg-white px-4 py-3 text-sm text-vtn-accent-ink">
+                <p role="status" className="rounded-lg border border-ad-red/40 bg-ad-s px-4 py-3 text-sm text-ad-red">
                   {published?.status === "go_xuong"
                     ? "Nhật ký đang Gỡ xuống: khách không thấy nhật ký ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa nhật ký trở lại."
                     : "Nhật ký sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy nhật ký cho tới lúc đó."}
@@ -93,14 +94,14 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field name="type" label={JOURNAL_FIELDS.type} error={errors.type}>
                     {(control) => (
-                      <select {...control} className={SELECT_CLASS} value={values.type} onChange={(e) => setValue("type", e.target.value as JournalData["type"])}>
+                      <Select {...control} value={values.type} onChange={(e) => setValue("type", e.target.value as JournalData["type"])}>
                         <option value="">Chọn loại…</option>
                         {JOURNAL_TYPES.map((type) => (
                           <option key={type} value={type}>
                             {type}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     )}
                   </Field>
                   <Field name="date" label={JOURNAL_FIELDS.date} error={errors.date} hint="Bảng tin xếp nhật ký theo ngày này, mới nhất trước.">

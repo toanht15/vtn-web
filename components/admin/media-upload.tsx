@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/lib/admin-kit/ui/button"
 import { ACCEPT_ATTRIBUTE } from "@/lib/admin-kit/media/limits"
 import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
 import { uploadMediaAction } from "@/lib/admin/media-actions"
@@ -66,9 +66,9 @@ export function MediaUploadButton() {
         <Upload aria-hidden className="size-4" />
         {progress ? `Đang tải ${progress.done + 1}/${progress.total}…` : "Tải ảnh lên"}
       </Button>
-      <p className="text-xs text-neutral-500">JPG, PNG, WebP, AVIF · tối đa 10 MB</p>
+      <p className="text-xs text-ad-m">JPG, PNG, WebP, AVIF · tối đa 10 MB</p>
       {errors.length ? (
-        <div role="alert" className="w-full max-w-md rounded-lg border border-vtn-accent/40 bg-vtn-accent/5 p-3 text-sm text-vtn-accent-ink">
+        <div role="alert" className="w-full max-w-md rounded-lg border border-ad-red/40 bg-ad-red/5 p-3 text-sm text-ad-red">
           <p className="font-medium">Không tải lên được:</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             {errors.map((error) => (

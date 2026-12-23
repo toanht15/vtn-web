@@ -3,8 +3,8 @@
 import { X } from "lucide-react"
 import { useId, useState } from "react"
 
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Label } from "@/lib/admin-kit/ui/label"
 import { normalizeHashtag } from "@/lib/db/blog-entity"
 
 // Hashtag của Bài viết (#166): gõ rồi Enter (hoặc dấu phẩy / khoảng trắng) để gắn, nút × để bỏ. Hashtag được
@@ -40,19 +40,19 @@ export function HashtagField({
 
   return (
     <div className="space-y-1.5" data-field="hashtags">
-      <Label htmlFor={id} className="text-sm font-medium text-vtn-ink">
+      <Label htmlFor={id} className="text-sm font-medium text-ad-t">
         {label}
       </Label>
       {value.length ? (
         <ul aria-label="Hashtag đã gắn" className="flex flex-wrap gap-2">
           {value.map((tag) => (
-            <li key={tag} className="flex items-center gap-1 rounded-full border border-vtn-primary/40 bg-white py-1 pl-3 pr-1 text-sm text-vtn-primary">
+            <li key={tag} className="flex items-center gap-1 rounded-full border border-ad-p/40 bg-ad-s py-1 pl-3 pr-1 text-sm text-ad-a">
               #{tag}
               <button
                 type="button"
                 onClick={() => onChange(value.filter((item) => item !== tag))}
                 aria-label={`Bỏ hashtag #${tag}`}
-                className="flex size-6 items-center justify-center rounded-full hover:bg-vtn-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+                className="flex size-6 items-center justify-center rounded-full hover:bg-ad-soft"
               >
                 <X aria-hidden className="size-3.5" />
               </button>
@@ -83,12 +83,12 @@ export function HashtagField({
         onBlur={() => text && commit(text)}
       />
       {error ? (
-        <p id={errorId} className="text-xs font-medium text-vtn-accent-ink">
+        <p id={errorId} className="text-xs font-medium text-ad-red">
           {error}
         </p>
       ) : null}
       {hint ? (
-        <p id={hintId} className="text-xs text-neutral-500">
+        <p id={hintId} className="text-xs text-ad-m">
           {hint}
         </p>
       ) : null}

@@ -1,7 +1,8 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Select } from "@/lib/admin-kit/ui/select"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { BlogCategoryOption } from "@/lib/admin/entities/blog-post"
@@ -22,9 +23,6 @@ import { CheckboxField, Field, FormCard } from "./form-field"
 import { HashtagField } from "./hashtag-field"
 import { MediaField } from "./media-field"
 import { SlugField } from "./slug-field"
-
-const SELECT_CLASS =
-  "flex h-10 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-vtn-ink shadow-xs focus-visible:border-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary/30 aria-[invalid=true]:border-vtn-accent-ink"
 
 /**
  * Trang sửa Bài viết (#166): Thông tin chung · Nội dung (Markdown) · Ảnh · Lịch sử. Gỡ xuống thay cho xoá (D18):
@@ -100,7 +98,7 @@ export function BlogPostForm({
           content: (
             <div className="space-y-6">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-lg border border-vtn-accent-ink/40 bg-white px-4 py-3 text-sm text-vtn-accent-ink">
+                <p role="status" className="rounded-lg border border-ad-red/40 bg-ad-s px-4 py-3 text-sm text-ad-red">
                   {published?.status === "go_xuong"
                     ? "Bài đang Gỡ xuống: khách không thấy bài ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa bài trở lại."
                     : "Bài sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy bài cho tới lúc đó."}
@@ -114,14 +112,14 @@ export function BlogPostForm({
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field name="category" label={BLOG_POST_FIELDS.category} error={errors.category}>
                     {(control) => (
-                      <select {...control} className={SELECT_CLASS} value={values.category} onChange={(e) => setValue("category", e.target.value)}>
+                      <Select {...control} value={values.category} onChange={(e) => setValue("category", e.target.value)}>
                         <option value="">Chọn chuyên mục…</option>
                         {categories.map((c) => (
                           <option key={c.slug} value={c.slug}>
                             {c.label}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     )}
                   </Field>
                   <Field name="publishedAt" label={BLOG_POST_FIELDS.publishedAt} error={errors.publishedAt} hint="Site xếp bài mới nhất lên trước theo ngày này.">

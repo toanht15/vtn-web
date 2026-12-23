@@ -4,6 +4,7 @@ import Link from "next/link"
 import { MediaGrid } from "@/components/admin/media-grid"
 import { MediaToolbar } from "@/components/admin/media-toolbar"
 import { MediaUploadButton } from "@/components/admin/media-upload"
+import { PageTitle } from "@/components/admin/page-header"
 import { requirePermission } from "@/lib/admin/auth"
 import { listMedia, MEDIA_PAGE_SIZE } from "@/lib/admin/media"
 import { mediaPreset } from "@/lib/admin/media-presets"
@@ -32,34 +33,34 @@ export default async function MediaLibraryPage({ searchParams }: { searchParams:
   }
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-xl space-y-1">
-          <h1 className="text-2xl font-black text-vtn-ink">Thư viện ảnh</h1>
-          <p className="text-sm text-neutral-600">
+          <PageTitle>Thư viện ảnh</PageTitle>
+          <p className="text-sm text-ad-m">
             Ảnh tải lên ở đây chọn được ở mọi màn có ảnh. Ảnh được tự nén thành nhiều cỡ; ảnh đang được dùng thì không xoá được.
           </p>
         </div>
         <MediaUploadButton />
       </header>
       <MediaToolbar query={query} preset={preset?.slug ?? ""} />
-      <p className="mt-4 text-xs text-neutral-500">
+      <p className="mt-4 text-xs text-ad-m">
         {total} ảnh{preset ? ` · đang kiểm tra theo cỡ ${preset.label} (${preset.width} × ${preset.height})` : ""}
       </p>
       {items.length ? (
         <MediaGrid items={items} preset={preset} />
       ) : (
-        <div className="mt-6 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-600">
+        <div className="mt-6 rounded-3xl bg-ad-s p-10 text-center text-sm text-ad-m">
           {query ? `Không có ảnh nào khớp “${query}”.` : "Thư viện chưa có ảnh nào. Bấm Tải ảnh lên để thêm."}
         </div>
       )}
       {pages > 1 ? (
         <nav aria-label="Phân trang" className="mt-6 flex items-center justify-center gap-4 text-sm">
-          {page > 1 ? <Link href={pageHref(page - 1)} className="text-vtn-primary underline-offset-4 hover:underline">Trang trước</Link> : null}
-          <span className="text-neutral-600">
+          {page > 1 ? <Link href={pageHref(page - 1)} className="text-ad-a underline-offset-4 hover:underline">Trang trước</Link> : null}
+          <span className="text-ad-m">
             Trang {page}/{pages}
           </span>
-          {page < pages ? <Link href={pageHref(page + 1)} className="text-vtn-primary underline-offset-4 hover:underline">Trang sau</Link> : null}
+          {page < pages ? <Link href={pageHref(page + 1)} className="text-ad-a underline-offset-4 hover:underline">Trang sau</Link> : null}
         </nav>
       ) : null}
     </div>

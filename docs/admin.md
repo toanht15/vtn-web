@@ -4,7 +4,7 @@ Admin nằm trong cùng app Next.js (plan §5, D4), ở `/admin`. Đăng nhập 
 [Better Auth](https://www.better-auth.com/) (D3: không tự viết mật mã/phiên). **Không có trang đăng ký
 công khai**: Quản trị viên đầu tiên tạo bằng lệnh CLI, người sau được mời từ Trang quản trị (#160).
 
-Giao diện theo **`docs/admin-ui.md`** (biến thể A). Khung (sidebar 240px, nội dung `neutral-50`) và các
+Giao diện theo **`docs/admin-ui.md`** (Mẫu D, bốn theme, màu chỉ qua class `ad-*`). Khung và các
 component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản có từ #161 — xem
 [Màn nhập liệu](#màn-nhập-liệu-nháp--xuất-bản-161) bên dưới. Màn mới dùng lại chúng, không tự dựng lại.
 
@@ -17,7 +17,7 @@ component dùng chung cho màn danh sách / màn sửa / Nháp–Xuất bản c�
 | `proxy.ts` | `/admin*` luôn có `X-Robots-Tag: noindex`; không có cookie phiên → về `/admin/dang-nhap?next=…`; có cookie → ghi đường dẫn đang mở vào header nội bộ `x-vtn-admin-path` |
 | `lib/admin-kit/auth/` | Phần chung, không biết gì về VTN: `createAdminAuth`, `createFirstAdmin`, `signInWithPassword`, `safeNextPath` |
 | `lib/admin/` | Cấu hình VTN: `auth-config.ts` (bảng, vai trò), `auth.ts` (server-only: `getAuth`, `getAdminUser`, `requireAdminUser`), `roles.ts`, `nav.ts`, `session-actions.ts` (Server Action đăng nhập/đăng xuất) |
-| `components/admin/` | UI của admin (shadcn/ui): khung, badge, màn danh sách, `EntityEditor`, form từng loại mục |
+| `components/admin/` | UI của admin (component nền ở `lib/admin-kit/ui`): khung, trạng thái, màn danh sách, `EntityEditor`, form từng loại mục |
 | `lib/admin-kit/publishing/`, `lib/admin-kit/ui/` | Cơ chế Nháp / Xuất bản và UI chung không biết gì về VTN (#161) |
 | `lib/admin/entities/` | Cấu hình từng loại mục: schema zod (form + Xuất bản), đọc/ghi bảng typed, cache tag |
 | `lib/admin-kit/email/` | Lớp gửi email chung (#160): `createMailer(env)` → `send({ to, subject, text, html })`; `renderEmail` (khung thư) |

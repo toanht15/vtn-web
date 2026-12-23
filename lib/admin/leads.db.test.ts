@@ -147,6 +147,9 @@ describe("xử lý Lead", () => {
     const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
     expect(await changeLeadStatus(db, actor, id, "da_lien_he")).toEqual({ ok: true, changed: true })
     expect(await changeLeadStatus(db, actor, id, "da_lien_he")).toEqual({ ok: true, changed: false })
+    // Người khác vừa đổi: màn của mình còn thấy "Mới" → không ghi đè.
+    expect(await changeLeadStatus(db, actor, id, "khong_quan_tam", "moi")).toEqual({ ok: false, reason: "status-conflict" })
+    expect(await changeLeadStatus(db, actor, id, "da_lien_he", "moi")).toEqual({ ok: true, changed: false })
     expect(await changeLeadStatus(db, actor, id, "xoa")).toEqual({ ok: false, reason: "invalid-status" })
     expect(await changeLeadStatus(db, actor, "00000000-0000-0000-0000-000000000000", "moi")).toEqual({ ok: false, reason: "not-found" })
     expect(await changeLeadStatus(db, actor, "khong-phai-uuid", "moi")).toEqual({ ok: false, reason: "not-found" })

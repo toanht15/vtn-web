@@ -13,5 +13,10 @@ export const metadata: Metadata = {
 }
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <div className="min-h-dvh bg-neutral-50 text-vtn-ink">{children}</div>
+  // `data-admin` bật màu của Trang quản trị cho cả trang (app/admin-theme.css).
+  return (
+    <div data-admin className="min-h-dvh">
+      {children}
+    </div>
+  )
 }

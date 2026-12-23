@@ -11,6 +11,7 @@ import { createVtnAuth } from "./auth-config"
 import { ADMIN_HOME, ADMIN_REQUEST_PATH_HEADER, signInUrl } from "./paths"
 import { can, type Permission } from "./permissions"
 import { isRole, type Role } from "./roles"
+import { type AdminTheme, toAdminTheme } from "./theme"
 
 // Instance Better Auth của app + hàm đọc phiên cho layout / Server Action của Trang quản trị.
 
@@ -27,7 +28,7 @@ export function getAuth(): VtnAuth {
   return holder.__vtnAdminAuth
 }
 
-export type AdminUser = { id: string; name: string; email: string; role: Role }
+export type AdminUser = { id: string; name: string; email: string; role: Role; theme: AdminTheme }
 
 /** Người đang đăng nhập (null nếu chưa có phiên hợp lệ). Gọi nhiều lần trong một request chỉ đọc DB một lần. */
 export const getAdminUser = cache(async (): Promise<AdminUser | null> =>
@@ -47,12 +48,12 @@ export async function hasAdminSession(): Promise<boolean> {
 
 function toAdminUser(session: Awaited<ReturnType<VtnAuth["api"]["getSession"]>>): AdminUser | null {
   if (!session) return null
-  const { id, name, email, role, lockedAt } = session.user
+  const { id, name, email, role, lockedAt, adminTheme } = session.user
   // Tài khoản bị khoá: phiên đã bị xoá lúc khoá; đây là lớp chặn thứ hai nếu còn sót.
   if (lockedAt) return null
   // Vai trò lạ (enum đổi mà dữ liệu chưa theo) → coi như chưa đăng nhập, không đoán quyền.
   if (!isRole(role)) return null
-  return { id, name, email, role }
+  return { id, name, email, role, theme: toAdminTheme(adminTheme) }
 }
 
 /**

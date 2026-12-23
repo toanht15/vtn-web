@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { StatusDot } from "@/lib/admin-kit/ui/status-dot"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/lib/admin-kit/ui/dialog"
 
 import { PUBLISHING_MESSAGES as M } from "../publishing/messages"
 import type { RevisionSummary } from "../publishing/types"
@@ -35,41 +36,39 @@ export function HistoryList({
 }) {
   const [asking, setAsking] = useState<RevisionSummary | null>(null)
 
-  if (!revisions.length) return <p className="rounded-lg bg-white p-6 text-sm text-neutral-600 shadow-sm">{M.history.empty}</p>
+  if (!revisions.length) return <p className="rounded-3xl bg-ad-s px-6 py-12 text-center text-ad-m">{M.history.empty}</p>
 
   const who = (revision: RevisionSummary) => revision.publishedBy ?? M.history.unknownUser
   const changed = (revision: RevisionSummary) => revision.changedFields.map((field) => fieldLabels[field] ?? field).join(", ")
 
   return (
-    <div className="rounded-lg bg-white shadow-sm">
-      <p className="border-b border-neutral-200 px-4 py-3 text-xs text-neutral-500">{M.history.note}</p>
+    <div className="rounded-3xl bg-ad-s px-1 pb-1">
+      <p className="px-5 pt-5 pb-2 text-sm text-ad-m">{M.history.note}</p>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[560px] text-left text-[15px]">
           <caption className="sr-only">{M.history.caption}</caption>
-          <thead className="text-xs text-neutral-500">
+          <thead className="text-sm text-ad-m">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">{M.history.columns.by}</th>
-              <th scope="col" className="px-4 py-2 font-medium">{M.history.columns.at}</th>
-              <th scope="col" className="px-4 py-2 font-medium">{M.history.columns.changed}</th>
-              <th scope="col" className="px-4 py-2"><span className="sr-only">{M.history.restore}</span></th>
+              <th scope="col" className="px-5 py-2.5 font-medium">{M.history.columns.by}</th>
+              <th scope="col" className="px-5 py-2.5 font-medium">{M.history.columns.at}</th>
+              <th scope="col" className="px-5 py-2.5 font-medium">{M.history.columns.changed}</th>
+              <th scope="col" className="px-5 py-2.5"><span className="sr-only">{M.history.restore}</span></th>
             </tr>
           </thead>
           <tbody>
             {revisions.map((revision) => {
               const live = revision.id === liveRevisionId
               return (
-                <tr key={revision.id} className="border-t border-neutral-100">
-                  <td className="px-4 py-3 text-vtn-ink">{who(revision)}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-vtn-ink">{formatDateTime(revision.publishedAt)}</td>
-                  <td className="px-4 py-3 text-neutral-700">
+                <tr key={revision.id} className="border-t border-ad-ln">
+                  <td className="px-5 py-3.5 text-ad-t">{who(revision)}</td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-ad-t">{formatDateTime(revision.publishedAt)}</td>
+                  <td className="px-5 py-3.5 text-ad-t">
                     {changed(revision)}
                     {live ? (
-                      <span className="ml-2 inline-block rounded-full bg-vtn-secondary px-2 py-0.5 text-xs font-medium text-vtn-ink">
-                        {M.history.live}
-                      </span>
+                      <StatusDot tone="done" className="ml-3">{M.history.live}</StatusDot>
                     ) : null}
                   </td>
-                  <td className="px-4 py-2 text-right">
+                  <td className="px-5 py-2.5 text-right">
                     {!live || canRestoreLive ? (
                       <Button
                         type="button"
@@ -96,7 +95,7 @@ export function HistoryList({
             <DialogTitle>{M.history.dialogTitle}</DialogTitle>
             <DialogDescription>{asking ? M.history.dialogBody(who(asking), formatDateTime(asking.publishedAt)) : null}</DialogDescription>
           </DialogHeader>
-          {dirty ? <p className="text-sm text-vtn-accent-ink">{M.history.dialogDirty}</p> : null}
+          {dirty ? <p className="text-sm text-ad-red">{M.history.dialogDirty}</p> : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setAsking(null)} disabled={pending}>
               {M.history.cancel}

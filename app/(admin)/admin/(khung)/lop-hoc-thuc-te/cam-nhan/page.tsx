@@ -34,7 +34,7 @@ export default async function ReviewListPage({ searchParams }: { searchParams: S
   const { rows, counts } = filterList(all, { filter, query, name })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <JournalSectionNav active="reviews" />
       <ListHeader
         title="Cảm nhận học viên"
@@ -51,14 +51,14 @@ export default async function ReviewListPage({ searchParams }: { searchParams: S
         }
         columns={[
           { header: "Học viên", cell: name },
-          { header: "Khoá học", cell: (row) => (row.data.courseId ? (courseTitle.get(row.data.courseId) ?? "—") : <span className="text-neutral-500">—</span>) },
+          { header: "Khoá học", cell: (row) => (row.data.courseId ? (courseTitle.get(row.data.courseId) ?? "—") : <span className="text-ad-m">—</span>) },
           {
             header: "Đồng ý",
-            cell: (row) => (row.data.consent ? "Đã đồng ý" : <span className="font-medium text-vtn-accent-ink">Chưa đồng ý</span>),
+            cell: (row) => (row.data.consent ? "Đã đồng ý" : <span className="font-medium text-ad-red">Chưa đồng ý</span>),
           },
           {
             header: "Ngày",
-            cell: (row) => (row.data.date ? <span className="whitespace-nowrap">{formatAdminDate(row.data.date)}</span> : <span className="text-neutral-500">—</span>),
+            cell: (row) => (row.data.date ? <span className="whitespace-nowrap">{formatAdminDate(row.data.date)}</span> : <span className="text-ad-m">—</span>),
           },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
           { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },

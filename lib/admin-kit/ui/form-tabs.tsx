@@ -4,7 +4,9 @@ import { type KeyboardEvent, type ReactNode, useId, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 
-// Tab gạch chân chia nhóm trường của trang sửa (docs/admin-ui.md §4). Mọi tab nằm trong cùng một form và
+import { PILL_CLASS, PILL_OFF, PILL_ON } from "./pill"
+
+// Tab chia nhóm trường của trang sửa (docs/admin-ui.md §4). Mọi tab nằm trong cùng một form và
 // luôn được render (tab ẩn chỉ `hidden`): chuyển tab không mất dữ liệu đang sửa. Tab chứa trường đang lỗi
 // có dấu đỏ.
 
@@ -28,11 +30,17 @@ export function FormTabs({
   active,
   onChange,
   errors,
+  aside,
+  children,
 }: {
   tabs: readonly FormTab[]
   active: string
   onChange: (id: string) => void
   errors: Record<string, string>
+  /** Cột phải (Lưu / Xuất bản, bản khách đang thấy). Màn dưới 1280px: xuống dưới form. */
+  aside?: ReactNode
+  /** Nội dung dưới các tab, cùng cột (Vùng nguy hiểm). */
+  children?: ReactNode
 }) {
   const base = useId()
   const refs = useRef(new Map<string, HTMLButtonElement>())
@@ -50,7 +58,7 @@ export function FormTabs({
   return (
     <div>
       {tabs.length > 1 ? (
-        <div role="tablist" aria-label="Nhóm trường" className="mb-6 flex gap-6 overflow-x-auto border-b border-neutral-200">
+        <div role="tablist" aria-label="Nhóm trường" className="no-scrollbar -mx-1 mb-4 flex gap-1 overflow-x-auto p-1">
           {tabs.map((tab, index) => {
             const selected = tab.id === active
             const hasError = tab.fields?.some((field) => field in errors) ?? false
@@ -67,15 +75,15 @@ export function FormTabs({
                 onClick={() => onChange(tab.id)}
                 onKeyDown={(event) => onKeyDown(event, index)}
                 className={cn(
-                  "-mb-px flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary focus-visible:ring-offset-2",
-                  selected ? "border-vtn-primary text-vtn-primary" : "border-transparent text-neutral-600 hover:text-vtn-ink",
+                  PILL_CLASS,
+                  selected ? PILL_ON : PILL_OFF,
                 )}
               >
                 {tab.label}
                 {tab.count !== undefined ? ` (${tab.count})` : null}
                 {hasError ? (
                   <>
-                    <span aria-hidden className="size-2 rounded-full bg-vtn-accent" />
+                    <span aria-hidden className="size-2.5 rounded-full bg-ad-red" />
                     <span className="sr-only">(có lỗi)</span>
                   </>
                 ) : null}
@@ -84,17 +92,24 @@ export function FormTabs({
           })}
         </div>
       ) : null}
-      {tabs.map((tab) => (
-        <div
-          key={tab.id}
-          role={tabs.length > 1 ? "tabpanel" : undefined}
-          id={`${base}-panel-${tab.id}`}
-          aria-labelledby={tabs.length > 1 ? `${base}-tab-${tab.id}` : undefined}
-          hidden={tab.id !== active}
-        >
-          {tab.content}
+      <div className={cn(aside && "xl:grid xl:grid-cols-[minmax(0,1fr)_312px] xl:items-start xl:gap-5")}>
+        <div className="min-w-0">
+          {tabs.map((tab) => (
+            <div
+              key={tab.id}
+              role={tabs.length > 1 ? "tabpanel" : undefined}
+              id={`${base}-panel-${tab.id}`}
+              aria-labelledby={tabs.length > 1 ? `${base}-tab-${tab.id}` : undefined}
+              hidden={tab.id !== active}
+              className="animate-ad-up"
+            >
+              {tab.content}
+            </div>
+          ))}
+          {children}
         </div>
-      ))}
+        {aside}
+      </div>
     </div>
   )
 }

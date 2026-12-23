@@ -1,7 +1,7 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { CourseCohortOptions } from "@/lib/admin/entities/journal"
 import { EMPTY_REVIEW, REVIEW_FIELDS, type ReviewData, reviewLabel, reviewPublishSchema } from "@/lib/admin/entities/review-schema"

@@ -42,7 +42,7 @@ export default async function BlogPostsPage({ searchParams }: { searchParams: Se
   const categoryName = category ? categoryLabel.get(category) : null
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Bài viết"
         hint="Tin tức, sự kiện, ưu đãi, cộng đồng, thư viện. Sửa xong bấm Xuất bản thì khách mới thấy."
@@ -61,7 +61,7 @@ export default async function BlogPostsPage({ searchParams }: { searchParams: Se
             name="chuyen-muc"
             defaultValue={category}
             aria-label="Lọc theo chuyên mục"
-            className="h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm text-vtn-ink focus-visible:border-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary/30"
+            className="sm:w-52"
           >
             <option value="">Mọi chuyên mục</option>
             {categories.map((c) => (
@@ -90,15 +90,15 @@ export default async function BlogPostsPage({ searchParams }: { searchParams: Se
             cell: (row) => (
               <>
                 {name(row)}
-                {row.data.hotOffer ? <span className="ml-2 rounded-full bg-vtn-accent-ink px-2 py-0.5 text-xs font-medium text-white">Ưu đãi hot</span> : null}
+                {row.data.hotOffer ? <span className="ml-2 rounded-full bg-ad-red px-2 py-0.5 text-xs font-medium text-ad-pt">Ưu đãi hot</span> : null}
               </>
             ),
           },
-          { header: "Chuyên mục", cell: (row) => categoryLabel.get(row.data.category ?? "") ?? <span className="text-neutral-500">—</span> },
+          { header: "Chuyên mục", cell: (row) => categoryLabel.get(row.data.category ?? "") ?? <span className="text-ad-m">—</span> },
           {
             header: "Ngày đăng",
             className: "whitespace-nowrap",
-            cell: (row) => (row.data.publishedAt ? formatAdminDate(row.data.publishedAt, today) : <span className="text-neutral-500">—</span>),
+            cell: (row) => (row.data.publishedAt ? formatAdminDate(row.data.publishedAt, today) : <span className="text-ad-m">—</span>),
           },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
           { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },

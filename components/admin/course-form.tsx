@@ -1,24 +1,23 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Select } from "@/lib/admin-kit/ui/select"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
+import { currentCohortLabel } from "@/lib/admin/course-cohort-label"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { CourseFormOptions } from "@/lib/admin/entities/course"
 import { COURSE_FIELDS, type CourseData, coursePublishSchema, EMPTY_COURSE } from "@/lib/admin/entities/course-schema"
 import { mediaPreset } from "@/lib/admin/media-presets"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
-import { coursePath } from "@/lib/course-catalog"
-import { cn } from "@/lib/utils"
+import { courseDisplayTitle, coursePath } from "@/lib/course-catalog"
 
 import { CohortTable } from "./cohort-table"
 import { EntityEditor } from "./entity-editor"
 import { CheckboxField, Field, FormCard } from "./form-field"
+import { LiveTile } from "./live-tile"
 import { MediaField } from "./media-field"
 import { SlugField } from "./slug-field"
-
-const SELECT_CLASS =
-  "flex h-10 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-vtn-ink shadow-xs focus-visible:border-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary/30 aria-[invalid=true]:border-vtn-accent-ink"
 
 /**
  * Trang sửa Khoá học (#164): Thông tin chung · Giới thiệu & chương trình (Markdown) · Đợt · Ảnh · Lịch sử.
@@ -31,6 +30,7 @@ export function CourseForm({
   options,
   referencedCohorts,
   today,
+  liveImage,
 }: {
   state: EditState<CourseData>
   isNew: boolean
@@ -39,6 +39,8 @@ export function CourseForm({
   referencedCohorts: Record<string, string[]>
   /** Hôm nay theo giờ Việt Nam (quy tắc Đợt đang tuyển). */
   today: string
+  /** Ảnh của bản đang trên site (URL), rỗng khi chưa có. */
+  liveImage: string
 }) {
   return (
     <EntityEditor<CourseData>
@@ -51,6 +53,21 @@ export function CourseForm({
       section={{ label: "Khoá học", href: ADMIN_SECTIONS.courses }}
       title={(values) => values.title}
       untitled="Khoá học mới"
+      live={({ published, dirty, badge }) => {
+        if (!published) return null
+        const current = currentCohortLabel(published.cohorts, today)
+        const stopped = published.status === "ngung_tuyen"
+        return (
+          <LiveTile
+            image={liveImage}
+            title={courseDisplayTitle(published, today)}
+            meta={stopped ? "Ngừng tuyển" : current ? `${current.code} · ${current.detail} · ${current.short}` : "Chưa có đợt đang tuyển"}
+            urgent={!stopped && current?.urgent}
+            differs={dirty || badge === "changed"}
+            href={coursePath(published.slug)}
+          />
+        )
+      }}
       preview={{ path: (values) => coursePath(values.slug || state.published?.slug || "") }}
       badge={(form) => (form.badge === "published" && form.values.status === "ngung_tuyen" ? "stopped" : null)}
       danger={{
@@ -99,9 +116,9 @@ export function CourseForm({
             label: "Thông tin chung",
             fields: ["title", "slug", "categoryId", "universityId", "featured", "summary", "audience", "certificate", "status"],
             content: (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {stopped ? (
-                  <p role="status" className="rounded-lg border border-vtn-accent-ink/40 bg-white px-4 py-3 text-sm text-vtn-accent-ink">
+                  <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
                     {published?.status === "ngung_tuyen"
                       ? "Khoá đang Ngừng tuyển: không hiện ở danh mục, tìm kiếm, sitemap và Trợ lý. Bấm “Tuyển lại” ở Vùng nguy hiểm rồi Xuất bản để mở lại."
                       : "Khoá sẽ Ngừng tuyển khi bạn bấm Xuất bản. Khách vẫn thấy khoá cho tới lúc đó."}
@@ -115,26 +132,26 @@ export function CourseForm({
                   <div className="grid gap-6 sm:grid-cols-2">
                     <Field name="categoryId" label={COURSE_FIELDS.categoryId} error={errors.categoryId}>
                       {(control) => (
-                        <select {...control} className={SELECT_CLASS} value={values.categoryId} onChange={(e) => setValue("categoryId", e.target.value)}>
+                        <Select {...control} value={values.categoryId} onChange={(e) => setValue("categoryId", e.target.value)}>
                           <option value="">Chọn danh mục…</option>
                           {options.categories.map((c) => (
                             <option key={c.id} value={c.id}>
                               {c.label}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       )}
                     </Field>
                     <Field name="universityId" label={COURSE_FIELDS.universityId} error={errors.universityId} hint="Trường cấp chứng chỉ.">
                       {(control) => (
-                        <select {...control} className={SELECT_CLASS} value={values.universityId} onChange={(e) => setValue("universityId", e.target.value)}>
+                        <Select {...control} value={values.universityId} onChange={(e) => setValue("universityId", e.target.value)}>
                           <option value="">Chọn trường…</option>
                           {options.universities.map((u) => (
                             <option key={u.id} value={u.id}>
                               {u.label}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       )}
                     </Field>
                   </div>
@@ -228,10 +245,10 @@ export function CourseForm({
                 />
                 {!values.image && values.imagePath ? (
                   <div className="space-y-2">
-                    <p className="text-sm font-medium text-vtn-ink">Ảnh đang dùng (có sẵn từ bản dựng site)</p>
+                    <p className="font-bold">Ảnh đang dùng (có sẵn từ bản dựng site)</p>
                     {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh trong public/, chỉ để xem */}
-                    <img src={values.imagePath} alt="" width={320} height={200} className={cn("h-auto w-80 rounded-lg border border-neutral-200 object-cover")} />
-                    <p className="text-xs text-neutral-500">
+                    <img src={values.imagePath} alt="" width={320} height={200} className="h-auto w-80 rounded-2xl object-cover" />
+                    <p className="text-sm text-ad-m">
                       Site dùng ảnh này, alt là tên khoá. Chọn ảnh từ Thư viện ảnh để thay; khi đó ảnh này không dùng nữa.
                     </p>
                   </div>

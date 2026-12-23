@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
     <AuthCard title="Quên mật khẩu" description="Nhập email đăng nhập, chúng tôi gửi link để bạn đặt mật khẩu mới.">
       <ForgotPasswordForm />
       <p className="text-center text-sm">
-        <Link href={ADMIN_SIGN_IN_PATH} className="font-medium text-vtn-primary underline-offset-4 hover:underline">
+        <Link href={ADMIN_SIGN_IN_PATH} className="font-medium text-ad-a underline-offset-4 hover:underline">
           Quay lại đăng nhập
         </Link>
       </p>

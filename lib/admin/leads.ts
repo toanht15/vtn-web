@@ -3,7 +3,7 @@ import { and, asc, desc, eq, ne, type SQL, sql } from "drizzle-orm"
 import type { Db } from "@/lib/db/client"
 import { auditLog, leads, outbox } from "@/lib/db/schema"
 import { LEAD_SHEET_TOPIC } from "@/lib/lead-sheet"
-import { isLeadStatus, LEAD_STATUS_VALUES, type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
+import { DEFAULT_LEAD_STATUS, isLeadStatus, LEAD_STATUS_VALUES, type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
 
 import type { LeadCsvRow } from "./lead-csv"
 import { LEAD_PAGE_SIZE, type LeadFilters, phoneQuery } from "./lead-filters"
@@ -344,18 +344,24 @@ export async function exportLeads(db: Db, actor: Actor, filters: LeadFilters): P
   return rows
 }
 
+/** Số Lead còn ở trạng thái Mới — con số cạnh "Lead" trên menu, đọc mỗi lần mở trang. */
+export async function countNewLeads(db: Db): Promise<number> {
+  return db.$count(leads, eq(leads.status, DEFAULT_LEAD_STATUS))
+}
+
 // ── Ghi ──────────────────────────────────────────────────────────────────
 
 export type Actor = { id: string; name: string }
 
 export type LeadChangeResult = { ok: true; changed: boolean } | { ok: false; reason: LeadChangeError }
 
-export type LeadChangeError = "not-found" | "invalid-status" | "note-too-long" | "note-conflict" | "not-failed"
+export type LeadChangeError = "not-found" | "invalid-status" | "status-conflict" | "note-too-long" | "note-conflict" | "not-failed"
 
 /** Lời nhắn cho người dùng (docs/admin-ui.md §7: nói việc làm được, không mã lỗi). */
 export const LEAD_CHANGE_ERRORS: Record<LeadChangeError, string> = {
   "not-found": "Không tìm thấy Lead này — có thể đã bị xoá. Tải lại trang.",
   "invalid-status": "Trạng thái không hợp lệ. Chọn một trạng thái trong danh sách.",
+  "status-conflict": "Người khác vừa đổi trạng thái Lead này nên chưa ghi. Xem trạng thái mới rồi chọn lại nếu cần.",
   "note-too-long": `Ghi chú dài quá ${LEAD_NOTE_MAX} ký tự.`,
   "note-conflict": "Ghi chú vừa được người khác sửa. Tải lại trang để xem bản mới; chép phần bạn đang viết ra trước.",
   "not-failed": "Lead này không ở trạng thái chép lỗi — không cần gửi lại.",
@@ -386,13 +392,18 @@ async function audit(tx: Tx, actor: Actor, lead: { id: string; name: string }, a
   })
 }
 
-/** Đổi trạng thái; ghi nhật ký `status-change` { from, to }. Cùng trạng thái → không làm gì. */
-export async function changeLeadStatus(db: Db, actor: Actor, id: string, status: unknown): Promise<LeadChangeResult> {
+/**
+ * Đổi trạng thái; ghi nhật ký `status-change` { from, to }. Cùng trạng thái → không làm gì. `expected` là trạng thái
+ * người bấm đang thấy: khác bản trong DB nghĩa là người khác vừa xử lý Lead này → từ chối, không ghi đè. Cần vì đổi
+ * bằng một chạm, không có bước xem lại trước khi lưu.
+ */
+export async function changeLeadStatus(db: Db, actor: Actor, id: string, status: unknown, expected?: unknown): Promise<LeadChangeResult> {
   if (!isLeadStatus(status)) return { ok: false, reason: "invalid-status" }
   return db.transaction(async (tx) => {
     const lead = await lockLead(tx, id)
     if (!lead) return { ok: false, reason: "not-found" } as const
     if (lead.status === status) return { ok: true, changed: false } as const
+    if (expected !== undefined && lead.status !== expected) return { ok: false, reason: "status-conflict" } as const
     await tx.update(leads).set({ status }).where(eq(leads.id, id))
     await audit(tx, actor, lead, "status-change", { from: lead.status, to: status })
     return { ok: true, changed: true } as const

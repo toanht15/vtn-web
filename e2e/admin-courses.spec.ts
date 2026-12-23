@@ -141,11 +141,12 @@ test("cửa sổ hẹp: bảng Đợt cuộn trong khung của nó, trang không
   await page.getByRole("tab", { name: /^Đợt/ }).click()
   const table = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "Mã đợt" }) })
   await expect(table).toBeVisible()
-  for (const width of [768, 900, 1024]) {
+  for (const width of [375, 768, 900, 1024]) {
     await page.setViewportSize({ width, height: 800 })
     await expectNoHorizontalScroll(page, width)
   }
-  await page.setViewportSize({ width: 768, height: 800 })
+  // Từ 768px bảng vừa khung; ở điện thoại thì phải cuộn trong khung mới tới nút xoá.
+  await page.setViewportSize({ width: 375, height: 800 })
   const remove = page.getByRole("button", { name: `Xoá đợt ${course.cohorts[0].code}`, exact: true })
   await expect(remove).not.toBeInViewport()
   await table.locator("..").evaluate((frame) => frame.scrollTo({ left: frame.scrollWidth }))

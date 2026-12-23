@@ -53,7 +53,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   const { rows, counts } = filterList(all, { filter, query, name: (item) => item.extra?.name ?? "" })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Cài đặt site"
         hint={

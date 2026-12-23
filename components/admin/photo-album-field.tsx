@@ -3,8 +3,8 @@
 import { ArrowDown, ArrowUp, GripVertical, ImageIcon, Plus, X } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
 import { MediaPickerDialog, type PickerImage } from "@/lib/admin-kit/ui/media-picker"
 import { type JournalPhoto, movePhoto } from "@/lib/admin/entities/journal-schema"
 import { photoKey } from "@/lib/db/journal-entities"
@@ -72,14 +72,14 @@ export function PhotoAlbumField({
 
   return (
     <fieldset className="space-y-3" data-field="photos">
-      <legend className="text-sm font-medium text-vtn-ink">Bộ ảnh</legend>
-      <p className="text-xs text-neutral-500">
+      <legend className="text-sm font-medium text-ad-t">Bộ ảnh</legend>
+      <p className="text-xs text-ad-m">
         Kéo thả (hoặc bấm Lên / Xuống) để đổi thứ tự — trang nhật ký hiện ảnh đúng thứ tự này. Ảnh đầu tiên là ảnh đại diện
         ở “Lớp học gần đây” và khi chia sẻ link. Tối đa {max} ảnh.
       </p>
 
       {value.length ? (
-        <ol aria-label="Ảnh trong bộ ảnh" className={cn("space-y-2 rounded-lg border bg-white p-2", error ? "border-vtn-accent-ink" : "border-neutral-200")}>
+        <ol aria-label="Ảnh trong bộ ảnh" className={cn("space-y-2 rounded-lg border bg-ad-s p-2", error ? "border-ad-red" : "border-ad-ln")}>
           {value.map((photo, index) => {
             const info = describe(photo)
             const n = index + 1
@@ -114,31 +114,31 @@ export function PhotoAlbumField({
                 }}
                 className={cn(
                   "flex items-start gap-3 rounded-md border p-2",
-                  over === index && dragging !== index ? "border-vtn-primary bg-vtn-primary/5" : "border-transparent",
+                  over === index && dragging !== index ? "border-ad-p bg-ad-soft" : "border-transparent",
                   dragging === index && "opacity-50",
                 )}
               >
-                <GripVertical aria-hidden className="size-4 shrink-0 cursor-grab text-neutral-400" />
-                <span className="w-6 shrink-0 text-right text-sm font-medium text-neutral-600">{n}</span>
-                <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded bg-neutral-100">
+                <GripVertical aria-hidden className="size-4 shrink-0 cursor-grab text-ad-m" />
+                <span className="w-6 shrink-0 text-right text-sm font-medium text-ad-m">{n}</span>
+                <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded bg-ad-s2">
                   {info.thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element -- ảnh thu nhỏ đã nén sẵn / ảnh tĩnh có sẵn
                     <img src={info.thumb} alt="" className="max-h-full max-w-full object-contain" draggable={false} />
                   ) : (
-                    <ImageIcon aria-hidden className="size-5 text-neutral-400" />
+                    <ImageIcon aria-hidden className="size-5 text-ad-m" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1 text-sm">
-                  <span className={cn("block truncate font-medium", info.gone ? "text-vtn-accent-ink" : "text-vtn-ink")} title={info.name}>
+                  <span className={cn("block truncate font-medium", info.gone ? "text-ad-red" : "text-ad-t")} title={info.name}>
                     {info.name}
                   </span>
-                  <span className="block text-xs text-neutral-500">
+                  <span className="block text-xs text-ad-m">
                     {index === 0 ? "Ảnh đại diện" : null}
                     {index === 0 && info.note ? " · " : null}
                     {info.note}
                   </span>
                   <span className="mt-2 block space-y-1">
-                    <label htmlFor={altId} className="block text-xs font-medium text-neutral-700">
+                    <label htmlFor={altId} className="block text-xs font-medium text-ad-t">
                       Mô tả ảnh {n} (alt){"path" in photo ? " — để trống thì site dùng “<tiêu đề> — ảnh N”" : null}
                     </label>
                     <Input
@@ -157,7 +157,7 @@ export function PhotoAlbumField({
                       className="h-8 text-sm"
                     />
                     {altError ? (
-                      <span id={`${altId}-error`} className="block text-xs font-medium text-vtn-accent-ink">
+                      <span id={`${altId}-error`} className="block text-xs font-medium text-ad-red">
                         {altError}
                       </span>
                     ) : null}
@@ -182,7 +182,7 @@ export function PhotoAlbumField({
                     variant="ghost"
                     size="icon"
                     aria-label={`Bỏ ảnh ${n}`}
-                    className="text-vtn-accent-ink hover:text-vtn-accent-ink"
+                    className="text-ad-red hover:text-ad-red"
                     onClick={() => {
                       setNotice(null)
                       onChange(value.filter((_, i) => i !== index))
@@ -196,13 +196,13 @@ export function PhotoAlbumField({
           })}
         </ol>
       ) : (
-        <p className={cn("rounded-lg border border-dashed bg-white p-4 text-sm text-neutral-600", error ? "border-vtn-accent-ink" : "border-neutral-300")}>
+        <p className={cn("rounded-lg border border-dashed bg-ad-s p-4 text-sm text-ad-m", error ? "border-ad-red" : "border-ad-in")}>
           Chưa có ảnh nào. Nhật ký cần ít nhất một ảnh mới Xuất bản được.
         </p>
       )}
-      {error ? <p className="text-xs font-medium text-vtn-accent-ink">{error}</p> : null}
+      {error ? <p className="text-xs font-medium text-ad-red">{error}</p> : null}
       {notice ? (
-        <p role="status" className="text-xs text-neutral-600">
+        <p role="status" className="text-xs text-ad-m">
           {notice}
         </p>
       ) : null}

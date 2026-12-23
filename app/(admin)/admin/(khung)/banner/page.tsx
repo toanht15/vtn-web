@@ -59,7 +59,7 @@ export default async function BannersPage({ searchParams }: { searchParams: Sear
   const { rows, counts } = filterList(all, { filter, query, name })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Banner"
         hint="Headbanner mở đầu từng trang và Banner nghề nghiệp ở trang chủ. Sửa xong bấm Xuất bản thì khách mới thấy."

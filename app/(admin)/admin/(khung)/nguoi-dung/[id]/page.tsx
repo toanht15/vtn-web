@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { UserEditor } from "@/components/admin/user-forms"
 import { UserStatusBadge } from "@/components/admin/user-status-badge"
+import { BackLink, PageTitle } from "@/components/admin/page-header"
 import { requirePermission } from "@/lib/admin/auth"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { getUser } from "@/lib/admin/users"
@@ -18,16 +18,10 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
   if (!user) notFound()
 
   return (
-    <div className="mx-auto max-w-4xl pb-12">
-      <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
-        <Link href={ADMIN_SECTIONS.users} className="hover:text-vtn-primary hover:underline">
-          Người dùng
-        </Link>
-        <span aria-hidden> / </span>
-        <span className="text-vtn-ink">{user.name}</span>
-      </nav>
+    <div className="mx-auto max-w-4xl">
+      <BackLink href={ADMIN_SECTIONS.users}>Người dùng</BackLink>
       <header className="mt-2 mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-black text-vtn-ink">{user.name}</h1>
+        <PageTitle>{user.name}</PageTitle>
         <UserStatusBadge status={user.status} />
       </header>
       <UserEditor

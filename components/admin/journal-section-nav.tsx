@@ -20,8 +20,8 @@ export function JournalSectionNav({ active }: { active: (typeof ITEMS)[number]["
           href={item.href}
           aria-current={item.key === active ? "page" : undefined}
           className={cn(
-            "rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary",
-            item.key === active ? "border-vtn-primary bg-vtn-primary text-white" : "border-neutral-300 bg-white text-vtn-ink hover:border-vtn-primary",
+            "rounded-full border px-4 py-1.5 text-sm font-medium",
+            item.key === active ? "border-ad-p bg-ad-p text-ad-pt" : "border-ad-in bg-ad-s text-ad-t hover:border-ad-p",
           )}
         >
           {item.label}

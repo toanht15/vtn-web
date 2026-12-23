@@ -30,7 +30,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
   const { rows, counts } = filterList(all, { filter, query, name })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Danh mục"
         hint="Nhóm khoá học trên thanh danh mục. Sửa xong bấm Xuất bản thì khách mới thấy."
@@ -52,7 +52,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: S
           { header: "Tên danh mục", cell: name },
           {
             header: "Thanh danh mục",
-            cell: (row) => (row.data.listed === false ? <span className="text-neutral-500">Ẩn</span> : "Hiện"),
+            cell: (row) => (row.data.listed === false ? <span className="text-ad-m">Ẩn</span> : "Hiện"),
           },
           { header: "Số khoá", cell: (row) => row.extra?.courseCount ?? 0, className: "text-right" },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },

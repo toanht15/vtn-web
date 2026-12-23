@@ -19,9 +19,10 @@ function toActionResult(result: LeadChangeResult): LeadActionResult {
   return result
 }
 
-export async function changeLeadStatusAction(leadId: string, status: string): Promise<LeadActionResult> {
+/** `expected`: trạng thái đang hiện trên màn của người bấm (chống ghi đè khi hai người cùng xử lý). */
+export async function changeLeadStatusAction(leadId: string, status: string, expected: string): Promise<LeadActionResult> {
   const actor = await requirePermission("leads.manage")
-  return toActionResult(await changeLeadStatus(getContentDb(), actor, leadId, status))
+  return toActionResult(await changeLeadStatus(getContentDb(), actor, leadId, status, expected))
 }
 
 export async function saveLeadNoteAction(leadId: string, note: string, base: string): Promise<LeadActionResult> {

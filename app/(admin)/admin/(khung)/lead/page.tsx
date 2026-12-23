@@ -4,6 +4,7 @@ import Link from "next/link"
 import { DuplicateBadge, LeadStatusBadge, SheetSyncBadge } from "@/components/admin/lead-badges"
 import { LeadFilterForm, LeadPagination, LeadStatusTabs } from "@/components/admin/lead-list"
 import { ListTable } from "@/components/admin/list-page"
+import { PageTitle } from "@/components/admin/page-header"
 import { requirePermission } from "@/lib/admin/auth"
 import { formatAdminDateTime } from "@/lib/admin/format"
 import { EMPTY_LEAD_FILTERS, hasExtraFilters, leadListHref, parseLeadFilters, parseLeadPage } from "@/lib/admin/lead-filters"
@@ -32,14 +33,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
       : "Chưa có Lead nào. Lead hiện ở đây ngay khi khách gửi một form tư vấn trên site."
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <header className="space-y-1">
-        <h1 className="text-2xl font-black text-vtn-ink">Lead</h1>
-        <p className="text-sm text-neutral-600">
+        <PageTitle>Lead</PageTitle>
+        <p className="text-sm text-ad-m">
           Mỗi lần khách gửi form là một Lead, mới nhất ở trên. Mở một Lead để đổi trạng thái và ghi chú sau khi gọi.
         </p>
         {leadSheetConfigFromEnv() ? null : (
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ad-m">
             Chưa bật chép sang Google Sheet trên máy chủ này: Lead vẫn được lưu đầy đủ ở đây, cột Sheet sẽ ở “Đang chờ”.
           </p>
         )}
@@ -71,7 +72,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
                   // Nhóm theo SĐT (D19): bấm để lọc mọi Lead của số này. Nằm trên lớp link phủ cả dòng.
                   <Link
                     href={leadListHref(basePath, { ...EMPTY_LEAD_FILTERS, q: row.phone })}
-                    className="relative z-10 text-xs font-medium text-vtn-primary hover:underline"
+                    className="relative z-10 text-xs font-medium text-ad-a hover:underline"
                   >
                     {row.phoneCount} lần gửi
                   </Link>
@@ -79,7 +80,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
               </span>
             ),
           },
-          { header: "Khoá quan tâm", cell: (row) => row.course ?? <span className="text-neutral-500">—</span> },
+          { header: "Khoá quan tâm", cell: (row) => row.course ?? <span className="text-ad-m">—</span> },
           { header: "Nguồn", cell: (row) => row.source },
           { header: "Nhận lúc", cell: (row) => <span className="whitespace-nowrap">{formatAdminDateTime(row.receivedAt)}</span> },
           { header: "Trạng thái", cell: (row) => <LeadStatusBadge status={row.status} /> },

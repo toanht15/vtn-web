@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { adminToday, daysBetween, formatAdminDate, formatAdminDateTime, formatAdminTime } from "./format"
+import { adminToday, daysBetween, formatAdminDate, formatAdminDateTime, formatAdminTime, formatWait } from "./format"
 
 describe("ngày giờ Trang quản trị (giờ Việt Nam)", () => {
   const now = new Date("2026-12-17T10:00:00Z")
@@ -27,5 +27,15 @@ describe("ngày giờ Trang quản trị (giờ Việt Nam)", () => {
     expect(formatAdminDate("", "2026-12-17")).toBe("")
     expect(daysBetween("2026-12-17", "2027-01-01")).toBe(15)
     expect(daysBetween("2026-12-17", "2026-12-16")).toBe(-1)
+  })
+
+  it("Lead đã chờ bao lâu; quá 24 giờ là quá hạn", () => {
+    const ago = (minutes: number) => formatWait(new Date(now.getTime() - minutes * 60_000), now)
+    expect(ago(0)).toEqual({ text: "vừa xong", overdue: false })
+    expect(ago(-5)).toEqual({ text: "vừa xong", overdue: false }) // đồng hồ máy chủ lệch
+    expect(ago(59)).toEqual({ text: "59 phút", overdue: false })
+    expect(ago(24 * 60)).toEqual({ text: "24 giờ", overdue: false })
+    expect(ago(27 * 60)).toEqual({ text: "27 giờ", overdue: true })
+    expect(ago(50 * 60)).toEqual({ text: "2 ngày", overdue: true })
   })
 })

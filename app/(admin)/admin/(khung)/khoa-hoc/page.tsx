@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { LastEditCell, ListHeader, ListTable, StatusTabs } from "@/components/admin/list-page"
+import { LastEditCell, ListHeader, ListTable, RowThumb, StatusTabs, TwoLines } from "@/components/admin/list-page"
 import { StatusBadge } from "@/components/admin/status-badge"
 import { requirePermission } from "@/lib/admin/auth"
 import { currentCohortLabel } from "@/lib/admin/course-cohort-label"
@@ -8,6 +8,7 @@ import { listRows } from "@/lib/admin/edit-state"
 import { listPublishedCourses } from "@/lib/admin/entities/course"
 import { COURSE_TYPE, type CourseData } from "@/lib/admin/entities/course-schema"
 import { adminToday } from "@/lib/admin/format"
+import { mediaThumbs } from "@/lib/admin/media"
 import { ADMIN_SECTIONS, editPath, newPath } from "@/lib/admin/paths"
 import { type AdminStatus, COURSE_STATUS_FILTERS, filterList, statusFilter } from "@/lib/admin/status"
 import { getContentDb } from "@/lib/db/server"
@@ -41,8 +42,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   const name = (row: (typeof all)[number]) => row.data.title || "Khoá học chưa đặt tên"
   const { rows, counts } = filterList(all, { filter, query, name, filters: COURSE_STATUS_FILTERS })
 
+  const thumbs = await mediaThumbs(db, rows.flatMap((row) => row.data.image?.mediaId ?? []))
+
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Khoá học"
         hint="Khoá, đợt khai giảng và nội dung trang khoá. Sửa xong bấm Xuất bản thì khách mới thấy."
@@ -63,34 +66,34 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         columns={[
           {
             header: "Tên khoá học",
+            media: (row) => <RowThumb src={row.data.image ? (thumbs.get(row.data.image.mediaId) ?? "") : (row.data.imagePath ?? "")} />,
             cell: (row) => (
               <>
                 {name(row)}
                 {row.data.featured ? (
-                  <span className="ml-1.5 text-vtn-primary" title="Khoá đại diện của danh mục">
+                  <span className="ml-1.5" title="Khoá đại diện của danh mục">
                     <span aria-hidden>★</span>
                     <span className="sr-only">(khoá đại diện)</span>
                   </span>
                 ) : null}
               </>
             ),
+            sub: (row) => row.extra?.categoryLabel ?? "Chưa lên site",
           },
-          { header: "Danh mục", cell: (row) => row.extra?.categoryLabel ?? <span className="text-neutral-500">—</span> },
           {
             header: "Đợt đang tuyển",
-            cell: (row) =>
-              row.extra?.current ? (
-                <span className="whitespace-nowrap">
-                  <span className="font-medium text-vtn-ink">{row.extra.current.code}</span> · {row.extra.current.detail}
-                </span>
-              ) : (
-                <span className="text-neutral-500">{row.extra ? "Chưa có đợt mới" : "—"}</span>
-              ),
+            wideOnly: true,
+            cell: (row) => {
+              const current = row.extra?.current
+              if (!current) return <span className="text-ad-m">{row.extra ? "Chưa có đợt mới" : "—"}</span>
+              return <TwoLines main={`${current.code} · ${current.detail}`} sub={current.short} urgent={current.urgent} />
+            },
           },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
-          { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (row) => <LastEditCell edit={row.lastEdit} /> },
         ]}
       />
+      {rows.length ? <p className="mt-3 px-1.5 text-sm text-ad-m">{rows.length} khoá học. ★ là khoá đại diện của danh mục.</p> : null}
     </div>
   )
 }

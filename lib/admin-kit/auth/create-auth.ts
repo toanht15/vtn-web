@@ -18,7 +18,7 @@ export type AuthTables = {
 export type AdminAuthOptions = {
   /** Kết nối Drizzle (postgres-js) của app. */
   db: Parameters<typeof drizzleAdapter>[0]
-  /** Bốn bảng Drizzle theo mô hình Better Auth; bảng người dùng phải có cột `role` và `lockedAt` (null = đang hoạt động). */
+  /** Bốn bảng Drizzle theo mô hình Better Auth; bảng người dùng phải có cột `role`, `lockedAt` (null = đang hoạt động) và `adminTheme`. */
   tables: AuthTables
   /** Vai trò gán cho người dùng mới khi không nói gì. */
   defaultRole: string
@@ -80,6 +80,8 @@ export function createAdminAuth(options: AdminAuthOptions) {
         // Không cho client tự đặt vai trò (`input: false`): chỉ code server gán.
         role: { type: "string", required: false, defaultValue: options.defaultRole, input: false },
         lockedAt: { type: "date", required: false, input: false },
+        // Màu giao diện người này chọn: app tự ghi bằng Server Action, DB có giá trị mặc định.
+        adminTheme: { type: "string", required: false, input: false },
       },
     },
     databaseHooks: {

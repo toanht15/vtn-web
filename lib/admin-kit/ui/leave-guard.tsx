@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/lib/admin-kit/ui/dialog"
 
 import { PUBLISHING_MESSAGES as M } from "../publishing/messages"
 
@@ -111,7 +111,7 @@ export function LeaveGuard({ when, onSave, text }: LeaveGuardProps) {
           <Button
             type="button"
             variant="ghost"
-            className="text-vtn-accent-ink hover:text-vtn-accent-ink"
+            className="text-ad-red hover:text-ad-red"
             disabled={saving}
             onClick={() => pending && leave(pending)}
           >

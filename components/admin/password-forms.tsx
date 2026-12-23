@@ -2,9 +2,9 @@
 
 import { useActionState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Label } from "@/lib/admin-kit/ui/label"
 import { FORGOT_PASSWORD_SENT } from "@/lib/admin/messages"
 import {
   forgotPasswordAction,
@@ -26,7 +26,7 @@ export function ForgotPasswordForm() {
         <Input id="email" name="email" type="email" autoComplete="username" required />
       </div>
       {state.status === "rate-limited" ? (
-        <p role="alert" className="text-sm font-medium text-vtn-accent-ink">
+        <p role="alert" className="text-sm font-medium text-ad-red">
           Bạn đã xin link quá nhiều lần. Vui lòng đợi một lúc rồi thử lại.
         </p>
       ) : null}
@@ -69,7 +69,7 @@ export function SetPasswordForm({ token, submitLabel }: { token: string; submitL
         />
       </div>
       {state.error ? (
-        <p id="set-password-error" role="alert" className="text-sm font-medium text-vtn-accent-ink">
+        <p id="set-password-error" role="alert" className="text-sm font-medium text-ad-red">
           {state.error}
           {state.expired ? " Xin link mới ở trang Quên mật khẩu." : null}
         </p>

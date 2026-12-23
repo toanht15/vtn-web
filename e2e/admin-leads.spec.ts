@@ -93,16 +93,22 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     await expect(info).toContainText("2026-12-16")
     await expect(page.getByRole("region", { name: "Cùng số điện thoại (1)" })).toContainText(againName)
 
-    // Chọn lại cho tới khi form đã hydrate (chọn trước lúc React gắn sự kiện thì nút Lưu vẫn mờ).
-    const saveStatus = page.getByRole("button", { name: "Lưu trạng thái" })
+    // Chọn trạng thái là lưu ngay. Bấm lại cho tới khi trang đã hydrate (trước đó nút chưa có xử lý).
+    const status = (label: string) => page.getByRole("group", { name: "Trạng thái" }).getByRole("button", { name: label })
     await expect(async () => {
-      await page.getByRole("radio", { name: "Mới" }).check()
-      await page.getByRole("radio", { name: "Đã liên hệ" }).check()
-      await expect(saveStatus).toBeEnabled({ timeout: 500 })
+      await status("Đã liên hệ").click()
+      await expect(page.getByText("Đã đổi trạng thái thành Đã liên hệ.")).toBeVisible({ timeout: 2000 })
     }).toPass()
-    await saveStatus.click()
-    await expect(page.getByText("Đã đổi trạng thái thành Đã liên hệ.")).toBeVisible()
-    await expect(page.getByRole("radio", { name: "Đã liên hệ" })).toBeChecked()
+    await expect(status("Đã liên hệ")).toHaveAttribute("aria-pressed", "true")
+
+    // Hoàn tác trong thông báo trả về trạng thái cũ, rồi đổi lại; cả ba lần đều nằm trong Lịch sử.
+    await page.getByRole("button", { name: "Hoàn tác" }).click()
+    await expect(page.getByText("Đã trả về Mới.")).toBeVisible()
+    await expect(status("Mới")).toHaveAttribute("aria-pressed", "true")
+    await expect(page.getByRole("region", { name: "Lịch sử" })).toContainText("Đổi trạng thái: Đã liên hệ → Mới")
+    await status("Đã liên hệ").click()
+    await expect(status("Đã liên hệ")).toHaveAttribute("aria-pressed", "true")
+    await expect(page.getByRole("region", { name: "Lịch sử" })).toContainText("Đổi trạng thái: Mới → Đã liên hệ")
 
     await page.getByLabel("Ghi chú của Tư vấn viên").fill("Đã gọi, hẹn chiều mai gọi lại")
     await page.getByRole("button", { name: "Lưu ghi chú" }).click()

@@ -2,8 +2,8 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
 import type { EditState } from "@/lib/admin/edit-state"
 import {
   HEADBANNER_FIELDS,
@@ -76,11 +76,11 @@ export function HeadbannerForm({ state, page }: { state: EditState<HeadbannerDat
                 ) : null}
 
                 {slides.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-neutral-300 bg-white p-6 text-center text-sm text-neutral-600">
+                  <p className="rounded-lg border border-dashed border-ad-in bg-ad-s p-6 text-center text-sm text-ad-m">
                     Chưa có slide nào. Trang sẽ không có Headbanner; cần ít nhất một slide mới Xuất bản được.
                   </p>
                 ) : null}
-                {listError ? <p className="text-xs font-medium text-vtn-accent-ink">{listError}</p> : null}
+                {listError ? <p className="text-xs font-medium text-ad-red">{listError}</p> : null}
 
                 {slides.map((slide, index) => {
                   const err = (field: string) => errors[`slides.${index}.${field}`]
@@ -89,12 +89,12 @@ export function HeadbannerForm({ state, page }: { state: EditState<HeadbannerDat
                     <section
                       key={slide.key}
                       aria-label={`Slide ${number}`}
-                      className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5"
+                      className="space-y-4 rounded-lg border border-ad-ln bg-ad-s p-5"
                     >
                       <header className="flex flex-wrap items-center gap-2">
-                        <h2 className="mr-auto text-base font-bold text-vtn-ink">
+                        <h2 className="mr-auto text-base font-bold text-ad-t">
                           Slide {number}
-                          {index === 0 ? <span className="ml-2 text-xs font-medium text-neutral-500">hiện đầu tiên</span> : null}
+                          {index === 0 ? <span className="ml-2 text-xs font-medium text-ad-m">hiện đầu tiên</span> : null}
                         </h2>
                         <Button
                           type="button"
@@ -122,7 +122,7 @@ export function HeadbannerForm({ state, page }: { state: EditState<HeadbannerDat
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="text-vtn-accent-ink hover:text-vtn-accent-ink"
+                          className="text-ad-red hover:text-ad-red"
                           onClick={() => setSlides(slides.filter((_, i) => i !== index))}
                           aria-label={`Bỏ slide ${number}`}
                         >
@@ -177,7 +177,7 @@ export function HeadbannerForm({ state, page }: { state: EditState<HeadbannerDat
                     <Plus aria-hidden />
                     Thêm slide
                   </Button>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-ad-m">
                     {slides.length >= MAX_SLIDES
                       ? `Tối đa ${MAX_SLIDES} slide.`
                       : "Từ hai slide trở lên, banner tự chuyển slide mỗi 5 giây và có chấm, mũi tên để khách chọn."}

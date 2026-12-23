@@ -16,7 +16,7 @@ export default async function UsersPage() {
   const rows = await listUsers(getContentDb())
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Người dùng"
         hint="Ai được vào Trang quản trị. Người được mời nhận email để tự đặt mật khẩu."
