@@ -15,6 +15,7 @@ import {
   SOCIAL_LINKS_FIELDS,
 } from "./entities/site-settings-schema"
 import { UNIVERSITY_FIELDS } from "./entities/university-schema"
+import { callbackChange, callbackSuffix } from "./lead-callback"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import { roleLabel } from "./roles"
 
@@ -79,6 +80,7 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   lock: "Khoá tài khoản",
   unlock: "Mở khoá tài khoản",
   "status-change": "Đổi trạng thái",
+  callback: "Hẹn gọi lại",
   note: "Sửa ghi chú",
   "sheet-retry": "Gửi lại sang Google Sheet",
   export: "Xuất CSV",
@@ -115,7 +117,9 @@ export function activityDetail(entityType: string, action: string, detail: unkno
     case "upload":
       return typeof d.width === "number" && typeof d.height === "number" ? `${d.width} × ${d.height}` : ""
     case "status-change":
-      return d.from ? `${leadStatusLabel(String(d.from))} → ${leadStatusLabel(String(d.to))}` : ""
+      return d.from ? `${leadStatusLabel(String(d.from))} → ${leadStatusLabel(String(d.to))}${callbackSuffix(d)}` : ""
+    case "callback":
+      return callbackChange(d)
     case "note":
       return typeof d.note === "string" && d.note ? `“${d.note}”` : "Xoá ghi chú"
     case "export":
@@ -132,6 +136,7 @@ const fullDate = (iso: unknown) => (typeof iso === "string" ? iso.split("-").rev
 function exportFilters(f: Record<string, unknown>): string {
   const parts: string[] = []
   if (typeof f.status === "string") parts.push(`Trạng thái: ${leadStatusLabel(f.status)}`)
+  if (f.callback === true) parts.push("Có hẹn gọi lại")
   if (typeof f.course === "string") parts.push(`Khoá: ${f.course}`)
   if (typeof f.source === "string") parts.push(`Nguồn: ${f.source}`)
   if (f.from && f.to) parts.push(`Từ ${fullDate(f.from)} đến ${fullDate(f.to)}`)

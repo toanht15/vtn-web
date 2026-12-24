@@ -32,6 +32,7 @@ export type LeadCsvRow = {
   source: string
   status: string
   note: string
+  callBackAt: Date | null
   phoneCount: number
   recentDuplicate: boolean
   policyVersion: string
@@ -53,6 +54,7 @@ const COLUMNS: readonly { header: string; value: (row: LeadCsvRow) => string }[]
   { header: "Nguồn", value: (row) => row.source },
   { header: "Trạng thái", value: (row) => leadStatusLabel(row.status) },
   { header: "Ghi chú", value: (row) => row.note },
+  { header: "Hẹn gọi lại", value: (row) => (row.callBackAt ? formatCsvDateTime(row.callBackAt) : "") },
   { header: "Phiên bản Chính sách bảo mật", value: (row) => row.policyVersion },
   { header: "Hiện dòng đồng ý lúc", value: (row) => formatCsvDateTime(row.consentShownAt) },
 ]

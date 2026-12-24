@@ -19,7 +19,7 @@ export function initials(name: string): string {
 }
 
 /** Menu trái trên màn từ 1024px (docs/admin-ui.md §1). Màn hẹp hơn dùng AdminPhoneNav. */
-export function AdminSidebar({ user, newLeads }: { user: AdminUser; newLeads: number }) {
+export function AdminSidebar({ user }: { user: AdminUser }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-[262px] shrink-0 py-5 pl-5 lg:block">
       <div className="flex h-full flex-col rounded-3xl bg-ad-s px-3 pt-4 pb-3">
@@ -27,7 +27,7 @@ export function AdminSidebar({ user, newLeads }: { user: AdminUser; newLeads: nu
           <AdminLogo />
         </Link>
         <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-3">
-          <AdminNav groups={navFor(user.role)} newLeads={newLeads} />
+          <AdminNav groups={navFor(user.role)} />
         </div>
         <div className="border-t border-ad-ln pt-2">
           <ThemeMenu />

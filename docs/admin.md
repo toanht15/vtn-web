@@ -624,9 +624,33 @@ trạng thái bị bỏ → thêm kiểu badge (`components/admin/lead-badges.ts
 (không ép thứ tự), để Tư vấn viên sửa được khi bấm nhầm. Migration `0008_lead_admin` chuyển `da_xu_ly` (bộ tạm của
 #157) sang `da_lien_he` và thêm cột `note`.
 
+### Hẹn gọi lại
+
+Cột `leads.call_back_at`: giờ Tư vấn viên định gọi tiếp. Chỉ đi cùng `LEAD_CALLBACK_STATUSES` (Đã liên hệ, Không liên lạc
+được), CHECK `leads_call_back_status` sinh từ danh sách đó. Luật thuần ở `lib/admin/lead-callback.ts`, mọi giờ là giờ Việt Nam:
+
+- **Đặt lịch** khi ghi kết quả cuộc gọi (`LeadCall` → Hẹn gọi lại) hoặc ở trang một Lead (Chọn giờ hẹn / Dời hẹn / Bỏ hẹn).
+  Trạng thái và lịch lưu **cùng một lần** (`setLeadProgress`), xa nhất 366 ngày.
+- **Gọi xong thì lịch xong** (`callbackAfterCall`): ghi kết quả mà không hẹn giờ mới thì lịch tới hết hôm nay được khép, kể
+  cả khi kết quả như cũ; lịch từ ngày mai còn nguyên. Chuyển sang Đã đăng ký, Không quan tâm hoặc Mới thì bỏ lịch.
+- **Hiện lại:** ô "Hẹn gọi lại hôm nay" ở Tổng quan, tab Hẹn gọi lại (`?trang-thai=hen-goi-lai`, hẹn sớm nhất trước), số
+  trên menu và **Lead tiếp** khi đã tới giờ. Chưa gửi email hay thông báo nhắc hẹn.
+- **Nhật ký:** `callback` { from, to, status? } khi chỉ lịch đổi (`status` = đã gọi theo hẹn mà kết quả như cũ);
+  `status-change` thêm `callBackFrom` / `callBackTo` khi lịch đổi theo trạng thái.
+- Quay lại image trước migration `0019` vẫn chạy, trừ một chỗ: Lead đang có lịch không chuyển được sang Đã đăng ký /
+  Không quan tâm / Mới (bản cũ không biết bỏ lịch, CHECK từ chối). Khi đó chạy `UPDATE leads SET call_back_at = NULL`.
+
+### Lead mới tự hiện
+
+Trang admin đang mở hỏi `/admin/lead/nhip` mỗi phút và ngay khi quay lại tab (`LeadPulseProvider`,
+`components/admin/lead-pulse.tsx`). Câu trả lời chỉ có số Lead cần gọi và một mốc đổi khi có gì mới (`leadPulse`), không có
+dữ liệu khách; đọc phiên mà không gia hạn (`peekAdminUser`). Có thay đổi thì số trên menu đổi ở mọi màn, còn **chỉ Tổng quan
+và danh sách Lead** được tải lại (`router.refresh`): các màn khác có thể đang có chữ gõ dở. Hoãn tải lại khi đang mở hộp thoại,
+đang ghi kết quả cuộc gọi, hoặc vừa chạm / cuộn / gõ trong 5 giây, để danh sách không xê dịch dưới ngón tay.
+
 ### Màn danh sách
 
-- Dưới 1024px là danh sách để chạm (`LeadPhoneList`), Lead Mới có nút **Gọi**; từ 1024px là bảng (`LeadTable`). Lead Mới
+- Dưới 1024px là danh sách để chạm (`LeadPhoneList`), Lead Mới hoặc có lịch hẹn có nút **Gọi**; từ 1024px là bảng (`LeadTable`). Lead Mới
   ghi "Chờ …", đỏ khi quá 24 giờ. Nguồn và khoảng ngày nằm trong "Thêm bộ lọc", tự mở khi đang dùng
   (`hasFoldedFilters`).
 - Tab trạng thái kèm số đếm (số tính theo bộ lọc đang chọn); lọc Khoá quan tâm / Nguồn (giá trị lấy từ chính bảng
@@ -646,7 +670,7 @@ trạng thái bị bỏ → thêm kiểu badge (`components/admin/lead-badges.ts
 Thông tin khách gửi + Nguồn + `policy_version` + `consent_shown_at` (bằng chứng đồng ý, D22); cảnh báo gửi lại; đổi
 trạng thái (`status-change` {from, to}): **lưu ngay khi chọn**, có Hoàn tác, gửi kèm trạng thái đang thấy nên người khác
 vừa đổi thì bị từ chối; ghi chú của Tư vấn viên (`note` {note}; lưu đè bản người khác vừa sửa bị từ chối; rời trang khi
-chưa lưu thì hỏi trước, hết phiên thì báo tại chỗ và giữ chữ); **Lead tiếp** dẫn sang Lead Mới chờ lâu nhất
+chưa lưu thì hỏi trước, hết phiên thì báo tại chỗ và giữ chữ); **Lead tiếp** dẫn sang Lead đã tới giờ hẹn, rồi Lead Mới chờ lâu nhất
 (`nextWaitingLead`); **Chép sang Google Sheet**: trạng thái, số lần thử, lỗi gần nhất (không chứa dữ liệu khách), nút **Gửi
 lại sang Sheet** khi Lỗi (`sheet-retry`: việc về `pending`, `attempts = 0`, chạy ngay — worker nhận ở lượt kế); các
 Lead khác cùng SĐT; **Lịch sử** (audit_log `entity_type = 'lead'`).
@@ -668,7 +692,7 @@ Lịch sử của Lead nào.
 ### Dùng lại (Tổng quan #172, email báo Lead #170)
 
 `lib/admin/leads.ts` (không `server-only`, có `pnpm test:db`): `countLeadsByStatus(db, filters?)`, `listLeads(db,
-filters, page)`, `getLead(db, id)`, `leadFilterOptions`, `exportLeads`; ghi: `changeLeadStatus`, `saveLeadNote`,
+filters, page)`, `getLead(db, id)`, `leadFilterOptions`, `exportLeads`; ghi: `setLeadProgress`, `saveLeadNote`,
 `retryLeadSheet`. Bộ lọc thuần: `lib/admin/lead-filters.ts`; CSV thuần: `lib/admin/lead-csv.ts`.
 
 ### Email báo Lead mới (#170)
@@ -697,12 +721,13 @@ khi đăng nhập. Code: `lib/lead-email.ts` (topic, luật 24 giờ), `lib/db/l
 
 ### Tổng quan (`/admin`)
 
-Năm ô: Lead chờ gọi đứng đầu (cả trên điện thoại), Lead 30 ngày, ba lối tắt (Thêm khoá học, Viết bài, Tải ảnh — cần
+Hẹn gọi lại hôm nay (chỉ khi có hẹn) và Lead chờ gọi đứng đầu (cả trên điện thoại), Lead 30 ngày, ba lối tắt (Thêm khoá học, Viết bài, Tải ảnh — cần
 `content.edit`), Đợt sắp hết hạn, Nháp đang dở. Mỗi khối dữ liệu một hàm đọc ở `lib/admin/overview.ts` (`pnpm test:db`: `overview.db.test.ts`). Trang chỉ
 **gọi** khối người dùng có quyền — không chỉ ẩn: khối không có quyền thì không đọc DB.
 
 | Khối | Quyền | Dữ liệu | Link |
 |---|---|---|---|
+| Hẹn gọi lại hôm nay | `leads.manage` | `dueCallbacks`: Lead có lịch tới hết hôm nay (giờ Việt Nam), kể cả quá hẹn, sớm nhất trước, 5 dòng; đỏ khi đã tới giờ | từng Lead; `/admin/lead?trang-thai=hen-goi-lai` |
 | Lead chờ gọi | `leads.manage` | `waitingLeads`: số Lead trạng thái Mới + 5 Lead **chờ lâu nhất**, gọi và ghi kết quả tại chỗ (`LeadCall`) | từng Lead; `/admin/lead?trang-thai=moi` |
 | Lead 30 ngày | `leads.manage` | `leadCountsByDay` (gộp theo ngày giờ Việt Nam, mọi trạng thái) → `leadTrend` (`lib/admin/lead-trend.ts`): đủ 30 ngày kể cả ngày bằng 0, 7 ngày gần nhất (tính cả hôm nay) so với 7 ngày trước đó | — |
 | Nháp đang dở | `content.edit` | `pendingDrafts`: mọi dòng `drafts` (của mọi người), lưu gần nhất trước; badge Nháp (chưa từng xuất bản) / Có thay đổi | trang sửa của mục |

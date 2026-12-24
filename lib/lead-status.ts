@@ -18,6 +18,16 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number]["value"]
 
 export const LEAD_STATUS_VALUES: readonly LeadStatus[] = LEAD_STATUSES.map((s) => s.value)
 
+/**
+ * Trạng thái đi được cùng **Hẹn gọi lại** (`leads.call_back_at`): đã gọi mà còn phải gọi tiếp. Lead Mới vốn đã nằm trong
+ * danh sách chờ gọi; Đã đăng ký và Không quan tâm là xong việc. CHECK `leads_call_back_status` sinh từ danh sách này.
+ */
+export const LEAD_CALLBACK_STATUSES = ["da_lien_he", "khong_lien_lac_duoc"] as const satisfies readonly LeadStatus[]
+
+export function canCallBack(status: LeadStatus): boolean {
+  return (LEAD_CALLBACK_STATUSES as readonly LeadStatus[]).includes(status)
+}
+
 /** Lead mới nhận luôn ở trạng thái này (giá trị mặc định của cột `leads.status`). */
 export const DEFAULT_LEAD_STATUS: LeadStatus = "moi"
 

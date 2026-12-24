@@ -1,4 +1,4 @@
-import { asc, desc, eq, sql } from "drizzle-orm"
+import { asc, desc, eq, lt, sql } from "drizzle-orm"
 
 import { registrationDeadline } from "@/lib/course-catalog"
 import { drafts, leads, users } from "@/lib/db/schema"
@@ -9,6 +9,7 @@ import { ENTITIES, isEntityType } from "./entities"
 import { listPublishedCourses } from "./entities/course"
 import { currentCohortOf } from "./entities/course-schema"
 import { ADMIN_TIME_ZONE, daysBetween } from "./format"
+import { startOfTomorrow } from "./lead-callback"
 import { ADMIN_SECTIONS, editPath } from "./paths"
 import type { DbOrTx } from "./publishing-store"
 
@@ -42,6 +43,29 @@ export async function waitingLeads(db: DbOrTx, limit = OVERVIEW_LIMIT): Promise<
       .limit(limit),
   ])
   return { count, oldest: rows.map((row) => ({ ...row, status: DEFAULT_LEAD_STATUS })) }
+}
+
+// ── Hẹn gọi lại hôm nay ──────────────────────────────────────────────────
+
+export type DueCallbacks = {
+  count: number
+  /** Giờ hẹn sớm nhất trước, nên lịch quá hẹn đứng đầu. */
+  soonest: { id: string; name: string; phone: string; status: LeadStatus; course: string | null; callBackAt: Date }[]
+}
+
+/** Lead có lịch hẹn tới hết hôm nay (giờ Việt Nam), kể cả lịch quá hẹn từ những ngày trước. */
+export async function dueCallbacks(db: DbOrTx, now: Date = new Date(), limit = OVERVIEW_LIMIT): Promise<DueCallbacks> {
+  const due = lt(leads.callBackAt, startOfTomorrow(now))
+  const [[{ count }], rows] = await Promise.all([
+    db.select({ count: sql<number>`count(*)::int` }).from(leads).where(due),
+    db
+      .select({ id: leads.id, name: leads.name, phone: leads.phone, status: leads.status, course: leads.course, callBackAt: leads.callBackAt })
+      .from(leads)
+      .where(due)
+      .orderBy(asc(leads.callBackAt), asc(leads.id))
+      .limit(limit),
+  ])
+  return { count, soonest: rows.map((row) => ({ ...row, status: row.status as LeadStatus, callBackAt: row.callBackAt! })) }
 }
 
 // ── Lead 30 ngày ─────────────────────────────────────────────────────────

@@ -12,12 +12,13 @@ import {
   type LeadFilters,
   leadFiltersToParams,
   leadListHref,
+  leadTabSlug,
 } from "@/lib/admin/lead-filters"
 import type { LeadListResult, LeadListRow } from "@/lib/admin/leads"
 import { editPath } from "@/lib/admin/paths"
-import { LEAD_STATUSES, leadStatusSlug } from "@/lib/lead-status"
+import { LEAD_STATUSES } from "@/lib/lead-status"
 
-import { DuplicateBadge, LeadStatusBadge, LeadWait, SheetSyncBadge } from "./lead-badges"
+import { DuplicateBadge, LeadCallback, LeadStatusBadge, LeadWait, SheetSyncBadge } from "./lead-badges"
 import { LeadCall } from "./lead-call"
 import { MoreFilters } from "./lead-forms"
 import { LinkPending } from "./link-pending"
@@ -29,15 +30,18 @@ import { FilterPill, FilterPills, ListTable, SearchInput } from "./list-page"
 // (lib/admin/lead-filters.ts) nên link Xuất CSV luôn mang đúng bộ lọc đang xem.
 
 export function LeadStatusTabs({ basePath, filters, counts }: { basePath: string; filters: LeadFilters; counts: LeadListResult["counts"] }) {
-  const tabs = [{ value: null, label: "Tất cả", count: counts.all }, ...LEAD_STATUSES.map((s) => ({ value: s.value, label: s.label, count: counts[s.value] }))]
+  const tab = (label: string, count: number, target: Pick<LeadFilters, "status" | "callback">) => ({ label, count, filters: { ...filters, ...target } })
+  const [first, ...others] = LEAD_STATUSES.map(({ value, label }) => tab(label, counts[value], { status: value, callback: false }))
+  // Hẹn gọi lại đứng ngay sau Mới: hai tab đó là việc phải gọi, các tab sau là kết quả.
+  const tabs = [tab("Tất cả", counts.all, { status: null, callback: false }), first, tab("Hẹn gọi lại", counts.callback, { status: null, callback: true }), ...others]
   return (
     <div className="mt-5">
       <FilterPills label="Lọc theo trạng thái">
         {tabs.map((tab) => (
           <FilterPill
-            key={tab.value ?? "tat-ca"}
-            href={leadListHref(basePath, { ...filters, status: tab.value })}
-            current={tab.value === filters.status}
+            key={tab.label}
+            href={leadListHref(basePath, tab.filters)}
+            current={leadTabSlug(tab.filters) === leadTabSlug(filters)}
             label={tab.label}
             count={tab.count}
           />
@@ -56,16 +60,18 @@ export function LeadFilterForm({
   filters: LeadFilters
   options: { courses: string[]; sources: string[] }
 }) {
-  const cleared: LeadFilters = { ...EMPTY_LEAD_FILTERS, status: filters.status }
+  const { status, callback } = filters
+  const cleared: LeadFilters = { ...EMPTY_LEAD_FILTERS, status, callback }
+  const tab = leadTabSlug(filters)
   return (
     <form
       // Ô nhập giữ giá trị riêng: đổi bộ lọc bằng link (Xoá bộ lọc, "2 lần gửi") thì dựng lại form cho khớp.
-      key={leadFiltersToParams({ ...filters, status: null }).toString()}
+      key={leadFiltersToParams({ ...filters, status: null, callback: false }).toString()}
       role="search"
       action={basePath}
       className="mt-3 flex flex-wrap items-center gap-2.5"
     >
-      {filters.status ? <input type="hidden" name={LEAD_PARAMS.status} value={leadStatusSlug(filters.status)} /> : null}
+      {tab ? <input type="hidden" name={LEAD_PARAMS.status} value={tab} /> : null}
       <SearchInput name={LEAD_PARAMS.q} label="Tìm theo tên hoặc SĐT" defaultValue={filters.q} />
       <FilterSelect name={LEAD_PARAMS.course} label="Khoá quan tâm" all="Mọi khoá" value={filters.course} options={options.courses} />
       <MoreFilters inUse={hasFoldedFilters(filters)}>
@@ -140,6 +146,7 @@ export function LeadTable({ rows, basePath }: ListProps) {
                 <LeadStatusBadge status={row.status} />
                 {/* Thụt vào bằng bề rộng chấm trạng thái, để thẳng với chữ ở dòng trên. */}
                 <LeadWait status={row.status} receivedAt={row.receivedAt} className="block pl-4.5" />
+                <LeadCallback at={row.callBackAt} className="block pl-4.5" />
               </>
             ),
           },
@@ -150,7 +157,7 @@ export function LeadTable({ rows, basePath }: ListProps) {
   )
 }
 
-/** Danh sách dưới 1024px: bấm vào mục để mở, Lead Mới có nút Gọi ngay tại chỗ. */
+/** Danh sách dưới 1024px: bấm vào mục để mở, Lead còn phải gọi (Mới, có hẹn) có nút Gọi ngay tại chỗ. */
 export function LeadPhoneList({ rows, basePath }: ListProps) {
   return (
     <ul aria-label="Danh sách Lead" className="mt-4 rounded-3xl bg-ad-s px-1 lg:hidden">
@@ -168,6 +175,7 @@ export function LeadPhoneList({ rows, basePath }: ListProps) {
             <p className="flex flex-wrap items-center gap-x-2.5">
               <LeadStatusBadge status={row.status} />
               <LeadWait status={row.status} receivedAt={row.receivedAt} />
+              <LeadCallback at={row.callBackAt} />
               <RepeatNotes row={row} basePath={basePath} />
               {row.sync.state === "failed" ? (
                 <span className="flex items-center gap-1 text-sm text-ad-m">
@@ -176,8 +184,8 @@ export function LeadPhoneList({ rows, basePath }: ListProps) {
               ) : null}
             </p>
           </div>
-          {row.status === "moi" ? (
-            <LeadCall lead={{ id: row.id, name: row.name, phone: row.phone, status: row.status }} className="relative z-10" />
+          {row.status === "moi" || row.callBackAt ? (
+            <LeadCall lead={{ id: row.id, name: row.name, phone: row.phone, status: row.status, callBackAt: row.callBackAt }} className="relative z-10" />
           ) : null}
         </li>
       ))}

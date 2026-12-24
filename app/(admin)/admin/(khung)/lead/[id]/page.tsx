@@ -4,8 +4,9 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 
-import { DuplicateBadge, LeadStatusBadge, SheetSyncBadge } from "@/components/admin/lead-badges"
+import { DuplicateBadge, LeadCallback, LeadStatusBadge, SheetSyncBadge } from "@/components/admin/lead-badges"
 import { LeadCall, LeadStatusPicker } from "@/components/admin/lead-call"
+import { LeadCallbackActions } from "@/components/admin/lead-callback-card"
 import { LeadNoteForm, LeadSheetRetryButton } from "@/components/admin/lead-forms"
 import { LinkPending } from "@/components/admin/link-pending"
 import { BackLink, PageTitle } from "@/components/admin/page-header"
@@ -72,7 +73,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const lastError = lead.sync.state === "failed" || lead.sync.state === "pending" ? lead.sync.lastError : null
 
   const wait = formatWait(lead.receivedAt)
-  const callable = { id: lead.id, name: lead.name, phone: lead.phone, status: lead.status }
+  const callable = { id: lead.id, name: lead.name, phone: lead.phone, status: lead.status, callBackAt: lead.callBackAt }
 
   return (
     <div className="mx-auto max-w-310">
@@ -123,6 +124,13 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <div className="contents xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:block xl:space-y-5">
           <Card title="Trạng thái">
             <LeadStatusPicker lead={callable} />
+          </Card>
+
+          <Card title="Hẹn gọi lại">
+            <p className="mb-3">
+              {lead.callBackAt ? <LeadCallback at={lead.callBackAt} className="text-base font-bold" /> : <span className="text-ad-m">Chưa hẹn. Tới ngày hẹn, Lead hiện lại ở Tổng quan.</span>}
+            </p>
+            <LeadCallbackActions lead={callable} />
           </Card>
 
           <div className={CARD_CLASS}>

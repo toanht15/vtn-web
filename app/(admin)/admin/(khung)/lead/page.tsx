@@ -27,13 +27,15 @@ export default async function LeadsPage({ searchParams }: { searchParams: Search
 
   const empty = hasExtraFilters(filters)
     ? "Không có Lead nào khớp bộ lọc. Thử bỏ bớt điều kiện."
-    : filters.status
-      ? `Chưa có Lead nào ở trạng thái ${leadStatusLabel(filters.status)}.`
-      : "Chưa có Lead nào. Lead hiện ở đây ngay khi khách gửi một form tư vấn trên site."
+    : filters.callback
+      ? "Chưa hẹn gọi lại Lead nào. Gọi xong, chọn Hẹn gọi lại thì Lead hiện ở đây."
+      : filters.status
+        ? `Chưa có Lead nào ở trạng thái ${leadStatusLabel(filters.status)}.`
+        : "Chưa có Lead nào. Lead hiện ở đây ngay khi khách gửi một form tư vấn trên site."
 
   return (
     <div className="mx-auto max-w-310">
-      <PageHeader title="Lead" hint="Mới nhất ở trên.">
+      <PageHeader title="Lead" hint={filters.callback ? "Hẹn sớm nhất ở trên." : "Mới nhất ở trên."}>
         <Button asChild variant="outline">
           <a href={leadListHref(LEAD_EXPORT_PATH, filters)} download>
             <Download aria-hidden />

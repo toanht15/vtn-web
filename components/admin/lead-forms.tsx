@@ -76,7 +76,7 @@ export function LeadNoteForm({ leadId, note }: { leadId: string; note: string })
         onChange={(event) => setValue(event.target.value)}
         maxLength={NOTE_MAX}
         rows={4}
-        placeholder="Khách hỏi gì, hẹn gọi lại lúc nào"
+        placeholder="Khách hỏi gì, cần tư vấn thêm gì"
         disabled={pending}
         aria-describedby={`${id}-hint`}
       />

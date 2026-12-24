@@ -2,6 +2,7 @@ import { AlertTriangle, Check } from "lucide-react"
 
 import { StatusDot, type StatusTone } from "@/lib/admin-kit/ui/status-dot"
 import { formatWait } from "@/lib/admin/format"
+import { formatCallback } from "@/lib/admin/lead-callback"
 import type { LeadSheetSync } from "@/lib/admin/leads"
 import { type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
 import { cn } from "@/lib/utils"
@@ -28,6 +29,18 @@ export function LeadWait({ status, receivedAt, className }: { status: LeadStatus
   if (status !== "moi") return null
   const { text, overdue } = formatWait(receivedAt)
   return <span className={cn("text-sm whitespace-nowrap", overdue ? "font-medium text-ad-red" : "text-ad-m", className)}>Chờ {text}</span>
+}
+
+/** "Hẹn 09:00 ngày mai" của Lead có lịch gọi lại, đỏ khi đã tới giờ mà chưa gọi. */
+export function LeadCallback({ at, className }: { at: Date | null; className?: string }) {
+  if (!at) return null
+  const now = new Date()
+  const overdue = at <= now
+  return (
+    <span className={cn("text-sm", overdue ? "font-medium text-ad-red" : "text-ad-m", className)}>
+      {overdue ? "Tới hẹn" : "Hẹn"} {formatCallback(at, now)}
+    </span>
+  )
 }
 
 export const SHEET_SYNC_LABELS: Record<LeadSheetSync["state"], string> = {

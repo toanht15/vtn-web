@@ -14,6 +14,7 @@ const row: LeadCsvRow = {
   source: "Trang chủ · Chân trang",
   status: "da_lien_he",
   note: 'Gọi lại "chiều mai",\nhỏi học phí',
+  callBackAt: new Date("2026-12-18T02:00:00Z"),
   phoneCount: 2,
   recentDuplicate: true,
   policyVersion: "2026-12-16",
@@ -74,6 +75,7 @@ describe("Xuất CSV Lead", () => {
       "Nguồn",
       "Trạng thái",
       "Ghi chú",
+      "Hẹn gọi lại",
       "Phiên bản Chính sách bảo mật",
       "Hiện dòng đồng ý lúc",
     ])
@@ -90,6 +92,7 @@ describe("Xuất CSV Lead", () => {
       "Trang chủ · Chân trang",
       "Đã liên hệ",
       'Gọi lại "chiều mai",\nhỏi học phí',
+      "18/12/2026 09:00",
       "2026-12-16",
       "17/12/2026 09:04",
     ])

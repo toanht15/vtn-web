@@ -21,6 +21,7 @@ import { usePathname } from "next/navigation"
 import { type AdminNavGroup, type AdminNavIcon, type AdminNavItem, isActiveNav } from "@/lib/admin/nav"
 import { cn } from "@/lib/utils"
 
+import { useLeadsToCall } from "./lead-pulse"
 import { LinkPending } from "./link-pending"
 
 export const NAV_ICONS: Record<AdminNavIcon, LucideIcon> = {
@@ -38,18 +39,19 @@ export const NAV_ICONS: Record<AdminNavIcon, LucideIcon> = {
   activity: History,
 }
 
-/** Số Lead còn ở trạng thái Mới, cạnh mục Lead. Từ 100 trở lên ghi "99+". */
-export function NewLeadCount({ count, className }: { count: number; className?: string }) {
+/** Số Lead cần gọi ngay (Mới, hoặc tới giờ hẹn), cạnh mục Lead; tự cập nhật. Từ 100 trở lên ghi "99+". */
+export function LeadsToCallCount({ className }: { className?: string }) {
+  const count = useLeadsToCall()
   if (!count) return null
   return (
     <span className={cn("rounded-[10px] bg-ad-p px-2 py-0.5 text-center text-[13px] leading-snug font-bold text-ad-pt tabular-nums", className)}>
       {count > 99 ? "99+" : count}
-      <span className="sr-only"> Lead mới</span>
+      <span className="sr-only"> Lead cần gọi</span>
     </span>
   )
 }
 
-export function AdminNavLink({ item, newLeads, onNavigate, large }: { item: AdminNavItem; newLeads: number; onNavigate?: () => void; large?: boolean }) {
+export function AdminNavLink({ item, onNavigate, large }: { item: AdminNavItem; onNavigate?: () => void; large?: boolean }) {
   const active = isActiveNav(item, usePathname())
   const Icon = NAV_ICONS[item.icon]
   return (
@@ -65,13 +67,13 @@ export function AdminNavLink({ item, newLeads, onNavigate, large }: { item: Admi
     >
       <Icon aria-hidden className={cn("size-[19px] shrink-0", !active && "text-ad-m")} />
       <span className="flex-1">{item.label}</span>
-      {item.icon === "leads" ? <NewLeadCount count={newLeads} /> : null}
+      {item.icon === "leads" ? <LeadsToCallCount /> : null}
       <LinkPending />
     </Link>
   )
 }
 
-export function AdminNav({ groups, newLeads }: { groups: readonly AdminNavGroup[]; newLeads: number }) {
+export function AdminNav({ groups }: { groups: readonly AdminNavGroup[] }) {
   return (
     <nav aria-label="Trang quản trị" className="space-y-3">
       {groups.map((group) => (
@@ -80,7 +82,7 @@ export function AdminNav({ groups, newLeads }: { groups: readonly AdminNavGroup[
           <ul className="space-y-px">
             {group.items.map((item) => (
               <li key={item.href}>
-                <AdminNavLink item={item} newLeads={newLeads} />
+                <AdminNavLink item={item} />
               </li>
             ))}
           </ul>

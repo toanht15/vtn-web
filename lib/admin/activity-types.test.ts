@@ -37,6 +37,10 @@ describe("loại nội dung của Nhật ký hoạt động / Tổng quan (#172)
     expect(activityDetail("user", "role-change", { from: "editor", to: "admin" })).toBe("Biên tập viên → Quản trị viên")
     expect(activityDetail("user", "invite", { role: "editor" })).toBe("Vai trò: Biên tập viên")
     expect(activityDetail("lead", "status-change", { from: "moi", to: "da_lien_he" })).toBe("Mới → Đã liên hệ")
+    expect(activityDetail("lead", "status-change", { from: "moi", to: "da_lien_he", callBackFrom: null, callBackTo: "2026-12-25T02:00:00.000Z" })).toBe(
+      "Mới → Đã liên hệ, hẹn gọi lại 09:00 25/12/2026",
+    )
+    expect(activityDetail("lead", "callback", { from: null, to: "2026-12-25T02:00:00.000Z" })).toBe("Hẹn gọi lại 09:00 25/12/2026")
     expect(activityDetail("lead", "note", { note: "" })).toBe("Xoá ghi chú")
     expect(activityDetail("media", "upload", { width: 800, height: 600 })).toBe("800 × 600")
     expect(activityDetail("course", "delete", { published: false })).toMatch(/chưa từng xuất bản/)

@@ -1,6 +1,6 @@
 import { AdminShell } from "@/components/admin/admin-shell"
 import { requireAdminUser } from "@/lib/admin/auth"
-import { countNewLeads } from "@/lib/admin/leads"
+import { leadPulse } from "@/lib/admin/leads"
 import { can } from "@/lib/admin/permissions"
 import { getContentDb } from "@/lib/db/server"
 
@@ -9,9 +9,9 @@ import { getContentDb } from "@/lib/db/server"
 // Server Action của từng màn vẫn phải tự gọi requireAdminUser() — layout không chặn được action.
 export default async function AdminFrameLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await requireAdminUser()
-  const newLeads = can(user.role, "leads.manage") ? await countNewLeads(getContentDb()) : 0
+  const pulse = can(user.role, "leads.manage") ? await leadPulse(getContentDb()) : null
   return (
-    <AdminShell user={user} newLeads={newLeads}>
+    <AdminShell user={user} pulse={pulse}>
       {children}
     </AdminShell>
   )

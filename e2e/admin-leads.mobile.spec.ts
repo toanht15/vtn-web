@@ -89,12 +89,27 @@ test("khung 375px: từ danh sách bấm Gọi → ghi kết quả → Hoàn tá
     await page.getByRole("button", { name: "Hoàn tác" }).click()
     await expect(page.getByText("Đã trả về Mới.")).toBeVisible()
     await expect(items).toContainText("Chờ 1 ngày 6 giờ")
+
+    // Hẹn gọi lại ngay trong bảng: hai chạm, Lead còn nút Gọi vì còn phải gọi tiếp.
+    await startCall()
+    await result.getByRole("button", { name: "Hẹn gọi lại" }).click()
+    const schedule = page.getByRole("dialog", { name: "Hẹn gọi lại" })
+    await expectNoSideScroll()
+    await schedule.getByRole("button", { name: "Quay lại" }).click()
+    await result.getByRole("button", { name: "Hẹn gọi lại" }).click()
+    await schedule.getByRole("button", { name: /^Chiều mai/ }).click()
+    await expect(items).toContainText("Không liên lạc được")
+    await expect(items).toContainText("Hẹn 14:00 ngày mai")
+    await expectNoSideScroll()
+
+    // Khách gọi tới trước giờ hẹn: ghi "Đã liên hệ" thì lịch của ngày mai vẫn còn.
     await startCall()
     await result.getByRole("button", { name: "Đã liên hệ" }).click()
     await expect(items).toContainText("Đã liên hệ")
+    await expect(items).toContainText("Hẹn 14:00 ngày mai")
 
     // 4. Trang Lead đã gọi: không còn nói "chưa ai gọi"; Trạng thái đứng trước Thông tin khách gửi.
-    await items.getByRole("link", { name }).click()
+    await items.getByRole("link", { name, exact: true }).click() // còn hẹn nên dòng vẫn có nút "Gọi …"
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible()
     const callBox = page.getByRole("region", { name: "Gọi khách" })
     await expect(callBox).toContainText(phone)

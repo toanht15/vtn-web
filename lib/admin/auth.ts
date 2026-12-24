@@ -41,9 +41,14 @@ export const getAdminUser = cache(async (): Promise<AdminUser | null> =>
  * action ghi cookie thì Next vẽ lại trang đang mở → layout đẩy về trang đăng nhập, form mất. Không thay cho kiểm tra quyền.
  */
 export async function hasAdminSession(): Promise<boolean> {
+  return (await peekAdminUser()) !== null
+}
+
+/** Người đang đăng nhập, chỉ đọc: không gia hạn phiên, không ghi cookie. Cho thứ chạy nền (trang tự hỏi số Lead mỗi phút). */
+export async function peekAdminUser(): Promise<AdminUser | null> {
   holder.__vtnAdminAuthReadOnly ??= createVtnAuth(getContentDb())
   const session = await holder.__vtnAdminAuthReadOnly.api.getSession({ headers: await headers(), query: { disableRefresh: true } })
-  return toAdminUser(session) !== null
+  return toAdminUser(session)
 }
 
 function toAdminUser(session: Awaited<ReturnType<VtnAuth["api"]["getSession"]>>): AdminUser | null {

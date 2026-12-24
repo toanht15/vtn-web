@@ -12,14 +12,14 @@ import { roleLabel, type Role } from "@/lib/admin/roles"
 import { signOut } from "@/lib/admin/session-actions"
 import { cn } from "@/lib/utils"
 
-import { AdminNavLink, NAV_ICONS, NewLeadCount } from "./admin-nav"
+import { AdminNavLink, LeadsToCallCount, NAV_ICONS } from "./admin-nav"
 import { ThemeOptions } from "./admin-theme"
 import { LinkPending } from "./link-pending"
 
 const TAB = "relative flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px]"
 
 /** Thanh dưới đáy cho màn dưới 1024px: ba khu hay dùng + bảng "Thêm" (khu còn lại, màu giao diện, Đăng xuất). */
-export function AdminPhoneNav({ user, newLeads }: { user: { name: string; role: Role }; newLeads: number }) {
+export function AdminPhoneNav({ user }: { user: { name: string; role: Role } }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const { tabs, more } = phoneNavFor(user.role)
@@ -36,7 +36,7 @@ export function AdminPhoneNav({ user, newLeads }: { user: { name: string; role: 
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={cn(TAB, active ? "font-bold text-ad-a" : "font-medium text-ad-m")}>
             <span className="relative">
               <Icon aria-hidden className="size-[22px]" />
-              {item.icon === "leads" ? <NewLeadCount count={newLeads} className="absolute -top-2 left-3.5 rounded-[7px] px-1.5 py-0 text-xs leading-[18px]" /> : null}
+              {item.icon === "leads" ? <LeadsToCallCount className="absolute -top-2 left-3.5 rounded-[7px] px-1.5 py-0 text-xs leading-[18px]" /> : null}
             </span>
             {item.label}
             <LinkPending />
@@ -58,7 +58,7 @@ export function AdminPhoneNav({ user, newLeads }: { user: { name: string; role: 
           <ul className="grid grid-cols-2 gap-x-2">
             {more.map((item) => (
               <li key={item.href}>
-                <AdminNavLink item={item} newLeads={newLeads} onNavigate={() => setOpen(false)} large />
+                <AdminNavLink item={item} onNavigate={() => setOpen(false)} large />
               </li>
             ))}
           </ul>

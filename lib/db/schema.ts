@@ -31,7 +31,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
-import { DEFAULT_LEAD_STATUS, LEAD_STATUS_VALUES } from "@/lib/lead-status"
+import { DEFAULT_LEAD_STATUS, LEAD_CALLBACK_STATUSES, LEAD_STATUS_VALUES } from "@/lib/lead-status"
 
 /** Slug kebab-case: chữ thường không dấu, số, gạch nối đơn. */
 const slugCheck = (name: string, column: AnyPgColumn) => check(name, sql`${column} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`)
@@ -658,6 +658,8 @@ export const leads = pgTable(
     status: text("status").notNull().default(DEFAULT_LEAD_STATUS),
     /** Ghi chú của Tư vấn viên (bản hiện tại; các lần sửa nằm ở `audit_log`, #171). */
     note: text("note").notNull().default(""),
+    /** Hẹn gọi lại: giờ Tư vấn viên định gọi tiếp. Chỉ đi cùng `LEAD_CALLBACK_STATUSES`. */
+    callBackAt: timestamp("call_back_at", { withTimezone: true }),
     /** Ngày cập nhật (`updated_at`) của Chính sách bảo mật đang hiện khi khách gửi. */
     policyVersion: text("policy_version").notNull(),
     /** Lúc form (kèm dòng `LeadConsent`) hiện ra với khách; không có thì bằng lúc nhận. */
@@ -668,7 +670,12 @@ export const leads = pgTable(
     // Nhóm các Lead cùng SĐT (D19), mới nhất trước.
     index("leads_phone_received_at_idx").on(t.phone, t.receivedAt.desc()),
     index("leads_received_at_idx").on(t.receivedAt.desc()),
+    index("leads_call_back_at_idx").on(t.callBackAt).where(sql`${t.callBackAt} IS NOT NULL`),
     check("leads_phone_format", sql`${t.phone} ~ '^[0-9]{9,11}$'`),
+    check(
+      "leads_call_back_status",
+      sql`${t.callBackAt} IS NULL OR ${t.status} IN (${sql.raw(LEAD_CALLBACK_STATUSES.map((value) => `'${value}'`).join(", "))})`,
+    ),
     check(
       "leads_status_valid",
       sql`${t.status} IN (${sql.raw(LEAD_STATUS_VALUES.map((value) => `'${value}'`).join(", "))})`,

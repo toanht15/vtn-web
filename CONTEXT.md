@@ -131,6 +131,7 @@ Có **ba form thu Lead**, khác nhau ở số trường và chỗ đặt, không
 Khác với **Trợ lý tư vấn AI**: form không trả lời câu hỏi, chỉ ghi nhận để con người gọi lại.
 **Mỗi lần gửi form là một Lead**, kể cả khi cùng một người gửi nhiều lần: mỗi Lead giữ Nguồn riêng của lần gửi đó. Các Lead **cùng số điện thoại** được xem như cùng một khách khi Tư vấn viên xử lý (nhóm lại để không gọi trùng), nhưng không gộp làm một.
 **Trạng thái Lead** (Tư vấn viên đặt trên màn Lead của Trang quản trị, mặc định theo O6): **Mới** → **Đã liên hệ** → **Đã đăng ký** / **Không liên lạc được** / **Không quan tâm**. Lead cùng SĐT gửi lại chưa tới 24 giờ sau lần trước mang cảnh báo **Gửi lại trong 24 giờ**.
+**Hẹn gọi lại** — giờ Tư vấn viên định gọi tiếp cho một Lead đã gọi (Đã liên hệ hoặc Không liên lạc được). Tới ngày hẹn, Lead hiện lại ở Tổng quan; ghi kết quả cuộc gọi là xong lịch hẹn đó. Khác form **"Gọi lại cho tôi"** của khách trên site.
 _Tránh_: "Form đăng ký tư vấn" (tên cũ, chỉ một form); gọi chung là "chat" hay "tư vấn"; "khách hàng" khi ý là một Lead.
 
 ## Tư vấn viên
@@ -154,7 +155,7 @@ _Tránh_: "backend", "admin panel" trong tài liệu gửi khách — dùng "Tra
 - **Xuất bản** — hành động đưa bản nháp thành bản khách nhìn thấy trên site. Chỉ xuất bản mới làm site thay đổi; "Lưu" chỉ lưu bản nháp.
 - **Xem trước** — xem bản nháp đúng như giao diện thật trước khi xuất bản.
 - **Lịch sử** — các bản đã từng xuất bản của một mục; khôi phục được bản cũ.
-- **Tổng quan** — trang đầu của Trang quản trị: Lead mới, nháp đang dở, đợt sắp hết hạn đăng ký (mỗi người chỉ thấy phần mình có quyền).
+- **Tổng quan** — trang đầu của Trang quản trị: lịch hẹn gọi lại hôm nay, Lead mới, nháp đang dở, đợt sắp hết hạn đăng ký (mỗi người chỉ thấy phần mình có quyền).
 - **Nhật ký hoạt động** — danh sách ai đã xuất bản / khôi phục / xoá nội dung, xử lý Lead, đổi tài khoản, lúc nào; chỉ Quản trị viên xem. Khác **Nhật ký lớp học** (nội dung trên site).
 - **Gỡ xuống** — đưa một mục đã xuất bản (bài viết, nhật ký lớp học…) ra khỏi site mà vẫn giữ nội dung, có thể xuất bản lại. Với Course, việc tương ứng là **Ngừng tuyển**.
 

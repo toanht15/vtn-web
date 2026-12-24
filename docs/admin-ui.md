@@ -13,7 +13,7 @@ hồi; các màn cùng một dáng; không mất dữ liệu đang nhập.
 ## 1. Khung và màu
 
 - **Từ 1024px:** menu trái là ô nổi, rộng 242px. Khu xếp theo nhóm có tiêu đề: Tổng quan, Lead · Nội dung · Phân loại ·
-  Hệ thống (`lib/admin/nav.ts`). Lead kèm số Lead đang ở trạng thái Mới. Khu nào không có quyền thì **ẩn hẳn**, nhóm
+  Hệ thống (`lib/admin/nav.ts`). Lead kèm số Lead cần gọi ngay (Mới, hoặc đã tới giờ hẹn), tự cập nhật. Khu nào không có quyền thì **ẩn hẳn**, nhóm
   rỗng ẩn theo. Dưới cùng: nút đổi màu, tên, vai trò, Đăng xuất.
 - **Dưới 1024px:** thanh dưới đáy gồm Tổng quan, Lead, Khoá học, Thêm. "Thêm" mở bảng từ đáy có các khu còn lại, màu,
   Đăng xuất. Thứ gì dính ở đáy màn hình phải cộng `var(--ad-bottom)`.
@@ -180,8 +180,9 @@ Gồm Xoá, Ngừng tuyển, Gỡ xuống, Khoá tài khoản.
 
 `LeadCall` và `LeadStatusPicker` (`components/admin/lead-call.tsx`), dùng ở mọi nơi hiện Lead cần gọi:
 
-- Bấm **Gọi** mở ứng dụng gọi, rồi hỏi kết quả. Máy tính: số và hai nút `Đã liên hệ`, `Không liên lạc được` ngay tại
-  chỗ. Điện thoại: bảng "Cuộc gọi thế nào?" từ đáy, vẫn còn khi trình duyệt tải lại trang lúc đang gọi.
+- Bấm **Gọi** mở ứng dụng gọi, rồi hỏi kết quả. Máy tính: số và các nút `Đã liên hệ`, `Không liên lạc được`, `Hẹn gọi lại`
+  ngay tại chỗ. Điện thoại: bảng "Cuộc gọi thế nào?" từ đáy, vẫn còn khi trình duyệt tải lại trang lúc đang gọi.
+- `Hẹn gọi lại` mở các giờ gợi ý: bấm một giờ là lưu luôn kết quả và lịch hẹn. Giờ đã tới mà chưa gọi thì ghi "Tới hẹn", màu đỏ.
 - Chọn trạng thái là **lưu ngay**, kèm Hoàn tác. Mọi lần đổi đều vào Lịch sử.
-- Mỗi lần đổi gửi kèm trạng thái đang thấy; người khác vừa đổi thì bị từ chối, không ghi đè.
+- Mỗi lần đổi gửi kèm trạng thái và lịch hẹn đang thấy; người khác vừa đổi thì bị từ chối, không ghi đè.
 - Trên máy chỉ giữ **id** của Lead đang gọi (sessionStorage), không giữ tên hay số điện thoại.
