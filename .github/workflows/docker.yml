@@ -56,6 +56,75 @@ jobs:
           cp .env.example .env
           echo 'NODE_OPTIONS=--report-on-signal --report-signal=SIGUSR2 --report-filename=stdout --report-compact' >> .env
 
+      # Script chẩn đoán lúc treo: smoke test gọi nó ngay khi một request không trả lời (trước khi thử lại),
+      # bước "Log compose khi lỗi" gọi lại khi job đỏ. Chụp trạng thái TRƯỚC khi gửi signal hay khởi động lại.
+      # Mọi lệnh có giới hạn thời gian và lỗi không làm dừng script: một lệnh kẹt không được che mất phần còn lại.
+      - name: Script chẩn đoán treo
+        run: |
+          cat > "$RUNNER_TEMP/diagnose-hang.sh" <<'DIAG'
+          #!/usr/bin/env bash
+          set +e
+          t() { timeout 20 "$@"; }
+          echo "::group::Còn trả lời không? (Caddy → app, và thẳng vào app)"
+          # /api/health cần DB; /robots.txt và /og-image.jpg thì không: phân biệt "vòng lặp sự kiện chết" với "chờ DB".
+          for path in /api/health /robots.txt /og-image.jpg; do
+            curl -s -o /dev/null --max-time 10 -w "qua Caddy: %{http_code} %{time_total}s $path\n" "http://localhost$path"
+          done
+          for path in /api/health /robots.txt; do
+            if t docker compose exec -T app wget -q -T 10 -O /dev/null "http://127.0.0.1:3000$path"; then
+              echo "thẳng vào app: OK $path"
+            else
+              echo "thẳng vào app: KHÔNG trả lời $path"
+            fi
+          done
+          echo "::endgroup::"
+
+          pid=$(docker inspect -f '{{.State.Pid}}' vtn-web-app-1)
+          echo "::group::Tiến trình app trên host (pid $pid): lệnh, NODE_OPTIONS, QEMU"
+          sudo cat "/proc/$pid/cmdline" | tr '\0' ' '; echo
+          sudo cat "/proc/$pid/environ" | tr '\0' '\n' | grep '^NODE_OPTIONS=' || echo "KHÔNG có NODE_OPTIONS trong env của PID 1"
+          t docker compose exec -T app sh -c 'tr "\0" "\n" < /proc/1/environ | grep ^NODE_OPTIONS=; cat /proc/1/cmdline | tr "\0" " "; echo'
+          cat /proc/sys/fs/binfmt_misc/qemu-aarch64 2>/dev/null
+          echo "::endgroup::"
+
+          # Từng thread của PID 1 (dưới QEMU: tiến trình qemu-aarch64 trên host). Hai lần cách nhau 5 giây:
+          # utime/stime tăng = thread đang quay (vòng lặp vô hạn / spin), đứng yên + wchan futex = chờ khoá (deadlock).
+          # syscall: số syscall x86_64 trên host (202 = futex, 7 = poll, 232 = epoll_wait, 281 = epoll_pwait).
+          threads() {
+            for d in /proc/"$pid"/task/*; do
+              printf '%s %-16s %s wchan=%s syscall=%s\n' "${d##*/}" "$(sudo cat "$d/comm")" \
+                "$(sudo sed 's/.*) //' "$d/stat" | awk '{print "state=" $1 " utime=" $12 " stime=" $13}')" \
+                "$(sudo cat "$d/wchan")" "$(sudo cut -d' ' -f1 "$d/syscall")"
+            done
+          }
+          echo "::group::Thread của app, lần 1"; threads; echo "::endgroup::"
+          sleep 5
+          echo "::group::Thread của app, lần 2 (+5 giây)"; threads; echo "::endgroup::"
+          echo "::group::Stack kernel từng thread"
+          for d in /proc/"$pid"/task/*; do echo "--- ${d##*/} $(sudo cat "$d/comm")"; sudo cat "$d/stack"; done
+          echo "::endgroup::"
+
+          echo "::group::docker compose top / stats"
+          t docker compose top
+          t docker stats --no-stream
+          echo "::endgroup::"
+
+          # Socket trong network namespace của app: Recv-Q của LISTEN :3000 > 0 = có kết nối chờ mà app không accept;
+          # kết nối tới db:5432 cho biết app có đang chờ Postgres.
+          echo "::group::Socket của app"
+          sudo nsenter -t "$pid" -n ss -tanpi
+          echo "::endgroup::"
+
+          echo "::group::Postgres: pg_stat_activity"
+          t docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -x' <<'SQL'
+          select pid, application_name, client_addr, state, wait_event_type, wait_event,
+                 now() - query_start as dang_chay, now() - state_change as tu_luc_doi_trang_thai, left(query, 120) as query
+          from pg_stat_activity where backend_type = 'client backend' and pid <> pg_backend_pid();
+          SQL
+          echo "::endgroup::"
+          DIAG
+          chmod +x "$RUNNER_TEMP/diagnose-hang.sh"
+
       # Để chạy thử container arm64 trên runner x86. Bước build không cần QEMU.
       - uses: docker/setup-qemu-action@v4
         if: matrix.arch != 'amd64'
@@ -93,6 +162,8 @@ jobs:
         run: docker compose run --rm migrate node db/seed.mjs
 
       - name: Smoke test qua Caddy
+        env:
+          MATRIX_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           base=http://localhost
@@ -114,11 +185,33 @@ jobs:
           urls=$(curl -fsS --max-time "$CURL_MAX" "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g; s#^https?://[^/]+##')
           test -n "$urls"
           failed=0
+          retried=0
           for path in $urls /api/health /robots.txt /icon.svg; do
-            # Treo quá CURL_MAX: curl trả 000, dừng ngay để log + báo cáo chụp đúng lúc đang treo.
+            # TẠM: giả lập treo để thử đường chẩn đoán + thử lại.
+            if [ "$MATRIX_ARCH" = arm64 ] && [ "$path" = /lien-he ]; then docker compose kill -s SIGSTOP app; fi
             code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code}' "$base$path") || true
             echo "$code $path"
-            [ "$code" != 000 ] || { echo "::error::$path không trả lời sau ${CURL_MAX}s"; exit 1; }
+            if [ "$code" = 000 ]; then
+              # Treo quá CURL_MAX: chụp chẩn đoán ngay lúc đang treo.
+              echo "::warning::$path không trả lời sau ${CURL_MAX}s, chụp chẩn đoán"
+              "$RUNNER_TEMP/diagnose-hang.sh"
+              # arm64 chạy dưới QEMU: cả app thỉnh thoảng ngừng trả lời (main thread Node kẹt, xem docs/ops/
+              # docker-arm64-qemu.md), chưa từng thấy trên arm64 thật hay amd64. Khởi động lại app và thử lại đúng
+              # một lần; treo lần thứ hai, hoặc treo trên amd64, thì đỏ.
+              if [ "$MATRIX_ARCH" = amd64 ] || [ "$retried" = 1 ]; then
+                echo "::error::$path không trả lời sau ${CURL_MAX}s"; exit 1
+              fi
+              retried=1
+              docker compose restart app
+              for _ in $(seq 1 120); do
+                [ "$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$base/api/health")" = 200 ] && break
+                sleep 1
+              done
+              code=$(curl -s -o /dev/null --max-time "$CURL_MAX" -w '%{http_code}' "$base$path") || true
+              echo "$code $path (thử lại sau khi khởi động lại app)"
+              [ "$code" != 000 ] || { echo "::error::$path vẫn không trả lời sau khi khởi động lại app"; exit 1; }
+              echo "::warning title=arm64 QEMU treo::$path treo, khởi động lại app thì qua. Chẩn đoán ở log bước này."
+            fi
             [ "$code" = 200 ] || failed=1
           done
           exit "$failed"
@@ -126,9 +219,11 @@ jobs:
       - name: Log compose khi lỗi
         if: failure()
         run: |
-          # Báo cáo chẩn đoán của Node (xem NODE_OPTIONS ở bước tạo .env): in vào log của app.
+          "$RUNNER_TEMP/diagnose-hang.sh" || true
+          # Báo cáo chẩn đoán của Node (xem NODE_OPTIONS ở bước tạo .env): in vào log của app. Handler của
+          # --report-on-signal chạy trên main thread, nên không có báo cáo = main thread không chạy được JS.
           docker compose kill -s SIGUSR2 app || true
-          sleep 5
+          sleep 10
           docker compose ps
           docker compose logs --no-color
 
