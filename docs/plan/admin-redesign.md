@@ -1,6 +1,6 @@
 # Kế hoạch làm lại giao diện Trang quản trị (Mẫu D)
 
-> **Trạng thái:** đã chốt hướng thiết kế và cách làm ngày 23/12/2026 (phỏng vấn 12 câu). **Chưa viết code.**
+> **Trạng thái:** đã chốt hướng thiết kế và cách làm ngày 23/12/2026 (phỏng vấn 12 câu). Đã làm xong bước 1–3; **chờ duyệt lần 2 trước khi merge.**
 > **Bản mẫu bấm được:** [Bản mẫu Trang quản trị VTN](https://claude.ai/artifact/6DUtfo7RbZv2aZujevhmxU#page-d), trang "Mẫu D mới" (chỉ chủ tài khoản mở được).
 > Thuật ngữ theo `CONTEXT.md`. Khi phần nền xong, `docs/admin-ui.md` được viết lại theo tài liệu này và trở thành quy ước chính.
 
