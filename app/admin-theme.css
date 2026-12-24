@@ -1,0 +1,197 @@
+/*
+ * Màu của Trang quản trị: 4 theme, mỗi người chọn một (users.admin_theme). Quy tắc dùng: docs/admin-ui.md §1; vì sao
+ * tách khỏi bảng màu thương hiệu: docs/adr/0013. Site KHÔNG dùng các biến này.
+ *
+ * Biến đặt ở :root (không đặt ở khung admin) vì hộp thoại (Radix) và thông báo (sonner) vẽ thẳng vào <body>, ngoài khung.
+ * `data-admin` nằm ở app/(admin)/admin/layout.tsx (mọi trang admin, mặc định `tim`), `data-admin-theme` ở khung sau
+ * đăng nhập (components/admin/admin-theme.tsx).
+ *
+ * lib/admin/theme.test.ts đọc thẳng file này để kiểm tra tương phản AA của mọi cặp chữ/nền: sửa màu thì chạy test.
+ */
+@theme inline {
+  --color-ad-g: var(--ad-g); /* nền trang */
+  --color-ad-s: var(--ad-s); /* ô, thẻ */
+  --color-ad-s2: var(--ad-s2); /* nền phụ, dòng đang rê chuột */
+  --color-ad-ln: var(--ad-ln); /* đường kẻ */
+  --color-ad-in: var(--ad-in); /* viền ô nhập, nút viền */
+  --color-ad-t: var(--ad-t); /* chữ */
+  --color-ad-m: var(--ad-m); /* chữ phụ */
+  --color-ad-p: var(--ad-p); /* màu chính, để TÔ nền */
+  --color-ad-ph: var(--ad-ph); /* màu chính khi rê chuột */
+  --color-ad-pt: var(--ad-pt); /* chữ trên màu chính và trên đỏ */
+  --color-ad-a: var(--ad-a); /* màu chính, để làm CHỮ và link */
+  --color-ad-soft: var(--ad-soft); /* nền nhạt của màu chính; chữ trên đó dùng ad-a */
+  --color-ad-softh: var(--ad-softh);
+  --color-ad-bar2: var(--ad-bar2); /* màu chính nhạt: cột biểu đồ cũ, chấm "Đã liên hệ" */
+  --color-ad-red: var(--ad-red); /* chỉ cho việc gấp, thiếu, lỗi, xoá */
+  --color-ad-toast: var(--ad-toast);
+  --color-ad-toastt: var(--ad-toastt);
+  --color-ad-icon: #333333; /* nền cho icon trắng của site (mạng xã hội), như ở footer */
+  --color-ad-scrim: rgba(15, 15, 30, 0.55);
+  --shadow-ad-pop: 0 16px 44px rgba(20, 20, 40, 0.22);
+  --animate-ad-up: ad-up 0.2s ease-out;
+  --animate-ad-fade: ad-fade 0.15s ease-out;
+  --animate-ad-pulse: ad-pulse 1.1s ease-in-out infinite alternate;
+}
+
+:root:has([data-admin]) {
+  --ad-g: #f4f4f8;
+  --ad-s: #ffffff;
+  --ad-s2: #f7f7fb;
+  --ad-ln: #e8e8f0;
+  --ad-in: #cfcfdd;
+  --ad-t: #333333;
+  --ad-m: #5f5e73;
+  --ad-p: #5246f2;
+  --ad-ph: #4338d6;
+  --ad-pt: #ffffff;
+  --ad-a: #4a3fe0;
+  --ad-soft: #efeefe;
+  --ad-softh: #e3e1fd;
+  --ad-bar2: #c9c5f8;
+  --ad-red: #bf372a;
+  --ad-toast: #333333;
+  --ad-toastt: #ffffff;
+  color-scheme: light;
+
+  /* Token của shadcn (components/ui) theo theme, để component chưa có bản riêng cho admin vẫn đúng màu. */
+  --color-border: var(--ad-ln);
+  --color-input: var(--ad-in);
+  --color-ring: var(--ad-p);
+  --color-background: var(--ad-s);
+  --color-foreground: var(--ad-t);
+  --color-muted-foreground: var(--ad-m);
+}
+
+:root:has([data-admin-theme="bien"]) {
+  --ad-g: #f3f6f8;
+  --ad-s: #ffffff;
+  --ad-s2: #f6f9fb;
+  --ad-ln: #e3e9ee;
+  --ad-in: #c7d1da;
+  --ad-t: #2a333b;
+  --ad-m: #566470;
+  --ad-p: #0f6cbd;
+  --ad-ph: #0b5a9e;
+  --ad-pt: #ffffff;
+  --ad-a: #0c62ad;
+  --ad-soft: #e8f2fb;
+  --ad-softh: #d8e9f8;
+  --ad-bar2: #b3d4f0;
+  --ad-red: #bf372a;
+  --ad-toast: #2a333b;
+  --ad-toastt: #ffffff;
+}
+
+:root:has([data-admin-theme="la"]) {
+  --ad-g: #f4f7f4;
+  --ad-s: #ffffff;
+  --ad-s2: #f7faf7;
+  --ad-ln: #e3eae5;
+  --ad-in: #c6d2ca;
+  --ad-t: #2b342e;
+  --ad-m: #57655c;
+  --ad-p: #1f7a4d;
+  --ad-ph: #18653f;
+  --ad-pt: #ffffff;
+  --ad-a: #1b6d45;
+  --ad-soft: #e7f4ec;
+  --ad-softh: #d7ecdf;
+  --ad-bar2: #b2dac3;
+  --ad-red: #bf372a;
+  --ad-toast: #2b342e;
+  --ad-toastt: #ffffff;
+}
+
+:root:has([data-admin-theme="dem"]) {
+  --ad-g: #17171c;
+  --ad-s: #212128;
+  --ad-s2: #292932;
+  --ad-ln: #34343f;
+  --ad-in: #4c4c5b;
+  --ad-t: #ececf2;
+  --ad-m: #aeaebf;
+  --ad-p: #8f87ff;
+  --ad-ph: #a39cff;
+  --ad-pt: #17171c;
+  --ad-a: #b3adff;
+  --ad-soft: #302e4d;
+  --ad-softh: #3b385f;
+  --ad-bar2: #504c88;
+  --ad-red: #ff9d91;
+  --ad-toast: #ececf2;
+  --ad-toastt: #17171c;
+  color-scheme: dark; /* ô ngày, ô chọn, thanh cuộn của trình duyệt */
+}
+
+/* Hai bản logo (components/admin/admin-logo.tsx): chỉ hiện bản hợp với nền. */
+.ad-logo-dark,
+:root:has([data-admin-theme="dem"]) .ad-logo-light {
+  display: none;
+}
+
+:root:has([data-admin-theme="dem"]) .ad-logo-dark {
+  display: block;
+}
+
+/* Nền gradient và lớp hạt của site không có trong admin. */
+:root:has([data-admin]) body {
+  background: var(--ad-g);
+  color: var(--ad-t);
+}
+
+:root:has([data-admin]) body::after {
+  content: none;
+}
+
+:root:has([data-admin]) ::selection {
+  background: var(--ad-softh);
+  color: var(--ad-t);
+}
+
+/* Viền focus chung cho mọi thứ bấm được; ô nhập có viền riêng. Component không tự khai báo lại. */
+:root:has([data-admin]) :focus-visible {
+  outline: 3px solid var(--ad-p);
+  outline-offset: 2px;
+}
+
+:root:has([data-admin]) :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--ad-p);
+  box-shadow: 0 0 0 3px var(--ad-softh);
+}
+
+/* Vùng soạn Markdown và hộp thoại (Radix đưa focus vào khung hộp) đã có viền ở khung ngoài. */
+:root:has([data-admin]) :is([contenteditable="true"], [role="dialog"], main):focus-visible {
+  outline: none;
+}
+
+@keyframes ad-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes ad-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ad-pulse {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has([data-admin]) *,
+  :root:has([data-admin]) *::before,
+  :root:has([data-admin]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { type ReactNode, useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -30,10 +29,11 @@ import type { AdminStatus } from "@/lib/admin/status"
 
 import { type DangerAction, DangerZone } from "./danger-zone"
 import { FormError } from "./form-field"
+import { BackLink, PageTitle } from "./page-header"
 import { StatusBadge } from "./status-badge"
 
 // Trang sửa một mục theo docs/admin-ui.md §4–§6, dùng chung cho mọi loại mục có Nháp / Xuất bản:
-// breadcrumb + tiêu đề + badge, tab (kèm tab Lịch sử cuối cùng), thanh Lưu nháp / Xem trước / Xuất bản,
+// link về danh sách + tiêu đề + trạng thái, tab (kèm tab Lịch sử cuối cùng), ô Lưu nháp / Xem trước / Xuất bản,
 // hộp xác nhận Xuất bản, hộp rời trang, hộp xung đột, Vùng nguy hiểm. Mỗi loại mục chỉ viết phần trường (`tabs`) — xem
 // components/admin/category-form.tsx. Cách dùng: docs/admin.md → Màn nhập liệu.
 
@@ -60,8 +60,8 @@ export type EntityEditorProps<T extends EntityData> = {
    * chưa hiện trên trang nào của site → `{ unavailable: "lý do" }`, nút mờ kèm lời giải thích.
    */
   preview: { path: (values: T) => string } | { unavailable: string }
-  /** Nội dung thêm dưới tiêu đề (vd link xem trên site). */
-  aside?: ReactNode
+  /** Ô "Khách đang thấy trên site" (LiveTile) dưới ô Xuất bản; trả null khi mục chưa lên site. */
+  live?: (form: DraftForm<T>) => ReactNode
   /** Badge riêng của loại mục (vd Ngừng tuyển); trả null = badge chung (Nháp / Có thay đổi / Đã xuất bản). */
   badge?: (form: DraftForm<T>) => AdminStatus | null
   /**
@@ -204,22 +204,16 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
   ]
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-4xl flex-col">
-      <nav aria-label="Breadcrumb" className="text-sm text-neutral-500">
-        <Link href={section.href} className="hover:text-vtn-primary hover:underline">
-          {section.label}
-        </Link>
-        <span aria-hidden> / </span>
-        <span className="text-vtn-ink">{name}</span>
-      </nav>
-      <header className="mt-2 mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-black text-vtn-ink">{name}</h1>
-        <StatusBadge status={props.badge?.(form) ?? form.badge} size="full" />
-        {props.aside}
+    <div className="mx-auto max-w-310">
+      <header className="mb-3 px-1.5">
+        <BackLink href={section.href}>{section.label}</BackLink>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <PageTitle>{name}</PageTitle>
+          <StatusBadge status={props.badge?.(form) ?? form.badge} size="full" />
+        </div>
       </header>
 
       <form
-        className="flex flex-1 flex-col"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -227,23 +221,33 @@ export function EntityEditor<T extends EntityData>(props: EntityEditorProps<T>) 
         }}
       >
         <FormError message={form.errors[""] ?? (Object.keys(form.errors).length ? PUBLISHING_MESSAGES.errors.formHasErrors : undefined)} />
-        <FormTabs tabs={tabs} active={activeTab} onChange={setActiveTab} errors={form.errors} />
-        {dangerActions.length && activeTab === tabs[0].id ? <DangerZone itemName={name} actions={dangerActions} /> : null}
-        <div aria-hidden className="h-8 shrink-0" />
-        <ActionBar
-          status={form.status}
-          formatTime={formatAdminTime}
-          canSave={form.canSave}
-          canPublish={form.canPublish}
-          pending={form.pending}
-          onSave={() => void save()}
-          onPublish={startPublish}
-          preview={
-            "path" in props.preview
-              ? { onClick: () => (form.dirty ? setAskPreview(true) : openPreview()) }
-              : { disabledReason: props.preview.unavailable }
+        <FormTabs
+          tabs={tabs}
+          active={activeTab}
+          onChange={setActiveTab}
+          errors={form.errors}
+          aside={
+            <div className="max-xl:contents xl:sticky xl:top-8 xl:space-y-5">
+              <ActionBar
+                status={form.status}
+                formatTime={formatAdminTime}
+                canSave={form.canSave}
+                canPublish={form.canPublish}
+                pending={form.pending}
+                onSave={() => void save()}
+                onPublish={startPublish}
+                preview={
+                  "path" in props.preview
+                    ? { onClick: () => (form.dirty ? setAskPreview(true) : openPreview()) }
+                    : { disabledReason: props.preview.unavailable }
+                }
+              />
+              {props.live?.(form)}
+            </div>
           }
-        />
+        >
+          {dangerActions.length && activeTab === tabs[0].id ? <DangerZone itemName={name} actions={dangerActions} /> : null}
+        </FormTabs>
       </form>
 
       <PublishDialog

@@ -21,6 +21,7 @@ import {
   getLead,
   leadFilterOptions,
   listLeads,
+  nextWaitingLead,
   retryLeadSheet,
   saveLeadNote,
 } from "./leads"
@@ -142,11 +143,29 @@ describe("danh sách Lead", () => {
   })
 })
 
+describe("Lead tiếp", () => {
+  it("Lead Mới chờ lâu nhất, khác Lead đang xem; hết thì null", async () => {
+    const newest = await add({ name: "Mới nhất", phone: "0900000003", receivedAt: "2026-12-12T01:00:00Z" })
+    const oldest = await add({ name: "Lâu nhất", phone: "0900000001", receivedAt: "2026-12-10T01:00:00Z" })
+    const middle = await add({ name: "Ở giữa", phone: "0900000002", receivedAt: "2026-12-11T01:00:00Z" })
+    expect(await nextWaitingLead(db, newest)).toEqual({ id: oldest, name: "Lâu nhất" })
+    expect(await nextWaitingLead(db, oldest)).toEqual({ id: middle, name: "Ở giữa" })
+    // Lead đã gọi thì không còn chờ.
+    await changeLeadStatus(db, actor, oldest, "khong_lien_lac_duoc")
+    expect(await nextWaitingLead(db, newest)).toEqual({ id: middle, name: "Ở giữa" })
+    await changeLeadStatus(db, actor, middle, "da_lien_he")
+    expect(await nextWaitingLead(db, newest)).toBeNull()
+  })
+})
+
 describe("xử lý Lead", () => {
   it("đổi trạng thái ghi audit_log; cùng trạng thái không ghi; trạng thái lạ bị từ chối (cả ở DB)", async () => {
     const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
     expect(await changeLeadStatus(db, actor, id, "da_lien_he")).toEqual({ ok: true, changed: true })
     expect(await changeLeadStatus(db, actor, id, "da_lien_he")).toEqual({ ok: true, changed: false })
+    // Người khác vừa đổi: màn của mình còn thấy "Mới" → không ghi đè.
+    expect(await changeLeadStatus(db, actor, id, "khong_quan_tam", "moi")).toEqual({ ok: false, reason: "status-conflict" })
+    expect(await changeLeadStatus(db, actor, id, "da_lien_he", "moi")).toEqual({ ok: true, changed: false })
     expect(await changeLeadStatus(db, actor, id, "xoa")).toEqual({ ok: false, reason: "invalid-status" })
     expect(await changeLeadStatus(db, actor, "00000000-0000-0000-0000-000000000000", "moi")).toEqual({ ok: false, reason: "not-found" })
     expect(await changeLeadStatus(db, actor, "khong-phai-uuid", "moi")).toEqual({ ok: false, reason: "not-found" })

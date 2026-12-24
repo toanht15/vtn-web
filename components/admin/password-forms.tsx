@@ -1,11 +1,13 @@
 "use client"
 
+import Link from "next/link"
 import { useActionState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Label } from "@/lib/admin-kit/ui/label"
 import { FORGOT_PASSWORD_SENT } from "@/lib/admin/messages"
+import { ADMIN_FORGOT_PASSWORD_PATH } from "@/lib/admin/paths"
 import {
   forgotPasswordAction,
   type ForgotPasswordState,
@@ -22,11 +24,11 @@ export function ForgotPasswordForm() {
   return (
     <form action={action} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email" className="block">Email</Label>
         <Input id="email" name="email" type="email" autoComplete="username" required />
       </div>
       {state.status === "rate-limited" ? (
-        <p role="alert" className="text-sm font-medium text-vtn-accent-ink">
+        <p role="alert" className="text-sm font-medium text-ad-red">
           Bạn đã xin link quá nhiều lần. Vui lòng đợi một lúc rồi thử lại.
         </p>
       ) : null}
@@ -44,7 +46,7 @@ export function SetPasswordForm({ token, submitLabel }: { token: string; submitL
     <form action={action} className="space-y-5">
       <input type="hidden" name="token" value={token} />
       <div className="space-y-2">
-        <Label htmlFor="password">Mật khẩu mới</Label>
+        <Label htmlFor="password" className="block">Mật khẩu mới</Label>
         <Input
           id="password"
           name="password"
@@ -57,7 +59,7 @@ export function SetPasswordForm({ token, submitLabel }: { token: string; submitL
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="confirm">Nhập lại mật khẩu</Label>
+        <Label htmlFor="confirm" className="block">Nhập lại mật khẩu</Label>
         <Input
           id="confirm"
           name="confirm"
@@ -69,9 +71,18 @@ export function SetPasswordForm({ token, submitLabel }: { token: string; submitL
         />
       </div>
       {state.error ? (
-        <p id="set-password-error" role="alert" className="text-sm font-medium text-vtn-accent-ink">
+        <p id="set-password-error" role="alert" className="text-sm font-medium text-ad-red">
           {state.error}
-          {state.expired ? " Xin link mới ở trang Quên mật khẩu." : null}
+          {state.expired ? (
+            <>
+              {" "}
+              Xin link mới ở trang{" "}
+              <Link href={ADMIN_FORGOT_PASSWORD_PATH} className="underline underline-offset-4">
+                Quên mật khẩu
+              </Link>
+              .
+            </>
+          ) : null}
         </p>
       ) : null}
       <Button type="submit" className="w-full" size="lg" disabled={pending}>

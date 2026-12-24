@@ -1,8 +1,9 @@
 "use client"
 
+import { AlertTriangle } from "lucide-react"
 import { type ReactNode, useId } from "react"
 
-import { Label } from "@/components/ui/label"
+import { Label } from "@/lib/admin-kit/ui/label"
 import { cn } from "@/lib/utils"
 
 // Trường form của Trang quản trị (docs/admin-ui.md §4, §7): nhãn trên ô, gợi ý xám dưới ô nói hậu quả,
@@ -27,8 +28,8 @@ export function Field({
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-sm font-medium text-vtn-ink">
+    <div className="space-y-2">
+      <Label htmlFor={id} className="block">
         {label}
       </Label>
       {children({
@@ -38,12 +39,12 @@ export function Field({
         "aria-describedby": [errorId, hintId].filter(Boolean).join(" ") || undefined,
       })}
       {error ? (
-        <p id={errorId} className="text-xs font-medium text-vtn-accent-ink">
+        <p id={errorId} className="text-sm font-medium text-ad-red">
           {error}
         </p>
       ) : null}
       {hint ? (
-        <p id={hintId} className="text-xs text-neutral-500">
+        <p id={hintId} className="text-sm text-ad-m">
           {hint}
         </p>
       ) : null}
@@ -70,7 +71,7 @@ export function CheckboxField({
   const id = useId()
   return (
     <div>
-      <div className="flex items-start gap-3">
+      <div className="relative flex items-start gap-3.5 rounded-[18px] bg-ad-s2 px-4.5 py-4">
         <input
           id={id}
           name={name}
@@ -79,32 +80,42 @@ export function CheckboxField({
           onChange={(event) => onChange(event.target.checked)}
           aria-describedby={`${id}-hint`}
           aria-invalid={error ? true : undefined}
-          className="mt-0.5 size-4 shrink-0 accent-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary focus-visible:ring-offset-2"
+          className="relative z-1 mt-px size-5 shrink-0 accent-ad-p"
         />
         <div>
-          <label htmlFor={id} className="text-sm font-medium text-vtn-ink">
+          <label htmlFor={id} className="font-bold after:absolute after:inset-0">
             {label}
           </label>
-          <p id={`${id}-hint`} className="text-xs text-neutral-500">
+          <p id={`${id}-hint`} className="text-sm text-ad-m">
             {hint}
           </p>
         </div>
       </div>
-      {error ? <p className="mt-1 text-xs font-medium text-vtn-accent-ink">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-sm font-medium text-ad-red">{error}</p> : null}
     </div>
   )
 }
 
-/** Thẻ trắng một cột chứa các trường. */
+/** Ô trắng một cột chứa các trường. */
 export function FormCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-6 rounded-xl border border-neutral-200 bg-white p-6", className)}>{children}</div>
+  return <div className={cn("space-y-6 rounded-3xl bg-ad-s p-5 sm:p-7.5", className)}>{children}</div>
+}
+
+/** Khung báo mục đang (hoặc sắp) không hiện cho khách: Ngừng tuyển, Gỡ xuống. */
+export function OffSiteNotice({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="rounded-[18px] bg-ad-s px-5 py-4 font-medium text-ad-red">
+      {children}
+    </p>
+  )
 }
 
 /** Lỗi chung: khung đỏ đầu form. */
 export function FormError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <div role="alert" className="mb-6 rounded-lg border border-vtn-accent/40 bg-vtn-accent/5 px-4 py-3 text-sm font-medium text-vtn-accent-ink">
+    <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-[18px] border border-ad-red/40 bg-ad-s px-4.5 py-3.5 font-medium text-ad-red">
+      <AlertTriangle aria-hidden className="mt-0.5 size-4.5 shrink-0" />
       {message}
     </div>
   )

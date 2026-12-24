@@ -5,8 +5,9 @@ import StarterKit from "@tiptap/starter-kit"
 import { Bold, Heading2, Heading3, Italic, Link2, List, ListOrdered, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { cn } from "@/lib/utils"
 
 import { docToMarkdown, type EditorDoc, markdownToDoc } from "../markdown/convert"
@@ -34,10 +35,10 @@ export type MarkdownEditorProps = {
 const HEADING_LEVELS = [2, 3] as const
 
 const CONTENT_CLASS = cn(
-  "px-3 py-2 text-sm text-vtn-ink focus-visible:outline-none",
+  "px-3 py-2 text-sm text-ad-t",
   "[&_p]:my-2 [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_h3]:text-base [&_h3]:font-bold",
   "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_li_p]:my-0.5",
-  "[&_a]:font-medium [&_a]:text-vtn-primary [&_a]:underline [&_strong]:font-bold",
+  "[&_a]:font-medium [&_a]:text-ad-a [&_a]:underline [&_strong]:font-bold",
 )
 
 export function MarkdownEditor(props: MarkdownEditorProps) {
@@ -53,7 +54,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
 function RawMarkdown({ value, onChange, label, id, name, minHeight = 160, unsupported, ...aria }: MarkdownEditorProps & { unsupported: string[] }) {
   return (
     <div className="space-y-2">
-      <p className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
+      <p className="rounded-[14px] bg-ad-s2 px-4 py-3 text-sm text-ad-m">
         Nội dung có định dạng trình soạn chưa hỗ trợ ({unsupported.join(", ")}), nên sửa ở dạng Markdown để không mất gì.
       </p>
       <Textarea
@@ -149,8 +150,8 @@ function RichMarkdown({
   return (
     <div
       className={cn(
-        "rounded-md border bg-white shadow-xs focus-within:border-vtn-primary focus-within:ring-2 focus-within:ring-vtn-primary/30",
-        aria["aria-invalid"] ? "border-vtn-accent-ink" : "border-neutral-300",
+        "overflow-hidden rounded-[14px] border bg-ad-s transition-[border-color,box-shadow] duration-150 focus-within:border-ad-p focus-within:ring-3 focus-within:ring-ad-softh",
+        aria["aria-invalid"] ? "border-ad-red" : "border-ad-in",
       )}
     >
       {name ? <input type="hidden" name={name} value={value} /> : null}
@@ -215,8 +216,8 @@ function Toolbar({ editor, label }: { editor: Editor | null; label: string }) {
   ]
 
   return (
-    <div className="border-b border-neutral-200">
-      <div role="toolbar" aria-label={`Định dạng ${label}`} className="flex flex-wrap gap-1 p-1">
+    <div className="border-b border-ad-ln">
+      <div role="toolbar" aria-label={`Định dạng ${label}`} className="flex flex-wrap gap-px p-1.5 sm:gap-1">
         {buttons.map(({ key, icon: Icon, title, active, onClick }) => (
           <button
             key={key}
@@ -228,16 +229,16 @@ function Toolbar({ editor, label }: { editor: Editor | null; label: string }) {
             onMouseDown={(event) => event.preventDefault()}
             onClick={onClick}
             className={cn(
-              "flex size-9 items-center justify-center rounded-md text-neutral-700 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary disabled:opacity-50",
-              active && "bg-vtn-primary/10 text-vtn-primary",
+              "flex h-11 w-10 items-center justify-center rounded-xl text-ad-t transition-colors duration-150 hover:bg-ad-s2 disabled:opacity-50",
+              active && "bg-ad-soft text-ad-a",
             )}
           >
-            <Icon aria-hidden className="size-4" />
+            <Icon aria-hidden className="size-4.5" />
           </button>
         ))}
       </div>
       {linkOpen ? (
-        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 p-2">
+        <div className="flex flex-wrap items-center gap-2 border-t border-ad-ln p-2">
           <Input
             autoFocus
             aria-label="Địa chỉ liên kết"
@@ -251,14 +252,14 @@ function Toolbar({ editor, label }: { editor: Editor | null; label: string }) {
               }
               if (event.key === "Escape") setLinkOpen(false)
             }}
-            className="h-9 max-w-sm flex-1"
+            className="h-10 max-w-sm flex-1"
           />
-          <button type="button" onClick={applyLink} className="h-9 rounded-md bg-vtn-primary px-3 text-sm font-medium text-white hover:bg-vtn-primary/90">
+          <Button type="button" size="sm" onClick={applyLink}>
             {href.trim() ? "Gắn liên kết" : "Bỏ liên kết"}
-          </button>
-          <button type="button" onClick={() => setLinkOpen(false)} className="h-9 rounded-md px-3 text-sm text-neutral-600 hover:bg-neutral-100">
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setLinkOpen(false)}>
             Huỷ
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

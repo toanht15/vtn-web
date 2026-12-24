@@ -1,17 +1,20 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
+import { Select } from "@/lib/admin-kit/ui/select"
+import { Input } from "@/lib/admin-kit/ui/input"
 import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { CourseCohortOptions } from "@/lib/admin/entities/journal"
 import { EMPTY_JOURNAL, JOURNAL_FIELDS, type JournalData, journalPublishSchema, MAX_JOURNAL_PHOTOS } from "@/lib/admin/entities/journal-schema"
+import { formatAdminDate } from "@/lib/admin/format"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { journalPath } from "@/lib/class-journal"
 import { JOURNAL_TYPES } from "@/lib/db/journal-entities"
 
-import { CourseCohortFields, SELECT_CLASS } from "./course-cohort-fields"
+import { CourseCohortFields } from "./course-cohort-fields"
 import { EntityEditor } from "./entity-editor"
-import { Field, FormCard } from "./form-field"
+import { Field, FormCard, OffSiteNotice } from "./form-field"
+import { LiveTile } from "./live-tile"
 import { PhotoAlbumField } from "./photo-album-field"
 import { SlugField } from "./slug-field"
 
@@ -21,7 +24,18 @@ import { SlugField } from "./slug-field"
  * đổi trạng thái trên form, Xuất bản mới rời site; nhật ký chưa từng lên site thì xoá được nháp. Đổi đường dẫn
  * sau khi đã lên site → link cũ tự chuyển sang link mới (#165).
  */
-export function JournalForm({ state, isNew, options }: { state: EditState<JournalData>; isNew: boolean; options: CourseCohortOptions }) {
+export function JournalForm({
+  state,
+  isNew,
+  options,
+  liveImage,
+}: {
+  state: EditState<JournalData>
+  isNew: boolean
+  options: CourseCohortOptions
+  /** Ảnh đầu bộ ảnh của bản đang trên site (URL), rỗng khi chưa có. */
+  liveImage: string
+}) {
   return (
     <EntityEditor<JournalData>
       type="journal"
@@ -33,6 +47,18 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
       section={{ label: "Nhật ký lớp học", href: ADMIN_SECTIONS.journal }}
       title={(values) => values.title}
       untitled="Nhật ký mới"
+      live={({ published, dirty, badge }) =>
+        // Nhật ký Gỡ xuống không còn trang nào: khách không thấy gì để hiện ở đây.
+        published?.status === "dang_hien" ? (
+          <LiveTile
+            image={liveImage}
+            title={published.title}
+            meta={`${published.type} · ${formatAdminDate(published.date)} · ${published.photos.length} ảnh`}
+            differs={dirty || badge === "changed"}
+            href={journalPath(published.slug)}
+          />
+        ) : null
+      }
       preview={{ path: (values) => (values.status === "go_xuong" ? "/lop-hoc-thuc-te" : journalPath(values.slug || state.published?.slug || "")) }}
       badge={(form) => (form.badge === "published" && form.values.status === "go_xuong" ? "unpublished" : null)}
       danger={
@@ -77,13 +103,13 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
           label: "Thông tin chung",
           fields: ["title", "slug", "type", "courseId", "cohortId", "date", "place", "mode", "students", "certificate", "status"],
           content: (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-lg border border-vtn-accent-ink/40 bg-white px-4 py-3 text-sm text-vtn-accent-ink">
+                <OffSiteNotice>
                   {published?.status === "go_xuong"
                     ? "Nhật ký đang Gỡ xuống: khách không thấy nhật ký ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa nhật ký trở lại."
                     : "Nhật ký sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy nhật ký cho tới lúc đó."}
-                </p>
+                </OffSiteNotice>
               ) : null}
               <FormCard>
                 <Field name="title" label={JOURNAL_FIELDS.title} error={errors.title} hint="Tiêu đề bài trên site, ví dụ “Bế giảng lớp Văn thư – Lưu trữ khoá 37 tại TP.HCM”.">
@@ -93,14 +119,14 @@ export function JournalForm({ state, isNew, options }: { state: EditState<Journa
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field name="type" label={JOURNAL_FIELDS.type} error={errors.type}>
                     {(control) => (
-                      <select {...control} className={SELECT_CLASS} value={values.type} onChange={(e) => setValue("type", e.target.value as JournalData["type"])}>
+                      <Select {...control} value={values.type} onChange={(e) => setValue("type", e.target.value as JournalData["type"])}>
                         <option value="">Chọn loại…</option>
                         {JOURNAL_TYPES.map((type) => (
                           <option key={type} value={type}>
                             {type}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     )}
                   </Field>
                   <Field name="date" label={JOURNAL_FIELDS.date} error={errors.date} hint="Bảng tin xếp nhật ký theo ngày này, mới nhất trước.">

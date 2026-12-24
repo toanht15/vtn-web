@@ -1,13 +1,29 @@
 "use client"
 
-import { BookOpen, Camera, GalleryHorizontal, GraduationCap, History, Images, Inbox, LayoutDashboard, type LucideIcon, Newspaper, Settings, Tags, Users } from "lucide-react"
+import {
+  BookOpen,
+  Camera,
+  GalleryHorizontal,
+  GraduationCap,
+  History,
+  Images,
+  Inbox,
+  LayoutDashboard,
+  type LucideIcon,
+  Newspaper,
+  Settings,
+  Tags,
+  Users,
+} from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { type AdminNavIcon, type AdminNavItem, isActiveNav } from "@/lib/admin/nav"
+import { type AdminNavGroup, type AdminNavIcon, type AdminNavItem, isActiveNav } from "@/lib/admin/nav"
 import { cn } from "@/lib/utils"
 
-const ICONS: Record<AdminNavIcon, LucideIcon> = {
+import { LinkPending } from "./link-pending"
+
+export const NAV_ICONS: Record<AdminNavIcon, LucideIcon> = {
   overview: LayoutDashboard,
   courses: BookOpen,
   categories: Tags,
@@ -22,32 +38,54 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   activity: History,
 }
 
-export function AdminNav({ items, onNavigate }: { items: readonly AdminNavItem[]; onNavigate?: () => void }) {
-  const pathname = usePathname()
+/** Số Lead còn ở trạng thái Mới, cạnh mục Lead. Từ 100 trở lên ghi "99+". */
+export function NewLeadCount({ count, className }: { count: number; className?: string }) {
+  if (!count) return null
   return (
-    <nav aria-label="Trang quản trị">
-      <ul className="space-y-1">
-        {items.map((item) => {
-          const active = isActiveNav(item, pathname)
-          const Icon = ICONS[item.icon]
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary",
-                  active ? "bg-vtn-primary/10 font-bold text-vtn-primary" : "font-medium text-vtn-ink hover:bg-neutral-100",
-                )}
-              >
-                <Icon aria-hidden className="size-4 shrink-0" />
-                {item.label}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+    <span className={cn("rounded-[10px] bg-ad-p px-2 py-0.5 text-center text-[13px] leading-snug font-bold text-ad-pt tabular-nums", className)}>
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> Lead mới</span>
+    </span>
+  )
+}
+
+export function AdminNavLink({ item, newLeads, onNavigate, large }: { item: AdminNavItem; newLeads: number; onNavigate?: () => void; large?: boolean }) {
+  const active = isActiveNav(item, usePathname())
+  const Icon = NAV_ICONS[item.icon]
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative flex items-center gap-3 rounded-[14px] px-3.5 text-[15px] whitespace-nowrap transition-colors duration-150",
+        large ? "min-h-12.5" : "min-h-11 [@media(max-height:880px)]:min-h-9.5",
+        active ? "bg-ad-soft font-bold text-ad-a" : "font-medium text-ad-t hover:bg-ad-s2",
+      )}
+    >
+      <Icon aria-hidden className={cn("size-[19px] shrink-0", !active && "text-ad-m")} />
+      <span className="flex-1">{item.label}</span>
+      {item.icon === "leads" ? <NewLeadCount count={newLeads} /> : null}
+      <LinkPending />
+    </Link>
+  )
+}
+
+export function AdminNav({ groups, newLeads }: { groups: readonly AdminNavGroup[]; newLeads: number }) {
+  return (
+    <nav aria-label="Trang quản trị" className="space-y-3">
+      {groups.map((group) => (
+        <div key={group.title ?? "chinh"}>
+          {group.title ? <p className="mb-0.5 pl-3.5 text-[13px] text-ad-m">{group.title}</p> : null}
+          <ul className="space-y-px">
+            {group.items.map((item) => (
+              <li key={item.href}>
+                <AdminNavLink item={item} newLeads={newLeads} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
   )
 }

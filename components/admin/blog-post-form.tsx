@@ -1,7 +1,8 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Select } from "@/lib/admin-kit/ui/select"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { MarkdownEditor } from "@/lib/admin-kit/ui/markdown-editor"
 import type { EditState } from "@/lib/admin/edit-state"
 import type { BlogCategoryOption } from "@/lib/admin/entities/blog-post"
@@ -13,18 +14,17 @@ import {
   EMPTY_BLOG_POST,
   HASHTAG_MAX,
 } from "@/lib/admin/entities/blog-post-schema"
+import { formatAdminDate } from "@/lib/admin/format"
 import { mediaPreset } from "@/lib/admin/media-presets"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { HOT_OFFER_CATEGORY } from "@/lib/db/blog-entity"
 
 import { EntityEditor } from "./entity-editor"
-import { CheckboxField, Field, FormCard } from "./form-field"
+import { CheckboxField, Field, FormCard, OffSiteNotice } from "./form-field"
 import { HashtagField } from "./hashtag-field"
+import { LiveTile } from "./live-tile"
 import { MediaField } from "./media-field"
 import { SlugField } from "./slug-field"
-
-const SELECT_CLASS =
-  "flex h-10 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-vtn-ink shadow-xs focus-visible:border-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary/30 aria-[invalid=true]:border-vtn-accent-ink"
 
 /**
  * Trang sửa Bài viết (#166): Thông tin chung · Nội dung (Markdown) · Ảnh · Lịch sử. Gỡ xuống thay cho xoá (D18):
@@ -35,12 +35,15 @@ export function BlogPostForm({
   isNew,
   categories,
   today,
+  liveImage,
 }: {
   state: EditState<BlogPostData>
   isNew: boolean
   categories: BlogCategoryOption[]
   /** Hôm nay theo giờ Việt Nam: ngày đăng mặc định của bài mới. */
   today: string
+  /** Ảnh của bản đang trên site (URL), rỗng khi chưa có. */
+  liveImage: string
 }) {
   const hotLabel = categories.find((c) => c.slug === HOT_OFFER_CATEGORY)?.label ?? "Ưu đãi"
   return (
@@ -54,6 +57,18 @@ export function BlogPostForm({
       section={{ label: "Bài viết", href: ADMIN_SECTIONS.blogPosts }}
       title={(values) => values.title}
       untitled="Bài viết mới"
+      live={({ published, dirty, badge }) =>
+        // Bài Gỡ xuống không còn trang nào: khách không thấy gì để hiện ở đây.
+        published?.status === "dang_hien" ? (
+          <LiveTile
+            image={liveImage}
+            title={published.title}
+            meta={`Đăng ngày ${formatAdminDate(published.publishedAt, today)}`}
+            differs={dirty || badge === "changed"}
+            href={blogPostPath(published.slug)}
+          />
+        ) : null
+      }
       preview={{ path: (values) => (values.status === "go_xuong" ? "/blog" : blogPostPath(values.slug || state.published?.slug || "")) }}
       badge={(form) => (form.badge === "published" && form.values.status === "go_xuong" ? "unpublished" : null)}
       danger={
@@ -98,13 +113,13 @@ export function BlogPostForm({
           label: "Thông tin chung",
           fields: ["title", "slug", "category", "publishedAt", "excerpt", "hotOffer", "hashtags", "status"],
           content: (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {values.status === "go_xuong" ? (
-                <p role="status" className="rounded-lg border border-vtn-accent-ink/40 bg-white px-4 py-3 text-sm text-vtn-accent-ink">
+                <OffSiteNotice>
                   {published?.status === "go_xuong"
                     ? "Bài đang Gỡ xuống: khách không thấy bài ở đâu trên site. Bấm “Hiện lại trên site” ở Vùng nguy hiểm rồi Xuất bản để đưa bài trở lại."
                     : "Bài sẽ rời site khi bạn bấm Xuất bản. Khách vẫn thấy bài cho tới lúc đó."}
-                </p>
+                </OffSiteNotice>
               ) : null}
               <FormCard>
                 <Field name="title" label={BLOG_POST_FIELDS.title} error={errors.title}>
@@ -114,14 +129,14 @@ export function BlogPostForm({
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field name="category" label={BLOG_POST_FIELDS.category} error={errors.category}>
                     {(control) => (
-                      <select {...control} className={SELECT_CLASS} value={values.category} onChange={(e) => setValue("category", e.target.value)}>
+                      <Select {...control} value={values.category} onChange={(e) => setValue("category", e.target.value)}>
                         <option value="">Chọn chuyên mục…</option>
                         {categories.map((c) => (
                           <option key={c.slug} value={c.slug}>
                             {c.label}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     )}
                   </Field>
                   <Field name="publishedAt" label={BLOG_POST_FIELDS.publishedAt} error={errors.publishedAt} hint="Site xếp bài mới nhất lên trước theo ngày này.">

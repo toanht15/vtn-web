@@ -1,4 +1,3 @@
-import { AlertTriangle } from "lucide-react"
 import Link from "next/link"
 
 import { MediaPicture } from "@/components/site/media-picture"
@@ -7,39 +6,48 @@ import type { MediaItem } from "@/lib/admin/media"
 import type { MediaPreset } from "@/lib/admin/media-presets"
 import { ADMIN_SECTIONS, editPath } from "@/lib/admin/paths"
 
+import { LinkPending } from "./link-pending"
+
 // Lưới ảnh của Thư viện ảnh (#162). Mỗi ô là một link tới trang chi tiết (bàn phím dùng được — docs/admin-ui.md
-// §8). Có chọn cỡ cần kiểm tra → ảnh sai tỉ lệ / quá nhỏ có dấu cảnh báo.
+// §8). Có chọn cỡ cần kiểm tra → ảnh sai tỉ lệ / quá nhỏ có dòng cảnh báo.
+
+const TILE_RATIO = 4 / 3
+
+/** Ảnh phủ kín ô nên ảnh càng dẹt càng bị phóng to: báo trình duyệt bề rộng thật để không chọn biến thể quá nhỏ (mờ). */
+function tileSizes({ width, height }: MediaItem): string {
+  const zoom = Math.max(1, width / height / TILE_RATIO)
+  return `(min-width: 1024px) ${Math.round(280 * zoom)}px, ${Math.round(50 * zoom)}vw`
+}
 
 export function MediaGrid({ items, preset }: { items: readonly MediaItem[]; preset: MediaPreset | null }) {
   return (
-    <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-label="Ảnh trong thư viện">
+    <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" aria-label="Ảnh trong thư viện">
       {items.map((item) => {
         const warning = preset ? sizeWarning(item, preset) : null
+        const problems = [
+          item.alt ? null : "Thiếu mô tả",
+          warning ? (warning.kind === "ratio" ? "Sai tỉ lệ" : "Nhỏ hơn cỡ cần") : null,
+        ].filter(Boolean)
         return (
           <li key={item.id}>
             <Link
               href={editPath(ADMIN_SECTIONS.media, item.id)}
-              className="group block overflow-hidden rounded-xl border border-neutral-200 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
+              className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-ad-s transition-colors duration-150 hover:bg-ad-softh"
             >
-              <div className="flex aspect-[4/3] items-center justify-center bg-[repeating-conic-gradient(#f5f5f5_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
-                <MediaPicture image={item} alt="" sizes="(min-width: 1024px) 280px, 50vw" className="max-h-full w-auto max-w-full object-contain" />
+              <div className="relative aspect-[4/3] bg-ad-ln">
+                <MediaPicture image={item} alt="" sizes={tileSizes(item)} className="absolute inset-0 size-full object-cover object-[50%_30%]" />
               </div>
-              <div className="space-y-1 border-t border-neutral-100 p-3 text-xs">
-                <p className="truncate text-sm font-medium text-vtn-ink group-hover:text-vtn-primary" title={item.filename}>
+              <div className="px-3.5 pt-2.5 pb-3.5 text-sm text-ad-m">
+                <p className="truncate text-[15px] font-bold text-ad-t" title={item.filename}>
                   {item.filename}
                 </p>
-                <p className="text-neutral-500">{formatSize(item)}</p>
-                <p className={item.usageCount ? "text-vtn-primary" : "text-neutral-500"}>
-                  {item.usageCount ? `Đang dùng ở ${item.usageCount} nơi` : "Chưa dùng ở đâu"}
+                <p className="flex flex-wrap justify-between gap-x-2">
+                  <span>{item.usageCount ? `Đang dùng ở ${item.usageCount} nơi` : "Chưa dùng ở đâu"}</span>
+                  <span className="tabular-nums">{formatSize(item)}</span>
                 </p>
-                {!item.alt ? <p className="text-neutral-500">Chưa có alt mặc định</p> : null}
-                {warning ? (
-                  <p className="flex items-start gap-1 font-medium text-vtn-accent-ink">
-                    <AlertTriangle aria-hidden className="mt-px size-3.5 shrink-0" />
-                    {warning.kind === "ratio" ? "Sai tỉ lệ" : "Nhỏ hơn cỡ cần"}
-                  </p>
-                ) : null}
+                {problems.length ? <p className="font-medium text-ad-red">{problems.join(" · ")}</p> : null}
               </div>
+              <LinkPending />
             </Link>
           </li>
         )

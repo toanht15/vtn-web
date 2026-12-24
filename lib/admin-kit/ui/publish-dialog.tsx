@@ -1,7 +1,7 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/lib/admin-kit/ui/dialog"
 
 import { PUBLISHING_MESSAGES as M } from "../publishing/messages"
 
@@ -30,12 +30,12 @@ export function PublishDialog({
           <DialogTitle>{M.publishDialog.title}</DialogTitle>
           <DialogDescription>{created ? M.publishDialog.created : M.publishDialog.changed}</DialogDescription>
         </DialogHeader>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-vtn-ink" aria-label="Các trường đã đổi">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ad-t" aria-label="Các trường đã đổi">
           {changed.map((label) => (
             <li key={label}>{label}</li>
           ))}
         </ul>
-        <p className="text-xs text-neutral-500">{M.publishDialog.note}</p>
+        <p className="text-xs text-ad-m">{M.publishDialog.note}</p>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
             {M.publishDialog.cancel}

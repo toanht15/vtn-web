@@ -47,3 +47,15 @@ export function formatAdminDate(iso: string, today: string = adminToday()): stri
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
 }
+
+/** Đã chờ bao lâu, đọc xuôi sau chữ "Chờ": "dưới 1 phút", "25 phút", "5 giờ", "1 ngày 3 giờ", "2 ngày". `overdue` = quá 24 giờ. */
+export function formatWait(since: Date, now: Date = new Date()): { text: string; overdue: boolean } {
+  const minutes = Math.max(0, Math.floor((now.getTime() - new Date(since).getTime()) / 60_000))
+  const overdue = minutes > 24 * 60
+  if (minutes < 1) return { text: "dưới 1 phút", overdue }
+  if (minutes < 60) return { text: `${minutes} phút`, overdue }
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return { text: `${hours} giờ`, overdue }
+  const days = `${Math.floor(hours / 24)} ngày`
+  return { text: hours % 24 ? `${days} ${hours % 24} giờ` : days, overdue }
+}

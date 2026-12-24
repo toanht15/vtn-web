@@ -2,24 +2,28 @@
 
 import { Upload } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useRef, useState } from "react"
+import { type DragEvent, type ReactNode, useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/lib/admin-kit/ui/button"
 import { ACCEPT_ATTRIBUTE } from "@/lib/admin-kit/media/limits"
 import { LeaveGuard } from "@/lib/admin-kit/ui/leave-guard"
 import { uploadMediaAction } from "@/lib/admin/media-actions"
 import { UPLOAD_LEAVE_TEXT } from "@/lib/admin/media-messages"
 
-// Nút "Tải ảnh lên" của Thư viện ảnh (#162): chọn một hay nhiều file, upload lần lượt từng file (mỗi file một
-// Server Action — không vượt giới hạn body). Lỗi hiện tại chỗ, theo từng file (docs/admin-ui.md §7); xong
-// hết thì toast và tải lại lưới. Còn ảnh đang tải mà rời trang thì hỏi trước (#252).
+import { PageHeader } from "./page-header"
 
-export function MediaUploadButton() {
+// Đầu màn Thư viện ảnh (#162) kèm việc tải ảnh lên: nút "Tải ảnh lên", hoặc thả file vào bất kỳ đâu trên màn. Upload lần
+// lượt từng file (mỗi file một Server Action — không vượt giới hạn body). Lỗi hiện tại chỗ, theo từng file
+// (docs/admin-ui.md §7); xong hết thì toast và tải lại lưới. Còn ảnh đang tải mà rời trang thì hỏi trước (#252).
+
+export function MediaUploader({ children }: { children: ReactNode }) {
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const [errors, setErrors] = useState<{ name: string; message: string }[]>([])
+  const [dropping, setDropping] = useState(false)
+  const uploading = progress !== null
 
   async function upload(files: File[]) {
     setErrors([])
@@ -47,30 +51,55 @@ export function MediaUploadButton() {
     }
   }
 
+  function onDragOver(event: DragEvent) {
+    if (!event.dataTransfer.types.includes("Files")) return
+    // Chặn cả khi đang tải dở: không chặn thì trình duyệt rời trang để mở file vừa thả.
+    event.preventDefault()
+    setDropping(!uploading)
+  }
+
+  function onDrop(event: DragEvent) {
+    if (!event.dataTransfer.types.includes("Files")) return
+    event.preventDefault()
+    setDropping(false)
+    const files = [...event.dataTransfer.files]
+    if (files.length && !uploading) void upload(files)
+  }
+
   return (
-    <div className="flex flex-col items-end gap-2">
-      <input
-        ref={input}
-        type="file"
-        accept={ACCEPT_ATTRIBUTE}
-        multiple
-        className="sr-only"
-        aria-label="Chọn ảnh để tải lên"
-        tabIndex={-1}
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])]
-          if (files.length) void upload(files)
-        }}
-      />
-      <Button type="button" disabled={progress !== null} onClick={() => input.current?.click()}>
-        <Upload aria-hidden className="size-4" />
-        {progress ? `Đang tải ${progress.done + 1}/${progress.total}…` : "Tải ảnh lên"}
-      </Button>
-      <p className="text-xs text-neutral-500">JPG, PNG, WebP, AVIF · tối đa 10 MB</p>
+    <div
+      className="relative"
+      // Kéo một ảnh trong lưới cũng được trình duyệt coi là kéo file: không cho kéo, để khỏi tải trùng.
+      onDragStart={(event) => event.preventDefault()}
+      onDragOver={onDragOver}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false)
+      }}
+      onDrop={onDrop}
+    >
+      <PageHeader title="Thư viện ảnh" hint="Ảnh ở đây chọn được trong mọi màn có ảnh. Nhận JPG, PNG, WebP, AVIF, tối đa 10 MB mỗi ảnh.">
+        <input
+          ref={input}
+          type="file"
+          accept={ACCEPT_ATTRIBUTE}
+          multiple
+          className="sr-only"
+          aria-label="Chọn ảnh để tải lên"
+          tabIndex={-1}
+          onChange={(event) => {
+            const files = [...(event.target.files ?? [])]
+            if (files.length) void upload(files)
+          }}
+        />
+        <Button type="button" disabled={uploading} onClick={() => input.current?.click()}>
+          <Upload aria-hidden />
+          {progress ? `Đang tải ${progress.done + 1}/${progress.total}…` : "Tải ảnh lên"}
+        </Button>
+      </PageHeader>
       {errors.length ? (
-        <div role="alert" className="w-full max-w-md rounded-lg border border-vtn-accent/40 bg-vtn-accent/5 p-3 text-sm text-vtn-accent-ink">
-          <p className="font-medium">Không tải lên được:</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
+        <div role="alert" className="mt-5 rounded-[18px] border border-ad-red/40 bg-ad-s px-4.5 py-3.5 text-ad-red">
+          <p className="font-bold">Không tải lên được:</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 wrap-anywhere">
             {errors.map((error) => (
               <li key={error.name}>
                 <span className="font-medium">{error.name}</span>: {error.message}
@@ -79,7 +108,13 @@ export function MediaUploadButton() {
           </ul>
         </div>
       ) : null}
-      <LeaveGuard when={progress !== null} text={UPLOAD_LEAVE_TEXT} />
+      {children}
+      {dropping ? (
+        <div className="pointer-events-none absolute -inset-2 z-10 animate-ad-fade rounded-[28px] border-2 border-dashed border-ad-p bg-ad-soft/90">
+          <p className="sticky top-1/2 py-10 text-center text-[21px] font-black text-ad-a">Thả ảnh vào đây để tải lên</p>
+        </div>
+      ) : null}
+      <LeaveGuard when={uploading} text={UPLOAD_LEAVE_TEXT} />
     </div>
   )
 }

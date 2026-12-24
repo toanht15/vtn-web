@@ -1,12 +1,10 @@
 "use client"
 
+import { Select } from "@/lib/admin-kit/ui/select"
 import type { CourseCohortOptions } from "@/lib/admin/entities/journal"
 import { formatAdminDate } from "@/lib/admin/format"
 
 import { Field } from "./form-field"
-
-export const SELECT_CLASS =
-  "flex h-10 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-vtn-ink shadow-xs focus-visible:border-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary/30 disabled:cursor-not-allowed disabled:bg-neutral-100 aria-[invalid=true]:border-vtn-accent-ink"
 
 /** Đợt `cohortId` có thuộc khoá `courseId` không (đúng khoá ngoại ghép của DB). */
 export function cohortBelongs(options: CourseCohortOptions, courseId: string, cohortId: string): boolean {
@@ -40,9 +38,8 @@ export function CourseCohortFields({
     <div className="grid gap-6 sm:grid-cols-2">
       <Field name="courseId" label={labels.courseId} error={errors.courseId}>
         {(control) => (
-          <select
+          <Select
             {...control}
-            className={SELECT_CLASS}
             value={courseId}
             onChange={(event) => {
               const next = event.target.value
@@ -56,7 +53,7 @@ export function CourseCohortFields({
                 {c.status === "ngung_tuyen" ? " (Ngừng tuyển)" : ""}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field
@@ -66,9 +63,8 @@ export function CourseCohortFields({
         hint={course ? (cohorts.length ? "Chỉ hiện đợt của khoá đã chọn, kể cả đợt đã qua." : "Khoá này chưa có đợt nào. Thêm đợt ở màn Khoá học.") : "Chọn khoá học trước."}
       >
         {(control) => (
-          <select
+          <Select
             {...control}
-            className={SELECT_CLASS}
             value={cohortValue}
             disabled={!course || !cohorts.length}
             onChange={(event) => onChange({ courseId, cohortId: event.target.value })}
@@ -79,7 +75,7 @@ export function CourseCohortFields({
                 Đợt {c.code} · khai giảng {formatAdminDate(c.startDate)}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
     </div>

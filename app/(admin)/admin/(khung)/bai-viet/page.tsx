@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 
 import { AutoSubmitSelect } from "@/components/admin/auto-submit-select"
-import { LastEditCell, ListHeader, ListTable, StatusTabs } from "@/components/admin/list-page"
+import { LastEditCell, ListHeader, ListTable, RowThumb, StatusTabs, TwoLines } from "@/components/admin/list-page"
 import { StatusBadge } from "@/components/admin/status-badge"
 import { requirePermission } from "@/lib/admin/auth"
 import { listRows } from "@/lib/admin/edit-state"
 import { blogCategoryOptions, listPublishedBlogPosts } from "@/lib/admin/entities/blog-post"
 import { BLOG_POST_TYPE, type BlogPostData } from "@/lib/admin/entities/blog-post-schema"
+import { coverUrls, imageCover } from "@/lib/admin/entities/cover"
 import { adminToday, formatAdminDate } from "@/lib/admin/format"
 import { ADMIN_SECTIONS, editPath, newPath } from "@/lib/admin/paths"
 import { type AdminStatus, BLOG_POST_STATUS_FILTERS, filterList, statusFilter } from "@/lib/admin/status"
@@ -39,10 +40,11 @@ export default async function BlogPostsPage({ searchParams }: { searchParams: Se
     .sort((a, b) => (b.data.publishedAt || "").localeCompare(a.data.publishedAt || ""))
   const name = (row: (typeof all)[number]) => row.data.title || "Bài viết chưa đặt tên"
   const { rows, counts } = filterList(all, { filter, query, name, filters: BLOG_POST_STATUS_FILTERS })
+  const coverUrl = await coverUrls(db, rows.map((row) => imageCover(row.data)))
   const categoryName = category ? categoryLabel.get(category) : null
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Bài viết"
         hint="Tin tức, sự kiện, ưu đãi, cộng đồng, thư viện. Sửa xong bấm Xuất bản thì khách mới thấy."
@@ -61,7 +63,7 @@ export default async function BlogPostsPage({ searchParams }: { searchParams: Se
             name="chuyen-muc"
             defaultValue={category}
             aria-label="Lọc theo chuyên mục"
-            className="h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm text-vtn-ink focus-visible:border-vtn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary/30"
+            className="sm:w-52"
           >
             <option value="">Mọi chuyên mục</option>
             {categories.map((c) => (
@@ -87,23 +89,26 @@ export default async function BlogPostsPage({ searchParams }: { searchParams: Se
         columns={[
           {
             header: "Tiêu đề",
-            cell: (row) => (
-              <>
-                {name(row)}
-                {row.data.hotOffer ? <span className="ml-2 rounded-full bg-vtn-accent-ink px-2 py-0.5 text-xs font-medium text-white">Ưu đãi hot</span> : null}
-              </>
-            ),
+            media: (row) => <RowThumb src={coverUrl(imageCover(row.data))} />,
+            cell: name,
+            sub: (row) => categoryLabel.get(row.data.category ?? "") ?? "Chưa chọn chuyên mục",
           },
-          { header: "Chuyên mục", cell: (row) => categoryLabel.get(row.data.category ?? "") ?? <span className="text-neutral-500">—</span> },
           {
             header: "Ngày đăng",
+            wideOnly: true,
             className: "whitespace-nowrap",
-            cell: (row) => (row.data.publishedAt ? formatAdminDate(row.data.publishedAt, today) : <span className="text-neutral-500">—</span>),
+            cell: (row) => (
+              <TwoLines
+                main={row.data.publishedAt ? formatAdminDate(row.data.publishedAt, today) : <span className="text-ad-m">—</span>}
+                sub={row.data.hotOffer ? "Ưu đãi hot" : null}
+              />
+            ),
           },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
-          { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (row) => <LastEditCell edit={row.lastEdit} /> },
         ]}
       />
+      {rows.length ? <p className="mt-3 px-1.5 text-sm text-ad-m">{rows.length} bài viết, ngày đăng mới nhất lên trước.</p> : null}
     </div>
   )
 }

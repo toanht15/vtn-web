@@ -1,16 +1,18 @@
 import type { Metadata } from "next"
 
-import { LastEditCell, ListHeader, ListTable, StatusTabs } from "@/components/admin/list-page"
+import { LastEditCell, ListHeader, ListTable, RowThumb, StatusTabs } from "@/components/admin/list-page"
 import { StatusBadge } from "@/components/admin/status-badge"
 import { requirePermission } from "@/lib/admin/auth"
 import { listRows } from "@/lib/admin/edit-state"
 import { getCareerBannerRow } from "@/lib/admin/entities/career-banner"
 import { CAREER_BANNER_LABEL, CAREER_BANNER_TYPE, type CareerBannerData } from "@/lib/admin/entities/career-banner-schema"
-import { listPublishedHeadbanners } from "@/lib/admin/entities/headbanner"
+import { headbannerEntity, listPublishedHeadbanners } from "@/lib/admin/entities/headbanner"
 import { HEADBANNER_TYPE, type HeadbannerData, headbannerLabel } from "@/lib/admin/entities/headbanner-schema"
 import { ADMIN_SECTIONS, editPath } from "@/lib/admin/paths"
 import { filterList, statusFilter } from "@/lib/admin/status"
 import { getContentDb } from "@/lib/db/server"
+
+import { bannerImageUrls } from "./image-urls"
 
 export const metadata: Metadata = { title: "Banner" }
 
@@ -28,12 +30,14 @@ export default async function BannersPage({ searchParams }: { searchParams: Sear
   const query = typeof params.q === "string" ? params.q : ""
   const db = getContentDb()
   const [headbanners, career] = await Promise.all([listPublishedHeadbanners(db), getCareerBannerRow(db)])
+  // Cả nội dung, không chỉ số slide: dòng của danh sách có ảnh của slide đầu.
+  const published = await Promise.all(headbanners.map(({ id }) => headbannerEntity.readPublished(db, id)))
   const headbannerRows = await listRows<HeadbannerData, Row["extra"] & object>(
     db,
     HEADBANNER_TYPE,
     headbanners.map(({ id, info, slideCount }, order) => ({
       id,
-      data: { page: info.page, title: "", slides: [] },
+      data: published[order] ?? { page: info.page, title: "", slides: [] },
       extra: { kind: "headbanner", path: info.path, detail: `${slideCount} slide`, order },
     })),
   )
@@ -57,9 +61,12 @@ export default async function BannersPage({ searchParams }: { searchParams: Sear
     .sort((a, b) => a.extra!.order - b.extra!.order)
   const name = (row: Row) => (row.extra?.kind === "career" ? CAREER_BANNER_LABEL : headbannerLabel((row.data as Partial<HeadbannerData>).page))
   const { rows, counts } = filterList(all, { filter, query, name })
+  const firstImage = ({ data }: Row) => ("slides" in data ? data.slides?.[0]?.image : "image" in data ? data.image : null)
+  const urls = await bannerImageUrls(db, rows.map(firstImage))
+  const thumbs = new Map(rows.map((row, index) => [row.id, urls[index]]))
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Banner"
         hint="Headbanner mở đầu từng trang và Banner nghề nghiệp ở trang chủ. Sửa xong bấm Xuất bản thì khách mới thấy."
@@ -76,11 +83,15 @@ export default async function BannersPage({ searchParams }: { searchParams: Sear
               : "Chưa có banner nào. Chạy migration để tạo Headbanner của các trang."
         }
         columns={[
-          { header: "Banner", cell: name },
-          { header: "Trang của site", cell: (row) => <code className="text-xs">{row.extra?.path}</code> },
-          { header: "Nội dung", cell: (row) => row.extra?.detail },
+          {
+            header: "Banner",
+            media: (row) => <RowThumb src={thumbs.get(row.id) ?? ""} />,
+            cell: name,
+            sub: (row) => (row.extra?.path === "/" ? "Trang chủ" : `Trang ${row.extra?.path}`),
+          },
+          { header: "Nội dung", wideOnly: true, cell: (row) => row.extra?.detail },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
-          { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (row) => <LastEditCell edit={row.lastEdit} /> },
         ]}
       />
     </div>

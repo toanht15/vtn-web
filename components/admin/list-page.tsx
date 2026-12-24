@@ -2,32 +2,62 @@ import { Plus, Search } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { PILL_CLASS, PILL_OFF, PILL_ON } from "@/lib/admin-kit/ui/pill"
+import type { LastEdit } from "@/lib/admin/edit-state"
 import { formatAdminDateTime } from "@/lib/admin/format"
 import { STATUS_FILTERS, type StatusFilter } from "@/lib/admin/status"
-import type { LastEdit } from "@/lib/admin/edit-state"
 import { cn } from "@/lib/utils"
 
-// Mẫu màn danh sách (docs/admin-ui.md §3), server component: đầu trang, tab trạng thái kèm số lượng + ô
-// tìm theo tên, bảng bấm cả dòng để mở, câu giải thích khi rỗng. Lọc bằng query string (`?trang-thai=&q=`).
+import { LinkPending } from "./link-pending"
+import { PageHeader } from "./page-header"
+
+// Mẫu màn danh sách (docs/admin-ui.md §3), server component: đầu trang, tab trạng thái kèm số lượng + ô tìm theo tên,
+// bảng bấm cả dòng để mở, câu giải thích khi rỗng. Lọc bằng query string (`?trang-thai=&q=`).
 
 export function ListHeader({ title, hint, addHref, addLabel }: { title: string; hint: string; addHref?: string; addLabel?: string }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-black text-vtn-ink">{title}</h1>
-        <p className="text-sm text-neutral-600">{hint}</p>
-      </div>
+    <PageHeader title={title} hint={hint}>
       {addHref && addLabel ? (
         <Button asChild>
           <Link href={addHref}>
-            <Plus aria-hidden className="size-4" />
+            <Plus aria-hidden />
             {addLabel}
           </Link>
         </Button>
       ) : null}
-    </header>
+    </PageHeader>
+  )
+}
+
+/** Một tab lọc kèm số lượng (link đổi query string). */
+export function FilterPill({ href, current, label, count }: { href: string; current: boolean; label: string; count?: number }) {
+  return (
+    <Link href={href} aria-current={current ? "page" : undefined} className={cn(PILL_CLASS, current ? PILL_ON : PILL_OFF)}>
+      {label}
+      {count === undefined ? null : <span className="font-medium tabular-nums">{count}</span>}
+      <LinkPending />
+    </Link>
+  )
+}
+
+/** Hàng tab lọc; màn hẹp thì vuốt ngang. */
+export function FilterPills({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <nav aria-label={label} className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto p-1">
+      {children}
+    </nav>
+  )
+}
+
+export function SearchInput({ className, ...props }: { name?: string; defaultValue?: string; label: string; className?: string; placeholder?: string }) {
+  const { label, placeholder, ...input } = props
+  return (
+    <div className={cn("relative w-full sm:w-72", className)}>
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-ad-m" />
+      <Input name="q" type="search" placeholder={placeholder ?? label} aria-label={label} className="h-11 rounded-full pl-11" {...input} />
+    </div>
   )
 }
 
@@ -59,40 +89,53 @@ export function StatusTabs({
     return qs ? `${basePath}?${qs}` : basePath
   }
   return (
-    <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200">
-      <nav aria-label="Lọc theo trạng thái" className="-mb-px flex gap-6 overflow-x-auto">
-        {filters.map((filter) => {
-          const current = filter.slug === active.slug
-          return (
-            <Link
-              key={filter.slug}
-              href={href(filter.slug)}
-              aria-current={current ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 text-sm font-medium",
-                current ? "border-vtn-primary text-vtn-primary" : "border-transparent text-neutral-600 hover:text-vtn-ink",
-              )}
-            >
-              {filter.label}
-              <span className="text-xs text-neutral-500">· {counts[filter.slug] ?? 0}</span>
-            </Link>
-          )
-        })}
-      </nav>
-      <form role="search" action={basePath} className="mb-2 flex w-full flex-wrap gap-2 sm:w-auto">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <FilterPills label="Lọc theo trạng thái">
+        {filters.map((filter) => (
+          <FilterPill key={filter.slug} href={href(filter.slug)} current={filter.slug === active.slug} label={filter.label} count={counts[filter.slug] ?? 0} />
+        ))}
+      </FilterPills>
+      <form role="search" action={basePath} className="flex w-full flex-wrap gap-2.5 sm:w-auto">
         {active.slug !== "tat-ca" ? <input type="hidden" name="trang-thai" value={active.slug} /> : null}
         {controls ??
           Object.entries(extra).map(([key, value]) => (value ? <input key={key} type="hidden" name={key} value={value} /> : null))}
-        <div className="relative w-full sm:w-64">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
-          <Input name="q" type="search" defaultValue={query} placeholder="Tìm theo tên" aria-label="Tìm theo tên" className="h-10 bg-white pl-9" />
-        </div>
+        <SearchInput label="Tìm theo tên" defaultValue={query} />
       </form>
     </div>
   )
 }
 
-export type Column<Row> = { header: string; cell: (row: Row) => ReactNode; className?: string }
+export type Column<Row> = {
+  header: string
+  cell: (row: Row) => ReactNode
+  className?: string
+  /** Ẩn cột này dưới 768px, để bảng vừa màn điện thoại mà không phải kéo ngang. */
+  wideOnly?: boolean
+}
+
+/** Cột đầu: tên mục (là link mở cả dòng), thêm được ảnh nhỏ bên trái và một dòng phụ dưới tên. */
+export type FirstColumn<Row> = Column<Row> & {
+  media?: (row: Row) => ReactNode
+  sub?: (row: Row) => ReactNode
+}
+
+/** Ô trắng chứa bảng; bảng rộng quá thì cuộn ngang bên trong. */
+export function TableCard({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("mt-4 rounded-3xl bg-ad-s p-1", className)}>
+      <div className="relative overflow-x-auto rounded-[20px]">{children}</div>
+    </div>
+  )
+}
+
+export const TABLE_CLASS = "w-full text-left text-[15px]"
+export const TH_CLASS = "border-b border-ad-ln px-4 pt-3.5 pb-3 text-sm font-medium text-ad-m first:pl-5 last:pr-5"
+export const TD_CLASS = "px-4 py-3.5 first:pl-5 last:pr-5"
+export const TR_CLASS = "relative border-b border-ad-ln transition-colors duration-150 last:border-0 hover:bg-ad-s2"
+
+export function EmptyState({ children }: { children: ReactNode }) {
+  return <div className="mt-4 rounded-3xl bg-ad-s px-6 py-14 text-center text-[17px] font-medium text-ad-m">{children}</div>
+}
 
 /** Bảng danh sách: cột đầu là link tới trang sửa, phủ cả dòng (bấm đâu trên dòng cũng mở). */
 export function ListTable<Row extends { id: string }>({
@@ -102,21 +145,21 @@ export function ListTable<Row extends { id: string }>({
   empty,
 }: {
   rows: readonly Row[]
-  columns: readonly [Column<Row>, ...Column<Row>[]]
+  columns: readonly [FirstColumn<Row>, ...Column<Row>[]]
   href: (row: Row) => string
   empty: ReactNode
 }) {
-  if (!rows.length) {
-    return <div className="mt-6 rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-600">{empty}</div>
-  }
+  if (!rows.length) return <EmptyState>{empty}</EmptyState>
   const [first, ...rest] = columns
+  const fitsPhone = columns.some((column) => column.wideOnly)
+  const cellClass = (column: Column<Row>) => cn(column.wideOnly && "max-md:hidden", column.className)
   return (
-    <div className="mt-6 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-500">
+    <TableCard>
+      <table className={cn(TABLE_CLASS, fitsPhone ? "md:min-w-[760px]" : "min-w-[640px]")}>
+        <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.header} scope="col" className={cn("px-4 py-3 font-medium", column.className)}>
+              <th key={column.header} scope="col" className={cn(TH_CLASS, cellClass(column))}>
                 {column.header}
               </th>
             ))}
@@ -124,17 +167,24 @@ export function ListTable<Row extends { id: string }>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="relative border-b border-neutral-100 last:border-0 hover:bg-vtn-primary/5 focus-within:bg-vtn-primary/5">
-              <th scope="row" className={cn("px-4 py-3 font-medium text-vtn-ink", first.className)}>
-                <Link
-                  href={href(row)}
-                  className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-vtn-primary"
-                >
-                  {first.cell(row)}
-                </Link>
+            <tr key={row.id} className={TR_CLASS}>
+              <th scope="row" className={cn(TD_CLASS, "font-normal", first.className)}>
+                <div className="flex items-center gap-4">
+                  {first.media?.(row)}
+                  <div className="min-w-0">
+                    <Link
+                      href={href(row)}
+                      className="text-base leading-snug font-bold after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ad-p"
+                    >
+                      {first.cell(row)}
+                      <LinkPending />
+                    </Link>
+                    {first.sub ? <div className="text-sm text-ad-m">{first.sub(row)}</div> : null}
+                  </div>
+                </div>
               </th>
               {rest.map((column) => (
-                <td key={column.header} className={cn("px-4 py-3 text-neutral-700", column.className)}>
+                <td key={column.header} className={cn(TD_CLASS, cellClass(column))}>
                   {column.cell(row)}
                 </td>
               ))}
@@ -142,16 +192,30 @@ export function ListTable<Row extends { id: string }>({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableCard>
   )
 }
 
-/** Ô "Sửa lần cuối": người · ngày giờ. */
-export function LastEditCell({ edit }: { edit: LastEdit | null }) {
-  if (!edit) return <span className="text-neutral-500">—</span>
+/** Ảnh nhỏ đầu dòng, ẩn trên điện thoại để nhường chỗ cho tên. `src` rỗng → ô trống cùng cỡ, để tên các dòng thẳng hàng. */
+export function RowThumb({ src }: { src: string }) {
+  const box = "h-12.5 w-18 shrink-0 rounded-xl bg-ad-ln object-cover object-[50%_30%] max-sm:hidden"
+  if (!src) return <span aria-hidden className={box} />
+  // eslint-disable-next-line @next/next/no-img-element -- ảnh đã có sẵn biến thể nhỏ (Thư viện ảnh / public)
+  return <img src={src} alt="" loading="lazy" width={72} height={50} className={box} />
+}
+
+/** Hai dòng trong một ô: dòng chính, dòng phụ chữ nhỏ (đỏ khi gấp). */
+export function TwoLines({ main, sub, urgent }: { main: ReactNode; sub: ReactNode; urgent?: boolean }) {
   return (
-    <span className="whitespace-nowrap">
-      {edit.by ?? "Người dùng đã xoá"} · {formatAdminDateTime(edit.at)}
+    <span className="block whitespace-nowrap tabular-nums">
+      <span className="block">{main}</span>
+      <span className={cn("block text-sm", urgent ? "font-medium text-ad-red" : "text-ad-m")}>{sub}</span>
     </span>
   )
+}
+
+/** Ô "Sửa lần cuối": người, ngày giờ. */
+export function LastEditCell({ edit }: { edit: LastEdit | null }) {
+  if (!edit) return <span className="text-ad-m">—</span>
+  return <TwoLines main={edit.by ?? "Người dùng đã xoá"} sub={formatAdminDateTime(edit.at)} />
 }

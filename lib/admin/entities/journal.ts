@@ -130,3 +130,15 @@ export async function courseCohortOptions(db: DbOrTx) {
 }
 
 export type CourseCohortOptions = Awaited<ReturnType<typeof courseCohortOptions>>
+
+/** Dòng phụ "Khoá · Đợt" của danh sách Nhật ký và Cảm nhận. Nháp chưa chọn khoá → "Chưa chọn khoá". */
+export function courseCohortLabel(options: CourseCohortOptions): (data: { courseId?: string; cohortId?: string }) => string {
+  const byId = new Map(options.map((course) => [course.id, course]))
+  return ({ courseId, cohortId }) => {
+    if (!courseId) return "Chưa chọn khoá"
+    const course = byId.get(courseId)
+    if (!course) return "Khoá không còn"
+    const cohort = course.cohorts.find((c) => c.id === cohortId)
+    return cohort ? `${course.title} · ${cohort.code}` : course.title
+  }
+}

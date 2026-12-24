@@ -564,9 +564,11 @@ export const users = pgTable("users", {
    * (lib/admin-kit/auth/create-auth.ts) và mọi phiên đang mở bị xoá ngay lúc khoá.
    */
   lockedAt: timestamp("locked_at", { withTimezone: true }),
+  /** Màu giao diện Trang quản trị người này chọn (ADMIN_THEMES, lib/admin/theme.ts). */
+  adminTheme: text("admin_theme").notNull().default("tim"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-})
+}, (t) => [check("users_admin_theme_known", sql`${t.adminTheme} IN ('tim', 'bien', 'la', 'dem')`)])
 
 /** Phiên đăng nhập. Cookie chỉ giữ `token` đã ký; xoá dòng = đăng xuất phiên đó. */
 export const sessions = pgTable(

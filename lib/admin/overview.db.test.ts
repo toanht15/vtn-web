@@ -16,7 +16,7 @@ import * as s from "@/lib/db/schema"
 import { activityFilterOptions, listActivity } from "./activity"
 import { ENTITIES } from "./entities"
 import { changeLeadStatus } from "./leads"
-import { closingCohorts, newLeadsSummary, pendingDrafts } from "./overview"
+import { closingCohorts, leadCountsByDay, pendingDrafts, waitingLeads } from "./overview"
 import { createPublishingStore } from "./publishing-store"
 
 const serverUrl = process.env.TEST_DATABASE_URL || databaseUrlFromEnv()
@@ -75,17 +75,34 @@ const lead = (name: string, receivedAt: string) =>
     receivedAt: new Date(receivedAt),
   })
 
-describe("Tổng quan — Lead mới", () => {
-  it("đếm và liệt kê Lead ở trạng thái Mới, mới nhất trước; Lead đã liên hệ không tính", async () => {
-    const first = await lead("Nguyễn An", "2026-12-10T02:00:00Z")
+describe("Tổng quan — Lead chờ gọi", () => {
+  it("đếm và liệt kê Lead ở trạng thái Mới, chờ lâu nhất trước; Lead đã liên hệ rời danh sách", async () => {
     await lead("Trần Bình", "2026-12-12T02:00:00Z")
-    const handled = await lead("Lê Chi", "2026-12-14T02:00:00Z")
-    await changeLeadStatus(db, lan, handled, "da_lien_he")
+    const first = await lead("Nguyễn An", "2026-12-10T02:00:00Z")
+    await lead("Lê Chi", "2026-12-14T02:00:00Z")
 
-    const summary = await newLeadsSummary(db, 1)
-    expect(summary.count).toBe(2)
-    expect(summary.latest.map((l) => l.name)).toEqual(["Trần Bình"])
-    expect((await newLeadsSummary(db)).latest.map((l) => l.id)).toContain(first)
+    const summary = await waitingLeads(db, 2)
+    expect(summary.count).toBe(3)
+    expect(summary.oldest.map((l) => l.name)).toEqual(["Nguyễn An", "Trần Bình"])
+    expect(summary.oldest[0]).toMatchObject({ id: first, status: "moi", course: "Nghiệp vụ Văn thư", phone: expect.stringMatching(/^09\d{8}$/) })
+
+    await changeLeadStatus(db, lan, first, "da_lien_he", "moi")
+    const after = await waitingLeads(db)
+    expect(after.count).toBe(2)
+    expect(after.oldest.map((l) => l.name)).toEqual(["Trần Bình", "Lê Chi"])
+  })
+})
+
+describe("Tổng quan — Lead 30 ngày", () => {
+  it("gộp theo ngày giờ Việt Nam (đổi ngày lúc 17:00 UTC), mọi trạng thái, bỏ Lead trước ngày đầu", async () => {
+    await lead("Trước nửa đêm", "2026-12-10T16:59:59Z") // 23:59:59 ngày 10
+    await lead("Đúng nửa đêm", "2026-12-10T17:00:00Z") // 00:00 ngày 11
+    const handled = await lead("Cuối ngày 11", "2026-12-11T16:59:59Z")
+    await changeLeadStatus(db, lan, handled, "da_lien_he")
+    await lead("Ngày 13", "2026-12-13T05:00:00Z")
+
+    expect(Object.fromEntries(await leadCountsByDay(db, "2026-12-10"))).toEqual({ "2026-12-10": 1, "2026-12-11": 2, "2026-12-13": 1 })
+    expect(Object.fromEntries(await leadCountsByDay(db, "2026-12-11"))).toEqual({ "2026-12-11": 2, "2026-12-13": 1 })
   })
 })
 

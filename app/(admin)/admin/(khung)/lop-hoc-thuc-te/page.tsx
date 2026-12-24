@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 
 import { JournalSectionNav } from "@/components/admin/journal-section-nav"
-import { LastEditCell, ListHeader, ListTable, StatusTabs } from "@/components/admin/list-page"
+import { LastEditCell, ListHeader, ListTable, RowThumb, StatusTabs, TwoLines } from "@/components/admin/list-page"
 import { StatusBadge } from "@/components/admin/status-badge"
 import { requirePermission } from "@/lib/admin/auth"
 import { listRows } from "@/lib/admin/edit-state"
-import { courseCohortOptions, listPublishedJournal } from "@/lib/admin/entities/journal"
+import { coverUrls } from "@/lib/admin/entities/cover"
+import { courseCohortLabel, courseCohortOptions, listPublishedJournal } from "@/lib/admin/entities/journal"
 import { type JournalData, JOURNAL_TYPE } from "@/lib/admin/entities/journal-schema"
 import { formatAdminDate } from "@/lib/admin/format"
 import { ADMIN_SECTIONS, editPath, newPath } from "@/lib/admin/paths"
@@ -30,13 +31,14 @@ export default async function JournalListPage({ searchParams }: { searchParams: 
       published.map(({ id, data }) => ({ id, data, extra: { removed: data.status === "go_xuong" } })),
     )
   ).map((row) => ({ ...row, status: (row.extra?.removed && row.status === "published" ? "unpublished" : row.status) as AdminStatus }))
-  const courseTitle = new Map(options.map((c) => [c.id, c.title]))
-  const cohortCode = new Map(options.flatMap((c) => c.cohorts.map((cohort) => [cohort.id, cohort.code] as const)))
+  const courseLabel = courseCohortLabel(options)
   const name = (row: (typeof all)[number]) => row.data.title || "Nhật ký chưa đặt tên"
   const { rows, counts } = filterList(all, { filter, query, name, filters: JOURNAL_STATUS_FILTERS })
+  // Ảnh bìa = ảnh đầu của bộ ảnh, như trên site.
+  const coverUrl = await coverUrls(db, rows.map((row) => row.data.photos?.[0]))
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <JournalSectionNav active="journal" />
       <ListHeader
         title="Nhật ký lớp học"
@@ -52,27 +54,22 @@ export default async function JournalListPage({ searchParams }: { searchParams: 
           query ? `Không có nhật ký nào khớp “${query}”.` : filter.status ? `Chưa có nhật ký nào ở trạng thái ${filter.label}.` : "Chưa có nhật ký nào."
         }
         columns={[
-          { header: "Tiêu đề", cell: name },
           {
-            header: "Khoá · Đợt",
-            cell: (row) =>
-              row.data.courseId ? (
-                <>
-                  {courseTitle.get(row.data.courseId) ?? "—"}
-                  {row.data.cohortId && cohortCode.has(row.data.cohortId) ? ` · ${cohortCode.get(row.data.cohortId)}` : ""}
-                </>
-              ) : (
-                <span className="text-neutral-500">—</span>
-              ),
+            header: "Tiêu đề",
+            media: (row) => <RowThumb src={coverUrl(row.data.photos?.[0])} />,
+            cell: name,
+            sub: (row) => courseLabel(row.data),
           },
-          { header: "Loại", cell: (row) => row.data.type || <span className="text-neutral-500">—</span> },
           {
             header: "Ngày",
-            cell: (row) => (row.data.date ? <span className="whitespace-nowrap">{formatAdminDate(row.data.date)}</span> : <span className="text-neutral-500">—</span>),
+            wideOnly: true,
+            cell: (row) => (
+              <TwoLines main={row.data.date ? formatAdminDate(row.data.date) : <span className="text-ad-m">—</span>} sub={row.data.type || "Chưa chọn loại"} />
+            ),
           },
-          { header: "Ảnh", cell: (row) => row.data.photos?.length ?? 0 },
+          { header: "Ảnh", wideOnly: true, className: "tabular-nums", cell: (row) => row.data.photos?.length ?? 0 },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
-          { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (row) => <LastEditCell edit={row.lastEdit} /> },
         ]}
       />
     </div>

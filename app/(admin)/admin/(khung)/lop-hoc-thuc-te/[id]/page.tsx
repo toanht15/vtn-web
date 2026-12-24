@@ -5,6 +5,7 @@ import { z } from "zod"
 import { JournalForm } from "@/components/admin/journal-form"
 import { requirePermission } from "@/lib/admin/auth"
 import { isNewItem, loadEditState } from "@/lib/admin/edit-state"
+import { liveCoverUrl } from "@/lib/admin/entities/cover"
 import { courseCohortOptions, journalEntity } from "@/lib/admin/entities/journal"
 import { isNewItemUrl, type NewItemSearch } from "@/lib/admin/paths"
 import { getContentDb } from "@/lib/db/server"
@@ -23,5 +24,6 @@ export default async function EditJournalPage({ params, searchParams }: Props) {
   const [state, options] = await Promise.all([loadEditState(db, journalEntity, id), courseCohortOptions(db)])
   const isNew = isNewItem(state, await searchParams)
   if (!state.published && !state.draft && !isNew) notFound()
-  return <JournalForm state={state} isNew={isNew} options={options} />
+  const liveImage = await liveCoverUrl(db, state.published?.photos[0])
+  return <JournalForm liveImage={liveImage} state={state} isNew={isNew} options={options} />
 }

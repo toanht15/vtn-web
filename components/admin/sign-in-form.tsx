@@ -2,9 +2,9 @@
 
 import { useActionState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Label } from "@/lib/admin-kit/ui/label"
 import { signIn, type SignInState } from "@/lib/admin/session-actions"
 
 export function SignInForm({ next }: { next?: string }) {
@@ -14,7 +14,7 @@ export function SignInForm({ next }: { next?: string }) {
     <form action={action} className="space-y-5" noValidate>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email" className="block">Email</Label>
         <Input
           id="email"
           name="email"
@@ -27,7 +27,7 @@ export function SignInForm({ next }: { next?: string }) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">Mật khẩu</Label>
+        <Label htmlFor="password" className="block">Mật khẩu</Label>
         <Input
           id="password"
           name="password"
@@ -39,7 +39,7 @@ export function SignInForm({ next }: { next?: string }) {
         />
       </div>
       {state.error ? (
-        <p id="sign-in-error" role="alert" className="text-sm font-medium text-vtn-accent-ink">
+        <p id="sign-in-error" role="alert" className="text-sm font-medium text-ad-red">
           {state.error}
         </p>
       ) : null}

@@ -1,7 +1,7 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/lib/admin-kit/ui/input"
+import { Textarea } from "@/lib/admin-kit/ui/textarea"
 import { CareerBanner } from "@/components/site/career-banner"
 import type { EditState } from "@/lib/admin/edit-state"
 import {
@@ -14,12 +14,13 @@ import {
 } from "@/lib/admin/entities/career-banner-schema"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import type { CareerBanner as CareerBannerView } from "@/lib/career-banner"
-import { cn } from "@/lib/utils"
 
 import { BannerImageField, useSiteImage } from "./banner-image-field"
 import { BakedTextReminder } from "./baked-text-reminder"
 import { EntityEditor } from "./entity-editor"
 import { Field, FormCard } from "./form-field"
+import { LiveTile } from "./live-tile"
+import { RadioCards } from "./radio-cards"
 
 const MODES = [
   {
@@ -31,7 +32,14 @@ const MODES = [
 ] as const
 
 /** Trang sửa Banner nghề nghiệp (HOME-07, #168): chế độ, chữ + cỡ chữ (70–140%), ảnh, link; xem trước trực tiếp. */
-export function CareerBannerForm({ state }: { state: EditState<CareerBannerData> }) {
+export function CareerBannerForm({
+  state,
+  liveImage,
+}: {
+  state: EditState<CareerBannerData>
+  /** Ảnh máy tính của bản đang trên site (URL). */
+  liveImage: string
+}) {
   return (
     <EntityEditor<CareerBannerData>
       type="career-banner"
@@ -44,6 +52,17 @@ export function CareerBannerForm({ state }: { state: EditState<CareerBannerData>
       title={() => CAREER_BANNER_LABEL}
       untitled={CAREER_BANNER_LABEL}
       preview={{ path: () => "/" }}
+      live={({ published, dirty, badge }) =>
+        published ? (
+          <LiveTile
+            image={liveImage}
+            title={published.mode === "text" ? published.title.replace(/\n/g, " ") : published.alt}
+            meta="Trang chủ"
+            differs={dirty || badge === "changed"}
+            href="/"
+          />
+        ) : null
+      }
       tabs={({ values, setValue, errors }) => [
         {
           id: "noi-dung",
@@ -53,33 +72,7 @@ export function CareerBannerForm({ state }: { state: EditState<CareerBannerData>
             <div className="space-y-4">
               <LivePreview values={values} />
               <FormCard>
-                <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium text-vtn-ink">{CAREER_BANNER_FIELDS.mode}</legend>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {MODES.map((mode) => (
-                      <label
-                        key={mode.value}
-                        className={cn(
-                          "flex cursor-pointer gap-3 rounded-lg border p-3 text-sm",
-                          values.mode === mode.value ? "border-vtn-primary bg-vtn-primary/5" : "border-neutral-200",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="mode"
-                          value={mode.value}
-                          checked={values.mode === mode.value}
-                          onChange={() => setValue("mode", mode.value)}
-                          className="mt-1 accent-vtn-primary"
-                        />
-                        <span>
-                          <span className="block font-bold text-vtn-ink">{mode.label}</span>
-                          <span className="block text-xs text-neutral-500">{mode.hint}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                <RadioCards name="mode" label={CAREER_BANNER_FIELDS.mode} options={MODES} value={values.mode} onChange={(mode) => setValue("mode", mode)} />
 
                 {values.mode === "text" ? (
                   <>
@@ -189,7 +182,7 @@ function ScaleField({
           step={5}
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="block w-full accent-vtn-primary"
+          className="block h-11 w-full cursor-pointer accent-ad-p"
         />
       )}
     </Field>
@@ -215,15 +208,15 @@ function LivePreview({ values }: { values: CareerBannerData }) {
       : { mode: "image", href: values.href || "/", image, mobileImage: mobileImage ?? image, alt: values.alt }
     : null
   return (
-    <section aria-label="Xem trước trực tiếp" className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4">
-      <h2 className="text-sm font-medium text-vtn-ink">Xem trước trực tiếp (máy tính)</h2>
+    <section aria-label="Xem trước trực tiếp" className="rounded-3xl bg-ad-s p-3.5">
+      <h2 className="px-2.5 pt-1 pb-2.5 text-sm text-ad-m">Xem trước trực tiếp (máy tính)</h2>
       {banner ? (
         // inert: chỉ để xem — bấm vào không mở link.
-        <div inert data-testid="career-live-preview" data-mode={banner.mode} className="overflow-hidden rounded-md">
+        <div inert data-testid="career-live-preview" data-mode={banner.mode} className="overflow-hidden rounded-2xl">
           <CareerBanner banner={banner} />
         </div>
       ) : (
-        <p className="text-sm text-neutral-500">Chọn ảnh máy tính ở tab Ảnh để xem trước.</p>
+        <p className="px-2.5 pb-3">Chọn ảnh máy tính ở tab Ảnh để xem trước.</p>
       )}
     </section>
   )

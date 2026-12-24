@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { XIcon } from "lucide-react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/lib/admin-kit/ui/button"
 
 function Dialog({
   ...props
@@ -38,10 +38,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        className
-      )}
+      className={cn("fixed inset-0 z-50 bg-ad-scrim data-[state=open]:animate-ad-fade", className)}
       {...props}
     />
   )
@@ -51,11 +48,14 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  sheet = false,
   onOpenAutoFocus,
   onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** Màn hẹp: bảng trượt lên từ đáy thay cho hộp giữa màn (dễ với ngón tay). */
+  sheet?: boolean
 }) {
   // Radix chỉ trả focus về <DialogTrigger>. Hộp mở bằng biến trạng thái (`open`) không có trigger nên đóng xong
   // focus rơi về <body> (#228): nhớ phần tử đang focus lúc mở và tự trả lại lúc đóng.
@@ -69,7 +69,8 @@ function DialogContent({
         className={cn(
           // grid-cols-1 = minmax(0, 1fr): cột không giãn theo nội dung, nên tên rất dài không dấu cách ngắt dòng thay
           // vì đẩy các nút ra ngoài màn hình (#218).
-          "fixed top-[50%] left-[50%] z-50 grid w-full grid-cols-1 max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 wrap-break-word shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-1/2 grid-cols-1 gap-5 overflow-y-auto rounded-[26px] bg-ad-s p-6 text-[15px] leading-normal wrap-break-word text-ad-t shadow-ad-pop data-[state=open]:animate-ad-up sm:max-w-lg sm:p-7",
+          sheet && "max-lg:top-auto max-lg:bottom-0 max-lg:max-w-full max-lg:translate-y-0 max-lg:rounded-b-none max-lg:px-4 max-lg:pb-[max(24px,env(safe-area-inset-bottom))]",
           className
         )}
         onOpenAutoFocus={(event) => {
@@ -93,7 +94,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full text-ad-m transition-colors duration-150 hover:bg-ad-s2 hover:text-ad-t [&_svg]:size-5"
           >
             <XIcon />
             <span className="sr-only">Đóng</span>
@@ -108,7 +109,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-1.5 pr-10 text-left", className)}
       {...props}
     />
   )
@@ -126,7 +127,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -148,7 +149,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-snug font-semibold", className)}
+      className={cn("text-[21px] leading-snug font-black", className)}
       {...props}
     />
   )
@@ -161,7 +162,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-ad-m", className)}
       {...props}
     />
   )

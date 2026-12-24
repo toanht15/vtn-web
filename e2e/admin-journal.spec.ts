@@ -143,10 +143,22 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
   expect((await gallerySrcs()).map((src) => /\/media\/([^/]+)\//.exec(src)?.[1])).toEqual(order)
   expect(await galleryImgs().evaluateAll((imgs) => imgs.map((img) => img.getAttribute("alt")))).toEqual(alts)
 
+  // Ô "Khách đang thấy trên site": có khi nhật ký đang trên site, mất khi Gỡ xuống (kiểm ở takeDown).
+  const live = page.getByRole("region", { name: "Khách đang thấy trên site" })
+  await expect(live).toContainText(title)
+  await expect(live.getByRole("link", { name: "Mở trang trên site" })).toHaveAttribute("href", journalPath(slug))
+
   // Đổi thứ tự bằng nút (bàn phím): đưa ảnh 1 xuống → 1, 3, 2; Xuất bản → site đổi theo.
   await page.getByRole("tab", { name: /^Bộ ảnh/ }).click()
   await photo(1).getByRole("button", { name: "Đưa ảnh 1 xuống" }).click()
   await expect(photo(1)).toHaveAccessibleName(`Ảnh 1: ${files[0]}`)
+  // Tay nắm + phím mũi tên: đưa ảnh 3 lên rồi xuống lại, focus đi theo ảnh.
+  await photo(3).getByRole("button", { name: /^Đổi thứ tự ảnh 3/ }).press("ArrowUp")
+  await expect(photo(2)).toHaveAccessibleName(`Ảnh 2: ${files[1]}`)
+  const handle = photo(2).getByRole("button", { name: /^Đổi thứ tự ảnh 2/ })
+  await expect(handle).toBeFocused()
+  await handle.press("ArrowDown")
+  await expect(photo(3)).toHaveAccessibleName(`Ảnh 3: ${files[1]}`)
   await publishConfirmed(page, JOURNAL_FIELDS.photos)
   await site.reload()
   await expect(site.getByRole("heading", { level: 1, name: title })).toBeVisible()
@@ -169,6 +181,7 @@ test("thêm nhật ký mới: đợt theo khoá, kéo thả ảnh, alt từng �
     await expect(page.getByText("Nhật ký sẽ rời site khi bạn bấm Xuất bản.", { exact: false })).toBeVisible()
     await publishConfirmed(page, JOURNAL_FIELDS.status)
     await expect(page.getByRole("main").getByText("Gỡ xuống", { exact: true })).toBeVisible()
+    await expect(live).toHaveCount(0)
     expect((await request.get(journalPath(renamed))).status()).toBe(404)
   }
   await expect(page.getByRole("button", { name: "Xoá nhật ký" })).toHaveCount(0)

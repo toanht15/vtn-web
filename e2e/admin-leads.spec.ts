@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from "node:fs"
 
 import { and, eq, gte, inArray, isNull } from "drizzle-orm"
 
-import { createDb, databaseUrlFromEnv } from "@/lib/db/client"
+import { createDb, databaseUrlFromEnv, type Db } from "@/lib/db/client"
 import { insertLead } from "@/lib/db/leads"
 import * as s from "@/lib/db/schema"
 import { leadEmailDedupeKey } from "@/lib/lead-email"
 import { LEAD_SHEET_TOPIC } from "@/lib/lead-sheet"
-import { submitLead } from "@/lib/lead-service"
+import { type LeadRecord, submitLead } from "@/lib/lead-service"
 
 import { expect, test } from "./fixtures"
 import { consultDialog, signInAdmin, siteFooter } from "./helpers"
@@ -22,6 +22,17 @@ import { consultDialog, signInAdmin, siteFooter } from "./helpers"
 
 if (existsSync(".env")) process.loadEnvFile(".env")
 
+/**
+ * `insertLead`, bỏ việc email báo Lead ngay trong cùng transaction. lead-email.spec chạy song song và xử lý MỌI việc email
+ * trong outbox: để lại thì Lead của spec này thành lá thư thứ hai mà spec kia khẳng định không có.
+ */
+const saveLead = (db: Db, lead: LeadRecord) =>
+  db.transaction(async (tx) => {
+    const id = await insertLead(tx as unknown as Db, lead)
+    await tx.delete(s.outbox).where(eq(s.outbox.dedupeKey, leadEmailDedupeKey(id)))
+    return id
+  })
+
 test("Lead: gửi form trên site → thấy trong admin → đổi trạng thái, ghi chú → Xuất CSV → gửi lại Sheet", async ({ page }) => {
   test.setTimeout(60_000)
   const { db, close } = createDb(databaseUrlFromEnv())
@@ -34,7 +45,7 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
   try {
     await page.route("**/api/lead", async (route) => {
       const result = await submitLead(route.request().postDataJSON(), {
-        save: async (lead) => void ids.push(await insertLead(db, lead)),
+        save: async (lead) => void ids.push(await saveLead(db, lead)),
         policyVersion: async () => "2026-12-16",
       })
       await route.fulfill({ status: result.ok ? 200 : 400, json: result })
@@ -55,7 +66,7 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     const againName = `${name} (lần 2)`
     const receivedAt = new Date()
     ids.push(
-      await insertLead(db, {
+      await saveLead(db, {
         name: againName,
         phone,
         course: "NVSP Mầm non",
@@ -93,24 +104,38 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
     await expect(info).toContainText("2026-12-16")
     await expect(page.getByRole("region", { name: "Cùng số điện thoại (1)" })).toContainText(againName)
 
-    // Chọn lại cho tới khi form đã hydrate (chọn trước lúc React gắn sự kiện thì nút Lưu vẫn mờ).
-    const saveStatus = page.getByRole("button", { name: "Lưu trạng thái" })
+    // Chọn trạng thái là lưu ngay. Bấm lại cho tới khi trang đã hydrate (trước đó nút chưa có xử lý).
+    const status = (label: string) => page.getByRole("group", { name: "Trạng thái" }).getByRole("button", { name: label })
     await expect(async () => {
-      await page.getByRole("radio", { name: "Mới" }).check()
-      await page.getByRole("radio", { name: "Đã liên hệ" }).check()
-      await expect(saveStatus).toBeEnabled({ timeout: 500 })
+      await status("Đã liên hệ").click()
+      await expect(page.getByText("Đã đổi trạng thái thành Đã liên hệ.")).toBeVisible({ timeout: 2000 })
     }).toPass()
-    await saveStatus.click()
-    await expect(page.getByText("Đã đổi trạng thái thành Đã liên hệ.")).toBeVisible()
-    await expect(page.getByRole("radio", { name: "Đã liên hệ" })).toBeChecked()
+    await expect(status("Đã liên hệ")).toHaveAttribute("aria-pressed", "true")
+
+    // Hoàn tác trong thông báo trả về trạng thái cũ, rồi đổi lại; cả ba lần đều nằm trong Lịch sử.
+    await page.getByRole("button", { name: "Hoàn tác" }).click()
+    await expect(page.getByText("Đã trả về Mới.")).toBeVisible()
+    await expect(status("Mới")).toHaveAttribute("aria-pressed", "true")
+    await expect(page.getByRole("region", { name: "Lịch sử" })).toContainText("Đổi trạng thái: Đã liên hệ → Mới")
+    await status("Đã liên hệ").click()
+    await expect(status("Đã liên hệ")).toHaveAttribute("aria-pressed", "true")
+    await expect(page.getByRole("region", { name: "Lịch sử" })).toContainText("Đổi trạng thái: Mới → Đã liên hệ")
 
     await page.getByLabel("Ghi chú của Tư vấn viên").fill("Đã gọi, hẹn chiều mai gọi lại")
+    // Ghi chú gõ dở: rời trang thì hỏi trước, chọn ở lại thì chữ còn nguyên.
+    await page.getByRole("link", { name: /^Lead tiếp: / }).click()
+    const leave = page.getByRole("dialog", { name: "Ghi chú chưa lưu" })
+    await leave.getByRole("button", { name: "Ở lại" }).click()
+    await expect(page.getByLabel("Ghi chú của Tư vấn viên")).toHaveValue("Đã gọi, hẹn chiều mai gọi lại")
     await page.getByRole("button", { name: "Lưu ghi chú" }).click()
     await expect(page.getByText("Đã lưu ghi chú.")).toBeVisible()
     const history = page.getByRole("region", { name: "Lịch sử" })
     await expect(history).toContainText("Sửa ghi chú: “Đã gọi, hẹn chiều mai gọi lại”")
     await expect(history).toContainText("Đổi trạng thái: Mới → Đã liên hệ")
     await expect(history).toContainText("Quản trị E2E")
+
+    // Lead tiếp: Lead lần 2 còn Mới nên luôn có một Lead đang chờ để dẫn sang.
+    await expect(page.getByRole("link", { name: /^Lead tiếp: / })).toBeVisible()
 
     // 4. Danh sách: tab Đã liên hệ (giữ ô tìm) chỉ còn Lead này; Xuất CSV đúng bộ lọc đó.
     await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Lead" }).click()
@@ -160,7 +185,7 @@ test("Lead: gửi form trên site → thấy trong admin → đổi trạng thá
       .where(and(eq(s.auditLog.action, "export"), isNull(s.auditLog.entityId), gte(s.auditLog.at, startedAt)))
     if (ids.length) {
       await db.delete(s.auditLog).where(inArray(s.auditLog.entityId, ids))
-      const keys = ids.flatMap((id) => [`${LEAD_SHEET_TOPIC}:${id}`, leadEmailDedupeKey(id)])
+      const keys = ids.map((id) => `${LEAD_SHEET_TOPIC}:${id}`)
       await db.delete(s.outbox).where(inArray(s.outbox.dedupeKey, keys))
       await db.delete(s.leads).where(inArray(s.leads.id, ids))
     }

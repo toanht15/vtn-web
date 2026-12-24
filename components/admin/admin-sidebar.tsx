@@ -1,59 +1,58 @@
-"use client"
-
-import { Menu, X } from "lucide-react"
+import { LogOut } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import type { AdminUser } from "@/lib/admin/auth"
 import { navFor } from "@/lib/admin/nav"
 import { ADMIN_HOME } from "@/lib/admin/paths"
-import { roleLabel, type Role } from "@/lib/admin/roles"
+import { roleLabel } from "@/lib/admin/roles"
 import { signOut } from "@/lib/admin/session-actions"
-import { cn } from "@/lib/utils"
 
+import { AdminLogo } from "./admin-logo"
 import { AdminNav } from "./admin-nav"
+import { ThemeMenu } from "./admin-theme"
 
-/**
- * Sidebar trái 240px, nền trắng (docs/admin-ui.md §1): tên "VTN · Quản trị", các khu, người đăng nhập +
- * Đăng xuất. Màn hẹp: thu thành nút menu.
- */
-export function AdminSidebar({ user }: { user: { name: string; email: string; role: Role } }) {
-  const [open, setOpen] = useState(false)
+/** Hai chữ cái cho ô tên: chữ đầu của từ đầu và từ cuối ("Nguyễn Ngọc Minh" → "NM"). */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/)
+  const letters = words.length > 1 ? [words[0], words.at(-1)!] : words
+  return letters.map((word) => word.charAt(0).toUpperCase()).join("")
+}
+
+/** Menu trái trên màn từ 1024px (docs/admin-ui.md §1). Màn hẹp hơn dùng AdminPhoneNav. */
+export function AdminSidebar({ user, newLeads }: { user: AdminUser; newLeads: number }) {
   return (
-    <aside className="border-b border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-      <div className="flex items-center justify-between px-4 py-4 md:px-5 md:py-6">
-        <Link href={ADMIN_HOME} className="text-base font-black text-vtn-ink">
-          VTN · Quản trị
+    <aside className="sticky top-0 hidden h-dvh w-[262px] shrink-0 py-5 pl-5 lg:block">
+      <div className="flex h-full flex-col rounded-3xl bg-ad-s px-3 pt-4 pb-3">
+        <Link href={ADMIN_HOME} aria-label="Về Tổng quan" className="mb-2 flex min-h-11 items-center self-start rounded-[14px] px-3.5">
+          <AdminLogo />
         </Link>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-expanded={open}
-          aria-controls="admin-sidebar-body"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X aria-hidden /> : <Menu aria-hidden />}
-          <span className="sr-only">{open ? "Đóng menu" : "Mở menu"}</span>
-        </Button>
-      </div>
-      <div
-        id="admin-sidebar-body"
-        className={cn("flex-1 flex-col gap-6 px-3 pb-4 md:flex md:overflow-y-auto", open ? "flex" : "hidden")}
-      >
-        <AdminNav items={navFor(user.role)} onNavigate={() => setOpen(false)} />
-        <div className="mt-auto space-y-3 border-t border-neutral-200 px-2 pt-4">
-          <div className="text-sm">
-            <p className="font-medium text-vtn-ink">{user.name}</p>
-            <p className="text-xs text-neutral-500">{roleLabel(user.role)}</p>
-            <p className="truncate text-xs text-neutral-500">{user.email}</p>
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-3">
+          <AdminNav groups={navFor(user.role)} newLeads={newLeads} />
+        </div>
+        <div className="border-t border-ad-ln pt-2">
+          <ThemeMenu />
+          <div className="flex items-center gap-3 px-2.5 pt-1.5">
+            <span aria-hidden className="flex size-9.5 shrink-0 items-center justify-center rounded-[13px] bg-ad-soft text-sm font-black text-ad-a">
+              {initials(user.name)}
+            </span>
+            <div className="min-w-0 flex-1 text-sm leading-snug">
+              <p className="truncate font-bold">{user.name}</p>
+              <p className="text-[13px] text-ad-m">{roleLabel(user.role)}</p>
+              <p className="truncate text-[13px] text-ad-m" title={user.email}>
+                {user.email}
+              </p>
+            </div>
+            <form action={signOut} data-leave-guard>
+              <button
+                type="submit"
+                aria-label="Đăng xuất"
+                title="Đăng xuất"
+                className="flex size-11 items-center justify-center rounded-[14px] text-ad-m transition-colors duration-150 hover:bg-ad-s2 hover:text-ad-t"
+              >
+                <LogOut aria-hidden className="size-4.5" />
+              </button>
+            </form>
           </div>
-          <form action={signOut} data-leave-guard>
-            <Button type="submit" variant="outline" className="min-h-11 w-full">
-              Đăng xuất
-            </Button>
-          </form>
         </div>
       </div>
     </aside>

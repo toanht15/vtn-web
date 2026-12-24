@@ -30,7 +30,7 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
   const { rows, counts } = filterList(all, { filter, query, name: (row) => `${name(row)} ${row.data.shortName ?? ""}` })
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Trường"
         hint="Trường cấp chứng chỉ của khoá học. Sửa xong bấm Xuất bản thì khách mới thấy."
@@ -49,11 +49,10 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
               : "Chưa có trường nào."
         }
         columns={[
-          { header: "Tên đầy đủ", cell: name },
-          { header: "Tên ngắn", cell: (row) => (row.data.shortName ?? "").replace(/\n/g, " · ") },
-          { header: "Số khoá", cell: (row) => row.extra?.courseCount ?? 0, className: "text-right" },
+          { header: "Tên đầy đủ", cell: name, sub: (row) => `${row.extra?.courseCount ?? 0} khoá` },
+          { header: "Tên ngắn", wideOnly: true, cell: (row) => (row.data.shortName ?? "").replace(/\n/g, " · ") },
           { header: "Trạng thái", cell: (row) => <StatusBadge status={row.status} /> },
-          { header: "Sửa lần cuối", cell: (row) => <LastEditCell edit={row.lastEdit} /> },
+          { header: "Sửa lần cuối", wideOnly: true, cell: (row) => <LastEditCell edit={row.lastEdit} /> },
         ]}
       />
     </div>

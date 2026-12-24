@@ -1,6 +1,7 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
+import { Button } from "@/lib/admin-kit/ui/button"
+import { Input } from "@/lib/admin-kit/ui/input"
 import { slugify } from "@/lib/admin/slug"
 
 import { Field } from "./form-field"
@@ -42,16 +43,12 @@ export function SlugField({
     <Field name="slug" label="Đường dẫn" error={error} hint={hint}>
       {(control) => (
         <div className="flex gap-2">
-          <Input {...control} value={value} readOnly={isLocked} onChange={(e) => onChange(e.target.value)} className={isLocked ? "bg-neutral-100" : undefined} />
+          <Input {...control} value={value} readOnly={isLocked} onChange={(e) => onChange(e.target.value)} />
           {/* Mục đã xuất bản không gợi ý lại từ tên: đổi đường dẫn phải là chủ ý, không phải một cú bấm. */}
           {!isLocked && published === null && suggestion && suggestion !== value ? (
-            <button
-              type="button"
-              onClick={() => onChange(suggestion)}
-              className="shrink-0 rounded-md px-3 text-sm font-medium text-vtn-primary hover:bg-vtn-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vtn-primary"
-            >
+            <Button type="button" variant="soft" onClick={() => onChange(suggestion)}>
               Lấy từ tên
-            </button>
+            </Button>
           ) : null}
         </div>
       )}

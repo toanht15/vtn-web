@@ -16,7 +16,7 @@ export default async function UsersPage() {
   const rows = await listUsers(getContentDb())
 
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="mx-auto max-w-310">
       <ListHeader
         title="Người dùng"
         hint="Ai được vào Trang quản trị. Người được mời nhận email để tự đặt mật khẩu."
@@ -28,11 +28,21 @@ export default async function UsersPage() {
         href={(row) => editPath(ADMIN_SECTIONS.users, row.id)}
         empty="Chưa có người dùng nào."
         columns={[
-          { header: "Tên", cell: (row) => (row.id === me.id ? `${row.name} (bạn)` : row.name) },
-          { header: "Email", cell: (row) => row.email },
-          { header: "Vai trò", cell: (row) => ROLE_LABELS[row.role] },
+          {
+            header: "Tên",
+            className: "wrap-anywhere",
+            cell: (row) => (row.id === me.id ? `${row.name} (bạn)` : row.name),
+            // Điện thoại ẩn cột Vai trò, nên vai trò xuống dưới email.
+            sub: (row) => (
+              <>
+                {row.email}
+                <span className="block md:hidden">{ROLE_LABELS[row.role]}</span>
+              </>
+            ),
+          },
+          { header: "Vai trò", wideOnly: true, cell: (row) => ROLE_LABELS[row.role] },
           { header: "Trạng thái", cell: (row) => <UserStatusBadge status={row.status} /> },
-          { header: "Ngày tạo", cell: (row) => <span className="whitespace-nowrap">{formatAdminDateTime(row.createdAt)}</span> },
+          { header: "Ngày tạo", wideOnly: true, cell: (row) => <span className="whitespace-nowrap">{formatAdminDateTime(row.createdAt)}</span> },
         ]}
       />
     </div>

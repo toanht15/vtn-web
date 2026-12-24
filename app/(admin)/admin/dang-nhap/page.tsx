@@ -22,8 +22,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
     <AuthCard title="Đăng nhập Trang quản trị" description="Dành cho nhân viên Việt Tinh Nguyên.">
       {params["da-dat-mat-khau"] ? <AuthNotice>{PASSWORD_SET_NOTICE}</AuthNotice> : null}
       <SignInForm next={target === ADMIN_HOME ? undefined : target} />
-      <p className="text-center text-sm">
-        <Link href={ADMIN_FORGOT_PASSWORD_PATH} className="font-medium text-vtn-primary underline-offset-4 hover:underline">
+      <p className="-mt-3 text-center">
+        <Link href={ADMIN_FORGOT_PASSWORD_PATH} className="inline-flex min-h-11 items-center font-medium text-ad-a underline-offset-4 hover:underline">
           Quên mật khẩu?
         </Link>
       </p>

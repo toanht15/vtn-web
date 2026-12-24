@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { AuthCard } from "@/components/admin/auth-card"
 import { SetPasswordForm } from "@/components/admin/password-forms"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/lib/admin-kit/ui/button"
 import { isPasswordTokenValid } from "@/lib/admin-kit/auth/password-tokens"
 import { getAuth } from "@/lib/admin/auth"
 import { ADMIN_FORGOT_PASSWORD_PATH } from "@/lib/admin/paths"
@@ -23,7 +23,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
   if (!(await isPasswordTokenValid(getAuth(), token))) {
     return (
       <AuthCard title="Link đã hết hạn">
-        <p className="text-sm text-neutral-700">
+        <p className="text-ad-m">
           Link này đã hết hạn hoặc đã được dùng.{" "}
           {invite
             ? "Nhờ Quản trị viên gửi lại lời mời, hoặc xin link mới ở trang Quên mật khẩu."
