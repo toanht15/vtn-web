@@ -1,50 +1,73 @@
 "use client"
 
-import { Check, Phone, X } from "lucide-react"
+import { CalendarClock, Check, ChevronRight, Phone, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/lib/admin-kit/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/lib/admin-kit/ui/dialog"
-import { changeLeadStatusAction } from "@/lib/admin/lead-actions"
+import { setLeadProgressAction } from "@/lib/admin/lead-actions"
+import { formatCallback } from "@/lib/admin/lead-callback"
 import { LEAD_STATUSES, type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
 import { cn } from "@/lib/utils"
 
 import { LeadStatusBadge } from "./lead-badges"
+import { LeadCallbackForm } from "./lead-callback-form"
 
-// Gọi Lead và ghi kết quả bằng một chạm (docs/admin-ui.md §9), dùng chung cho Tổng quan và trang một Lead. Trạng thái
-// lưu ngay khi chọn; thông báo có nút Hoàn tác; mọi lần đổi (kể cả hoàn tác) nằm trong Lịch sử của Lead.
+// Gọi Lead và ghi kết quả bằng một chạm (docs/admin-ui.md §9), dùng chung cho Tổng quan, danh sách và trang một Lead.
+// Trạng thái và lịch hẹn gọi lại lưu ngay khi chọn; thông báo có nút Hoàn tác; mọi lần đổi (kể cả hoàn tác) nằm trong
+// Lịch sử của Lead.
 
-export type CallableLead = { id: string; name: string; phone: string; status: LeadStatus }
+export type CallableLead = { id: string; name: string; phone: string; status: LeadStatus; callBackAt: Date | null }
 
-/** Đổi trạng thái, gửi kèm trạng thái đang thấy: người khác vừa đổi thì server từ chối, màn được tải lại. */
-function useLeadStatus() {
+/** `callBackAt` bỏ trống: chỉ ghi kết quả gọi, server tự khép lịch hẹn đã tới (lib/admin/lead-callback.ts). */
+type Progress = { status: LeadStatus; callBackAt?: Date | null }
+
+function savedMessage(lead: CallableLead, to: Progress, callBackAt: Date | null): string {
+  const status = to.status === lead.status ? "" : `Đã đổi trạng thái thành ${leadStatusLabel(to.status)}.`
+  if (lead.callBackAt?.getTime() === callBackAt?.getTime()) return status
+  const callback = callBackAt
+    ? `Hẹn gọi lại lúc ${formatCallback(callBackAt)}.`
+    : `${to.callBackAt === null ? "Đã bỏ hẹn gọi lại" : "Đã xong lịch hẹn"} ${formatCallback(lead.callBackAt!)}.`
+  return `${status} ${callback}`.trim()
+}
+
+/** Thông báo còn nút Hoàn tác, theo Lead. Đổi tiếp Lead đó thì gỡ: chỉ lần đổi cuối mới hoàn tác được. */
+const undoToasts = new Map<string, string | number>()
+
+/** Ghi trạng thái / lịch hẹn, gửi kèm thứ đang thấy: người khác vừa đổi thì server từ chối, màn được tải lại. */
+export function useLeadProgress() {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
 
-  async function send(id: string, to: LeadStatus, from: LeadStatus): Promise<boolean> {
-    const result = await changeLeadStatusAction(id, to, from).catch(() => null)
+  async function send(id: string, to: Progress, from: Progress) {
+    const result = await setLeadProgressAction(id, to, from).catch(() => null)
     if (!result) {
-      toast.error("Chưa lưu được trạng thái. Kiểm tra kết nối mạng rồi thử lại.")
-      return false
+      toast.error("Chưa lưu được. Kiểm tra kết nối mạng rồi thử lại.")
+      return null
     }
     router.refresh()
     if (!result.ok) toast.error(result.error)
-    return result.ok && result.changed
+    return result.ok && result.changed ? result : null
   }
 
-  function change(lead: CallableLead, to: LeadStatus, onStart?: () => void) {
+  function change(lead: CallableLead, to: Progress, onStart?: () => void) {
+    const before = { status: lead.status, callBackAt: lead.callBackAt }
     startTransition(async () => {
       onStart?.()
-      if (!(await send(lead.id, to, lead.status))) return
-      toast.success(`Đã đổi trạng thái thành ${leadStatusLabel(to)}.`, {
+      const saved = await send(lead.id, to, before)
+      if (!saved) return
+      const undone = to.status === lead.status ? "Đã trả lịch hẹn về như cũ." : `Đã trả về ${leadStatusLabel(lead.status)}.`
+      if (undoToasts.has(lead.id)) toast.dismiss(undoToasts.get(lead.id))
+      const undoToast = toast.success(savedMessage(lead, to, saved.callBackAt), {
         duration: 6000,
         action: {
           label: "Hoàn tác",
-          onClick: () => void send(lead.id, lead.status, to).then((ok) => ok && toast.success(`Đã trả về ${leadStatusLabel(lead.status)}.`)),
+          onClick: () => void send(lead.id, before, { status: to.status, callBackAt: saved.callBackAt }).then((ok) => ok && toast.success(undone)),
         },
       })
+      undoToasts.set(lead.id, undoToast)
     })
   }
   return { pending, change }
@@ -52,7 +75,7 @@ function useLeadStatus() {
 
 /** Danh sách trạng thái trên trang một Lead: bấm là lưu. */
 export function LeadStatusPicker({ lead }: { lead: CallableLead }) {
-  const { pending, change } = useLeadStatus()
+  const { pending, change } = useLeadProgress()
   const [shown, show] = useOptimistic(lead.status)
   return (
     <div role="group" aria-label="Trạng thái" className="space-y-1.5">
@@ -64,7 +87,7 @@ export function LeadStatusPicker({ lead }: { lead: CallableLead }) {
             type="button"
             aria-pressed={selected}
             disabled={pending}
-            onClick={() => (selected ? undefined : change(lead, value, () => show(value)))}
+            onClick={() => (selected ? undefined : change(lead, { status: value }, () => show(value)))}
             className={cn(
               "flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 text-left text-[15px] transition-colors duration-150",
               selected ? "bg-ad-soft font-bold" : "font-medium hover:bg-ad-s2",
@@ -125,33 +148,50 @@ const isPhoneLayout = () => window.matchMedia("(max-width: 1023px)").matches
  */
 export function LeadCall({ lead, primary = false, large = false, className }: { lead: CallableLead; primary?: boolean; large?: boolean; className?: string }) {
   const calling = useCalling(lead.id)
-  const { pending, change } = useLeadStatus()
+  const { pending, change } = useLeadProgress()
   // Quay lại sau khi trình duyệt tải lại trang: chưa có cú bấm nào ở lần mở này, đọc bề rộng màn lúc vẽ.
   const [asSheet, setAsSheet] = useState<boolean | null>(null)
+  const [scheduling, setScheduling] = useState(false)
   const sheet = calling && (asSheet ?? isPhoneLayout())
 
-  function pick(status: LeadStatus) {
-    change(lead, status, () => setCalling(null))
+  function close() {
+    setScheduling(false)
+    setCalling(null)
   }
+  const pick = (to: Progress) => change(lead, to, close)
+
+  const scheduleForm = <LeadCallbackForm lead={lead} afterCall pending={pending} onPick={pick} onBack={() => setScheduling(false)} />
 
   if (calling && !sheet) {
     return (
-      <div role="group" aria-label={`Kết quả cuộc gọi cho ${lead.name}`} className={cn("flex animate-ad-up flex-wrap items-center gap-2", className)}>
+      <div
+        role="group"
+        data-calling
+        aria-label={`Kết quả cuộc gọi cho ${lead.name}`}
+        className={cn("flex animate-ad-up flex-wrap items-center gap-2", className)}
+      >
         {large ? null : (
           <a href={`tel:${lead.phone}`} className="mr-1.5 text-base font-bold tabular-nums hover:underline">
             {lead.phone}
           </a>
         )}
-        <Button type="button" variant="outline" disabled={pending} onClick={() => pick("da_lien_he")}>
+        <Button type="button" variant="outline" disabled={pending} onClick={() => pick({ status: "da_lien_he" })}>
           <Check aria-hidden />
           Đã liên hệ
         </Button>
-        <Button type="button" variant="outline" disabled={pending} onClick={() => pick("khong_lien_lac_duoc")}>
+        <Button type="button" variant="outline" disabled={pending} onClick={() => pick({ status: "khong_lien_lac_duoc" })}>
           Không liên lạc được
         </Button>
-        <Button type="button" variant="ghost" size="icon" aria-label="Để sau" title="Để sau" onClick={() => setCalling(null)}>
+        <Button type="button" variant="outline" disabled={pending} onClick={() => setScheduling(true)}>
+          <CalendarClock aria-hidden />
+          Hẹn gọi lại
+        </Button>
+        <Button type="button" variant="ghost" size="icon" aria-label="Để sau" title="Để sau" onClick={close}>
           <X aria-hidden />
         </Button>
+        <Dialog open={scheduling} onOpenChange={setScheduling}>
+          <DialogContent>{scheduleForm}</DialogContent>
+        </Dialog>
       </div>
     )
   }
@@ -171,30 +211,46 @@ export function LeadCall({ lead, primary = false, large = false, className }: { 
           Gọi
         </a>
       </Button>
-      <Dialog open={sheet} onOpenChange={(open) => (open ? undefined : setCalling(null))}>
+      <Dialog open={sheet} onOpenChange={(open) => (open ? undefined : close())}>
         <DialogContent sheet>
-          <DialogHeader>
-            <DialogTitle>Cuộc gọi thế nào?</DialogTitle>
-            <DialogDescription>
-              {lead.name} · {lead.phone}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1">
-            {LEAD_STATUSES.filter(({ value }) => value !== "moi").map(({ value }) => (
-              <button
-                key={value}
-                type="button"
-                disabled={pending}
-                onClick={() => pick(value)}
-                className="flex min-h-13 w-full items-center rounded-2xl px-4 text-left transition-colors duration-150 hover:bg-ad-s2 active:bg-ad-soft [&_span]:text-[17px]"
-              >
-                <LeadStatusBadge status={value} />
-              </button>
-            ))}
-          </div>
-          <Button type="button" variant="outline" onClick={() => setCalling(null)}>
-            Để sau
-          </Button>
+          {scheduling ? (
+            scheduleForm
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>Cuộc gọi thế nào?</DialogTitle>
+                <DialogDescription>
+                  {lead.name} · {lead.phone}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-1">
+                {LEAD_STATUSES.filter(({ value }) => value !== "moi").map(({ value }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={pending}
+                    onClick={() => pick({ status: value })}
+                    className="flex min-h-13 w-full items-center rounded-2xl px-4 text-left transition-colors duration-150 hover:bg-ad-s2 active:bg-ad-soft [&_span]:text-[17px]"
+                  >
+                    <LeadStatusBadge status={value} />
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setScheduling(true)}
+                  className="flex min-h-13 w-full items-center gap-2.5 rounded-2xl px-4 text-left text-[17px] font-medium transition-colors duration-150 hover:bg-ad-s2 active:bg-ad-soft"
+                >
+                  <CalendarClock aria-hidden className="-ml-1 size-4.5 shrink-0 text-ad-a" />
+                  <span className="flex-1">Hẹn gọi lại</span>
+                  <ChevronRight aria-hidden className="size-5 text-ad-m" />
+                </button>
+              </div>
+              <Button type="button" variant="outline" onClick={close}>
+                Để sau
+              </Button>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </>

@@ -15,15 +15,16 @@ import { listActivity } from "./activity"
 import { EMPTY_LEAD_FILTERS, type LeadFilters } from "./lead-filters"
 import {
   type Actor,
-  changeLeadStatus,
   countLeadsByStatus,
   exportLeads,
   getLead,
   leadFilterOptions,
+  leadPulse,
   listLeads,
   nextWaitingLead,
   retryLeadSheet,
   saveLeadNote,
+  setLeadProgress,
 } from "./leads"
 
 const serverUrl = process.env.TEST_DATABASE_URL || databaseUrlFromEnv()
@@ -78,7 +79,7 @@ describe("danh sách Lead", () => {
   it("mới nhất trước; đếm theo trạng thái; Lead mới ở trạng thái Mới", async () => {
     const a = await add({ name: "A", phone: "0900000001", receivedAt: "2026-12-10T01:00:00Z" })
     const b = await add({ name: "B", phone: "0900000002", receivedAt: "2026-12-12T01:00:00Z" })
-    await changeLeadStatus(db, actor, a, "da_lien_he")
+    await setLeadProgress(db, actor, a, { status: "da_lien_he" })
     const result = await listLeads(db, filters())
     expect(result.rows.map((r) => r.name)).toEqual(["B", "A"])
     expect(result.rows.find((r) => r.id === b)?.status).toBe("moi")
@@ -151,28 +152,126 @@ describe("Lead tiếp", () => {
     expect(await nextWaitingLead(db, newest)).toEqual({ id: oldest, name: "Lâu nhất" })
     expect(await nextWaitingLead(db, oldest)).toEqual({ id: middle, name: "Ở giữa" })
     // Lead đã gọi thì không còn chờ.
-    await changeLeadStatus(db, actor, oldest, "khong_lien_lac_duoc")
+    await setLeadProgress(db, actor, oldest, { status: "khong_lien_lac_duoc" })
     expect(await nextWaitingLead(db, newest)).toEqual({ id: middle, name: "Ở giữa" })
-    await changeLeadStatus(db, actor, middle, "da_lien_he")
+    await setLeadProgress(db, actor, middle, { status: "da_lien_he" })
     expect(await nextWaitingLead(db, newest)).toBeNull()
+  })
+})
+
+describe("Hẹn gọi lại trong danh sách và menu", () => {
+  it("tab Hẹn gọi lại: mọi Lead có lịch, hẹn sớm nhất trước; đếm và Xuất CSV theo tab", async () => {
+    const a = await add({ name: "Hẹn sau", phone: "0900000001", receivedAt: "2026-12-10T01:00:00Z" })
+    const b = await add({ name: "Hẹn trước", phone: "0900000002", receivedAt: "2026-12-09T01:00:00Z" })
+    await add({ name: "Không hẹn", phone: "0900000003", receivedAt: "2026-12-11T01:00:00Z" })
+    await setLeadProgress(db, actor, a, { status: "da_lien_he", callBackAt: new Date(Date.now() + 2 * 86_400_000) })
+    await setLeadProgress(db, actor, b, { status: "khong_lien_lac_duoc", callBackAt: new Date(Date.now() + 86_400_000) })
+    const result = await listLeads(db, filters({ callback: true }))
+    expect(result.rows.map((r) => r.name)).toEqual(["Hẹn trước", "Hẹn sau"])
+    expect(result).toMatchObject({ total: 2, counts: { all: 3, callback: 2, moi: 1, da_lien_he: 1 } })
+    expect((await exportLeads(db, actor, filters({ callback: true }))).map((r) => r.name)).toEqual(["Hẹn sau", "Hẹn trước"])
+    expect((await listActivity(db, { actorId: null, entityType: "lead" })).rows[0].detail).toBe("Có hẹn gọi lại")
+  })
+
+  it("số trên menu và Lead tiếp: Lead Mới + Lead đã tới giờ hẹn; tới hẹn được gọi trước Lead Mới", async () => {
+    const now = new Date()
+    const current = await add({ name: "Đang xem", phone: "0900000001", receivedAt: "2026-12-10T01:00:00Z" })
+    const waiting = await add({ name: "Mới", phone: "0900000002", receivedAt: "2026-12-09T01:00:00Z" })
+    const due = await add({ name: "Tới hẹn", phone: "0900000003", receivedAt: "2026-12-11T01:00:00Z" })
+    await setLeadProgress(db, actor, current, { status: "da_dang_ky" })
+    await setLeadProgress(db, actor, due, { status: "da_lien_he", callBackAt: new Date(now.getTime() + 3_600_000) })
+    // Chưa tới giờ.
+    expect((await leadPulse(db, now)).count).toBe(1)
+    expect((await nextWaitingLead(db, current, now))?.id).toBe(waiting)
+    // Hai giờ sau.
+    const later = new Date(now.getTime() + 2 * 3_600_000)
+    expect((await leadPulse(db, later)).count).toBe(2)
+    expect((await nextWaitingLead(db, current, later))?.id).toBe(due)
+  })
+
+  it("nhịp đổi khi có Lead mới hoặc có người xử lý, đứng yên khi không có gì", async () => {
+    const now = new Date()
+    const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
+    const first = await leadPulse(db, now)
+    expect(await leadPulse(db, now)).toEqual(first)
+    await add({ phone: "0900000009", receivedAt: "2026-12-10T02:00:00Z" })
+    const second = await leadPulse(db, now)
+    expect(second.version).not.toBe(first.version)
+    // Ghi chú không đổi số Lead cần gọi nhưng vẫn là thay đổi.
+    await saveLeadNote(db, actor, id, "Hỏi học phí", "")
+    const third = await leadPulse(db, now)
+    expect(third.count).toBe(second.count)
+    expect(third.version).not.toBe(second.version)
   })
 })
 
 describe("xử lý Lead", () => {
   it("đổi trạng thái ghi audit_log; cùng trạng thái không ghi; trạng thái lạ bị từ chối (cả ở DB)", async () => {
     const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
-    expect(await changeLeadStatus(db, actor, id, "da_lien_he")).toEqual({ ok: true, changed: true })
-    expect(await changeLeadStatus(db, actor, id, "da_lien_he")).toEqual({ ok: true, changed: false })
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he" })).toEqual({ ok: true, changed: true, callBackAt: null })
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he" })).toEqual({ ok: true, changed: false, callBackAt: null })
     // Người khác vừa đổi: màn của mình còn thấy "Mới" → không ghi đè.
-    expect(await changeLeadStatus(db, actor, id, "khong_quan_tam", "moi")).toEqual({ ok: false, reason: "status-conflict" })
-    expect(await changeLeadStatus(db, actor, id, "da_lien_he", "moi")).toEqual({ ok: true, changed: false })
-    expect(await changeLeadStatus(db, actor, id, "xoa")).toEqual({ ok: false, reason: "invalid-status" })
-    expect(await changeLeadStatus(db, actor, "00000000-0000-0000-0000-000000000000", "moi")).toEqual({ ok: false, reason: "not-found" })
-    expect(await changeLeadStatus(db, actor, "khong-phai-uuid", "moi")).toEqual({ ok: false, reason: "not-found" })
+    expect(await setLeadProgress(db, actor, id, { status: "khong_quan_tam" }, { status: "moi" })).toEqual({ ok: false, reason: "status-conflict" })
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he" }, { status: "moi" })).toEqual({ ok: true, changed: false, callBackAt: null })
+    expect(await setLeadProgress(db, actor, id, { status: "xoa" })).toEqual({ ok: false, reason: "invalid-status" })
+    expect(await setLeadProgress(db, actor, "00000000-0000-0000-0000-000000000000", { status: "moi" })).toEqual({ ok: false, reason: "not-found" })
+    expect(await setLeadProgress(db, actor, "khong-phai-uuid", { status: "moi" })).toEqual({ ok: false, reason: "not-found" })
     await expect(db.update(s.leads).set({ status: "da_xu_ly" }).where(eq(s.leads.id, id))).rejects.toThrow()
     const log = await db.select().from(s.auditLog)
     expect(log).toHaveLength(1)
     expect(log[0]).toMatchObject({ entityType: "lead", entityId: id, action: "status-change", actorName: "Tư vấn Lan", detail: { from: "moi", to: "da_lien_he" } })
+  })
+
+  it("hẹn gọi lại: lưu cùng trạng thái, dời, bỏ; người khác vừa dời thì từ chối; mọi lần vào Lịch sử", async () => {
+    const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
+    const soon = new Date(Date.now() + 3 * 86_400_000)
+    const later = new Date(soon.getTime() + 86_400_000)
+    expect(await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: soon }, { status: "moi", callBackAt: null })).toEqual({
+      ok: true,
+      changed: true,
+      callBackAt: soon,
+    })
+    expect(await getLead(db, id)).toMatchObject({ status: "khong_lien_lac_duoc", callBackAt: soon })
+    // Cùng trạng thái, cùng giờ → không ghi gì thêm.
+    expect(await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: soon })).toMatchObject({ changed: false })
+    expect(await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: later })).toMatchObject({ changed: true })
+    // Màn của mình còn thấy giờ cũ → không ghi đè, kể cả khi trạng thái vẫn đúng.
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he" }, { status: "khong_lien_lac_duoc", callBackAt: soon })).toEqual({ ok: false, reason: "status-conflict" })
+    expect(await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: null })).toMatchObject({ changed: true, callBackAt: null })
+    expect((await getLead(db, id))?.history.map((h) => h.action)).toEqual(["callback", "callback", "status-change"])
+    expect((await getLead(db, id))?.history.map((h) => h.summary.replace(/\d\d:\d\d [\d/]{10}/g, "…"))).toEqual([
+      "Bỏ hẹn gọi lại …",
+      "Dời hẹn gọi lại: … → …",
+      "Đổi trạng thái: Mới → Không liên lạc được, hẹn gọi lại …",
+    ])
+  })
+
+  it("ghi kết quả gọi: lịch đã tới thì xong (kể cả kết quả như cũ), lịch ngày sau còn; Đã đăng ký thì bỏ lịch", async () => {
+    const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
+    const past = new Date(Date.now() - 3_600_000)
+    const future = new Date(Date.now() + 5 * 86_400_000)
+    await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: past })
+    expect(await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc" })).toEqual({ ok: true, changed: true, callBackAt: null })
+    expect((await getLead(db, id))?.history[0].summary).toMatch(/^Đã gọi theo hẹn .+, vẫn Không liên lạc được$/)
+    // Hoàn tác trả lại được cả lịch đã qua giờ.
+    expect(await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: past }, { status: "khong_lien_lac_duoc", callBackAt: null })).toMatchObject({ callBackAt: past })
+
+    await setLeadProgress(db, actor, id, { status: "khong_lien_lac_duoc", callBackAt: future })
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he" })).toEqual({ ok: true, changed: true, callBackAt: future })
+    expect(await setLeadProgress(db, actor, id, { status: "da_dang_ky" })).toEqual({ ok: true, changed: true, callBackAt: null })
+  })
+
+  it("lịch hẹn không hợp lệ bị từ chối: trạng thái không đi cùng lịch, quá xa, không phải ngày (cả ở DB)", async () => {
+    const id = await add({ receivedAt: "2026-12-10T01:00:00Z" })
+    const soon = new Date(Date.now() + 86_400_000)
+    const invalid = { ok: false, reason: "invalid-callback" }
+    expect(await setLeadProgress(db, actor, id, { status: "da_dang_ky", callBackAt: soon })).toEqual(invalid)
+    expect(await setLeadProgress(db, actor, id, { status: "moi", callBackAt: soon })).toEqual(invalid)
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he", callBackAt: new Date(Date.now() + 400 * 86_400_000) })).toEqual(invalid)
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he", callBackAt: new Date("x") })).toEqual(invalid)
+    expect(await setLeadProgress(db, actor, id, { status: "da_lien_he", callBackAt: "2026-12-25" })).toEqual(invalid)
+    await expect(db.update(s.leads).set({ callBackAt: soon }).where(eq(s.leads.id, id))).rejects.toThrow()
+    expect(await db.select().from(s.auditLog)).toEqual([])
   })
 
   it("ghi chú: lưu, từ chối khi người khác vừa sửa, xoá; mỗi lần lưu vào Lịch sử", async () => {
@@ -182,7 +281,7 @@ describe("xử lý Lead", () => {
     expect(await saveLeadNote(db, actor, id, "Bản khác", "")).toEqual({ ok: false, reason: "note-conflict" })
     expect(await saveLeadNote(db, actor, id, "x".repeat(2001), "Hẹn gọi lại chiều mai")).toEqual({ ok: false, reason: "note-too-long" })
     expect(await saveLeadNote(db, actor, id, "", "Hẹn gọi lại chiều mai")).toEqual({ ok: true, changed: true })
-    await changeLeadStatus(db, actor, id, "da_dang_ky")
+    await setLeadProgress(db, actor, id, { status: "da_dang_ky" })
     const detail = await getLead(db, id)
     expect(detail?.history.map((h) => h.summary)).toEqual(["Đổi trạng thái: Mới → Đã đăng ký", "Xoá ghi chú", "Sửa ghi chú: “Hẹn gọi lại chiều mai”"])
     expect(detail).toMatchObject({ policyVersion: "2026-12-16", consentShownAt: at("2026-12-10T01:00:00Z"), status: "da_dang_ky", note: "" })
@@ -208,7 +307,7 @@ describe("Xuất CSV", () => {
     expect(rows).toHaveLength(27)
     expect(rows[0]).toMatchObject({ name: "L53", status: "moi", phoneCount: 1, recentDuplicate: false, policyVersion: "2026-12-16" })
     const [one] = await db.select({ id: s.leads.id }).from(s.leads).where(eq(s.leads.name, "L1"))
-    await changeLeadStatus(db, actor, one.id, "khong_quan_tam")
+    await setLeadProgress(db, actor, one.id, { status: "khong_quan_tam" })
     expect((await exportLeads(db, actor, filters({ status: "khong_quan_tam" }))).map((r) => r.name)).toEqual(["L1"])
   })
 
@@ -241,7 +340,7 @@ describe("Xuất CSV", () => {
     expect((await getLead(db, lead))?.history).toEqual([])
 
     // Quy tắc xoá Lead (O7) xoá audit_log theo (entity_type, entity_id) của Lead đó — dòng export ở lại.
-    await changeLeadStatus(db, actor, lead, "da_lien_he")
+    await setLeadProgress(db, actor, lead, { status: "da_lien_he" })
     await db.delete(s.auditLog).where(and(eq(s.auditLog.entityType, "lead"), eq(s.auditLog.entityId, lead)))
     await db.delete(s.leads).where(eq(s.leads.id, lead))
     expect((await listActivity(db, { actorId: null, entityType: "lead" })).rows.map((r) => r.action)).toEqual(["export"])

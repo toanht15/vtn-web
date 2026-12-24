@@ -1,10 +1,11 @@
-import { and, asc, desc, eq, ne, type SQL, sql } from "drizzle-orm"
+import { and, asc, desc, eq, isNotNull, lte, ne, or, type SQL, sql } from "drizzle-orm"
 
 import type { Db } from "@/lib/db/client"
 import { auditLog, leads, outbox } from "@/lib/db/schema"
 import { LEAD_SHEET_TOPIC } from "@/lib/lead-sheet"
-import { DEFAULT_LEAD_STATUS, isLeadStatus, LEAD_STATUS_VALUES, type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
+import { canCallBack, DEFAULT_LEAD_STATUS, isLeadStatus, LEAD_STATUS_VALUES, type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
 
+import { CALLBACK_MAX_DAYS, callbackAfterCall, callbackChange, callbackSuffix } from "./lead-callback"
 import type { LeadCsvRow } from "./lead-csv"
 import { LEAD_PAGE_SIZE, type LeadFilters, phoneQuery } from "./lead-filters"
 
@@ -36,6 +37,7 @@ export type LeadListRow = {
   course: string | null
   source: string
   status: LeadStatus
+  callBackAt: Date | null
   receivedAt: Date
   /** Số Lead cùng SĐT (kể cả Lead này), trên toàn bảng — không theo bộ lọc. */
   phoneCount: number
@@ -44,10 +46,13 @@ export type LeadListRow = {
   sync: LeadSheetSync
 }
 
+/** `all`: mọi Lead; `callback`: Lead đang có lịch hẹn gọi lại (đếm trùng với trạng thái của nó). */
+export type LeadCounts = Record<LeadStatus | "all" | "callback", number>
+
 export type LeadListResult = {
   rows: LeadListRow[]
-  /** Số Lead khớp bộ lọc (không tính tab trạng thái): `all` + từng trạng thái — cho hàng tab. */
-  counts: Record<LeadStatus | "all", number>
+  /** Số Lead khớp bộ lọc (không tính tab đang mở), cho hàng tab. */
+  counts: LeadCounts
   /** Số Lead khớp bộ lọc + tab đang mở (để phân trang). */
   total: number
   page: number
@@ -121,28 +126,35 @@ function toSync(row: SyncColumns): LeadSheetSync {
 
 // ── Đọc ──────────────────────────────────────────────────────────────────
 
+/** Điều kiện của tab đang mở: một trạng thái, hoặc mọi Lead đang có lịch hẹn. */
+function tabCondition(filters: LeadFilters): SQL[] {
+  if (filters.callback) return [isNotNull(leads.callBackAt)]
+  return filters.status ? [eq(leads.status, filters.status)] : []
+}
+
 /** Số Lead theo trạng thái (và tổng), theo bộ lọc nếu có. Tổng quan (#172) gọi không bộ lọc. */
-export async function countLeadsByStatus(db: Db, filters?: LeadFilters): Promise<Record<LeadStatus | "all", number>> {
+export async function countLeadsByStatus(db: Db, filters?: LeadFilters): Promise<LeadCounts> {
   const where = filters ? filterConditions(filters) : []
   const rows = await db
-    .select({ status: leads.status, count: sql<number>`count(*)::int` })
+    .select({ status: leads.status, count: sql<number>`count(*)::int`, callback: sql<number>`count(${leads.callBackAt})::int` })
     .from(leads)
     .where(where.length ? and(...where) : undefined)
     .groupBy(leads.status)
-  const counts = Object.fromEntries([["all", 0], ...LEAD_STATUS_VALUES.map((s) => [s, 0])]) as Record<LeadStatus | "all", number>
+  const counts = Object.fromEntries(["all", "callback", ...LEAD_STATUS_VALUES].map((key) => [key, 0])) as LeadCounts
   for (const row of rows) {
     if (isLeadStatus(row.status)) counts[row.status] = row.count
     counts.all += row.count
+    counts.callback += row.callback
   }
   return counts
 }
 
-/** Danh sách Lead, mới nhất trước, `LEAD_PAGE_SIZE` dòng một trang (phân trang ở server). */
+/** Danh sách Lead, mới nhất trước (tab Hẹn gọi lại: giờ hẹn gần nhất trước), `LEAD_PAGE_SIZE` dòng một trang. */
 export async function listLeads(db: Db, filters: LeadFilters, page = 1, pageSize = LEAD_PAGE_SIZE): Promise<LeadListResult> {
   const base = filterConditions(filters)
-  const where = filters.status ? [...base, eq(leads.status, filters.status)] : base
+  const where = [...base, ...tabCondition(filters)]
   const counts = await countLeadsByStatus(db, filters)
-  const total = filters.status ? counts[filters.status] : counts.all
+  const total = counts[filters.callback ? "callback" : (filters.status ?? "all")]
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   const current = Math.min(Math.max(1, page), pageCount)
   const rows = await db
@@ -153,6 +165,7 @@ export async function listLeads(db: Db, filters: LeadFilters, page = 1, pageSize
       course: leads.course,
       source: leads.source,
       status: leads.status,
+      callBackAt: leads.callBackAt,
       receivedAt: leads.receivedAt,
       phoneCount: phoneCountSql,
       recentDuplicate: recentDuplicateSql,
@@ -161,7 +174,7 @@ export async function listLeads(db: Db, filters: LeadFilters, page = 1, pageSize
     .from(leads)
     .leftJoin(outbox, sheetJoin)
     .where(where.length ? and(...where) : undefined)
-    .orderBy(desc(leads.receivedAt), desc(leads.id))
+    .orderBy(...(filters.callback ? [asc(leads.callBackAt)] : []), desc(leads.receivedAt), desc(leads.id))
     .limit(pageSize)
     .offset((current - 1) * pageSize)
   return {
@@ -172,6 +185,7 @@ export async function listLeads(db: Db, filters: LeadFilters, page = 1, pageSize
       course: row.course,
       source: row.source,
       status: row.status as LeadStatus,
+      callBackAt: row.callBackAt,
       receivedAt: row.receivedAt,
       phoneCount: row.phoneCount,
       recentDuplicate: row.recentDuplicate,
@@ -208,6 +222,7 @@ export type LeadDetail = {
   course: string | null
   source: string
   status: LeadStatus
+  callBackAt: Date | null
   note: string
   policyVersion: string
   consentShownAt: Date
@@ -225,7 +240,9 @@ export function leadHistorySummary(action: string, detail: unknown): string {
   const d = (detail ?? {}) as Record<string, unknown>
   switch (action) {
     case "status-change":
-      return `Đổi trạng thái: ${leadStatusLabel(String(d.from))} → ${leadStatusLabel(String(d.to))}`
+      return `Đổi trạng thái: ${leadStatusLabel(String(d.from))} → ${leadStatusLabel(String(d.to))}${callbackSuffix(d)}`
+    case "callback":
+      return callbackChange(d)
     case "note":
       return typeof d.note === "string" && d.note ? `Sửa ghi chú: “${d.note}”` : "Xoá ghi chú"
     case "sheet-retry":
@@ -268,6 +285,7 @@ export async function getLead(db: Db, id: string): Promise<LeadDetail | null> {
     course: lead.course,
     source: lead.source,
     status: lead.status as LeadStatus,
+    callBackAt: lead.callBackAt,
     note: lead.note,
     policyVersion: lead.policyVersion,
     consentShownAt: lead.consentShownAt,
@@ -279,13 +297,17 @@ export async function getLead(db: Db, id: string): Promise<LeadDetail | null> {
   }
 }
 
-/** Lead nên gọi tiếp sau Lead `currentId`: đang ở trạng thái Mới, chờ lâu nhất. Hết Lead chờ → `null`. */
-export async function nextWaitingLead(db: Db, currentId: string): Promise<{ id: string; name: string } | null> {
+/** Cần gọi ngay: Lead Mới, hoặc đã tới giờ hẹn gọi lại. */
+const needsCall = (now: Date) => or(eq(leads.status, DEFAULT_LEAD_STATUS), lte(leads.callBackAt, now))
+
+/** Lead nên gọi tiếp sau Lead `currentId`: tới giờ hẹn trước (hẹn sớm nhất), rồi Lead Mới chờ lâu nhất. Hết → `null`. */
+export async function nextWaitingLead(db: Db, currentId: string, now: Date = new Date()): Promise<{ id: string; name: string } | null> {
   const [row] = await db
     .select({ id: leads.id, name: leads.name })
     .from(leads)
-    .where(and(eq(leads.status, DEFAULT_LEAD_STATUS), ne(leads.id, currentId)))
-    .orderBy(asc(leads.receivedAt), asc(leads.id))
+    .where(and(needsCall(now), ne(leads.id, currentId)))
+    // Lead Mới không có lịch hẹn nên `call_back_at` NULL, xếp sau.
+    .orderBy(asc(leads.callBackAt), asc(leads.receivedAt), asc(leads.id))
     .limit(1)
   return row ?? null
 }
@@ -299,12 +321,13 @@ export const LEAD_EXPORT_ACTION = "export"
 /** Bộ lọc của một lần Xuất CSV trong `audit_log.detail` — không định danh: chuỗi tìm (họ tên / SĐT) chỉ còn `search: true`. */
 export type LeadExportDetail = {
   count: number
-  filters: { status?: LeadStatus; course?: string; source?: string; from?: string; to?: string; search?: true }
+  filters: { status?: LeadStatus; callback?: true; course?: string; source?: string; from?: string; to?: string; search?: true }
 }
 
 export function leadExportDetail(filters: LeadFilters, count: number): LeadExportDetail {
   const f: LeadExportDetail["filters"] = {}
   if (filters.status) f.status = filters.status
+  if (filters.callback) f.callback = true
   if (filters.course) f.course = filters.course
   if (filters.source) f.source = filters.source
   if (filters.from) f.from = filters.from
@@ -319,7 +342,7 @@ export function leadExportDetail(filters: LeadFilters, count: number): LeadExpor
  */
 export async function exportLeads(db: Db, actor: Actor, filters: LeadFilters): Promise<LeadCsvRow[]> {
   const base = filterConditions(filters)
-  const where = filters.status ? [...base, eq(leads.status, filters.status)] : base
+  const where = [...base, ...tabCondition(filters)]
   const rows = await db
     .select({
       receivedAt: leads.receivedAt,
@@ -332,6 +355,7 @@ export async function exportLeads(db: Db, actor: Actor, filters: LeadFilters): P
       source: leads.source,
       status: leads.status,
       note: leads.note,
+      callBackAt: leads.callBackAt,
       phoneCount: phoneCountSql,
       recentDuplicate: recentDuplicateSql,
       policyVersion: leads.policyVersion,
@@ -355,9 +379,24 @@ export async function exportLeads(db: Db, actor: Actor, filters: LeadFilters): P
   return rows
 }
 
-/** Số Lead còn ở trạng thái Mới — con số cạnh "Lead" trên menu, đọc mỗi lần mở trang. */
-export async function countNewLeads(db: Db): Promise<number> {
-  return db.$count(leads, eq(leads.status, DEFAULT_LEAD_STATUS))
+export type LeadPulse = {
+  /** Số Lead cần gọi ngay (`needsCall`): con số cạnh "Lead" trên menu. */
+  count: number
+  /** Đổi khi có Lead mới, có người xử lý Lead, có lịch tới giờ, hoặc sau mỗi 10 phút (để các chữ "Chờ …" không cũ). */
+  version: string
+}
+
+const PULSE_REFRESH_MS = 10 * 60_000
+
+/** Trình duyệt hỏi mỗi phút (components/admin/lead-pulse.tsx). Không có dữ liệu cá nhân trong câu trả lời. */
+export async function leadPulse(db: Db, now: Date = new Date()): Promise<LeadPulse> {
+  const [count, [newest], [handled]] = await Promise.all([
+    db.$count(leads, needsCall(now)),
+    db.select({ at: leads.receivedAt }).from(leads).orderBy(desc(leads.receivedAt)).limit(1),
+    db.select({ at: auditLog.at }).from(auditLog).where(eq(auditLog.entityType, LEAD_ENTITY)).orderBy(desc(auditLog.at)).limit(1),
+  ])
+  const version = [count, newest?.at.getTime() ?? 0, handled?.at.getTime() ?? 0, Math.floor(now.getTime() / PULSE_REFRESH_MS)].join("-")
+  return { count, version }
 }
 
 // ── Ghi ──────────────────────────────────────────────────────────────────
@@ -366,13 +405,14 @@ export type Actor = { id: string; name: string }
 
 export type LeadChangeResult = { ok: true; changed: boolean } | { ok: false; reason: LeadChangeError }
 
-export type LeadChangeError = "not-found" | "invalid-status" | "status-conflict" | "note-too-long" | "note-conflict" | "not-failed"
+export type LeadChangeError = "not-found" | "invalid-status" | "invalid-callback" | "status-conflict" | "note-too-long" | "note-conflict" | "not-failed"
 
 /** Lời nhắn cho người dùng (docs/admin-ui.md §7: nói việc làm được, không mã lỗi). */
 export const LEAD_CHANGE_ERRORS: Record<LeadChangeError, string> = {
   "not-found": "Không tìm thấy Lead này — có thể đã bị xoá. Tải lại trang.",
   "invalid-status": "Trạng thái không hợp lệ. Chọn một trạng thái trong danh sách.",
-  "status-conflict": "Người khác vừa đổi trạng thái Lead này nên chưa ghi. Xem trạng thái mới rồi chọn lại nếu cần.",
+  "invalid-callback": "Giờ hẹn gọi lại không hợp lệ. Chọn một giờ trong vòng một năm tới.",
+  "status-conflict": "Người khác vừa đổi trạng thái hoặc lịch hẹn của Lead này nên chưa ghi. Xem lại rồi chọn lại nếu cần.",
   "note-too-long": `Ghi chú dài quá ${LEAD_NOTE_MAX} ký tự.`,
   "note-conflict": "Ghi chú vừa được người khác sửa. Tải lại trang để xem bản mới; chép phần bạn đang viết ra trước.",
   "not-failed": "Lead này không ở trạng thái chép lỗi — không cần gửi lại.",
@@ -385,7 +425,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0]
 
 async function lockLead(tx: Tx, id: string) {
   if (!isUuid(id)) return null
-  const [row] = await tx.select({ id: leads.id, name: leads.name, status: leads.status, note: leads.note }).from(leads).where(eq(leads.id, id)).for("update")
+  const [row] = await tx.select({ id: leads.id, name: leads.name, status: leads.status, callBackAt: leads.callBackAt, note: leads.note }).from(leads).where(eq(leads.id, id)).for("update")
   return row ?? null
 }
 
@@ -403,21 +443,51 @@ async function audit(tx: Tx, actor: Actor, lead: { id: string; name: string }, a
   })
 }
 
+/** Trạng thái và lịch hẹn của Lead. `callBackAt` bỏ trống: lúc ghi thì áp `callbackAfterCall`, lúc so thì bỏ qua. */
+export type LeadProgress = { status: unknown; callBackAt?: unknown }
+
+export type LeadProgressResult = { ok: true; changed: boolean; callBackAt: Date | null } | { ok: false; reason: LeadChangeError }
+
+const sameTime = (a: Date | null, b: Date | null) => (a?.getTime() ?? null) === (b?.getTime() ?? null)
+
+/** Giờ hẹn người dùng gửi lên. Giờ đã qua vẫn nhận: Hoàn tác trả lại lịch vừa tới hẹn. */
+function readCallback(value: unknown, now: Date): Date | null | undefined {
+  if (value === null) return null
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return undefined
+  return value.getTime() - now.getTime() <= CALLBACK_MAX_DAYS * 86_400_000 ? value : undefined
+}
+
 /**
- * Đổi trạng thái; ghi nhật ký `status-change` { from, to }. Cùng trạng thái → không làm gì. `expected` là trạng thái
- * người bấm đang thấy: khác bản trong DB nghĩa là người khác vừa xử lý Lead này → từ chối, không ghi đè. Cần vì đổi
- * bằng một chạm, không có bước xem lại trước khi lưu.
+ * Ghi kết quả một cuộc gọi: trạng thái và lịch hẹn gọi lại. Đổi trạng thái ghi nhật ký `status-change` { from, to } (kèm
+ * `callBackFrom` / `callBackTo` nếu lịch đổi theo); chỉ đổi lịch ghi `callback` { from, to, status? }. Không có gì đổi → không
+ * làm gì. `expected` là thứ người bấm đang thấy: khác bản trong DB nghĩa là người khác vừa xử lý Lead này → từ chối, không
+ * ghi đè. Cần vì lưu bằng một chạm, không có bước xem lại.
  */
-export async function changeLeadStatus(db: Db, actor: Actor, id: string, status: unknown, expected?: unknown): Promise<LeadChangeResult> {
+export async function setLeadProgress(db: Db, actor: Actor, id: string, to: LeadProgress, expected?: LeadProgress): Promise<LeadProgressResult> {
+  const { status } = to
   if (!isLeadStatus(status)) return { ok: false, reason: "invalid-status" }
+  const now = new Date()
+  const asked = to.callBackAt === undefined ? null : readCallback(to.callBackAt, now)
+  if (asked === undefined || (asked && !canCallBack(status))) return { ok: false, reason: "invalid-callback" }
   return db.transaction(async (tx) => {
     const lead = await lockLead(tx, id)
     if (!lead) return { ok: false, reason: "not-found" } as const
-    if (lead.status === status) return { ok: true, changed: false } as const
-    if (expected !== undefined && lead.status !== expected) return { ok: false, reason: "status-conflict" } as const
-    await tx.update(leads).set({ status }).where(eq(leads.id, id))
-    await audit(tx, actor, lead, "status-change", { from: lead.status, to: status })
-    return { ok: true, changed: true } as const
+    const callBackAt = to.callBackAt === undefined ? callbackAfterCall(lead.callBackAt, status, now) : asked
+    const callbackChanged = !sameTime(lead.callBackAt, callBackAt)
+    if (lead.status === status && !callbackChanged) return { ok: true, changed: false, callBackAt } as const
+    const stale =
+      expected &&
+      (lead.status !== expected.status || (expected.callBackAt !== undefined && !sameTime(lead.callBackAt, expected.callBackAt as Date | null)))
+    if (stale) return { ok: false, reason: "status-conflict" } as const
+
+    await tx.update(leads).set({ status, callBackAt }).where(eq(leads.id, id))
+    if (lead.status === status) {
+      await audit(tx, actor, lead, "callback", { from: lead.callBackAt, to: callBackAt, ...(to.callBackAt === undefined && { status }) })
+    } else {
+      const callback = callbackChanged && { callBackFrom: lead.callBackAt, callBackTo: callBackAt }
+      await audit(tx, actor, lead, "status-change", { from: lead.status, to: status, ...callback })
+    }
+    return { ok: true, changed: true, callBackAt } as const
   })
 }
 

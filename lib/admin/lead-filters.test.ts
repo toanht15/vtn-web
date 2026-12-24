@@ -21,6 +21,7 @@ describe("bộ lọc màn Lead trên query string", () => {
     const filters = parseLeadFilters(params)
     expect(filters).toEqual({
       status: "da_lien_he",
+      callback: false,
       course: "NVSP Mầm non",
       source: "Trang chủ · Chân trang",
       from: "2026-12-01",
@@ -29,6 +30,14 @@ describe("bộ lọc màn Lead trên query string", () => {
     })
     expect(parseLeadPage(params)).toBe(3)
     expect(leadFiltersToParams(filters, 3).toString()).toBe(qs)
+  })
+
+  it("tab Hẹn gọi lại: không phải một trạng thái, giữ được các ô lọc khác", () => {
+    const filters = parseLeadFilters({ "trang-thai": "hen-goi-lai", khoa: "NVSP" })
+    expect(filters).toMatchObject({ status: null, callback: true, course: "NVSP" })
+    expect(leadFiltersToParams(filters).toString()).toBe("trang-thai=hen-goi-lai&khoa=NVSP")
+    // Slug của tab không được trùng trạng thái nào.
+    expect(leadStatusBySlug("hen-goi-lai")).toBeNull()
   })
 
   it("nhận cả searchParams của Next (object, có thể là mảng)", () => {

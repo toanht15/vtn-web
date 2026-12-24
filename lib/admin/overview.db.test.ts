@@ -15,8 +15,9 @@ import * as s from "@/lib/db/schema"
 
 import { activityFilterOptions, listActivity } from "./activity"
 import { ENTITIES } from "./entities"
-import { changeLeadStatus } from "./leads"
-import { closingCohorts, leadCountsByDay, pendingDrafts, waitingLeads } from "./overview"
+import { startOfTomorrow } from "./lead-callback"
+import { setLeadProgress } from "./leads"
+import { closingCohorts, dueCallbacks, leadCountsByDay, pendingDrafts, waitingLeads } from "./overview"
 import { createPublishingStore } from "./publishing-store"
 
 const serverUrl = process.env.TEST_DATABASE_URL || databaseUrlFromEnv()
@@ -86,10 +87,33 @@ describe("Tổng quan — Lead chờ gọi", () => {
     expect(summary.oldest.map((l) => l.name)).toEqual(["Nguyễn An", "Trần Bình"])
     expect(summary.oldest[0]).toMatchObject({ id: first, status: "moi", course: "Nghiệp vụ Văn thư", phone: expect.stringMatching(/^09\d{8}$/) })
 
-    await changeLeadStatus(db, lan, first, "da_lien_he", "moi")
+    await setLeadProgress(db, lan, first, { status: "da_lien_he" }, { status: "moi" })
     const after = await waitingLeads(db)
     expect(after.count).toBe(2)
     expect(after.oldest.map((l) => l.name)).toEqual(["Trần Bình", "Lê Chi"])
+  })
+})
+
+describe("Tổng quan — Hẹn gọi lại hôm nay", () => {
+  it("lịch tới hết hôm nay (giờ Việt Nam) kể cả quá hẹn, sớm nhất trước; lịch ngày mai chưa hiện; gọi xong thì rời ô", async () => {
+    const now = new Date()
+    const tomorrow = startOfTomorrow(now)
+    const at = async (name: string, callBackAt: Date) => {
+      const id = await lead(name, "2026-12-10T02:00:00Z")
+      await setLeadProgress(db, lan, id, { status: "da_lien_he", callBackAt })
+      return id
+    }
+    await at("Cuối ngày hôm nay", new Date(tomorrow.getTime() - 1000))
+    const overdue = await at("Quá hẹn", new Date(now.getTime() - 3 * 86_400_000))
+    await at("Đầu ngày mai", tomorrow)
+
+    const due = await dueCallbacks(db, now)
+    expect(due.count).toBe(2)
+    expect(due.soonest.map((l) => l.name)).toEqual(["Quá hẹn", "Cuối ngày hôm nay"])
+    expect(await dueCallbacks(db, now, 1)).toMatchObject({ count: 2, soonest: [{ name: "Quá hẹn", status: "da_lien_he" }] })
+
+    await setLeadProgress(db, lan, overdue, { status: "da_lien_he" })
+    expect((await dueCallbacks(db, now)).soonest.map((l) => l.name)).toEqual(["Cuối ngày hôm nay"])
   })
 })
 
@@ -98,7 +122,7 @@ describe("Tổng quan — Lead 30 ngày", () => {
     await lead("Trước nửa đêm", "2026-12-10T16:59:59Z") // 23:59:59 ngày 10
     await lead("Đúng nửa đêm", "2026-12-10T17:00:00Z") // 00:00 ngày 11
     const handled = await lead("Cuối ngày 11", "2026-12-11T16:59:59Z")
-    await changeLeadStatus(db, lan, handled, "da_lien_he")
+    await setLeadProgress(db, lan, handled, { status: "da_lien_he" })
     await lead("Ngày 13", "2026-12-13T05:00:00Z")
 
     expect(Object.fromEntries(await leadCountsByDay(db, "2026-12-10"))).toEqual({ "2026-12-10": 1, "2026-12-11": 2, "2026-12-13": 1 })
@@ -187,7 +211,7 @@ describe("Nhật ký hoạt động", () => {
     })
     expect(result.ok).toBe(true)
     const leadId = await lead("Phạm Dung", "2026-12-15T02:00:00Z")
-    await changeLeadStatus(db, minh, leadId, "da_lien_he")
+    await setLeadProgress(db, minh, leadId, { status: "da_lien_he" })
 
     const all = await listActivity(db, { actorId: null, entityType: null })
     expect(all.total).toBe(2)

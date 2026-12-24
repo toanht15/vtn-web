@@ -4,8 +4,10 @@ import { type LeadStatus, leadStatusBySlug, leadStatusSlug } from "@/lib/lead-st
 // để file CSV luôn đúng những gì đang lọc trên màn. Hàm thuần, import được ở cả server lẫn client.
 
 export type LeadFilters = {
-  /** `null` = tab Tất cả. */
+  /** `null` = tab Tất cả (hoặc tab Hẹn gọi lại). */
   status: LeadStatus | null
+  /** Tab Hẹn gọi lại: mọi Lead đang có lịch hẹn, bất kể trạng thái. Không đi cùng `status`. */
+  callback: boolean
   /** Khoá quan tâm, đúng nguyên văn trong `leads.course`. */
   course: string | null
   /** Nguồn, đúng nguyên văn trong `leads.source`. */
@@ -17,7 +19,7 @@ export type LeadFilters = {
   q: string
 }
 
-export const EMPTY_LEAD_FILTERS: LeadFilters = { status: null, course: null, source: null, from: null, to: null, q: "" }
+export const EMPTY_LEAD_FILTERS: LeadFilters = { status: null, callback: false, course: null, source: null, from: null, to: null, q: "" }
 
 /** Tên tham số trên URL (tiếng Việt không dấu, như `?trang-thai=` của các màn khác). */
 export const LEAD_PARAMS = {
@@ -29,6 +31,9 @@ export const LEAD_PARAMS = {
   q: "q",
   page: "trang",
 } as const
+
+/** Giá trị của `?trang-thai=` cho tab Hẹn gọi lại; không trùng slug của trạng thái nào. */
+const CALLBACK_TAB = "hen-goi-lai"
 
 export const LEAD_PAGE_SIZE = 50
 
@@ -56,6 +61,7 @@ export function parseLeadFilters(params: Params): LeadFilters {
   if (from && to && from > to) [from, to] = [to, from]
   return {
     status: leadStatusBySlug(read(params, LEAD_PARAMS.status)),
+    callback: read(params, LEAD_PARAMS.status) === CALLBACK_TAB,
     course: read(params, LEAD_PARAMS.course) || null,
     source: read(params, LEAD_PARAMS.source) || null,
     from,
@@ -70,10 +76,17 @@ export function parseLeadPage(params: Params): number {
   return Number.isFinite(page) && page > 0 ? page : 1
 }
 
+/** Giá trị `?trang-thai=` của tab đang mở; tab Tất cả → `null`. */
+export function leadTabSlug(filters: LeadFilters): string | null {
+  if (filters.callback) return CALLBACK_TAB
+  return filters.status && leadStatusSlug(filters.status)
+}
+
 /** Query string cho bộ lọc (bỏ ô trống), kèm số trang nếu > 1. */
 export function leadFiltersToParams(filters: LeadFilters, page = 1): URLSearchParams {
   const params = new URLSearchParams()
-  if (filters.status) params.set(LEAD_PARAMS.status, leadStatusSlug(filters.status))
+  const tab = leadTabSlug(filters)
+  if (tab) params.set(LEAD_PARAMS.status, tab)
   if (filters.course) params.set(LEAD_PARAMS.course, filters.course)
   if (filters.source) params.set(LEAD_PARAMS.source, filters.source)
   if (filters.from) params.set(LEAD_PARAMS.from, filters.from)

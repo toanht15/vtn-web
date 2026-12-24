@@ -53,6 +53,9 @@ export const ADMIN_SECTIONS = {
 /** Xuất CSV của màn Lead theo bộ lọc đang chọn (#171) — Route Handler, cùng query string với danh sách. */
 export const LEAD_EXPORT_PATH = `${ADMIN_SECTIONS.leads}/xuat-csv`
 
+/** Số Lead cần gọi và mốc thay đổi, trình duyệt hỏi mỗi phút (components/admin/lead-pulse.tsx) — Route Handler, JSON. */
+export const LEAD_PULSE_PATH = `${ADMIN_SECTIONS.leads}/nhip`
+
 export const editPath = (section: string, id: string) => `${section}/${id}`
 export const newPath = (section: string) => `${section}/moi`
 

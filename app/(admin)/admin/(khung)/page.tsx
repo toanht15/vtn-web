@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { OverviewLeads } from "@/components/admin/overview-leads"
+import { OverviewCallbacks, OverviewLeads } from "@/components/admin/overview-leads"
 import { OverviewShortcuts } from "@/components/admin/overview-shortcuts"
 import { OverviewLink, OverviewList, OverviewRow } from "@/components/admin/overview-tile"
 import { OverviewTrend } from "@/components/admin/overview-trend"
@@ -10,7 +10,7 @@ import { requireAdminUser } from "@/lib/admin/auth"
 import { URGENT_DAYS } from "@/lib/admin/course-cohort-label"
 import { adminToday, formatAdminDate, formatAdminDateTime } from "@/lib/admin/format"
 import { dayLabel, leadTrend, trendStart } from "@/lib/admin/lead-trend"
-import { closingCohorts, DEADLINE_WINDOW_DAYS, leadCountsByDay, pendingDrafts, waitingLeads } from "@/lib/admin/overview"
+import { closingCohorts, DEADLINE_WINDOW_DAYS, dueCallbacks, leadCountsByDay, pendingDrafts, waitingLeads } from "@/lib/admin/overview"
 import { ADMIN_SECTIONS } from "@/lib/admin/paths"
 import { can } from "@/lib/admin/permissions"
 import { getContentDb } from "@/lib/db/server"
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Tổng quan" }
 
-// Tổng quan (#172, plan §7.1): mở ra biết ngay việc cần làm. Lead chờ gọi đứng đầu (cả trên điện thoại), rồi Lead 30
+// Tổng quan (#172, plan §7.1): mở ra biết ngay việc cần làm. Hẹn gọi lại và Lead chờ gọi đứng đầu (cả trên điện thoại), rồi Lead 30
 // ngày, lối tắt, đợt sắp hết hạn đăng ký, nháp đang dở. Mỗi khối chỉ hiện (và chỉ được đọc) khi người dùng có quyền vào
 // khu tương ứng.
 export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ "khong-du-quyen"?: string }> }) {
@@ -29,8 +29,9 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   const today = adminToday()
   const showLeads = can(user.role, "leads.manage")
   const showContent = can(user.role, "content.edit")
-  const [leads, countsByDay, drafts, cohorts] = await Promise.all([
+  const [leads, callbacks, countsByDay, drafts, cohorts] = await Promise.all([
     showLeads ? waitingLeads(db) : null,
+    showLeads ? dueCallbacks(db) : null,
     showLeads ? leadCountsByDay(db, trendStart(today)) : null,
     showContent ? pendingDrafts(db) : null,
     showContent ? closingCohorts(db, today) : null,
@@ -47,7 +48,12 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
 
       {/* Không có quyền Lead thì hàng này chỉ còn ba lối tắt, trải hết bề ngang. */}
       <div className={cn("grid gap-5", leads && "xl:grid-cols-[1.58fr_1fr]")}>
-        {leads ? <OverviewLeads leads={leads} /> : null}
+        {leads ? (
+          <div className="flex min-w-0 flex-col gap-5">
+            {callbacks?.count ? <OverviewCallbacks callbacks={callbacks} /> : null}
+            <OverviewLeads leads={leads} />
+          </div>
+        ) : null}
         <div className="flex min-w-0 flex-col gap-5">
           {countsByDay ? <OverviewTrend trend={leadTrend(countsByDay, today)} /> : null}
           {showContent ? <OverviewShortcuts /> : null}
