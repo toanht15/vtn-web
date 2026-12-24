@@ -13,7 +13,7 @@ import type { BlogPost } from "@/lib/types"
 // Lượt xem cố tình không hiển thị (CONTEXT.md → BlogPost).
 
 type BlogPostModalProps = {
-  post: BlogPost | null
+  post: BlogPost
   /** Tên chuyên mục của bài (trang cha có sẵn danh sách chuyên mục). */
   categoryLabel?: string
   onClose: () => void
@@ -24,12 +24,8 @@ function formatDate(iso: string) {
   return `${day}/${month}/${year}`
 }
 
-/** `key`: mỗi lần mở một bài là một popup mới, thanh tiến độ đọc bắt đầu từ 0. */
-export function BlogPostModal({ post, ...props }: BlogPostModalProps) {
-  return post ? <BlogPostModalUI key={post.slug} post={post} {...props} /> : null
-}
-
-function BlogPostModalUI({ post, categoryLabel, onClose }: BlogPostModalProps & { post: BlogPost }) {
+/** Trang chủ tải sau (onDemandDialog). Đặt `key={post.slug}`: mỗi bài là một popup mới, tiến độ đọc bắt đầu từ 0. */
+export function BlogPostModal({ post, categoryLabel, onClose }: BlogPostModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const [progress, setProgress] = useState(0)
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose, {

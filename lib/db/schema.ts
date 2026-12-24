@@ -32,6 +32,7 @@ import {
 } from "drizzle-orm/pg-core"
 
 import { DEFAULT_LEAD_STATUS, LEAD_CALLBACK_STATUSES, LEAD_STATUS_VALUES } from "@/lib/lead-status"
+import { FOLD_FROM, FOLD_TO } from "../vn-fold"
 
 /** Slug kebab-case: chữ thường không dấu, số, gạch nối đơn. */
 const slugCheck = (name: string, column: AnyPgColumn) => check(name, sql`${column} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`)
@@ -642,6 +643,8 @@ export const leads = pgTable(
   {
     id: id(),
     name: text("name").notNull(),
+    /** Họ tên không dấu, chữ thường, Postgres tự tính: ô tìm Lead khỏi bỏ dấu từng dòng mỗi lần tìm. */
+    nameFolded: text("name_folded").generatedAlwaysAs(sql.raw(`lower(translate("name", '${FOLD_FROM}', '${FOLD_TO}'))`)),
     phone: text("phone").notNull(),
     /** YYYY-MM-DD. */
     birthday: date("birthday"),

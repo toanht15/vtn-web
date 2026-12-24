@@ -141,6 +141,13 @@
       "when": 1798113781946,
       "tag": "0019_leads_call_back",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798115394814,
+      "tag": "0020_lead_name_folded",
+      "breakpoints": true
     }
   ]
 }

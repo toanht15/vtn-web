@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 
 import { JournalDetail } from "@/components/site/journal-detail"
+import { Markdown } from "@/components/site/markdown"
 import { courseTitle, journalEventSchema, journalPath } from "@/lib/class-journal"
 import { firstParagraphText } from "@/lib/markdown-text"
 import { pageMetadata } from "@/lib/seo"
@@ -36,12 +37,14 @@ export default async function JournalPage({ params }: { params: Promise<{ slug: 
     notFound()
   }
   const { entry, courseTitles } = content
+  // Server dựng sẵn nội dung Markdown: trình duyệt khỏi tải bộ dựng Markdown.
+  const { body, ...shown } = entry
   const schema = journalEventSchema(entry, { courseTitle: courseTitle(entry.courseSlug, courseTitles) ?? "", siteUrl })
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <JournalDetail {...content} />
+      <JournalDetail {...content} entry={shown} body={<Markdown source={body} className="post-body mt-8" />} />
     </>
   )
 }

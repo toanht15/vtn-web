@@ -1,14 +1,15 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ComponentProps, type ReactNode } from "react"
 import Link from "next/link"
 
 import { Container } from "@/components/site/container"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { Headbanner } from "@/components/site/headbanner"
 import { SiteSearch } from "@/components/site/site-search"
-import { BlogPostModal } from "@/components/site/blog-post-modal"
+import { onDemandDialog, useIdlePreload } from "@/components/site/on-demand-dialog"
 import type { BlogCategory, BlogPost, Category, ExplorerCourse, HeadbannerSlide, RecentClass } from "@/lib/types"
+import type { BlogPostModal } from "@/components/site/blog-post-modal"
 import type { CareerBanner as CareerBannerData } from "@/lib/career-banner"
 import { CareerBanner } from "@/components/site/career-banner"
 import { CourseExplorer } from "@/components/site/course-explorer"
@@ -17,6 +18,7 @@ import { StatsBand } from "@/components/site/stats-band"
 import { RecentClasses } from "@/components/site/recent-classes"
 import { StepsCarousel } from "@/components/site/steps-carousel"
 import { HOME_NEWS_LIMIT, HOME_NEWS_TABS, filterPostsForTab, homeHotOffers } from "@/lib/news-tabs"
+import { staticAvifSrcSet } from "@/lib/static-avif"
 
 function formatDate(iso: string) {
   const [year, month, day] = iso.split("-")
@@ -56,14 +58,19 @@ type HomePageProps = {
   blogCategories: BlogCategory[]
   /** Chỉ các bài Trang chủ có thể hiện (homePosts) — server đã cắt gọn. */
   posts: BlogPost[]
-  explorer: { categories: Category[]; courses: ExplorerCourse[] }
+  explorer: { categories: Category[]; courses: ExplorerCourse[]; instructors: Record<string, ReactNode> }
   recentClasses: RecentClass[]
 }
+
+const PARTNERS_IMAGE = "/home/dstruong-home03-doitac.webp"
+
+const blogPostDialog = onDemandDialog<ComponentProps<typeof BlogPostModal>>(() => import("@/components/site/blog-post-modal").then((m) => m.BlogPostModal))
 
 export function HomePage({ headbannerSlides, headbannerTitle, careerBanner, blogCategories, posts, explorer, recentClasses }: HomePageProps) {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null)
   const hotOffers = useMemo(() => homeHotOffers(posts), [posts])
   const [newsTab, setNewsTab] = useState(0)
+  useIdlePreload(blogPostDialog.preload)
 
   const filteredNews = useMemo(() => filterPostsForTab(HOME_NEWS_TABS[newsTab].id, posts), [newsTab, posts])
   const categoryLabel = (id: string) => blogCategories.find((c) => c.id === id)?.label ?? id
@@ -79,17 +86,20 @@ export function HomePage({ headbannerSlides, headbannerTitle, careerBanner, blog
         <div className="partner-marquee mt-12" tabIndex={0} aria-label="Danh sách đối tác liên kết">
           <div className="partner-marquee-track">
             {[0, 1].map((copy) => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                key={copy}
-                src="/home/dstruong-home03-doitac.webp"
-                width={2904}
-                height={432}
-                loading="lazy"
-                alt={copy === 0 ? "Các trường đại học, cao đẳng liên kết với Việt Tinh Nguyên" : ""}
-                aria-hidden={copy === 0 ? undefined : true}
-                className="partner-marquee-img"
-              />
+              <picture key={copy} className="contents">
+                <source type="image/avif" srcSet={staticAvifSrcSet(PARTNERS_IMAGE) ?? undefined} sizes="2904px" />
+                {/* `low`: dải này lọt vào màn hình đầu trên điện thoại, đừng giành mạng với Headbanner. */}
+                <img
+                  src={PARTNERS_IMAGE}
+                  width={2904}
+                  height={432}
+                  loading="lazy"
+                  fetchPriority="low"
+                  alt={copy === 0 ? "Các trường đại học, cao đẳng liên kết với Việt Tinh Nguyên" : ""}
+                  aria-hidden={copy === 0 ? undefined : true}
+                  className="partner-marquee-img"
+                />
+              </picture>
             ))}
           </div>
         </div>
@@ -104,7 +114,7 @@ export function HomePage({ headbannerSlides, headbannerTitle, careerBanner, blog
           được cung cấp từ nhiều trường đại học, cao đẳng uy tín
         </p>
         <Container className="mt-14">
-          <CourseExplorer categories={explorer.categories} courses={explorer.courses} />
+          <CourseExplorer {...explorer} />
         </Container>
       </section>
 
@@ -191,7 +201,14 @@ export function HomePage({ headbannerSlides, headbannerTitle, careerBanner, blog
         </div>
       </section>
 
-      <BlogPostModal post={selectedPost} categoryLabel={blogCategories.find((c) => c.id === selectedPost?.categoryId)?.label} onClose={() => setSelectedPost(null)} />
+      {selectedPost ? (
+        <blogPostDialog.Dialog
+          key={selectedPost.slug}
+          post={selectedPost}
+          categoryLabel={categoryLabel(selectedPost.categoryId)}
+          onClose={() => setSelectedPost(null)}
+        />
+      ) : null}
     </SitePageShell>
   )
 }

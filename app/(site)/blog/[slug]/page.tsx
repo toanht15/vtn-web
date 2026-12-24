@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 
 import { BlogPostPage } from "@/components/site/blog-post-page"
+import { Markdown } from "@/components/site/markdown"
 import { blogPostPath } from "@/lib/blog"
 import { pageMetadata } from "@/lib/seo"
 import { getBlogPost, getBlogPostPageContent, getRedirect } from "@/lib/content"
@@ -33,5 +34,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     if (target) permanentRedirect(target)
     notFound()
   }
-  return <BlogPostPage {...content} />
+  // Server dựng sẵn nội dung Markdown: trình duyệt khỏi tải bộ dựng Markdown.
+  const { body, ...post } = content.post
+  return <BlogPostPage {...content} post={post} body={<Markdown source={body} className="post-body mt-8" />} />
 }

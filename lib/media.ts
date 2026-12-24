@@ -4,6 +4,8 @@
 // trữ chung dưới khoá `<id ảnh>/<rộng>w.<định dạng>`. Đường dẫn công khai luôn là `/media/<khoá>` (route
 // app/(admin)/media/[...key]), dù file nằm ở ổ đĩa local hay S3/R2: đổi nơi lưu không đổi URL trong DB/HTML.
 
+import { staticAvifSrcSet } from "./static-avif"
+
 export type MediaVariant = { key: string; width: number; height: number; format: "webp" | "avif" }
 
 /** Ảnh đủ để hiển thị: kích thước gốc + các biến thể. */
@@ -42,11 +44,14 @@ export const isMediaImage = (image: SiteImage): image is MediaImage => typeof im
 export type PictureSource = { srcSet: string; type?: string; media?: string; sizes?: string }
 
 /**
- * Các `<source>` cho một ảnh trong `<picture>`. Ảnh tĩnh: một source khi có `media` (ảnh điện thoại),
- * không có gì khi là ảnh chính (thẻ `<img>` lo). Ảnh Thư viện: AVIF rồi WebP, trình duyệt chọn cỡ theo `sizes`.
+ * Các `<source>` cho một ảnh trong `<picture>`. Ảnh tĩnh: AVIF nếu có (lib/static-avif.ts), rồi chính file đó khi
+ * có `media` (ảnh điện thoại; ảnh chính thì thẻ `<img>` lo). Ảnh Thư viện: AVIF rồi WebP, trình duyệt chọn cỡ theo `sizes`.
  */
 export function pictureSources(image: SiteImage, { media, sizes = "100vw" }: { media?: string; sizes?: string } = {}): PictureSource[] {
-  if (!isMediaImage(image)) return media ? [{ srcSet: image, media }] : []
+  if (!isMediaImage(image)) {
+    const avif = staticAvifSrcSet(image)
+    return [...(avif ? [{ type: "image/avif", srcSet: avif, sizes, ...(media ? { media } : {}) }] : []), ...(media ? [{ srcSet: image, media }] : [])]
+  }
   return (["avif", "webp"] as const)
     .map((format) => ({ type: `image/${format}`, srcSet: mediaSrcSet(image, format), sizes, ...(media ? { media } : {}) }))
     .filter((source) => source.srcSet)
