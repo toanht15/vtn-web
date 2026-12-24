@@ -1,10 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
 
 import { useConsultModal } from "@/components/site/consult-modal"
-import { Markdown } from "@/components/site/markdown"
 import {
   courseDisplayTitle,
   currentCohort,
@@ -38,9 +37,11 @@ function useCountdownText(deadline: string | null): string | null {
 type CourseExplorerProps = {
   categories: Category[]
   courses: ExplorerCourse[]
+  /** Dòng giảng viên theo slug khoá, server dựng sẵn từ Markdown: trang chủ khỏi tải bộ dựng Markdown. */
+  instructors: Record<string, ReactNode>
 }
 
-export function CourseExplorer({ categories, courses }: CourseExplorerProps) {
+export function CourseExplorer({ categories, courses, instructors }: CourseExplorerProps) {
   const barCategories = listedCategories(categories)
   const { openModal } = useConsultModal()
   const today = useToday()
@@ -111,7 +112,7 @@ export function CourseExplorer({ categories, courses }: CourseExplorerProps) {
           <div className="course-explorer-body">
             <h3 className="text-[25px] font-black leading-tight">{vnNoBreak(courseDisplayTitle(course, today))}</h3>
             <div className="course-explorer-info">
-              <Markdown source={course.instructors} className="space-y-1" />
+              {instructors[course.slug]}
               {cohort ? (
                 <p>
                   <strong>Thời gian:</strong> {cohort.schedule}

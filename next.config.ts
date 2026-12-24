@@ -16,6 +16,11 @@ const ADMIN_HEADERS = [
   { key: "Referrer-Policy", value: "same-origin" },
 ]
 
+// Ảnh trong public/: trình duyệt giữ 7 ngày, sau đó vẫn hiện ngay bản cũ trong lúc hỏi lại. Tên file không đổi theo nội
+// dung, nên THAY ẢNH PHẢI ĐỔI TÊN FILE, nếu không khách cũ còn thấy ảnh cũ. Trừ /media (route tự đặt, giữ một năm).
+const STATIC_IMAGES = "/:path((?!media/|_next/|admin/).*\\.(?:avif|webp|svg|jpg|jpeg|png))"
+const STATIC_IMAGE_HEADERS = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }]
+
 const nextConfig: NextConfig = {
   // Không gửi `X-Powered-By: Next.js`.
   poweredByHeader: false,
@@ -31,6 +36,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: SITE_HEADERS },
+      { source: STATIC_IMAGES, headers: STATIC_IMAGE_HEADERS },
       // Đứng sau để ghi đè Referrer-Policy chung.
       { source: "/admin/:path*", headers: ADMIN_HEADERS },
     ]

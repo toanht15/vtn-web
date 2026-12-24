@@ -1,4 +1,5 @@
 import { HomePage } from "@/components/site/home-page"
+import { Markdown } from "@/components/site/markdown"
 import { getHomeContent } from "@/lib/content"
 import { pageMetadata } from "@/lib/seo"
 
@@ -9,5 +10,9 @@ export const metadata = pageMetadata({
 })
 
 export default async function Page() {
-  return <HomePage {...await getHomeContent()} />
+  const { explorer, ...content } = await getHomeContent()
+  const instructors = Object.fromEntries(
+    explorer.courses.map((course) => [course.slug, <Markdown key={course.slug} source={course.instructors} className="space-y-1" />]),
+  )
+  return <HomePage {...content} explorer={{ ...explorer, instructors }} />
 }

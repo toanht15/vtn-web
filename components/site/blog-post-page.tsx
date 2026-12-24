@@ -1,30 +1,31 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import Link from "next/link"
 
 import { BlogCard, HotOffersColumn, formatDate } from "@/components/site/blog-cards"
 import { BlogHeader } from "@/components/site/blog-header"
 import { Container } from "@/components/site/container"
-import { Markdown } from "@/components/site/markdown"
 import { PagedSlider } from "@/components/site/paged-slider"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { useSiteSettings } from "@/components/site/site-settings"
 import { telHref } from "@/lib/contact"
-import type { BlogCategory, BlogPost, BlogPostSummary, HeadbannerSlide } from "@/lib/types"
+import type { BlogCategory, BlogPostSummary, HeadbannerSlide } from "@/lib/types"
 
 // POST-01 → POST-05. Lượt xem và đánh giá sao cố tình chưa hiển thị (CONTEXT.md → BlogPost).
 
 type BlogPostPageProps = {
   headbannerSlides: HeadbannerSlide[]
   blogCategories: BlogCategory[]
-  post: BlogPost
+  post: BlogPostSummary
+  /** Nội dung bài, server đã dựng từ Markdown. */
+  body: ReactNode
   /** Bài liên quan (relatedPosts, tối đa 6) — server đã chọn. */
   related: BlogPostSummary[]
   hotOffers: BlogPostSummary[]
 }
 
-export function BlogPostPage({ headbannerSlides, blogCategories, post, related, hotOffers }: BlogPostPageProps) {
+export function BlogPostPage({ headbannerSlides, blogCategories, post, body, related, hotOffers }: BlogPostPageProps) {
   const { companyInfo } = useSiteSettings()
   const [copied, setCopied] = useState(false)
 
@@ -71,7 +72,7 @@ export function BlogPostPage({ headbannerSlides, blogCategories, post, related, 
 
               <h1 className="mt-2 text-[36px] font-bold leading-tight text-vtn-ink max-[860px]:text-[28px]">{post.title}</h1>
 
-              <Markdown source={post.body} className="post-body mt-8" />
+              {body}
 
               <div className="post-body mt-8">
                 <p>

@@ -16,6 +16,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env lib/db/scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env lib/db/scripts/seed.ts",
     "worker": "tsx --env-file-if-exists=.env lib/db/scripts/worker.ts",
+    "images:avif": "tsx scripts/static-avif.ts",
     "admin:create": "tsx --env-file-if-exists=.env lib/admin/scripts/create-admin.ts"
   },
   "dependencies": {

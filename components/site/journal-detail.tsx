@@ -1,19 +1,21 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 
 import { ClassConsultProvider, useClassConsult } from "@/components/site/class-consult"
 import { JournalCard, formatJournalDate } from "@/components/site/class-journal-feed"
 import { Container } from "@/components/site/container"
-import { Markdown } from "@/components/site/markdown"
 import { SitePageShell } from "@/components/site/site-page-shell"
 import { courseTitle, journalCourseLabel, journalPhotoAlt } from "@/lib/class-journal"
 import { coursePath } from "@/lib/course-catalog"
 import type { ClassJournalEntry, CourseTitles } from "@/lib/types"
 
 type JournalDetailProps = {
-  entry: ClassJournalEntry
+  entry: Omit<ClassJournalEntry, "body">
+  /** Nội dung nhật ký, server đã dựng từ Markdown. */
+  body: ReactNode
   /** Bài liên quan (relatedJournal) — server đã chọn. */
   related: ClassJournalEntry[]
   courseTitles: CourseTitles
@@ -27,7 +29,7 @@ export function JournalDetail(props: JournalDetailProps) {
   )
 }
 
-function JournalDetailBody({ entry, related, courseTitles }: JournalDetailProps) {
+function JournalDetailBody({ entry, body, related, courseTitles }: JournalDetailProps) {
   const consult = useClassConsult()
   const title = courseTitle(entry.courseSlug, courseTitles)
 
@@ -54,7 +56,7 @@ function JournalDetailBody({ entry, related, courseTitles }: JournalDetailProps)
             </tbody>
           </table>
 
-          <Markdown source={entry.body} className="post-body mt-8" />
+          {body}
 
           <div className="journal-gallery">
             {entry.photos.map((src, index) => (

@@ -4,6 +4,7 @@ import type { Db } from "@/lib/db/client"
 import { auditLog, leads, outbox } from "@/lib/db/schema"
 import { LEAD_SHEET_TOPIC } from "@/lib/lead-sheet"
 import { canCallBack, DEFAULT_LEAD_STATUS, isLeadStatus, LEAD_STATUS_VALUES, type LeadStatus, leadStatusLabel } from "@/lib/lead-status"
+import { foldVietnamese } from "@/lib/vn-fold"
 
 import { CALLBACK_MAX_DAYS, callbackAfterCall, callbackChange, callbackSuffix } from "./lead-callback"
 import type { LeadCsvRow } from "./lead-csv"
@@ -61,17 +62,6 @@ export type LeadListResult = {
 
 // ── Điều kiện lọc ────────────────────────────────────────────────────────
 
-const ACCENTED = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ"
-const FOLD_FROM = ACCENTED + ACCENTED.toUpperCase()
-const FOLD_TO = [...FOLD_FROM].map((c) => c.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D")).join("")
-
-/** Bỏ dấu tiếng Việt + chữ thường, ở cả JS (ô tìm) lẫn SQL (cột họ tên), không cần extension `unaccent`. */
-export function foldVietnamese(text: string): string {
-  return [...text.toLowerCase()].map((c) => FOLD_TO[FOLD_FROM.indexOf(c)]?.toLowerCase() ?? c).join("")
-}
-
-const foldSql = (column: SQL | typeof leads.name) => sql`lower(translate(${column}, ${FOLD_FROM}, ${FOLD_TO}))`
-
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`)
 
 const VN_TZ = "Asia/Ho_Chi_Minh"
@@ -89,7 +79,7 @@ function filterConditions(filters: LeadFilters): SQL[] {
     where.push(
       phone
         ? sql`${leads.phone} like ${`%${escapeLike(phone)}%`}`
-        : sql`${foldSql(leads.name)} like ${`%${escapeLike(foldVietnamese(q))}%`}`,
+        : sql`${leads.nameFolded} like ${`%${escapeLike(foldVietnamese(q))}%`}`,
     )
   }
   return where

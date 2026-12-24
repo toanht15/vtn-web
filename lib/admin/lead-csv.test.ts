@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import { CSV_BOM, csvSafeCell, formatCsvDateTime, leadCsvFilename, type LeadCsvRow, leadsToCsv } from "./lead-csv"
-import { foldVietnamese, leadHistorySummary } from "./leads"
+import { foldVietnamese } from "@/lib/vn-fold"
+
+import { leadHistorySummary } from "./leads"
 
 const row: LeadCsvRow = {
   receivedAt: new Date("2026-12-17T02:05:00Z"),
